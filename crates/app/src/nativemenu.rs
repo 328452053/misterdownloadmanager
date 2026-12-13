@@ -419,11 +419,12 @@ pub fn bar<C: Clone>(
 
 // ---- the window's side of a choice ---------------------------------------------------------
 
-/// The bar as last shown: the commands its items run ([`Act::Run`]'s tags), and when it was
-/// made.
+/// The bar as last shown: the commands its items run ([`Act::Run`]'s tags), when it was made,
+/// and whether to make it once more after the window's pass of the frame that made it.
 pub struct Shown<C> {
     pub commands: Vec<C>,
     pub at: Option<Instant>,
+    pub again: bool,
 }
 
 impl<C> Default for Shown<C> {
@@ -431,6 +432,7 @@ impl<C> Default for Shown<C> {
         Shown {
             commands: Vec::new(),
             at: None,
+            again: false,
         }
     }
 }

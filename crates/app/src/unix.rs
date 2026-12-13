@@ -10696,10 +10696,14 @@ pub mod menu_bar {
             /// keyboard, which handles it as it always did; chosen otherwise, its command runs.
             #[unsafe(method(mdmWindowKey:))]
             fn window_key(&self, item: &NSMenuItem) {
-                if let Some(event) = pressed_key(item)
-                    && to_mdm_window(&event)
-                {
-                    return;
+                if let Some(event) = pressed_key(item) {
+                    if to_mdm_window(&event) {
+                        return;
+                    }
+                    tracing::info!(
+                        "menu bar of the screen: a key for no window of MDM's ({})",
+                        first_responder_kind()
+                    );
                 }
                 self.choose(item);
             }
@@ -10770,9 +10774,11 @@ pub mod menu_bar {
     }
 
     /// Whether `responder` is one of MDM's windows' views (winit's), which take their keys
-    /// themselves.
+    /// themselves. By kind, not by the class's name: an observed view (key-value observing, as
+    /// accessibility does) has a subclass of AppKit's in its place, named differently.
     fn is_mdm_view(responder: &NSResponder) -> bool {
-        responder.class().name().to_bytes() == b"WinitView"
+        objc2::runtime::AnyClass::get(c"WinitView")
+            .is_some_and(|view| responder.isKindOfClass(view))
     }
 
     /// The key press that chose `item` through its key equivalent; None when it was chosen
@@ -10806,6 +10812,17 @@ pub mod menu_bar {
         };
         responder.keyDown(event);
         true
+    }
+
+    /// The class of the key window's first responder, for the log.
+    fn first_responder_kind() -> String {
+        MainThreadMarker::new()
+            .and_then(|mtm| NSApplication::sharedApplication(mtm).keyWindow())
+            .and_then(|w| w.firstResponder())
+            .map_or_else(
+                || "no key window".to_string(),
+                |r| r.class().name().to_string_lossy().into_owned(),
+            )
     }
 
     /// The clipboard's text, for Edit → Paste chosen with the pointer.
@@ -10953,8 +10970,43 @@ pub mod menu_bar {
         }
     }
 
+    /// macOS adds items of its own to a menu named View when the bar goes up: Show Tab Bar, Show
+    /// All Tabs and Enter Full Screen. They aren't the window's (its View has none of them), and
+    /// the first change of View, refilled from MDM's items, would drop them again; so they are
+    /// turned off before. MDM's windows take no tabs; full screen stays on the window's green
+    /// button. The setting is registered for this run only (nothing is written to the user's
+    /// preferences).
+    fn without_system_view_items(mtm: MainThreadMarker) {
+        use objc2::runtime::{AnyClass, Bool};
+        objc2_app_kit::NSWindow::setAllowsAutomaticWindowTabbing(false, mtm);
+        let key = NSString::from_str("NSFullScreenMenuItemEverywhere");
+        // SAFETY: class methods of NSUserDefaults, NSNumber and NSDictionary with the argument
+        // types they declare, each result checked for nil before use; `registerDefaults:` only
+        // adds to the registration domain, which lives as long as the process.
+        unsafe {
+            let (Some(defaults), Some(number), Some(dictionary)) = (
+                AnyClass::get(c"NSUserDefaults"),
+                AnyClass::get(c"NSNumber"),
+                AnyClass::get(c"NSDictionary"),
+            ) else {
+                return;
+            };
+            let defaults: *mut AnyObject = msg_send![defaults, standardUserDefaults];
+            let no: *mut AnyObject = msg_send![number, numberWithBool: Bool::NO];
+            if defaults.is_null() || no.is_null() {
+                return;
+            }
+            let values: *mut AnyObject =
+                msg_send![dictionary, dictionaryWithObject: no, forKey: &*key];
+            if !values.is_null() {
+                let _: () = msg_send![defaults, registerDefaults: values];
+            }
+        }
+    }
+
     /// Puts the whole bar up.
     fn build(mtm: MainThreadMarker, menus: &[Menu], ctx: &egui::Context) -> State {
+        without_system_view_items(mtm);
         let app = NSApplication::sharedApplication(mtm);
         let target = Target::new(mtm, ctx.clone());
         let rtl = menus.first().is_some_and(|m| m.rtl);

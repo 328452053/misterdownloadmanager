@@ -15708,6 +15708,22 @@ impl App {
             return;
         }
         self.native_menu.at = Some(Instant::now());
+        self.native_menu.again = true;
+        self.native_menu_show(ctx);
+    }
+
+    /// After the window's own pass of a frame whose `logic` made the bar: once more, so a
+    /// command the window's menus or keys ran in that pass shows in the screen's menu bar too
+    /// (an idle app may draw no further frame).
+    #[cfg(target_os = "macos")]
+    fn native_menu_after_ui(&mut self, ctx: &egui::Context) {
+        if std::mem::take(&mut self.native_menu.again) {
+            self.native_menu_show(ctx);
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    fn native_menu_show(&mut self, ctx: &egui::Context) {
         let bar = self.native_bar();
         crate::unix::menu_bar::show(&bar.menus, ctx);
         self.native_menu.commands = bar.commands;
@@ -22050,6 +22066,12 @@ impl eframe::App for App {
 
     fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
         self.paint_frame(ui, frame);
+        // The screen's menu bar once more after the window's own pass (`native_menu_after_ui`).
+        #[cfg(target_os = "macos")]
+        if !self.headless {
+            let ctx = ui.ctx().clone();
+            self.native_menu_after_ui(&ctx);
+        }
         crate::listbench::frame_end();
     }
 }
