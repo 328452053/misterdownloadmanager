@@ -192,7 +192,10 @@ Up to version 0.2.4, the files' names end in `-experimental`.
 Fresh builds for **macOS** (Apple Silicon and Intel) are on the same download page, marked
 `-experimental`: I haven't tried them on a Mac myself yet. Give them a go and
 [tell me how it went](https://github.com/anefzaoui/misterdownloadmanager/issues/new/choose); you'll
-help make them as solid as the Windows and Linux versions.
+help make them as solid as the Windows and Linux versions. On a Mac, MDM's menus are in the menu
+bar at the top of the screen too (Settings… with ⌘,, Hide, Quit with ⌘Q, an Edit menu and Help's
+search field), the same menus as in its window
+([how](docs/getting-started.md#the-main-window)).
 
 | File | For |
 | --- | --- |

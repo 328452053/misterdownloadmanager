@@ -603,6 +603,12 @@ Bug fixes from the first days of 0.5.0, a Safari extension, and more file types.
 
 Everything below ships together, in version 0.6.0, the next release.
 
+- ✅ macOS: MDM's menus in the screen's menu bar too, the window's own menu bar unchanged: the
+  application menu (About, Settings… ⌘,, Services, Hide, Quit), then Tasks, File, Edit,
+  Downloads, View and Help with the window's items, states and commands, made from the same
+  menus the window draws; Help has macOS's search field and VoiceOver reads them as menus
+  ([#2699](https://github.com/anefzaoui/misterdownloadmanager/issues/2699), in
+  [#2742](https://github.com/anefzaoui/misterdownloadmanager/issues/2742))
 - ✅ Clicking the same download again in the browser, from a site that gives every click a new
   signed address, brings its open Download File Info window to the front instead of opening
   another one with a numbered name

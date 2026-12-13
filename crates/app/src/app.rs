@@ -1846,6 +1846,9 @@ struct Relocating {
 
 pub struct App {
     rt: tokio::runtime::Handle,
+    /// The screen's menu bar as last shown (macOS, #2699): the commands its items run.
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    native_menu: crate::nativemenu::Shown<Cmd>,
     items: Vec<Item>,
     next_id: u64,
     /// The list's selection (several downloads, Ctrl / Shift).
@@ -3262,6 +3265,7 @@ impl App {
             .collect();
         App {
             rt,
+            native_menu: Default::default(),
             items,
             next_id,
             selection: Default::default(),
@@ -15644,6 +15648,63 @@ impl App {
         menu
     }
 
+    /// The screen's menu bar (macOS, #2699): the window's five menus as [`Self::menu_entries`]
+    /// makes them, at this moment, with the application menu's About, Settings… and Quit running
+    /// the window's own About, Options and Exit. One model: nothing in it is written twice.
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    fn native_bar(&self) -> crate::nativemenu::Bar<Cmd> {
+        let app = crate::nativemenu::AppCommands {
+            about: Cmd::About,
+            settings: Cmd::Options,
+            quit: Cmd::Exit,
+        };
+        let window: Vec<Vec<MenuEntry<Cmd>>> = (0..chrome::bar_labels().len())
+            .map(|i| self.menu_entries(i))
+            .collect();
+        crate::nativemenu::bar(app, &window, &|c: &Cmd| c.hint())
+    }
+
+    /// The screen's menu bar, each frame (macOS, #2699): the commands chosen there since the
+    /// last one run as the window's menu runs them; then, after a choice, any input, or
+    /// [`crate::nativemenu::EVERY`] since the last time, its items are made again from the
+    /// window's menus, so their states are the window's (a download that finished, a View
+    /// toggle). Only what changed is changed on the screen (`unix::menu_bar::show`).
+    #[cfg(target_os = "macos")]
+    fn native_menu_step(&mut self, ctx: &egui::Context) {
+        if self.native_menu.at.is_none() {
+            crate::nativemenu::install(ctx);
+        }
+        let chosen = crate::nativemenu::take();
+        let ran = !chosen.is_empty();
+        for tag in chosen {
+            match self.native_menu.commands.get(tag).copied() {
+                Some(c) => {
+                    tracing::info!("menu bar of the screen: {c:?}");
+                    self.run(c, None, ctx);
+                }
+                None => tracing::warn!("menu bar of the screen: no command {tag}"),
+            }
+        }
+        // A click or a key: what changes a menu's states (the pointer only moving does not).
+        let input = ctx.input(|i| {
+            i.pointer.any_released()
+                || i.events
+                    .iter()
+                    .any(|e| matches!(e, egui::Event::Key { .. }))
+        });
+        let since = self.native_menu.at.map(|at| at.elapsed());
+        let every = crate::nativemenu::EVERY;
+        if !ran && !input && since.is_some_and(|s| s < every) {
+            // A change since then shows at the latest this long after it.
+            ctx.request_repaint_after(every - since.unwrap_or_default());
+            return;
+        }
+        self.native_menu.at = Some(Instant::now());
+        let bar = self.native_bar();
+        crate::unix::menu_bar::show(&bar.menus, ctx);
+        self.native_menu.commands = bar.commands;
+    }
+
     /// View → Theme (#45): the built-in themes, the theme files in the themes folder, and a way
     /// to that folder. Picked, a theme applies at once.
     fn theme_menu(&self) -> MenuEntry<Cmd> {
@@ -21969,6 +22030,12 @@ impl eframe::App for App {
         #[cfg(target_os = "macos")]
         if !crate::offscreen() {
             crate::unix::macos_step_back_if_lifted();
+        }
+        // The screen's menu bar (#2699): its choices run, its items follow the window's menus.
+        // Here, not in `ui`: it is used while the main window is hidden or minimized too.
+        #[cfg(target_os = "macos")]
+        if !self.headless {
+            self.native_menu_step(ctx);
         }
         crate::renderer::own_work_end();
     }
@@ -31862,6 +31929,79 @@ mod clipboard_transfer_tests {
                 _ => None,
             })
             .collect()
+    }
+
+    /// The screen's menu bar (macOS, #2699) is made from the window's menus' one model: each of
+    /// its five menus has every item of the window's, in order, with the same title (as the
+    /// window translates it), key, enabled and checked state and command; a state that changes
+    /// in the window changes there too.
+    #[test]
+    fn the_screen_s_menu_bar_is_made_from_the_window_s_menus() {
+        use crate::nativemenu::{Act, Node, Role, mirror_mismatch};
+        let mut app = app_with(vec![sample_item(1, "https://example.org/a.zip", "a.zip")]);
+        let hint = |c: &Cmd| c.hint();
+        let check = |app: &App| {
+            let bar = app.native_bar();
+            let windows: Vec<_> = bar
+                .menus
+                .iter()
+                .filter_map(|m| match m.role {
+                    Role::Window(i) => Some((i, m)),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(windows.len(), 5);
+            for (i, menu) in windows {
+                let entries = app.menu_entries(i);
+                assert_eq!(
+                    mirror_mismatch(&entries, &menu.items, &bar.commands, &hint),
+                    None,
+                    "menu {i}"
+                );
+            }
+            bar
+        };
+        let checked = |bar: &crate::nativemenu::Bar<Cmd>, cmd: Cmd| {
+            fn find(items: &[Node], commands: &[Cmd], cmd: Cmd) -> Option<bool> {
+                items.iter().find_map(|n| match n {
+                    Node::Item {
+                        act: Act::Run { tag, .. },
+                        checked,
+                        ..
+                    } if commands[*tag] == cmd => Some(*checked),
+                    Node::Sub { items, .. } => find(items, commands, cmd),
+                    _ => None,
+                })
+            }
+            bar.menus
+                .iter()
+                .find_map(|m| find(&m.items, &bar.commands, cmd))
+        };
+        let before = check(&app);
+        let mini = app.settings.mini_mode;
+        assert_eq!(checked(&before, Cmd::ToggleMiniMode), Some(mini));
+        // View → Mini mode toggled, and the Speed Limiter turned on: both bars follow.
+        app.settings.mini_mode = !mini;
+        app.settings.speed_limit_on = true;
+        let after = check(&app);
+        assert_eq!(checked(&after, Cmd::ToggleMiniMode), Some(!mini));
+        assert_eq!(checked(&after, Cmd::LimiterOn), Some(true));
+        assert_eq!(checked(&after, Cmd::LimiterOff), Some(false));
+        // The application menu's own items run the window's About, Options and Exit.
+        let app_menu = &after.menus[0];
+        assert_eq!(app_menu.role, Role::App);
+        let runs: Vec<Cmd> = app_menu
+            .items
+            .iter()
+            .filter_map(|n| match n {
+                Node::Item {
+                    act: Act::Run { tag, .. },
+                    ..
+                } => Some(after.commands[*tag]),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(runs, [Cmd::About, Cmd::Options, Cmd::Exit]);
     }
 
     #[test]

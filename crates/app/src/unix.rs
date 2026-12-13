@@ -10630,3 +10630,458 @@ mod mac_drag {
         }
     }
 }
+
+/// The screen's menu bar (macOS, #2699): MDM's menus there as native menus, beside the window's
+/// own menu bar, which stays as it is. They are made from the window's menus' one model
+/// (`App::native_bar`, `crate::nativemenu`): the same items, states and commands. macOS only:
+/// Windows' and Linux's windows have no menu bar of the screen's to put them in.
+///
+/// AppKit's menus give: the application menu (About, Settings… ⌘,, Services, Hide, Quit), the
+/// Help menu's search field (macOS adds it to the menu named the app's help menu, and finds any
+/// item of the bar by its name), VoiceOver's reading of real menus, and the menus while MDM has
+/// no window open.
+///
+/// A key: a menu item takes its key before the window does (⌘ and a letter, and the other keys
+/// a menu item names). An item of the window's own menus with a key the window handles
+/// (`Act::Run { window_key: true }`) gives a press of that key straight back to the window with
+/// the keyboard, so keys behave as before (Delete in a text box deletes text; in the list it
+/// removes the download, asking first). Edit's items do the same, and with the pointer they send
+/// the window the events their keys give (`nativemenu::edit`); in a window not MDM's (a system
+/// file dialog) they run AppKit's own commands.
+#[cfg(target_os = "macos")]
+#[allow(unsafe_code)]
+pub mod menu_bar {
+    use std::cell::RefCell;
+
+    use objc2::rc::Retained;
+    use objc2::runtime::{AnyObject, NSObjectProtocol, Sel};
+    use objc2::{DefinedClass as _, MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
+    use objc2_app_kit::{
+        NSApplication, NSControlStateValueOff, NSControlStateValueOn, NSEvent,
+        NSEventModifierFlags, NSEventType, NSMenu, NSMenuItem, NSPasteboard,
+        NSPasteboardTypeString, NSResponder, NSUserInterfaceLayoutDirection,
+    };
+    use objc2_foundation::{NSObject, NSString};
+
+    use crate::nativemenu::{Act, HELP, Key, Menu, Node, Role, System, same_shape};
+    use crate::winui::EditCmd;
+
+    /// Edit's commands by their items' tags.
+    const EDITS: [EditCmd; 6] = [
+        EditCmd::Undo,
+        EditCmd::Cut,
+        EditCmd::Copy,
+        EditCmd::Paste,
+        EditCmd::Delete,
+        EditCmd::SelectAll,
+    ];
+
+    define_class!(
+        // SAFETY: NSObject has no subclassing requirements, and Target doesn't implement Drop.
+        #[unsafe(super(NSObject))]
+        #[thread_kind = MainThreadOnly]
+        #[name = "MDMMenuBarTarget"]
+        #[ivars = egui::Context]
+        struct Target;
+
+        impl Target {
+            /// An item of the application menu running MDM's command (About, Settings…, Quit),
+            /// by pointer or key alike.
+            #[unsafe(method(mdmRun:))]
+            fn run(&self, item: &NSMenuItem) {
+                self.choose(item);
+            }
+
+            /// An item of the window's menus: its key, pressed, goes to the window with the
+            /// keyboard, which handles it as it always did; chosen otherwise, its command runs.
+            #[unsafe(method(mdmWindowKey:))]
+            fn window_key(&self, item: &NSMenuItem) {
+                if let Some(event) = pressed_key(item)
+                    && to_mdm_window(&event)
+                {
+                    return;
+                }
+                self.choose(item);
+            }
+
+            /// An item of Edit.
+            #[unsafe(method(mdmEdit:))]
+            fn edit(&self, item: &NSMenuItem) {
+                let Some(&cmd) = usize::try_from(item.tag()).ok().and_then(|t| EDITS.get(t))
+                else {
+                    return;
+                };
+                let Some(mtm) = MainThreadMarker::new() else {
+                    return;
+                };
+                let app = NSApplication::sharedApplication(mtm);
+                // A window not MDM's has the keyboard (a system file dialog's text field):
+                // AppKit's own command, where it has one.
+                if let Some(responder) = app.keyWindow().and_then(|w| w.firstResponder())
+                    && !is_mdm_view(&responder)
+                {
+                    let action = standard(cmd);
+                    if responder.respondsToSelector(action) {
+                        let sender: &AnyObject = item;
+                        // SAFETY: a standard edit action, sent along the responder chain (no
+                        // target) with the menu item as its sender, as AppKit's menus send it.
+                        let _ = unsafe { app.sendAction_to_from(action, None, Some(sender)) };
+                    }
+                    return;
+                }
+                if let Some(event) = pressed_key(item)
+                    && to_mdm_window(&event)
+                {
+                    return;
+                }
+                let paste = (cmd == EditCmd::Paste).then(clipboard_text).flatten();
+                crate::nativemenu::edit(cmd, paste);
+                self.ivars().request_repaint();
+            }
+        }
+    );
+
+    impl Target {
+        fn new(mtm: MainThreadMarker, ctx: egui::Context) -> Retained<Self> {
+            let this = Self::alloc(mtm).set_ivars(ctx);
+            // SAFETY: NSObject's init, on the object just allocated with its ivars set.
+            unsafe { msg_send![super(this), init] }
+        }
+
+        fn choose(&self, item: &NSMenuItem) {
+            if let Ok(tag) = usize::try_from(item.tag()) {
+                crate::nativemenu::choose(tag);
+                // The window runs it at its next frame, now.
+                self.ivars().request_repaint();
+            }
+        }
+    }
+
+    /// AppKit's own action for an Edit command, for a text field of AppKit's.
+    fn standard(cmd: EditCmd) -> Sel {
+        match cmd {
+            EditCmd::Undo => sel!(undo:),
+            EditCmd::Cut => sel!(cut:),
+            EditCmd::Copy => sel!(copy:),
+            EditCmd::Paste => sel!(paste:),
+            EditCmd::Delete => sel!(delete:),
+            EditCmd::SelectAll => sel!(selectAll:),
+        }
+    }
+
+    /// Whether `responder` is one of MDM's windows' views (winit's), which take their keys
+    /// themselves.
+    fn is_mdm_view(responder: &NSResponder) -> bool {
+        responder.class().name().to_bytes() == b"WinitView"
+    }
+
+    /// The key press that chose `item` through its key equivalent; None when it was chosen
+    /// otherwise (the pointer, VoiceOver, the Help menu's search).
+    fn pressed_key(item: &NSMenuItem) -> Option<Retained<NSEvent>> {
+        let mtm = MainThreadMarker::new()?;
+        let event = NSApplication::sharedApplication(mtm).currentEvent()?;
+        if event.r#type() != NSEventType::KeyDown {
+            return None;
+        }
+        let typed = event
+            .charactersIgnoringModifiers()?
+            .to_string()
+            .to_lowercase();
+        let key = item.keyEquivalent().to_string().to_lowercase();
+        (!key.is_empty() && typed == key).then_some(event)
+    }
+
+    /// Hands a key press to the view of MDM's window that has the keyboard, as if no menu
+    /// had taken it. False when no window of MDM's has it.
+    fn to_mdm_window(event: &NSEvent) -> bool {
+        let Some(mtm) = MainThreadMarker::new() else {
+            return false;
+        };
+        let Some(responder) = NSApplication::sharedApplication(mtm)
+            .keyWindow()
+            .and_then(|w| w.firstResponder())
+            .filter(|r| is_mdm_view(r))
+        else {
+            return false;
+        };
+        responder.keyDown(event);
+        true
+    }
+
+    /// The clipboard's text, for Edit → Paste chosen with the pointer.
+    fn clipboard_text() -> Option<String> {
+        // SAFETY: AppKit's constant for plain text, read on the main thread.
+        let kind = unsafe { NSPasteboardTypeString };
+        NSPasteboard::generalPasteboard()
+            .stringForType(kind)
+            .map(|s| s.to_string())
+    }
+
+    /// What is on the screen: the bar, its target, and the menus it was made from.
+    struct State {
+        bar: Retained<NSMenu>,
+        target: Retained<Target>,
+        shown: Vec<Menu>,
+    }
+
+    thread_local! {
+        static STATE: RefCell<Option<State>> = const { RefCell::new(None) };
+    }
+
+    fn new_menu(mtm: MainThreadMarker, title: &str, rtl: bool) -> Retained<NSMenu> {
+        let menu = NSMenu::initWithTitle(NSMenu::alloc(mtm), &NSString::from_str(title));
+        // The states are the window's menus', set here, not guessed by AppKit.
+        menu.setAutoenablesItems(false);
+        menu.setUserInterfaceLayoutDirection(if rtl {
+            NSUserInterfaceLayoutDirection::RightToLeft
+        } else {
+            NSUserInterfaceLayoutDirection::LeftToRight
+        });
+        menu
+    }
+
+    fn modifiers(key: &Key) -> NSEventModifierFlags {
+        let mut mask = NSEventModifierFlags::empty();
+        if key.command {
+            mask |= NSEventModifierFlags::Command;
+        }
+        if key.shift {
+            mask |= NSEventModifierFlags::Shift;
+        }
+        if key.option {
+            mask |= NSEventModifierFlags::Option;
+        }
+        mask
+    }
+
+    /// An item's tag: its command's number in the bar (`Act::Run`), or its Edit command's.
+    fn tag(act: &Act) -> isize {
+        let n = match act {
+            Act::Run { tag, .. } => *tag,
+            Act::Edit(cmd) => EDITS.iter().position(|e| e == cmd).unwrap_or(usize::MAX),
+            Act::System(_) => 0,
+        };
+        isize::try_from(n).unwrap_or(-1)
+    }
+
+    /// Sets the states an item can change in place: enabled, checked, its command's number.
+    fn set_states(item: &NSMenuItem, node: &Node) {
+        match node {
+            Node::Item {
+                enabled,
+                checked,
+                act,
+                ..
+            } => {
+                item.setEnabled(*enabled);
+                item.setState(if *checked {
+                    NSControlStateValueOn
+                } else {
+                    NSControlStateValueOff
+                });
+                item.setTag(tag(act));
+            }
+            Node::Sub { enabled, .. } => item.setEnabled(*enabled),
+            Node::Sep => {}
+        }
+    }
+
+    /// Adds `nodes` to `menu` as new items.
+    fn fill(mtm: MainThreadMarker, menu: &NSMenu, nodes: &[Node], target: &Target, rtl: bool) {
+        let app = NSApplication::sharedApplication(mtm);
+        for node in nodes {
+            let item = match node {
+                Node::Sep => NSMenuItem::separatorItem(mtm),
+                Node::Item {
+                    title, key, act, ..
+                } => {
+                    let item = NSMenuItem::new(mtm);
+                    item.setTitle(&NSString::from_str(title));
+                    if let Some(key) = key {
+                        item.setKeyEquivalent(&NSString::from_str(&key.chars));
+                        item.setKeyEquivalentModifierMask(modifiers(key));
+                    }
+                    let (action, to_app) = match act {
+                        Act::Run {
+                            window_key: false, ..
+                        } => (sel!(mdmRun:), false),
+                        Act::Run {
+                            window_key: true, ..
+                        } => (sel!(mdmWindowKey:), false),
+                        Act::Edit(_) => (sel!(mdmEdit:), false),
+                        Act::System(System::Hide) => (sel!(hide:), true),
+                        Act::System(System::HideOthers) => (sel!(hideOtherApplications:), true),
+                        Act::System(System::ShowAll) => (sel!(unhideAllApplications:), true),
+                    };
+                    let to: &AnyObject = if to_app { &app } else { target };
+                    // SAFETY: each action is one `to` implements, taking the item as sender:
+                    // Target's own above, NSApplication's hide:, hideOtherApplications: and
+                    // unhideAllApplications:. The menu item doesn't keep its target; `State`
+                    // keeps Target for as long as the bar shows.
+                    unsafe {
+                        item.setTarget(Some(to));
+                        item.setAction(Some(action));
+                    }
+                    item
+                }
+                Node::Sub { title, items, .. } => {
+                    let item = NSMenuItem::new(mtm);
+                    item.setTitle(&NSString::from_str(title));
+                    let sub = new_menu(mtm, title, rtl);
+                    fill(mtm, &sub, items, target, rtl);
+                    item.setSubmenu(Some(&sub));
+                    item
+                }
+            };
+            set_states(&item, node);
+            menu.addItem(&item);
+        }
+    }
+
+    /// Changes the states of `menu`'s items, which have the shape of `nodes` already.
+    fn update(menu: &NSMenu, nodes: &[Node]) {
+        for (i, node) in nodes.iter().enumerate() {
+            let Some(item) = isize::try_from(i).ok().and_then(|i| menu.itemAtIndex(i)) else {
+                continue;
+            };
+            set_states(&item, node);
+            if let Node::Sub { items, .. } = node
+                && let Some(sub) = item.submenu()
+            {
+                update(&sub, items);
+            }
+        }
+    }
+
+    /// Puts the whole bar up.
+    fn build(mtm: MainThreadMarker, menus: &[Menu], ctx: &egui::Context) -> State {
+        let app = NSApplication::sharedApplication(mtm);
+        let target = Target::new(mtm, ctx.clone());
+        let rtl = menus.first().is_some_and(|m| m.rtl);
+        let bar = new_menu(mtm, "", rtl);
+        for menu in menus {
+            let top = NSMenuItem::new(mtm);
+            top.setTitle(&NSString::from_str(&menu.title));
+            let sub = new_menu(mtm, &menu.title, rtl);
+            fill(mtm, &sub, &menu.items, &target, rtl);
+            top.setSubmenu(Some(&sub));
+            bar.addItem(&top);
+            match menu.role {
+                Role::Window(HELP) => app.setHelpMenu(Some(&sub)),
+                Role::App => {
+                    // The Services submenu (the application menu's only one), which macOS fills.
+                    let services = menu
+                        .items
+                        .iter()
+                        .position(|n| matches!(n, Node::Sub { .. }));
+                    if let Some(services) = services
+                        .and_then(|i| isize::try_from(i).ok())
+                        .and_then(|i| sub.itemAtIndex(i))
+                        .and_then(|item| item.submenu())
+                    {
+                        app.setServicesMenu(Some(&services));
+                    }
+                }
+                _ => {}
+            }
+        }
+        app.setMainMenu(Some(&bar));
+        tracing::info!("menu bar of the screen: {} menus", menus.len());
+        State {
+            bar,
+            target,
+            shown: menus.to_vec(),
+        }
+    }
+
+    /// Shows `menus` in the screen's menu bar: made the first time (in place of winit's own
+    /// application menu), afterwards only what changed: a menu whose items changed is made
+    /// again, one whose states changed has them set in place (a menu open meanwhile stays open).
+    pub fn show(menus: &[Menu], ctx: &egui::Context) {
+        let Some(mtm) = MainThreadMarker::new() else {
+            return;
+        };
+        STATE.with_borrow_mut(|state| {
+            let ours = state.as_ref().is_some_and(|s| {
+                let main = NSApplication::sharedApplication(mtm).mainMenu();
+                main.is_some_and(|m| Retained::as_ptr(&m) == Retained::as_ptr(&s.bar))
+                    && s.shown.len() == menus.len()
+                    && s.shown
+                        .iter()
+                        .zip(menus)
+                        .all(|(a, b)| a.role == b.role && a.rtl == b.rtl)
+            });
+            let Some(s) = state.as_mut().filter(|_| ours) else {
+                *state = Some(build(mtm, menus, ctx));
+                return;
+            };
+            for (i, (old, new)) in s.shown.iter().zip(menus).enumerate() {
+                if old == new {
+                    continue;
+                }
+                let Some(top) = isize::try_from(i).ok().and_then(|i| s.bar.itemAtIndex(i)) else {
+                    continue;
+                };
+                let Some(sub) = top.submenu() else {
+                    continue;
+                };
+                if old.title != new.title {
+                    let title = NSString::from_str(&new.title);
+                    top.setTitle(&title);
+                    sub.setTitle(&title);
+                }
+                if same_shape(&old.items, &new.items) {
+                    update(&sub, &new.items);
+                } else {
+                    sub.removeAllItems();
+                    fill(mtm, &sub, &new.items, &s.target, new.rtl);
+                }
+            }
+            s.shown = menus.to_vec();
+        });
+        written_for_tests();
+    }
+
+    /// Tests (`MDM_TEST_MENU_BAR=<file>`): the bar as AppKit has it now, read back from the
+    /// app's main menu, one line per item (its depth, title, key, enabled and ticked), written
+    /// after each change: what the screen's menu bar holds, beside what the window's draws.
+    fn written_for_tests() {
+        let Some(file) = std::env::var_os("MDM_TEST_MENU_BAR") else {
+            return;
+        };
+        let Some(mtm) = MainThreadMarker::new() else {
+            return;
+        };
+        fn lines(menu: &NSMenu, depth: usize, out: &mut String) {
+            for i in 0..menu.numberOfItems() {
+                let Some(item) = menu.itemAtIndex(i) else {
+                    continue;
+                };
+                let indent = "  ".repeat(depth);
+                if item.isSeparatorItem() {
+                    out.push_str(&format!("{indent}----\n"));
+                    continue;
+                }
+                let key = item.keyEquivalent().to_string();
+                let key = key.escape_unicode().to_string();
+                out.push_str(&format!(
+                    "{indent}{}\tkey={key} mask={:#x}\tenabled={}\tticked={}\n",
+                    item.title(),
+                    item.keyEquivalentModifierMask().0,
+                    item.isEnabled(),
+                    item.state() == NSControlStateValueOn,
+                ));
+                if let Some(sub) = item.submenu() {
+                    lines(&sub, depth + 1, out);
+                }
+            }
+        }
+        let mut out = String::new();
+        if let Some(bar) = NSApplication::sharedApplication(mtm).mainMenu() {
+            lines(&bar, 0, &mut out);
+        }
+        if let Err(e) = std::fs::write(&file, out) {
+            tracing::warn!("menu bar of the screen, for tests: {e}");
+        }
+    }
+}

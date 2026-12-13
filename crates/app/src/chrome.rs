@@ -439,10 +439,7 @@ fn list_anchor(ctx: &egui::Context, kind: MenuKind, id: &str, depth: usize) -> O
 /// The access letters of the menu bar's titles in the interface language (lowercase): what
 /// Alt and a letter opens. A shortcut of the window's own with Alt leaves these alone.
 pub fn menubar_letters() -> Vec<String> {
-    MENUS
-        .iter()
-        .map(|(l, ..)| menu_letter(crate::i18n::tc("menubar", l)))
-        .collect()
+    bar_labels().into_iter().map(menu_letter).collect()
 }
 
 pub fn menu_letter(label: &str) -> String {
@@ -478,6 +475,15 @@ pub fn access_key(label: &str) -> Option<String> {
     let (text, at) = plain(label);
     at.and_then(|at| text.chars().nth(at))
         .map(|c| c.to_lowercase().to_string())
+}
+
+/// The menu bar's titles in the interface language, with their access keys' `&` (the screen's
+/// menu bar on macOS takes them from here: `nativemenu`).
+pub fn bar_labels() -> Vec<&'static str> {
+    MENUS
+        .iter()
+        .map(|(l, ..)| crate::i18n::tc("menubar", l))
+        .collect()
 }
 
 /// The menu bar's titles, in English (their translations: context "menubar").

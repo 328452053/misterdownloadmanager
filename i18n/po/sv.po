@@ -4293,7 +4293,7 @@ msgstr "Varje videos originalljud"
 msgid "Ecuador"
 msgstr "Ecuador"
 
-#. button in the Options window
+#. text in nativemenu.rs; button in the Options window
 #. verb: edit the item
 msgid "Edit"
 msgstr "Redigera"
@@ -17538,7 +17538,7 @@ msgctxt "key"
 msgid "Up / Down"
 msgstr "Upp / Ned"
 
-#. menu command in the main window
+#. menu command in the main window; menu command in nativemenu.rs
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 msgctxt "menu"
 msgid "&About Mister Download Manager"
@@ -18197,6 +18197,18 @@ msgctxt "menu"
 msgid "Hide drop target"
 msgstr "Dölj släppmål"
 
+#. menu command in nativemenu.rs
+#. the macOS application menu: hides MDM's windows until it is chosen again
+msgctxt "menu"
+msgid "Hide Mister Download Manager"
+msgstr ""
+
+#. menu command in nativemenu.rs
+#. the macOS application menu: hides every other app's windows
+msgctxt "menu"
+msgid "Hide Others"
+msgstr ""
+
 #. menu command in the main window
 #. View → Theme: black and white with strong edges, for low vision
 msgctxt "menu"
@@ -18411,6 +18423,12 @@ msgctxt "menu"
 msgid "pywal"
 msgstr "pywal"
 
+#. menu command in nativemenu.rs
+#. the macOS application menu: ends MDM, as Tasks → Exit does
+msgctxt "menu"
+msgid "Quit Mister Download Manager"
+msgstr ""
+
 #. menu command in the main window
 #. verb: download the file again from the start
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -18471,7 +18489,7 @@ msgctxt "menu"
 msgid "S&cheduler"
 msgstr "S&chemaläggare"
 
-#. menu command in the main window
+#. menu command in the main window; menu command in nativemenu.rs
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #. the trailing ... means it opens a window: keep it
 msgctxt "menu"
@@ -18509,6 +18527,12 @@ msgctxt "menu"
 msgid "Send to"
 msgstr "Skicka till"
 
+#. menu command in nativemenu.rs
+#. the macOS application menu: the system's Services submenu (other apps' actions on the selection)
+msgctxt "menu"
+msgid "Services"
+msgstr ""
+
 #. menu command in the main window
 #. right-click → Torrent: a window for the torrent's own share limits (share ratio, time shared) and what happens when one is reached
 #. the trailing ... means it opens a window: keep it
@@ -18528,6 +18552,12 @@ msgstr "Dela..."
 msgctxt "menu"
 msgid "Show &drop target"
 msgstr "Visa &släppmål"
+
+#. menu command in nativemenu.rs
+#. the macOS application menu: shows every app's hidden windows again
+msgctxt "menu"
+msgid "Show All"
+msgstr ""
 
 #. menu command in the main window
 msgctxt "menu"

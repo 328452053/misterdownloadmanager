@@ -60,6 +60,8 @@ mod metered;
 mod model;
 mod mover;
 mod native;
+// The screen's menu bar on macOS (#2699): the window's menus as native ones (unix::menu_bar).
+mod nativemenu;
 mod netcheck;
 mod netwatch;
 mod options;

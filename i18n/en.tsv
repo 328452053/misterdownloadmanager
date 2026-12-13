@@ -2459,7 +2459,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Ecuador	Ecuador
-#. button in the Options window
+#. text in nativemenu.rs; button in the Options window
 #. verb: edit the item
 	Edit	Edit
 #. text in the Options window
@@ -10278,7 +10278,7 @@ key	Type a name	Type a name
 #. key name or combination in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. translate key names as the keyboard shows them (e.g. Strg for Ctrl)
 key	Up / Down	Up / Down
-#. menu command in the main window
+#. menu command in the main window; menu command in nativemenu.rs
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&About Mister Download Manager	&About Mister Download Manager
 #. menu command in the main window
@@ -10625,6 +10625,12 @@ menu	From &text file...	From &text file...
 menu	H&elp contents	H&elp contents
 #. menu command in the main window
 menu	Hide drop target	Hide drop target
+#. menu command in nativemenu.rs
+#. the macOS application menu: hides MDM's windows until it is chosen again
+menu	Hide Mister Download Manager	Hide Mister Download Manager
+#. menu command in nativemenu.rs
+#. the macOS application menu: hides every other app's windows
+menu	Hide Others	Hide Others
 #. menu command in the main window
 #. View → Theme: black and white with strong edges, for low vision
 menu	High contrast	High contrast
@@ -10734,6 +10740,9 @@ menu	Properties	Properties
 #. menu command in the main window
 #. View → Theme: the colours of pywal (a program making colour schemes from the wallpaper), followed as they change; a name: keep "pywal" as written
 menu	pywal	pywal
+#. menu command in nativemenu.rs
+#. the macOS application menu: ends MDM, as Tasks → Exit does
+menu	Quit Mister Download Manager	Quit Mister Download Manager
 #. menu command in the main window
 #. verb: download the file again from the start
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -10764,7 +10773,7 @@ menu	Resume Download	Resume Download
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	S&cheduler	S&cheduler
-#. menu command in the main window
+#. menu command in the main window; menu command in nativemenu.rs
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #. the trailing ... means it opens a window: keep it
 menu	S&ettings...	S&ettings...
@@ -10784,6 +10793,9 @@ menu	Select &all	Select &all
 #. menu command in the main window
 #. right-click menu: the submenu of the paired MDMs (a phone, another computer) a download can be sent to
 menu	Send to	Send to
+#. menu command in nativemenu.rs
+#. the macOS application menu: the system's Services submenu (other apps' actions on the selection)
+menu	Services	Services
 #. menu command in the main window
 #. right-click → Torrent: a window for the torrent's own share limits (share ratio, time shared) and what happens when one is reached
 #. the trailing ... means it opens a window: keep it
@@ -10795,6 +10807,9 @@ menu	Share...	Share...
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Show &drop target	Show &drop target
+#. menu command in nativemenu.rs
+#. the macOS application menu: shows every app's hidden windows again
+menu	Show All	Show All
 #. menu command in the main window
 menu	Show Mister Download Manager	Show Mister Download Manager
 #. menu command in the main window

@@ -3398,6 +3398,16 @@ fn edit_entries(
     ]
 }
 
+/// The screen's menu bar's Edit menu (macOS, `nativemenu`): the text box's right-click menu,
+/// the same labels, without Delete (a Mac's Edit menu leaves it to the key, and a menu item
+/// can't tell whether a text box or the download list would get it).
+pub(crate) fn menu_bar_edit_entries() -> Vec<crate::chrome::MenuEntry<EditCmd>> {
+    edit_entries(true, true, true, true, true)
+        .into_iter()
+        .filter(|e| !matches!(e, crate::chrome::MenuEntry::Item(_, EditCmd::Delete, ..)))
+        .collect()
+}
+
 /// A text box's right-click menu, for the access keys' test (app.rs).
 #[cfg(test)]
 pub fn text_box_menu() -> Vec<crate::chrome::MenuEntry<()>> {
@@ -3411,8 +3421,10 @@ pub fn text_box_menu() -> Vec<crate::chrome::MenuEntry<()>> {
         .collect()
 }
 
-#[derive(Clone, Copy)]
-enum EditCmd {
+/// A text box's editing command: its right-click menu's, and the screen's menu bar's Edit
+/// menu's (macOS, `nativemenu`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum EditCmd {
     Undo,
     Cut,
     Copy,
