@@ -990,6 +990,8 @@ id = "torrent-settings-sharing"
 page = "torrent-settings.md"
 under = "Stop seeding when a torrent finishes"
 take = "torrent-settings"
+crop = { around = ["CheckBox:Keep sharing torrents after they finish", "Pause sharing on metered connections"], pad = 16, full_width = true }
+arrow = [{ to = "CheckBox:Keep sharing torrents after they finish", from = "end" }]
 alt = "Torrent settings: Keep sharing torrents after they finish, and where sharing stops"
 caption = "Untick Keep sharing torrents after they finish to stop seeding."
 
@@ -998,6 +1000,8 @@ id = "torrent-settings-upload"
 page = "torrent-settings.md"
 under = "Limit torrent upload speed"
 take = "torrent-settings"
+crop = { around = ["CheckBox:Limit uploading for all torrents to", "Use at most half of my upload speed"], pad = 16, full_width = true }
+arrow = [{ to = "CheckBox:Limit uploading for all torrents to", from = "end" }]
 alt = "Torrent settings: Limit uploading for all torrents to, and Use at most half of my upload speed"
 caption = "Torrents' upload, capped by you or by half your connection."
 
@@ -1006,6 +1010,8 @@ id = "torrent-settings-magnets"
 page = "torrent-settings.md"
 under = "Stop MDM from taking magnet links"
 take = "torrent-settings"
+crop = { around = ["Open magnet links and .torrent files", "Leave magnet links to another program"], pad = 16, full_width = true }
+arrow = [{ to = "Leave magnet links to another program", from = "end" }]
 alt = "Torrent settings: Open magnet links and .torrent files with Mister Download Manager, Save .torrent links as a normal download, and Leave magnet links to another program"
 caption = "Tick Leave magnet links to another program, then OK."
 
@@ -1014,6 +1020,8 @@ id = "torrent-settings-network"
 page = "torrent-settings.md"
 under = "Let other peers connect to MDM"
 take = "torrent-settings"
+crop = { around = ["CheckBox:Accept incoming connections", "Find peers on the local network"], pad = 16, full_width = true }
+arrow = [{ to = "CheckBox:Accept incoming connections", from = "end" }]
 alt = "Torrent settings: Accept incoming connections, its port, uTP and the firewall's line"
 caption = "How other peers reach MDM."
 
@@ -1022,6 +1030,8 @@ id = "torrent-settings-trackers"
 page = "torrent-settings.md"
 under = "Block bad peers with a blocklist"
 take = "torrent-settings"
+crop = { around = ["Edit:Block the addresses in this list", "CheckBox:Add the trackers of this public list"], pad = 28, full_width = true }
+ring = ["Edit:Block the addresses in this list"]
 alt = "Torrent settings: the blocklist and the public tracker list"
 caption = "A blocklist, and more trackers for public torrents."
 
