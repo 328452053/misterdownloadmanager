@@ -173,6 +173,9 @@ pub struct VideoDialog {
     /// The choices list's scroll and selection.
     rows: winui::RowList,
     error: Option<String>,
+    /// The error is yt-dlp's look-up finding no format for want of a JavaScript runtime
+    /// (#3108, `mdm_tools::proc::runtime_missing_failure`): the runtime is offered with it.
+    runtime_failed: bool,
     focused: bool,
     /// Download Now (true) or Later, once chosen.
     start_now: Option<bool>,
@@ -405,6 +408,7 @@ impl VideoDialog {
             quality_explicit: false,
             rows: Default::default(),
             error: None,
+            runtime_failed: false,
             focused: false,
             start_now: None,
             auto_look: false,
@@ -724,6 +728,7 @@ impl VideoDialog {
         };
         self.sheet_scrolled = false;
         self.rows = Default::default();
+        self.runtime_failed = false;
         self.error = choices
             .is_empty()
             .then(|| crate::i18n::t("No video this can download on that page").into());
@@ -1108,17 +1113,7 @@ impl VideoDialog {
                         self.list_listed();
                     }
                 }
-                Err(e) => {
-                    let browser = self
-                        .looking
-                        .as_ref()
-                        .map(|(_, b)| b)
-                        .cloned()
-                        .unwrap_or_default();
-                    // What yt-dlp said, as it said it: the line shown is in plain words.
-                    tracing::info!("video look-up failed: {}", plain_tool_error(&e));
-                    self.error = Some(request_error(&e, &browser));
-                }
+                Err(e) => self.look_up_failed(&e),
             }
         }
         let installed = self
@@ -1587,6 +1582,7 @@ impl VideoDialog {
             // A list being listed stops (dropped).
             self.list = None;
             self.error = None;
+            self.runtime_failed = false;
         }
     }
 
@@ -2556,9 +2552,46 @@ impl VideoDialog {
         }
     }
 
-    /// #852: YouTube looked up without a JavaScript runtime lists only some of its qualities.
+    /// #852: YouTube looked up without a JavaScript runtime lists only some of its qualities;
+    /// #3108: or none, and the look-up fails ([`Self::look_up_failed`]).
     fn runtime_note(&self) -> bool {
-        self.error.is_none() && self.video.as_ref().is_some_and(|(v, _)| v.needs_js_runtime)
+        match &self.error {
+            None => self.video.as_ref().is_some_and(|(v, _)| v.needs_js_runtime),
+            Some(_) => self.runtime_failed,
+        }
+    }
+
+    /// The Look up failed with yt-dlp's message `e`: said in plain words, and the JavaScript
+    /// runtime offered when it is what was missing (#3108).
+    fn look_up_failed(&mut self, e: &str) {
+        let browser = self
+            .looking
+            .as_ref()
+            .map(|(_, b)| b)
+            .cloned()
+            .unwrap_or_default();
+        // What yt-dlp said, as it said it: the line shown is in plain words.
+        tracing::info!("video look-up failed: {}", plain_tool_error(e));
+        self.runtime_failed = mdm_tools::proc::runtime_missing_failure(e);
+        self.error = Some(request_error(e, &browser));
+    }
+
+    /// A YouTube Look up that failed for want of a JavaScript runtime, as yt-dlp says it
+    /// (`/show video-failed:runtime`, #3108); `video-failed`: another failure of the same words
+    /// without it (a runtime there).
+    pub fn show_sample_failure(&mut self, runtime_said: bool) {
+        self.page = "https://www.youtube.com/watch?v=aqz-KE-bpKQ".into();
+        self.looked_up = self.page.clone();
+        self.auto_look = false;
+        let e = format!(
+            "yt-dlp failed: [youtube] aqz-KE-bpKQ: Requested format is not available. Use --list-formats for a list of available formats{}",
+            if runtime_said {
+                format!(" ({})", mdm_tools::proc::NO_JS_RUNTIME)
+            } else {
+                String::new()
+            }
+        );
+        self.look_up_failed(&e);
     }
 
     /// Download Now's conditions, as the page's button has them: a choice and a name, nothing
@@ -4902,6 +4935,51 @@ mod tests {
         assert_ne!(choices[d.chosen].selector, old);
         assert_eq!(choices[d.chosen].height, Some(720));
         assert_eq!(d.name, file_name(&video.title, &choices[d.chosen]));
+    }
+
+    /// #3108: a YouTube Look up that fails because yt-dlp had no JavaScript runtime (so no
+    /// format was left to choose) says so on its status line and offers Node.js, as a look-up
+    /// that found only some qualities does; the same failure without that cause doesn't.
+    #[test]
+    fn a_look_up_failed_for_want_of_a_runtime_offers_one() {
+        let ytdlp = Some(mdm_tools::Installed {
+            version: "2026.12.01".into(),
+            exe: PathBuf::from("yt-dlp"),
+        });
+        let dir = Some(PathBuf::from("tools"));
+        let mut d = VideoDialog::blank(PathBuf::from("."));
+        d.tools = Some((dir.clone(), ytdlp.clone(), None, None));
+        d.show_sample_failure(true);
+        let error = d.error.clone().unwrap_or_default();
+        assert!(
+            error.contains("Requested format is not available"),
+            "yt-dlp's words stay: {error}"
+        );
+        assert!(
+            d.runtime_note(),
+            "the runtime note shows with the error: {error}"
+        );
+        let offered = d.offer(&dir, &ytdlp, &None).map(|(tool, ..)| tool);
+        if mdm_tools::jsruntime::available() {
+            assert!(
+                offered == Some(Tool::JsRuntime),
+                "Install Node.js is offered"
+            );
+        }
+        // The same words without yt-dlp's warning: a runtime was there, nothing to offer for it.
+        d.show_sample_failure(false);
+        assert!(!d.runtime_note());
+        assert!(d.offer(&dir, &ytdlp, &None).map(|(tool, ..)| tool) != Some(Tool::JsRuntime));
+        // A new look-up forgets it.
+        d.show_sample_failure(true);
+        d.set_video_with_merge(
+            mdm_tools::resolve::parse(
+                br#"{"title":"A talk","formats":[{"format_id":"18","ext":"mp4","height":360,"vcodec":"avc1","acodec":"mp4a"}]}"#,
+            )
+            .unwrap(),
+            false,
+        );
+        assert!(!d.runtime_note());
     }
 
     #[test]

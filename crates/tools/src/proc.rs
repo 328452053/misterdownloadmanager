@@ -1795,7 +1795,11 @@ impl Spawned {
         let warnings = self.warnings.lock().unwrap();
         ProcError::Failed {
             tool: self.name.clone(),
-            message: with_cookie_trouble(message, &warnings, &tail),
+            message: with_runtime_trouble(
+                with_cookie_trouble(message, &warnings, &tail),
+                &warnings,
+                &tail,
+            ),
         }
     }
 }
@@ -1837,6 +1841,45 @@ fn with_cookie_trouble(message: String, warnings: &[String], tail: &VecDeque<Str
         Some(why) => format!("{message} ({why})"),
         None => message,
     }
+}
+
+/// What a failure's message carries ([`with_runtime_trouble`]) when yt-dlp found no format to
+/// choose after saying it had no JavaScript runtime.
+pub const NO_JS_RUNTIME: &str = "no supported JavaScript runtime";
+
+/// A failure's `message` with yt-dlp's earlier word that it had no JavaScript runtime, when the
+/// failure is that no format was left to choose (#3108): yt-dlp's `-J` chooses a format too,
+/// and without a runtime YouTube's formats are dropped ("Requested format is not available",
+/// "No video formats found"). The warning comes before the error and is otherwise lost, so the
+/// window couldn't say why nor offer the runtime ([`runtime_missing_failure`]).
+fn with_runtime_trouble(message: String, warnings: &[String], tail: &VecDeque<String>) -> String {
+    let lower = message.to_ascii_lowercase();
+    let no_format = lower.contains("requested format is not available")
+        || lower.contains("no video formats found");
+    if !no_format || lower.contains(&NO_JS_RUNTIME.to_ascii_lowercase()) {
+        return message;
+    }
+    let said = warnings
+        .iter()
+        .map(String::as_str)
+        .chain(tail.iter().map(String::as_str))
+        .any(|l| {
+            l.to_ascii_lowercase()
+                .contains("no supported javascript runtime")
+        });
+    if said {
+        format!("{message} ({NO_JS_RUNTIME})")
+    } else {
+        message
+    }
+}
+
+/// Whether a look-up's failure `message` is yt-dlp finding no format to choose for want of a
+/// JavaScript runtime ([`with_runtime_trouble`]): installing one is the remedy.
+pub fn runtime_missing_failure(message: &str) -> bool {
+    message
+        .to_ascii_lowercase()
+        .contains(&NO_JS_RUNTIME.to_ascii_lowercase())
 }
 
 /// Start `cmd` supervised: no window, in the job, stdout piped for the caller, stderr kept as a
@@ -3357,6 +3400,59 @@ foreach ($d in $env:PATH.Split(';')) {
                 &VecDeque::new()
             ),
             "Video unavailable"
+        );
+    }
+
+    /// #3108: yt-dlp with no JavaScript runtime drops YouTube's formats, and `-J` then fails to
+    /// choose one; its warning, said before the error, stays on the failure's message.
+    #[test]
+    fn a_format_left_out_for_want_of_a_runtime_says_so() {
+        const ERROR: &str = "[youtube] umsRVN0vIgI: Requested format is not available. Use --list-formats for a list of available formats";
+        let warning = "[youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add --js-runtimes RUNTIME[:PATH] to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing.".to_owned();
+        let said = with_runtime_trouble(
+            ERROR.into(),
+            std::slice::from_ref(&warning),
+            &VecDeque::new(),
+        );
+        assert_eq!(said, format!("{ERROR} (no supported JavaScript runtime)"));
+        assert!(runtime_missing_failure(&format!("yt-dlp failed: {said}")));
+        // In the tail only (a line the warnings didn't keep): the same.
+        let tail: VecDeque<String> =
+            [format!("WARNING: {warning}"), format!("ERROR: {ERROR}")].into();
+        assert_eq!(with_runtime_trouble(ERROR.into(), &[], &tail), said);
+        let none_found = "[youtube] x: No video formats found!";
+        assert!(runtime_missing_failure(&with_runtime_trouble(
+            none_found.into(),
+            std::slice::from_ref(&warning),
+            &VecDeque::new()
+        )));
+        // A runtime there (no such warning), or another failure: the message as it was.
+        assert_eq!(
+            with_runtime_trouble(
+                ERROR.into(),
+                &["some formats may be missing".into()],
+                &VecDeque::new()
+            ),
+            ERROR
+        );
+        let private = "[youtube] x: Private video. Sign in if you've been granted access";
+        assert_eq!(
+            with_runtime_trouble(
+                private.into(),
+                std::slice::from_ref(&warning),
+                &VecDeque::new()
+            ),
+            private
+        );
+        assert!(!runtime_missing_failure(ERROR));
+        // Said once, however often it is read.
+        assert_eq!(
+            with_runtime_trouble(
+                said.clone(),
+                std::slice::from_ref(&warning),
+                &VecDeque::new()
+            ),
+            said
         );
     }
 

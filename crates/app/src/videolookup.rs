@@ -834,12 +834,18 @@ fn offered<'a>(
 /// What the menu says with video `v`'s choices, as the Download video window says it (#852:
 /// YouTube looked up without a JavaScript runtime), with its help page in MDM's language.
 fn notice(v: &Video) -> Option<VideoNotice> {
-    v.needs_js_runtime.then(|| VideoNotice {
+    v.needs_js_runtime.then(runtime_notice)
+}
+
+/// The menu's note that YouTube needs a JavaScript runtime, with its help page: beside the
+/// qualities found without one, or a failed look-up's error when none was left (#3108).
+fn runtime_notice() -> VideoNotice {
+    VideoNotice {
         text: crate::videodlg::js_runtime_note().to_owned(),
         // i18n: link in the browser's video menu, after the note that YouTube needs a JavaScript runtime: opens the help page that says how to install Node.js or Deno
         link: crate::i18n::t("How to install one").to_owned(),
         url: crate::help::page_url(crate::videodlg::JS_RUNTIME_HELP, crate::i18n::code()),
-    })
+    }
 }
 
 /// The answer for look-up `token` as it stands: the choices labelled in MDM's language, an
@@ -876,7 +882,10 @@ fn answer(token: &str, s: &Search, sub_pref: &Subs) -> VideoLookupAnswer {
         Found::Failed(e) => {
             let message =
                 crate::videodlg::request_error(e, &crate::videodlg::from_browser(&s.context));
-            VideoLookupAnswer::failed(lookup::ERROR, Some(cut(&message, MESSAGE_MAX)))
+            VideoLookupAnswer {
+                notice: mdm_tools::proc::runtime_missing_failure(e).then(runtime_notice),
+                ..VideoLookupAnswer::failed(lookup::ERROR, Some(cut(&message, MESSAGE_MAX)))
+            }
         }
     }
 }
@@ -2122,6 +2131,26 @@ mod tests {
             (lookup::FAILED, Some(lookup::NO_CHOICES))
         );
         assert!(none.notice.is_some());
+        // #3108: the look-up failed, yt-dlp having found no format for want of a runtime: the
+        // error with the same note; another failure without it.
+        *lock(&a.found) = Found::Failed(
+            "yt-dlp failed: [youtube] x: Requested format is not available (no supported JavaScript runtime)".into(),
+        );
+        let failed = l.poll(&a.token, now);
+        assert_eq!(failed.state, lookup::FAILED);
+        assert_eq!(
+            failed.notice.map(|n| n.text).as_deref(),
+            Some(crate::videodlg::js_runtime_note())
+        );
+        let mut other = Lookups::default();
+        let b = other
+            .begin(&look(PAGE, None, None), &sent(false, "a=1"), false, now)
+            .unwrap();
+        *lock(&b.found) =
+            Found::Failed("yt-dlp failed: [youtube] x: Requested format is not available".into());
+        let plain = other.poll(&b.token, now);
+        assert_eq!(plain.state, lookup::FAILED);
+        assert!(plain.notice.is_none());
     }
 
     /// A shared status of a test's own whose reads wait while `gate` is held, then find
