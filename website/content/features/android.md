@@ -5,4 +5,5 @@ group: app
 order: 345
 since: 0.6.0
 href: /android.html
+help: android.md
 ---

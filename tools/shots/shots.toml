@@ -943,6 +943,88 @@ take = "options:general+options:sendto"
 alt = "Send to devices: the devices this MDM sends to, those found on the network, and the address and code to pair with one"
 caption = "Send to devices: pair with another MDM to hand it downloads."
 
+# ---- Features' help (each feature page's guide) ----------------------------------------------
+
+[[shot]]
+id = "keyboard-shortcuts-window"
+page = "keyboard-shortcuts.md"
+under = "Keyboard shortcuts"
+take = "shortcuts"
+alt = "Keyboard shortcuts: every key the main window answers, group by group"
+caption = "Help → Keyboard shortcuts: the same list, in MDM."
+
+[[shot]]
+id = "debrid-add"
+page = "debrid.md"
+under = "Add your account"
+take = "options:general+options:account"
+alt = "Adding a debrid account: the service, Sign in in the browser, and the box for an API token"
+caption = "Options → Accounts → Add...: choose the service, then sign in in the browser or paste a token."
+
+[[shot]]
+id = "galleries-window"
+page = "galleries.md"
+under = "Download a gallery"
+take = "gallery"
+alt = "Download a gallery: the gallery's address, what gallery-dl says of it, the folder its files go to and how many at most"
+caption = "Download a gallery: check Save to, then Download Now."
+
+[[shot]]
+id = "site-rule-edit"
+page = "connections-and-speed.md"
+under = "Site rules"
+take = "options:general+options:siterule"
+alt = "A site rule: the site, its User-Agent, request headers, number of connections, Always connect the way a browser does, and its proxy"
+caption = "Options → Connection → Site rules... → New: one site's settings."
+
+[[shot]]
+id = "torrent-settings-window"
+page = "torrent-settings.md"
+under = "Torrent settings"
+take = "torrent-settings"
+alt = "Torrent settings: sharing, magnet links, peers, trackers and a watched folder"
+caption = "Tasks → Torrent settings..."
+
+[[shot]]
+id = "torrent-settings-sharing"
+page = "torrent-settings.md"
+under = "Stop seeding when a torrent finishes"
+take = "torrent-settings"
+alt = "Torrent settings: Keep sharing torrents after they finish, and where sharing stops"
+caption = "Untick Keep sharing torrents after they finish to stop seeding."
+
+[[shot]]
+id = "torrent-settings-upload"
+page = "torrent-settings.md"
+under = "Limit torrent upload speed"
+take = "torrent-settings"
+alt = "Torrent settings: Limit uploading for all torrents to, and Use at most half of my upload speed"
+caption = "Torrents' upload, capped by you or by half your connection."
+
+[[shot]]
+id = "torrent-settings-magnets"
+page = "torrent-settings.md"
+under = "Stop MDM from taking magnet links"
+take = "torrent-settings"
+alt = "Torrent settings: Open magnet links and .torrent files with Mister Download Manager, Save .torrent links as a normal download, and Leave magnet links to another program"
+caption = "Tick Leave magnet links to another program, then OK."
+
+[[shot]]
+id = "torrent-settings-network"
+page = "torrent-settings.md"
+under = "Let other peers connect to MDM"
+take = "torrent-settings"
+alt = "Torrent settings: Accept incoming connections, its port, uTP and the firewall's line"
+caption = "How other peers reach MDM."
+
+[[shot]]
+id = "torrent-settings-trackers"
+page = "torrent-settings.md"
+under = "Block bad peers with a blocklist"
+take = "torrent-settings"
+alt = "Torrent settings: the blocklist and the public tracker list"
+caption = "A blocklist, and more trackers for public torrents."
+
 # ---- Tutorials ----------------------------------------------------------------------------------
 
 [[shot]]
