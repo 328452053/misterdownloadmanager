@@ -92,6 +92,8 @@ def load() -> list[dict]:
             sys.exit(f"shots.toml: {s['id']}: ids are lower case, digits and dashes, not ending in -dark")
         if bool(s.get("take")) == bool(s.get("from")):
             sys.exit(f"shots.toml: {s['id']}: one of take (a window) or from (a picture)")
+        if not isinstance(s.get("arrow", []), list):
+            sys.exit(f"shots.toml: {s['id']}: arrow is a list: arrow = [{{ to = \"...\" }}]")
         for arrow in s.get("arrow", []):
             frm = arrow.get("from", "start") if isinstance(arrow, dict) else "start"
             try:

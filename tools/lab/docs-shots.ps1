@@ -319,10 +319,14 @@ try {
         Start-Sleep -Milliseconds 2500
         continue
       }
+      $was = @(Titles $app.Id)
       & $Exe /show $p
       # A theme: until the window reports it drawn (not a fixed pause); other pre-steps have no
       # window of their own to wait for.
       if ($p -like "theme:*") { Wait-Theme $p.Substring(6) } else { Start-Sleep -Milliseconds 1500 }
+      # A window the pre-step opened ("options:general+options:keys": Options first, so the
+      # shot is the dialog over it, whichever comes up first) is closed with the shot.
+      $first += @(Titles $app.Id | Where-Object { $was -notcontains $_ })
     }
     $before = @(Titles $app.Id)
     if ($what -eq "@main") {

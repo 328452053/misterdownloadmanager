@@ -65,7 +65,7 @@ Lost your phone? Remove it here. To stop every device at once, untick the box at
 
 See [Use MDM as an aria2 RPC server](aria2-rpc.md).
 
-![aria2 RPC: Answer aria2 RPC calls, its port, the local network and web pages, its secret and its address](images/help/remote-aria2.webp)
+![aria2 RPC: Answer aria2 RPC calls, its port, the local network and web pages, its secret and its address](images/options-aria2.webp)
 *aria2 RPC: the address and secret programs made for aria2 use.*
 
 ## Next
