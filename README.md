@@ -379,7 +379,7 @@ right-to-left window.
   against the digest the site publishes. For a big
   `.zip` on a server, **Preview** lists the files inside and downloads only the ones you tick. It takes
   Click'n'Load from link sites, asking once per site, and
-  unwraps `thunder://`, `flashget://` and `qqdl://` links to the address inside them. Debrid accounts (Real-Debrid, AllDebrid, Premiumize, TorBox, Mega-Debrid; experimental) download
+  unwraps `thunder://`, `flashget://` and `qqdl://` links to the address inside them. Debrid accounts (Real-Debrid, AllDebrid, Premiumize, TorBox, Debrid-Link, Mega-Debrid; experimental) download
   file-host links through your own account.
 - **Sorts downloads into categories** by file type, each with a folder of its own, or **every
   download in one folder** if you prefer, the categories still sorting the list; a category can

@@ -583,6 +583,21 @@ impl OptionsDialog {
         self
     }
 
+    /// With Accounts → Add's window on the service named `name` (`/show
+    /// options:account:Debrid-Link`: screenshots of each service's sign-in), by its name as the
+    /// service writes it, case and `-` ignored. An unknown name leaves the window as it was.
+    pub fn with_account_service(mut self, name: &str) -> Self {
+        let plain = |s: &str| s.replace('-', "").to_lowercase();
+        if let Some(Sub::Account(e)) = &mut self.sub
+            && let Some(k) = mdm_debrid::ServiceKind::ALL
+                .into_iter()
+                .find(|k| plain(k.name()) == plain(name))
+        {
+            e.service = k;
+        }
+        self
+    }
+
     /// With General → Test browser integration's window over it, Accounts → Add's, or
     /// Downloads → Customize "Download progress" dialog's (`/show options:test`,
     /// `options:account`, `options:progress`: screenshots, #192, #1041), or General → Keys...

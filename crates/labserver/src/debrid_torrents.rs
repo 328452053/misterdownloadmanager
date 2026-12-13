@@ -115,6 +115,7 @@ fn add(service: &'static str, headers: &HeaderMap, text: &str) -> Option<(String
         match service {
             "rd" => format!("RDT{}", *n),
             "ad" | "tb" => n.to_string(),
+            "dl" => format!("dlt{}", *n),
             _ => format!("pmt{}", *n),
         }
     };
@@ -813,4 +814,221 @@ pub async fn tb_control(headers: HeaderMap, body: Bytes) -> Response {
     } else {
         tb_not_found()
     }
+}
+
+// ---- Debrid-Link, as https://debrid-link.com/api_doc/v2/introduction documents it ------------
+//
+// `{"success": true, "value": …}`, or an HTTP 4xx/5xx with `{"success": false, "error": "<code>"}`.
+// Tokens (`Authorization: Bearer`): `good` (or `good-…`) premium, `free` a free account (the fake
+// host isn't free: `notFreeHost`), `quota` a premium account whose daily limits are used up
+// (`maxData` for a link, `maxTorrent` for a torrent). Links as the other fakes', plus `delayed=N`:
+// the link is `isProcessing` for N `downloader/list` polls. Torrents in the store above (service
+// "dl"): ready after two `seedbox/list` polls; a `dead…` hash can't be added (`notAddTorrent`).
+
+/// A link being processed: (polls left, its answer once ready).
+static DL_LINKS: Mutex<Option<HashMap<String, (u32, Value)>>> = Mutex::new(None);
+
+fn dl_ok(value: Value) -> Response {
+    axum::Json(json!({"success": true, "value": value})).into_response()
+}
+
+fn dl_error(status: StatusCode, code: &str) -> Response {
+    (status, axum::Json(json!({"success": false, "error": code}))).into_response()
+}
+
+/// Some((premium?, limits used up?)) for the request's key.
+fn dl_account(headers: &HeaderMap) -> Option<(bool, bool)> {
+    match headers
+        .get(header::AUTHORIZATION)?
+        .to_str()
+        .ok()?
+        .strip_prefix("Bearer ")?
+    {
+        t if t == "good" || t.starts_with("good-") || t.starts_with("at-") => Some((true, false)),
+        "free" => Some((false, false)),
+        "quota" => Some((true, true)),
+        _ => None,
+    }
+}
+
+fn dl_bad_token() -> Response {
+    dl_error(StatusCode::UNAUTHORIZED, "badToken")
+}
+
+/// `GET /dl/api/v2/account/infos`.
+pub async fn dl_user(headers: HeaderMap) -> Response {
+    let Some((premium, _)) = dl_account(&headers) else {
+        return dl_bad_token();
+    };
+    dl_ok(
+        json!({"username": "labuser", "email": "l**@lab.invalid", "emailVerified": true,
+        "accountType": if premium { 1 } else { 0 },
+        "premiumLeft": if premium { 30 * 86400 } else { 0 }, "pts": 0,
+        "registerDate": "2026-12-13", "serverDetected": false}),
+    )
+}
+
+/// `GET /dl/api/v2/downloader/hosts` (public).
+pub async fn dl_hosts() -> Response {
+    dl_ok(
+        json!([{"name": "hostertest", "type": "host", "status": 1, "isFree": false,
+        "domains": [HOSTER, "hoster2.test"]}]),
+    )
+}
+
+/// `POST /dl/api/v2/downloader/add`, JSON `url`.
+pub async fn dl_add(headers: HeaderMap, body: Bytes) -> Response {
+    let Some((premium, used_up)) = dl_account(&headers) else {
+        return dl_bad_token();
+    };
+    let v: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
+    let Some(link) = v["url"].as_str().and_then(|l| url::Url::parse(l).ok()) else {
+        return dl_error(StatusCode::BAD_REQUEST, "badArguments");
+    };
+    let (size, name, direct) = match crate::debrid::direct_for(&headers, &link) {
+        Ok(d) => d,
+        Err("unsupported") => return dl_error(StatusCode::BAD_REQUEST, "hostNotValid"),
+        Err("down") => return dl_error(StatusCode::SERVICE_UNAVAILABLE, "maintenanceHost"),
+        Err(_) => return dl_error(StatusCode::NOT_FOUND, "fileNotFound"),
+    };
+    if !premium {
+        return dl_error(StatusCode::FORBIDDEN, "notFreeHost");
+    }
+    if used_up {
+        return dl_error(StatusCode::FORBIDDEN, "maxData");
+    }
+    let id = format!("dll{}", tb_next());
+    let ready = json!({"id": id, "name": name, "url": link.as_str(), "downloadUrl": direct,
+        "expired": false, "chunk": 4, "host": "hostertest", "size": size,
+        "isProcessing": false, "created": 0});
+    let polls: u32 = link
+        .query_pairs()
+        .find(|(k, _)| k == "delayed")
+        .and_then(|(_, v)| v.parse().ok())
+        .unwrap_or(0);
+    if polls > 0 {
+        DL_LINKS
+            .lock()
+            .unwrap()
+            .get_or_insert_with(HashMap::new)
+            .insert(id.clone(), (polls, ready.clone()));
+        let mut busy = ready;
+        busy["isProcessing"] = json!(true);
+        busy["downloadUrl"] = json!("");
+        return dl_ok(busy);
+    }
+    dl_ok(ready)
+}
+
+/// `GET /dl/api/v2/downloader/list?ids=`: a processed link is ready after its polls.
+pub async fn dl_list(headers: HeaderMap, Query(q): Query<HashMap<String, String>>) -> Response {
+    if dl_account(&headers).is_none() {
+        return dl_bad_token();
+    }
+    let id = q.get("ids").cloned().unwrap_or_default();
+    let mut all = DL_LINKS.lock().unwrap();
+    let all = all.get_or_insert_with(HashMap::new);
+    let Some((left, ready)) = all.get_mut(&id) else {
+        return dl_ok(json!([]));
+    };
+    if *left > 0 {
+        *left -= 1;
+        let mut busy = ready.clone();
+        busy["isProcessing"] = json!(true);
+        busy["downloadUrl"] = json!("");
+        return dl_ok(json!([busy]));
+    }
+    let ready = ready.clone();
+    all.remove(&id);
+    dl_ok(json!([ready]))
+}
+
+/// `POST /dl/api/v2/seedbox/add`, JSON `url` (the magnet link), `wait`.
+pub async fn dl_seedbox_add(headers: HeaderMap, body: Bytes) -> Response {
+    let Some((_, used_up)) = dl_account(&headers) else {
+        return dl_bad_token();
+    };
+    if used_up {
+        return dl_error(StatusCode::FORBIDDEN, "maxTorrent");
+    }
+    let v: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
+    let text = v["url"].as_str().unwrap_or_default();
+    if magnet(text).is_some_and(|(_, hash)| hash.starts_with("dead")) {
+        return dl_error(StatusCode::BAD_REQUEST, "notAddTorrent");
+    }
+    match add("dl", &headers, text) {
+        // The metadata comes later: no files yet.
+        Some((id, name, hash)) => dl_ok(json!({"id": id, "name": name, "hashString": hash,
+            "status": 1, "downloadPercent": 0, "totalSize": 0, "isZip": false, "wait": false,
+            "files": [], "trackers": [], "zip": {}})),
+        None => dl_error(StatusCode::BAD_REQUEST, "badArguments"),
+    }
+}
+
+/// `GET /dl/api/v2/seedbox/list?ids=&structureType=`: downloading for two polls, then finished
+/// with its files (their folders as a tree with `structureType=tree`, names only otherwise).
+pub async fn dl_seedbox_list(
+    headers: HeaderMap,
+    Query(q): Query<HashMap<String, String>>,
+) -> Response {
+    if dl_account(&headers).is_none() {
+        return dl_bad_token();
+    }
+    let tree = q.get("structureType").map(String::as_str) == Some("tree");
+    let mut out = Vec::new();
+    for id in q.get("ids").map(String::as_str).unwrap_or("").split(',') {
+        let Some((polls, _)) = poll(id, "dl") else {
+            continue;
+        };
+        let Some((name, list)) = with(|m| m.get(id).map(|t| (t.name.clone(), files(t)))) else {
+            continue;
+        };
+        let done = polls > 2;
+        let percent = if done { 100 } else { 50 };
+        let mut nodes: Vec<Value> = Vec::new();
+        for (path, size, bytes) in &list {
+            // The path under the torrent's own folder.
+            let rel = path
+                .strip_prefix(&format!("{name}/"))
+                .unwrap_or(path)
+                .to_owned();
+            let leaf = |n: &str| {
+                json!({"type": "file", "name": n, "size": bytes, "downloadPercent": percent,
+                    "downloadUrl": if done { direct_link(&headers, path, size) } else { String::new() }})
+            };
+            match rel.split_once('/') {
+                Some((folder, rest)) if tree && !folder.starts_with('.') => {
+                    let at = nodes.iter().position(|n| n["name"] == folder);
+                    let at = at.unwrap_or_else(|| {
+                        nodes.push(json!({"type": "folder", "name": folder, "files": []}));
+                        nodes.len() - 1
+                    });
+                    nodes[at]["files"].as_array_mut().unwrap().push(leaf(rest));
+                }
+                _ if tree => nodes.push(leaf(&rel)),
+                _ => nodes.push(leaf(rel.rsplit('/').next().unwrap_or(&rel))),
+            }
+        }
+        out.push(
+            json!({"id": id, "name": name, "status": if done { 100 } else { 4 },
+            "downloadPercent": percent, "isZip": false, "wait": false, "files": nodes}),
+        );
+    }
+    dl_ok(json!(out))
+}
+
+/// `DELETE /dl/api/v2/seedbox/{ids}/remove`.
+pub async fn dl_seedbox_remove(headers: HeaderMap, Path(ids): Path<String>) -> Response {
+    if dl_account(&headers).is_none() {
+        return dl_bad_token();
+    }
+    let gone: Vec<String> = ids
+        .split(',')
+        .filter(|id| with(|m| m.remove(*id)).is_some())
+        .map(str::to_owned)
+        .collect();
+    if gone.is_empty() {
+        return dl_error(StatusCode::NOT_FOUND, "badId");
+    }
+    dl_ok(json!(gone))
 }

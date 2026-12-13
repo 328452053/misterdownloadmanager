@@ -321,6 +321,31 @@ async fn a_torrent_the_service_cant_get_fails_with_its_reason() {
     }
 }
 
+/// Debrid-Link's daily torrent limit used up: the torrent fails with that reason, nothing is
+/// written, and nothing is left at the service.
+#[tokio::test]
+async fn a_debridlink_account_out_of_torrents_for_the_day_says_so() {
+    let (lab, d) = setup(ServiceKind::DebridLink).await;
+    let base = Url::parse(&lab.url("/")).unwrap();
+    let http = Arc::new(Http::new(&Options::default(), Services::at(&base)).unwrap());
+    d.set_accounts(
+        vec![Account {
+            id: 7,
+            service: ServiceKind::DebridLink,
+            credential: Credential::Token {
+                token: "quota".into(),
+            },
+        }],
+        http,
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let (t, s) = run(&d, "1234abcd", dir.path()).await;
+    assert_eq!(s.state, State::Failed, "{:?}", s.events);
+    assert_eq!(t.failure(), Some(ServiceFault::LimitReached));
+    assert_eq!(t.transfer(), None, "never sent");
+    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
+}
+
 #[tokio::test]
 async fn file_names_that_climb_out_of_the_folder_are_refused() {
     for service in [ServiceKind::RealDebrid, ServiceKind::AllDebrid] {

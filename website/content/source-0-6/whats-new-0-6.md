@@ -499,9 +499,9 @@ Programs made for aria2 (AriaNg, add-ons, NAS dashboards, scripts) send their do
 
 *Coming in 0.6* · Windows, macOS, Linux, server · [aria2 RPC](/features/aria2-rpc.html)
 
-### Debrid: Mega-Debrid and TorBox {#f77}
+### Debrid: Mega-Debrid, TorBox and Debrid-Link {#f77}
 
-Sign in to Mega-Debrid or TorBox and their unlocked file-host links, torrents and magnets download through your account. Experimental: built from the services' public documentation. Mega-Debrid does not take torrents yet.
+Sign in to Mega-Debrid, TorBox or Debrid-Link and their unlocked file-host links, torrents and magnets download through your account. Experimental: built from the services' public documentation. Mega-Debrid does not take torrents yet.
 
 *Coming in 0.6* · Windows, macOS, Linux · [Debrid accounts](/features/debrid.html)
 

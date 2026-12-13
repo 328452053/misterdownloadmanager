@@ -23,7 +23,7 @@ Key facts:
   - Site rules and proxies: per site, its own proxy or none (HTTP, HTTPS, SOCKS5, SOCKS4), User-Agent, headers, number of connections and a browser-like connection. Also aria2 RPC, so programs made for aria2 can send downloads to MDM. Pages: site-rules, dns-proxies, aria2-rpc.
   - Polite to your connection: the speed limit shows its effect; pop-ups wait while you play full screen; one summary window instead of many; a tray panel that lists running downloads. Pages: speed-limiter, tray.
   - Archives: archive passwords remembered, extraction in place with HatchZip, Click'n'Load, links found in any copied text. Pages: archives, link-grabber.
-  - Debrid accounts: Mega-Debrid and TorBox, both experimental. Page: debrid.
+  - Debrid accounts: Mega-Debrid, TorBox and Debrid-Link, all experimental. Page: debrid.
   - More computers: files for Windows on ARM, 32-bit Windows 10 and Linux on ARM; on the experimental macOS builds, a menu bar item and Dock progress. Page: systems.
   - Other: your own font and size, a preview pane for the download list, drag finished files out (Windows), a shortcut to show or hide MDM (Windows and macOS), more CLI commands (`add`, `start-queue`, `stop-queue`), categories by site, Sinhala as the 87th language (machine translated for now).
   - Android (Android 8.0 or later, not released yet): downloads that keep going in the background, video in the quality you pick, torrents, queues, and a built-in browser that blocks ads. Two editions: Google Play (no downloads from YouTube) and an APK from GitHub (everything). See https://misterdownloadmanager.com/android.html

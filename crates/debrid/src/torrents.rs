@@ -15,6 +15,9 @@
 //!   the user's own cloud.
 //! - TorBox: `torrents/createtorrent` (`magnet`), `torrents/mylist?id=`, `torrents/requestdl` for
 //!   each file (a direct link), `torrents/controltorrent` (`delete`).
+//! - Debrid-Link (read 2026-12-13): `seedbox/add` (`url`, `wait: false`), `seedbox/list?ids=`
+//!   (`structureType=tree`: the files in their folders; each ready at `downloadPercent` 100),
+//!   `seedbox/{id}/remove`; its files' links are direct links to the user's seedbox.
 //! - Mega-Debrid: not yet (`ServiceKind::takes_magnets`).
 
 use std::path::{Component, Path, PathBuf};
@@ -27,7 +30,9 @@ use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 use url::Url;
 
-use crate::{Debrid, Fault, ServiceKind, Session, alldebrid, premiumize, realdebrid, torbox};
+use crate::{
+    Debrid, Fault, ServiceKind, Session, alldebrid, debridlink, premiumize, realdebrid, torbox,
+};
 
 /// How the service is doing with a torrent.
 #[derive(Clone, Debug, PartialEq)]
@@ -83,6 +88,9 @@ impl Session {
                     .await?;
                 Ok(id.to_string())
             }
+            ServiceKind::DebridLink => {
+                debridlink::add_magnet(&self.http, &self.token(None).await?, magnet).await
+            }
         }
     }
 
@@ -116,6 +124,9 @@ impl Session {
                     }),
                 }
             }
+            ServiceKind::DebridLink => {
+                debridlink::torrent_status(&self.http, &self.token(None).await?, id).await
+            }
         }
     }
 
@@ -144,6 +155,9 @@ impl Session {
                     n,
                 )
                 .await
+            }
+            ServiceKind::DebridLink => {
+                debridlink::torrent_delete(&self.http, &self.token(None).await?, id).await
             }
         }
     }
@@ -411,9 +425,9 @@ impl RemoteTorrent {
         let total: u64 = files.iter().map(|f| f.size).sum();
         self.shared.lock().unwrap().total = (total > 0).then_some(total);
         // Real-Debrid's and AllDebrid's links are their hoster links: unlocked through the
-        // account, as any. Premiumize's and TorBox's are direct.
+        // account, as any. Premiumize's, TorBox's and Debrid-Link's are direct.
         let unlocker = match s.account.service {
-            ServiceKind::Premiumize | ServiceKind::TorBox => None,
+            ServiceKind::Premiumize | ServiceKind::TorBox | ServiceKind::DebridLink => None,
             _ => Some(Arc::new(crate::AccountUnlocker { session: s.clone() })
                 as Arc<dyn mdm_engine::Unlocker>),
         };

@@ -632,6 +632,35 @@ impl LabServer {
                 "/tb/v1/api/torrents/controltorrent",
                 post(crate::debrid_torrents::tb_control),
             )
+            // A fake Debrid-Link: links and torrents (`debrid_torrents`).
+            .route(
+                "/dl/api/v2/account/infos",
+                get(crate::debrid_torrents::dl_user),
+            )
+            .route(
+                "/dl/api/v2/downloader/hosts",
+                get(crate::debrid_torrents::dl_hosts),
+            )
+            .route(
+                "/dl/api/v2/downloader/add",
+                post(crate::debrid_torrents::dl_add),
+            )
+            .route(
+                "/dl/api/v2/downloader/list",
+                get(crate::debrid_torrents::dl_list),
+            )
+            .route(
+                "/dl/api/v2/seedbox/add",
+                post(crate::debrid_torrents::dl_seedbox_add),
+            )
+            .route(
+                "/dl/api/v2/seedbox/list",
+                get(crate::debrid_torrents::dl_seedbox_list),
+            )
+            .route(
+                "/dl/api/v2/seedbox/{ids}/remove",
+                axum::routing::delete(crate::debrid_torrents::dl_seedbox_remove),
+            )
             .route("/_debrid/torrents", get(crate::debrid_torrents::held))
             .route(
                 "/_debrid/rd-selected/{id}",
@@ -946,6 +975,8 @@ GET /jump?to=URL&set=SET-COOKIE   (set repeatable, %-encoded) 302 to URL with ea
 /pm/api/{account/info,services/list,transfer/directdl}      a fake Premiumize: the same tokens and links
 /tb/v1/api/{user/me,user/auth/device/{start,token},webdl/hosters,webdl/createwebdownload,torrents/createtorrent,*/mylist,*/requestdl,*/control*}
                                               a fake TorBox: the same tokens and links (ready after 2 polls), and torrents
+/dl/api/v2/{account/infos,downloader/{hosts,add,list},seedbox/{add,list,IDS/remove}}
+                                              a fake Debrid-Link: the same tokens and links (plus quota: limits used up; delayed=N: processing), and torrents
 POST /md/api.php?action={connectUser,getUserHistory,getHostersList,getLink}   a fake Mega-Debrid: the same keys and links, the form's token; users labuser (premium) and freeuser, password labpass
 GET /hop?to=URL&how=meta|header[&wait=S][&cookie=N=V]   a page that sends the browser on to URL (meta refresh or Refresh header)
 

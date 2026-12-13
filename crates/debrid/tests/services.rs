@@ -1,4 +1,4 @@
-//! AllDebrid, Premiumize, TorBox and Mega-Debrid against the lab server's fakes (labserver `debrid`), end to end
+//! AllDebrid, Premiumize, TorBox, Debrid-Link and Mega-Debrid against the lab server's fakes (labserver `debrid`), end to end
 //! through MDM's engine, as `realdebrid.rs` does for Real-Debrid. The fake host `hoster.test`
 //! resolves nowhere: a download that completes came through the service's direct link.
 
@@ -311,6 +311,117 @@ async fn torbox_links_come_through_the_account_once_it_has_the_file() {
             .unwrap_err(),
     );
     assert_eq!(f, ServiceFault::HostDown);
+}
+
+#[tokio::test]
+async fn debridlink_links_come_through_the_account_by_its_api_key() {
+    let (lab, http) = lab().await;
+    let key = |t: &str| Credential::Token { token: t.into() };
+    // The key's account: its name and premium time; a free one; a wrong key.
+    let info = check(&http, ServiceKind::DebridLink, key("good"))
+        .await
+        .unwrap();
+    assert_eq!((info.user.as_str(), info.premium), ("labuser", Some(true)));
+    assert_eq!(info.premium_left, Some(Duration::from_secs(30 * 86400)));
+    let free = check(&http, ServiceKind::DebridLink, key("free"))
+        .await
+        .unwrap();
+    assert_eq!((free.premium, free.premium_left), (Some(false), None));
+    assert!(matches!(
+        check(&http, ServiceKind::DebridLink, key("bad")).await,
+        Err(mdm_debrid::Fault::Service(ServiceFault::SignIn))
+    ));
+    // Its API key only, pasted: no sign-in by code.
+    assert!(signin::start(&http, ServiceKind::DebridLink).await.is_err());
+
+    let d = account(&http, ServiceKind::DebridLink, "good").await;
+    // Its hosts list: the fake's two domains, nothing else.
+    assert!(
+        d.account_for(&"http://hoster2.test/x".parse().unwrap())
+            .is_some()
+    );
+    assert!(
+        d.unlocker_for(&"http://elsewhere.test/x".parse().unwrap())
+            .is_none()
+    );
+    let p = download(&d, "http://hoster.test/file/2M/b.bin")
+        .await
+        .unwrap();
+    assert!(same(&p, "/file/2M/b.bin"));
+    // A link the service processes first: asked again until its link is there, the event log
+    // saying so meanwhile.
+    let url: Url = "http://hoster.test/file/1M/slow.bin?delayed=1"
+        .parse()
+        .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let dl = Download::start(
+        Request {
+            url: url.clone(),
+            headers: Default::default(),
+            dest: Destination::Dir(dir.path().to_owned()),
+        },
+        Options {
+            unlocker: d.unlocker_for(&url),
+            ..Options::default()
+        },
+    );
+    let events = loop {
+        let s = dl.snapshot();
+        if !matches!(
+            s.state,
+            mdm_engine::download::State::Probing | mdm_engine::download::State::Downloading
+        ) {
+            break s.events;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await; // sleep-ok: a poll interval
+    };
+    let p = dl.wait().await.unwrap().path;
+    assert!(same(&p, "/file/1M/slow.bin"));
+    assert!(
+        events
+            .iter()
+            .any(|e| e.text.contains("Debrid-Link is preparing the file")),
+        "{events:?}"
+    );
+    // The key never in a download's address or headers.
+    assert!(
+        lab.log()
+            .iter()
+            .filter(|e| e.path.starts_with("/gen/"))
+            .all(|e| e.authorization.is_none())
+    );
+    // Refusals, each in MDM's words: gone, host down, a free account, daily limits used up.
+    let (svc, f) = fault(
+        download(&d, "http://hoster.test/file/1M/g.bin?gone=1")
+            .await
+            .unwrap_err(),
+    );
+    assert_eq!(
+        (svc.as_str(), f),
+        ("Debrid-Link", ServiceFault::FileUnavailable)
+    );
+    let (_, f) = fault(
+        download(&d, "http://hoster.test/file/1M/d.bin?down=1")
+            .await
+            .unwrap_err(),
+    );
+    assert_eq!(f, ServiceFault::HostDown);
+    let free = account(&http, ServiceKind::DebridLink, "free").await;
+    let (_, f) = fault(
+        download(&free, "http://hoster.test/file/1M/f.bin")
+            .await
+            .unwrap_err(),
+    );
+    assert_eq!(f, ServiceFault::NotPremium);
+    let used_up = account(&http, ServiceKind::DebridLink, "quota").await;
+    let (_, f) = fault(
+        download(&used_up, "http://hoster.test/file/1M/q.bin")
+            .await
+            .unwrap_err(),
+    );
+    assert_eq!(f, ServiceFault::LimitReached);
+    // Torrents go to it too.
+    assert_eq!(d.torrent_account(), Some((3, ServiceKind::DebridLink)));
 }
 
 #[tokio::test]

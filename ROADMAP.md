@@ -603,6 +603,10 @@ Bug fixes from the first days of 0.5.0, a Safari extension, and more file types.
 
 Everything below ships together, in version 0.6.0, the next release.
 
+- ✅ Debrid accounts (experimental): Debrid-Link, signed in with its private API key, for
+  file-host links and torrents (through your seedbox there)
+  ([#2683](https://github.com/anefzaoui/misterdownloadmanager/issues/2683), in
+  [#2740](https://github.com/anefzaoui/misterdownloadmanager/issues/2740))
 - ✅ Clicking the same download again in the browser, from a site that gives every click a new
   signed address, brings its open Download File Info window to the front instead of opening
   another one with a numbered name

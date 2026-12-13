@@ -379,10 +379,12 @@ try {
       & $Exe /show $what
     }
     try { $t = New-Window $app.Id $before } catch { Write-Warning "${name}: no window"; continue }
-    # Options → Download panels, Remote → aria2 RPC and Downloads → Download progress dialog
-    # open a dialog over Options: that dialog is the shot.
+    # Options → Download panels, Remote → aria2 RPC, Downloads → Download progress dialog and
+    # Accounts → Add (options:account, options:account:<service>) open a dialog over Options:
+    # that dialog is the shot.
     $also = @($first)
-    if ($what -in @("options:panels", "options:aria2", "options:progress")) {
+    if ($what -in @("options:panels", "options:aria2", "options:progress", "options:account") -or
+      $what -like "options:account:*") {
       for ($i = 0; $i -lt 50; $i++) {
         $new = @(Titles $app.Id | Where-Object { $before -notcontains $_ })
         if ($new.Count -ge 2) { break }

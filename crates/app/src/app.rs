@@ -6187,6 +6187,10 @@ impl App {
                 // A window over a page (screenshots, #192): options:test, options:account,
                 // options:progress.
                 self.options = self.options.take().map(|o| o.with_window(tab));
+                // options:account:Debrid-Link: Add an account on that service (screenshots).
+                if tab == "account" && !category.is_empty() {
+                    self.options = self.options.take().map(|o| o.with_account_service(category));
+                }
                 // Remote → Pair a device... (the docs' screenshots, #141).
                 if tab == "pair" {
                     self.options = self.options.take().map(|o| o.with_pairing());

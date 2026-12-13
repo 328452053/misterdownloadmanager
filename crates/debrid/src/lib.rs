@@ -8,12 +8,12 @@
 //! (`mdm_engine::Options::unlocker`). Secrets (tokens) are kept by the app, in the system's
 //! keychain; here they are only in memory, and never written to a log.
 //!
-//! The services: Real-Debrid (`realdebrid`), AllDebrid (`alldebrid`), Premiumize (`premiumize`)
-//! TorBox (`torbox`) and Mega-Debrid (`megadebrid`), each from its own public API
-//! documentation, on one interface
-//! (`ServiceKind`).
+//! The services: Real-Debrid (`realdebrid`), AllDebrid (`alldebrid`), Premiumize (`premiumize`),
+//! TorBox (`torbox`), Debrid-Link (`debridlink`) and Mega-Debrid (`megadebrid`), each from its
+//! own public API documentation, on one interface (`ServiceKind`).
 
 pub mod alldebrid;
+pub mod debridlink;
 pub mod megadebrid;
 pub mod premiumize;
 pub mod realdebrid;
@@ -39,16 +39,18 @@ pub enum ServiceKind {
     Premiumize,
     TorBox,
     MegaDebrid,
+    DebridLink,
 }
 
 impl ServiceKind {
     /// Every service, in the order Options lists them: the most asked for first. Add an account
     /// starts on the first.
-    pub const ALL: [ServiceKind; 5] = [
+    pub const ALL: [ServiceKind; 6] = [
         ServiceKind::TorBox,
         ServiceKind::RealDebrid,
         ServiceKind::AllDebrid,
         ServiceKind::Premiumize,
+        ServiceKind::DebridLink,
         ServiceKind::MegaDebrid,
     ];
 
@@ -60,6 +62,7 @@ impl ServiceKind {
             ServiceKind::Premiumize => "Premiumize",
             ServiceKind::TorBox => "TorBox",
             ServiceKind::MegaDebrid => "Mega-Debrid",
+            ServiceKind::DebridLink => "Debrid-Link",
         }
     }
 
@@ -72,14 +75,20 @@ impl ServiceKind {
             ServiceKind::TorBox => "https://torbox.app/settings",
             // Its "API Key" section, where an application (and its key) is made.
             ServiceKind::MegaDebrid => "https://www.mega-debrid.eu/index.php?page=profil",
+            // Its "Private API key" page, where the key is made.
+            ServiceKind::DebridLink => "https://debrid-link.com/webapp/apikey",
         }
     }
 
     /// Whether it signs in by code in the browser (Real-Debrid's device flow, AllDebrid's PIN,
-    /// TorBox's device code). Premiumize's needs a client registered by MDM's maintainer: its API
-    /// key is pasted. Mega-Debrid has none: its user name and password, or its API key.
+    /// TorBox's device code). Premiumize's and Debrid-Link's need a client registered by MDM's
+    /// maintainer: their API key is pasted. Mega-Debrid has none: its user name and password, or
+    /// its API key.
     pub fn signs_in_by_code(self) -> bool {
-        !matches!(self, ServiceKind::Premiumize | ServiceKind::MegaDebrid)
+        !matches!(
+            self,
+            ServiceKind::Premiumize | ServiceKind::MegaDebrid | ServiceKind::DebridLink
+        )
     }
 
     /// Whether it signs in with the user name and password (Mega-Debrid's `connectUser`), the
@@ -96,7 +105,7 @@ impl ServiceKind {
 
     /// The requests a minute MDM allows itself (each service's published limit, halved or more:
     /// Real-Debrid 250 a minute, AllDebrid 600, Mega-Debrid 50 a second; Premiumize publishes
-    /// none). TorBox: 300 a minute
+    /// none, nor does Debrid-Link, beyond "too many requests, retry in about an hour"). TorBox: 300 a minute
     /// for each endpoint, per API key, and 60 new web downloads (or uncached torrents) an hour
     /// (https://support.torbox.app/en/articles/13726368-api-rate-limits); a refused request
     /// pauses it as any "too many requests" does.
@@ -104,7 +113,7 @@ impl ServiceKind {
         match self {
             ServiceKind::RealDebrid => 120,
             ServiceKind::AllDebrid => 300,
-            ServiceKind::Premiumize | ServiceKind::MegaDebrid => 60,
+            ServiceKind::Premiumize | ServiceKind::MegaDebrid | ServiceKind::DebridLink => 60,
             ServiceKind::TorBox => 120,
         }
     }
@@ -118,6 +127,7 @@ pub struct Services {
     pub pm: Url,
     pub tb: Url,
     pub md: Url,
+    pub dl: Url,
 }
 
 impl Default for Services {
@@ -128,6 +138,7 @@ impl Default for Services {
             pm: Url::parse(premiumize::BASE).expect("constant"),
             tb: Url::parse(torbox::BASE).expect("constant"),
             md: Url::parse(megadebrid::BASE).expect("constant"),
+            dl: Url::parse(debridlink::BASE).expect("constant"),
         }
     }
 }
@@ -141,6 +152,7 @@ impl Services {
             pm: base.join("pm/api/").expect("relative"),
             tb: base.join("tb/v1/api/").expect("relative"),
             md: base.join("md/api.php").expect("relative"),
+            dl: base.join("dl/api/v2/").expect("relative"),
         }
     }
 }
@@ -611,6 +623,40 @@ impl Session {
                     headers: Default::default(),
                 }))
             }
+            ServiceKind::DebridLink => {
+                let key = self.token(None).await?;
+                let mut l = match debridlink::add(&self.http, &key, link).await {
+                    Ok(Some(l)) => l,
+                    // A folder of several links: not a file (as Premiumize's several entries).
+                    Ok(None) => return Err(not_a_file()),
+                    Err(Fault::Unsupported) => return Ok(None),
+                    Err(e) => return Err(e),
+                };
+                // Rarely, the service prepares the file first: asked again every 5 s, up to 10
+                // minutes, said in the event log, stopped with the download.
+                let until = Instant::now() + Duration::from_secs(600);
+                while l.is_processing {
+                    if Instant::now() >= until {
+                        return Err(Fault::Service(ServiceFault::ServiceDown));
+                    }
+                    note("Debrid-Link is preparing the file".into(), None);
+                    tokio::select! {
+                        _ = tokio::time::sleep(Duration::from_secs(5)) => {}
+                        _ = cancel.cancelled() => {
+                            return Err(Fault::Service(ServiceFault::Other("cancelled".into())));
+                        }
+                    }
+                    l = debridlink::link(&self.http, &key, &l.id).await?;
+                }
+                let url = Url::parse(&l.download_url).map_err(|_| not_a_file())?;
+                Ok(Some(Unlocked {
+                    url,
+                    file_name: Some(l.name).filter(|n| !n.trim().is_empty()),
+                    size: (l.size > 0).then_some(l.size as u64),
+                    max_connections: (l.chunk >= 1).then_some(l.chunk as u32),
+                    headers: Default::default(),
+                }))
+            }
             ServiceKind::MegaDebrid => {
                 let l = match self
                     .with_token(|t| async move { megadebrid::unlock(&self.http, &t, link).await })
@@ -760,6 +806,7 @@ impl Debrid {
                 },
                 ServiceKind::TorBox => torbox::domains(&s.http).await,
                 ServiceKind::MegaDebrid => megadebrid::domains(&s.http).await,
+                ServiceKind::DebridLink => debridlink::domains(&s.http).await,
             };
             match list {
                 Ok(list) => {
@@ -886,6 +933,17 @@ async fn account_info(s: &Session) -> Result<AccountInfo, Fault> {
                 premium_left: left.map(|l| Duration::from_secs(l as u64)),
                 // TorBox gives no user name: the account's email stands for it.
                 user: u.email,
+            })
+        }
+        ServiceKind::DebridLink => {
+            let u = debridlink::user(&s.http, &s.token(None).await?).await?;
+            // 1: premium for `premiumLeft` seconds; 2: premium for life (no end).
+            let premium = u.account_type >= 1;
+            Ok(AccountInfo {
+                premium: Some(premium),
+                premium_left: (u.account_type == 1 && u.premium_left > 0)
+                    .then(|| Duration::from_secs(u.premium_left as u64)),
+                user: u.username,
             })
         }
         ServiceKind::MegaDebrid => match &s.account.credential {
@@ -1073,9 +1131,12 @@ pub mod signin {
                     inner: Inner::Tb(c),
                 })
             }
-            ServiceKind::Premiumize | ServiceKind::MegaDebrid => Err(Fault::Service(
-                ServiceFault::Other(format!("{} signs in with its API key", service.name())),
-            )),
+            ServiceKind::Premiumize | ServiceKind::MegaDebrid | ServiceKind::DebridLink => {
+                Err(Fault::Service(ServiceFault::Other(format!(
+                    "{} signs in with its API key",
+                    service.name()
+                ))))
+            }
         }
     }
 
@@ -1089,6 +1150,7 @@ pub mod signin {
             ServiceKind::Premiumize => "premiumize.me",
             ServiceKind::TorBox => "torbox.app",
             ServiceKind::MegaDebrid => "mega-debrid.eu",
+            ServiceKind::DebridLink => "debrid-link.com",
         };
         let ok = url::Url::parse(page).is_ok_and(|u| {
             u.scheme() == "https"
