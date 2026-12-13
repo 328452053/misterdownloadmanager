@@ -179,7 +179,7 @@ Feeds and rules are kept in `rss.json` in MDM's data folder. MDM reads at most 5
 
 ## Torrent settings
 
-Choose **Tasks → Torrent settings...** (or the arrow next to **Add Torrent**):
+Choose **Tasks → Torrent settings...** (or the arrow next to **Add Torrent**). Each setting, one by one, with how to change it: [Torrent settings](torrent-settings.md).
 
 ![Torrent settings: sharing, limits and what others can see](images/help/torrent-settings.webp)
 *Tasks → Torrent settings...*

@@ -37,6 +37,9 @@ MDM supports five services: **Real-Debrid**, **AllDebrid**, **Premiumize**, **To
      is premium** for it; a free account's links are refused when you download them.
 3. MDM checks the account and shows its name and whether it is premium. **OK** keeps it.
 
+![Adding a debrid account: the service, Sign in in the browser, and the box for an API token](images/help/debrid-add.webp)
+*Options → Accounts → Add...: choose the service, then sign in in the browser or paste a token.*
+
 The list's order is the order accounts are asked: a link goes through the first account
 whose service supports its host. **Up** and **Down** change it.
 

@@ -17,6 +17,9 @@ them as the arrows move.
 On Linux, screen readers (Orca) don't read MDM's windows yet; the keyboard works there as
 everywhere.
 
+![Keyboard shortcuts: every key the main window answers, group by group](images/help/keyboard-shortcuts-window.webp)
+*Help → Keyboard shortcuts: the same list, in MDM.*
+
 ## Adding and finding
 
 | Keys | What they do |

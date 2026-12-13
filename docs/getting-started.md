@@ -332,6 +332,17 @@ The tray icon's panel (a click on the icon) and mini mode list the same rows. Th
 
 On Linux in a native Wayland session the compositor decides where windows go, so mini mode opens where the compositor puts it rather than where you left it (its size is remembered). Mini mode isn't part of the Android app.
 
+## The Help menu {#help-menu}
+
+- **Help contents** opens these help pages on the website, in MDM's language when the website has it; **Tutorials**, **Scheduler and queues** and **Video downloads** open those pages.
+- **Keyboard shortcuts** lists every key the main window answers ([Keyboard shortcuts](keyboard-shortcuts.md)).
+- **Mister Download Manager Home Page** opens the website.
+- **Report a problem** opens a new issue on GitHub with your version, system and how MDM was installed filled in.
+- **Check for updates...** checks now; **Check for updates at every start** is in that window ([Updates](troubleshooting.md#updates)).
+- **Statistics...** shows what MDM has downloaded for you ([Statistics](download-list.md#statistics)).
+- **About Mister Download Manager** shows the version you have.
+- **Tell a friend** gives you a few lines about MDM to send to someone; **Support MDM** opens its maker's GitHub Sponsors page.
+
 ## Where MDM keeps its data
 
 The download list and settings are in `%APPDATA%\misterdownloadmanager` (`downloads.json`); on Linux in `~/.local/share/misterdownloadmanager`, on a Mac in `~/Library/Application Support/misterdownloadmanager`. A portable copy keeps them in its `data` folder instead. Downloaded files go to your **Downloads** folder, sorted into a folder per category; you can change that in **Options → Save to**.
