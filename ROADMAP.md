@@ -454,6 +454,9 @@ Everything below ships together, in version 0.5.0.
 - ✅ The help shows what it describes: pictures of each window, numbered where a step points at
   one control, step strips for the usual flows, in light and dark, made from one shot list
   ([#228](https://github.com/anefzaoui/misterdownloadmanager/issues/228))
+- ✅ Help: a page for each page of Options, with every setting on it (what it does, how it
+  starts, when to change it) under a heading phrased the way people ask, and a picture of where it
+  is; the help's pictures can point at a control with an arrow
 - ✅ Website in European Portuguese, and an [intended use](https://misterdownloadmanager.com/intended-use.html) page
 - ✅ Website: the [free IDM alternative](https://misterdownloadmanager.com/idm-alternative.html) page compares
   MDM with IDM and with nine other free download managers, each checked on its own site, with

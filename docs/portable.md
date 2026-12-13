@@ -39,4 +39,4 @@ Quit MDM with **Tasks → Exit** before you unplug the stick, so it saves the li
 
 - [Tutorial: carry MDM on a USB stick →](guide-usb-stick.md)
 - [Getting started →](getting-started.md)
-- [Options → Save to →](options.md#save-to)
+- [Options → Save to →](options-save-to.md)

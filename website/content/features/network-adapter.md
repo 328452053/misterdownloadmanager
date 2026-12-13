@@ -11,7 +11,7 @@ since: 0.5
 shot: images/help/options-proxy.webp
 shot_alt: Options on its Proxy / Socks page, with Network adapter near the bottom set to Any (the system chooses)
 where: Options → Proxy / Socks → Network adapter
-help: options.md#proxy--socks
+help: options-proxy.md#network-adapter
 ---
 
 ## A kill switch built in

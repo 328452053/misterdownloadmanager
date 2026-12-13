@@ -89,7 +89,7 @@ Some sites want a particular User-Agent, an extra header or fewer connections, l
 - **Request headers** — one a line, `Name: value` (`Accept-Language: de`, `X-Api-Key: ...`). A header the download already has, such as the browser's **Referer**, is replaced. Headers named **Cookie** and **Authorization** stay with the site when it sends the download elsewhere; others follow it, as in other download programs.
 - **Number of connections** — the site's own number. It is the same as its exception above: a rule's number shows under **Exceptions**, and an exception shows as a rule.
 - **Always connect the way a browser does** — MDM asks the site [the way a browser connects](troubleshooting.md) from the first request, instead of only after the site turned it away ("this site lets only browsers through").
-- **Proxy** — **As in Options** (the default: [Options → Proxy / Socks](options.md#proxy--socks) decides), **No proxy** (straight to the site, whatever Options says), or **This proxy:** one of its own, typed as a download's own proxy is, `host:port`, `http://host:port`, `https://host:port`, `socks5://host:port` (`socks5h://` to have the proxy look the site's name up). **Proxy user** and **Password** are its login, if it needs one; the password is kept with MDM's other passwords (in the system's keychain), never in the settings file as it is. This replaces switching Options back and forth, or writing a proxy auto-config script, when only some sites need a proxy.
+- **Proxy** — **As in Options** (the default: [Options → Proxy / Socks](options-proxy.md) decides), **No proxy** (straight to the site, whatever Options says), or **This proxy:** one of its own, typed as a download's own proxy is, `host:port`, `http://host:port`, `https://host:port`, `socks5://host:port` (`socks5h://` to have the proxy look the site's name up). **Proxy user** and **Password** are its login, if it needs one; the password is kept with MDM's other passwords (in the system's keychain), never in the settings file as it is. This replaces switching Options back and forth, or writing a proxy auto-config script, when only some sites need a proxy.
 
 Each setting comes from the first rule in the list that names the site and sets it, so put a narrower rule (`dl.example.com`) above a wider one (`*.example.com`) with **Move up** and **Move down**. Rules apply to downloads MDM's engine makes, as they start or resume. The [command line](command-line.md)'s `get` and `resume` use them too, unless you give the same thing on the command line.
 
@@ -177,7 +177,7 @@ downloads and the update check. It works as a kill switch: when the adapter disc
 VPN is switched off, nothing goes out through your normal connection. Running downloads stop with
 **… is not connected**, and start again by themselves when the adapter is back. The line under
 the list shows the adapter's address, or that it isn't connected. Details in
-[Options → Proxy / Socks](options.md#proxy--socks) and, for torrents, in
+[Options → Proxy / Socks](options-proxy.md) and, for torrents, in
 [Torrents and your security](torrent-security.md).
 
 ## The DNS
@@ -185,7 +185,7 @@ the list shows the adapter's address, or that it isn't connected. Details in
 **Options → Connection → DNS** chooses who turns the servers' names into addresses: the system's
 DNS (the default), or an encrypted one (DNS over HTTPS or TLS) such as Cloudflare, Google, Quad9,
 AdGuard, NextDNS or your own. With a network adapter chosen, MDM asks it through the adapter, so
-the names stay inside your VPN too. See [Options → Connection](options.md#connection).
+the names stay inside your VPN too. See [Options → Connection](options-connection.md#dns).
 
 ## Speed Limiter
 

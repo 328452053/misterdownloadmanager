@@ -62,6 +62,23 @@ MARK = (194, 65, 12, 255)
 EDGE = (255, 255, 255, 255)
 SS = 4  # supersampling for the annotations
 
+# The arrows' colours, by the picture's theme: (line and head, their edge, a label's text).
+# Light: the markers' orange with a white edge, white text on it (5.2:1). Dark: a lighter orange
+# that stands out on the dark windows (6.9:1 on #202020) with a near-black edge and text on it
+# (8:1); the markers' orange would sink into a dark window (3:1).
+ARROW = {
+    "light": ((194, 65, 12, 255), (255, 255, 255, 255), (255, 255, 255, 255)),
+    "dark": ((251, 146, 60, 255), (17, 17, 17, 255), (17, 17, 17, 255)),
+}
+# Where an arrow comes from, as a direction from the control to the arrow's tail. `start` and
+# `end` follow the reading direction: in a right-to-left picture `start` is the right.
+SIDES = {
+    "left": (-1, 0), "right": (1, 0), "top": (0, -1), "bottom": (0, 1),
+    "top-left": (-1, -1), "top-right": (1, -1), "bottom-left": (-1, 1), "bottom-right": (1, 1),
+}
+ARROW_LEN = 56  # the default length, in the window's pixels
+ARROW_GAP = 6  # between the tip and the control
+
 
 def load() -> list[dict]:
     data = tomllib.loads(LIST.read_text("utf-8"))
@@ -75,6 +92,15 @@ def load() -> list[dict]:
             sys.exit(f"shots.toml: {s['id']}: ids are lower case, digits and dashes, not ending in -dark")
         if bool(s.get("take")) == bool(s.get("from")):
             sys.exit(f"shots.toml: {s['id']}: one of take (a window) or from (a picture)")
+        for arrow in s.get("arrow", []):
+            frm = arrow.get("from", "start") if isinstance(arrow, dict) else "start"
+            try:
+                if not isinstance(frm, list):
+                    side_vector(frm)
+                elif len(frm) != 2:
+                    raise LookupError(f"arrow from {frm}: a point is [x, y]")
+            except LookupError as e:
+                sys.exit(f"shots.toml: {s['id']}: {e}")
     return shots
 
 
@@ -85,7 +111,7 @@ def raw_name(take: str) -> str:
 
 # ---- shoot --------------------------------------------------------------------------------------
 
-def shoot(shots: list[dict], bin_dir: Path, work: str | None, extra: list[str]) -> None:
+def shoot(shots: list[dict], bin_dir: Path, work: str | None, extra: list[str], lang: str = "en") -> None:
     if os.name != "nt":
         sys.exit("shoot runs on Windows (tools/lab/docs-shots.ps1); `build` works anywhere")
     exe = bin_dir / "misterdownloadmanager.exe"
@@ -104,7 +130,7 @@ def shoot(shots: list[dict], bin_dir: Path, work: str | None, extra: list[str]) 
     takes.sort(key=lambda t: "+" in t)
     torrent = ROOT / "tools" / "lab" / "Open Movie Night.torrent"
     for mode in ("light", "dark"):
-        out = RAW / mode
+        out = (RAW if lang == "en" else RAW / lang) / mode
         out.mkdir(parents=True, exist_ok=True)
         args = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                 str(ROOT / "tools" / "lab" / "docs-shots.ps1"), "-Exe", str(exe), "-Server", str(server),
@@ -114,6 +140,8 @@ def shoot(shots: list[dict], bin_dir: Path, work: str | None, extra: list[str]) 
             args.append("-Dark")
         if work:
             args += ["-Work", work]
+        if lang != "en":
+            args += ["-Lang", lang]
         args += extra
         print(f"shoot {mode}: {len(takes)} windows")
         r = subprocess.run(args, cwd=ROOT)
@@ -175,6 +203,10 @@ def crop_box(s: dict, ctrls: list[dict], size: tuple[int, int]) -> tuple[int, in
         x, y, w, h = union([find(ctrls, a, s["id"]) for a in c["around"]])
         pad = c.get("pad", 16)
         x, y, w, h = x - pad, y - pad, w + 2 * pad, h + 2 * pad
+        # A band across the whole window: room beside a control for an arrow, and the page's
+        # edges kept so the reader sees where on the page it is.
+        if c.get("full_width"):
+            x, w = 0, W
         # Keep whole edges: a crop that comes within `snap` px of a side takes the side too.
         snap = c.get("snap", 24)
         if x < snap:
@@ -198,12 +230,124 @@ def font(px: int):
     return ImageFont.load_default(px)
 
 
-def annotate(img, s: dict, ctrls: list[dict], box):
-    """Rings and numbered markers, drawn on a 4x overlay and scaled down onto the picture."""
+def side_vector(side: str, rtl: bool = False) -> tuple[float, float]:
+    """The unit direction from a control to an arrow's tail, for a side's name ("left",
+    "top-right", "start", "end-bottom"...). `start`/`end` are left/right, mirrored when rtl."""
+    name = side.lower()
+    for word, ltr in (("start", "left"), ("end", "right")):
+        mirrored = {"left": "right", "right": "left"}[ltr] if rtl else ltr
+        name = name.replace(word, mirrored)
+    # "end-bottom" reads as well as "bottom-end": the vertical part first, as SIDES has them.
+    parts = name.split("-")
+    if len(parts) == 2 and parts[0] in ("left", "right"):
+        name = f"{parts[1]}-{parts[0]}"
+    if name not in SIDES:
+        raise LookupError(f"no arrow side {side!r} (left, right, top, bottom, start, end, or two: top-left)")
+    dx, dy = SIDES[name]
+    n = (dx * dx + dy * dy) ** 0.5
+    return dx / n, dy / n
+
+
+def edge_point(rect, toward) -> tuple[float, float]:
+    """The point of a rectangle's edge that faces `toward`: the edge's middle for a point
+    straight beside it, its corner for one diagonally out, the nearest point otherwise."""
+    x, y, w, h = rect
+    px, py = toward
+    return min(max(px, x), x + w), min(max(py, y), y + h)
+
+
+def arrow_points(rect, spec: dict, size, rtl: bool = False):
+    """An arrow's tail and tip, in the picture's pixels (after the crop), for a control's
+    rectangle there: the tail `length` away on `from`'s side (or at a point, [x, y]), the tip
+    ARROW_GAP short of the control's edge. Both stay inside the picture: an arrow that would
+    leave it is shortened, never moved off its control."""
+    x, y, w, h = rect
+    W, H = size
+    cx, cy = x + w / 2, y + h / 2
+    frm = spec.get("from", "start")
+    length = float(spec.get("length", ARROW_LEN))
+    margin = 4.0
+    if isinstance(frm, list):
+        tx, ty = float(frm[0]), float(frm[1])
+        if rtl:
+            tx = W - tx
+        ex, ey = edge_point(rect, (tx, ty))
+        if (ex, ey) == (tx, ty):
+            raise LookupError(f"arrow from {frm} starts on its control")
+        dx, dy = tx - ex, ty - ey
+        n = (dx * dx + dy * dy) ** 0.5
+        ux, uy = dx / n, dy / n
+    else:
+        ux, uy = side_vector(frm, rtl)
+        # The edge's middle on a straight side, the corner on a diagonal.
+        ex = cx + (w / 2) * (1 if ux > 0 else -1 if ux < 0 else 0)
+        ey = cy + (h / 2) * (1 if uy > 0 else -1 if uy < 0 else 0)
+        tx, ty = ex + ux * (length + ARROW_GAP), ey + uy * (length + ARROW_GAP)
+    tip = (ex + ux * ARROW_GAP, ey + uy * ARROW_GAP)
+    # Shorten to stay inside: the furthest the tail may go along (ux, uy) from the tip.
+    reach = []
+    if ux > 0:
+        reach.append((W - margin - tip[0]) / ux)
+    elif ux < 0:
+        reach.append((margin - tip[0]) / ux)
+    if uy > 0:
+        reach.append((H - margin - tip[1]) / uy)
+    elif uy < 0:
+        reach.append((margin - tip[1]) / uy)
+    want = ((tx - tip[0]) ** 2 + (ty - tip[1]) ** 2) ** 0.5
+    room = min(reach) if reach else want
+    if room < 16:
+        raise LookupError(f"no room for an arrow from {frm!r}: {room:.0f} px to the picture's edge")
+    k = min(want, room)
+    tail = (tip[0] + ux * k, tip[1] + uy * k)
+    return tail, tip
+
+
+def draw_arrow(d, tail, tip, colours, label: str = "", f=None, size=None) -> None:
+    """One arrow on the 4x overlay: an edged shaft, a filled head at the tip, and a label in a
+    pill at the tail when given (a number or a word or two)."""
+    line, edge, text = colours
+    (x0, y0), (x1, y1) = tail, tip
+    dx, dy = x1 - x0, y1 - y0
+    n = (dx * dx + dy * dy) ** 0.5
+    ux, uy = dx / n, dy / n
+    head_len, head_w = 12.0, 8.0
+    # The shaft stops inside the head, so its square end never shows past the point.
+    bx, by = x1 - ux * head_len, y1 - uy * head_len
+    shaft = [(x0 * SS, y0 * SS), ((bx + ux * 2) * SS, (by + uy * 2) * SS)]
+    d.line(shaft, fill=edge, width=7 * SS)
+    head = [(x1 + ux * 1.5, y1 + uy * 1.5), (bx - uy * (head_w + 1.5), by + ux * (head_w + 1.5)),
+            (bx + uy * (head_w + 1.5), by - ux * (head_w + 1.5))]
+    d.polygon([(px * SS, py * SS) for px, py in head], fill=edge)
+    d.line(shaft, fill=line, width=3 * SS)
+    head = [(x1, y1), (bx - uy * head_w, by + ux * head_w), (bx + uy * head_w, by - ux * head_w)]
+    d.polygon([(px * SS, py * SS) for px, py in head], fill=line)
+    # A round end at the tail.
+    r = 2.5
+    d.ellipse([(x0 - r) * SS, (y0 - r) * SS, (x0 + r) * SS, (y0 + r) * SS], fill=line)
+    if label and f is not None:
+        tw = d.textlength(label, font=f) / SS
+        ph, pw = 22.0, max(22.0, tw + 14.0)
+        # The pill beyond the tail, away from the control.
+        cx, cy = x0 - ux * (pw / 2 + 2), y0 - uy * (ph / 2 + 2)
+        if size:
+            cx = min(max(cx, pw / 2 + 2), size[0] - pw / 2 - 2)
+            cy = min(max(cy, ph / 2 + 2), size[1] - ph / 2 - 2)
+        box = [(cx - pw / 2) * SS, (cy - ph / 2) * SS, (cx + pw / 2) * SS, (cy + ph / 2) * SS]
+        d.rounded_rectangle([box[0] - 2 * SS, box[1] - 2 * SS, box[2] + 2 * SS, box[3] + 2 * SS],
+                            radius=(ph / 2 + 2) * SS, fill=edge)
+        d.rounded_rectangle(box, radius=ph / 2 * SS, fill=line)
+        d.text((cx * SS, cy * SS + SS), label, font=f, fill=text, anchor="mm")
+
+
+def annotate(img, s: dict, ctrls: list[dict], box, mode: str = "light", rtl: bool = False):
+    """Rings, numbered markers and arrows, drawn on a 4x overlay and scaled down onto the
+    picture."""
     from PIL import Image, ImageDraw
     rings = s.get("ring", [])
     marks = s.get("marks", [])
-    if not rings and not marks:
+    arrows = s.get("arrow", [])
+    if not rings and not marks and not arrows:
         return img
     ox, oy = box[0], box[1]
     W, H = img.size
@@ -217,6 +361,11 @@ def annotate(img, s: dict, ctrls: list[dict], box):
         d.rounded_rectangle([a[0] - SS, a[1] - SS, a[2] + SS, a[3] + SS], radius=8 * SS, outline=EDGE, width=5 * SS)
         d.rounded_rectangle(a, radius=7 * SS, outline=MARK, width=3 * SS)
     f = font(13 * SS)
+    for a in arrows:
+        a = a if isinstance(a, dict) else {"to": a}
+        x, y, w, h = find(ctrls, a["to"], s["id"])
+        tail, tip = arrow_points((x - ox, y - oy, w, h), a, (W, H), rtl)
+        draw_arrow(d, tail, tip, ARROW["dark" if mode == "dark" else "light"], str(a.get("label", "")), f, (W, H))
     for i, m in enumerate(marks):
         m = m if isinstance(m, dict) else {"at": m}
         n = m.get("n", i + 1)
@@ -255,13 +404,21 @@ def save_webp(img, path: Path, lossy: int = 0) -> None:
         img.save(path, "WEBP", lossless=True, quality=100, method=6, exact=False)
 
 
-def build(shots: list[dict]) -> None:
+# Right-to-left languages, whose windows are mirrored: an arrow's `start` is their right.
+RTL = {"ar", "fa", "he", "ur"}
+
+
+def build(shots: list[dict], lang: str = "en") -> None:
+    """Every picture of the list from the raw ones. `lang` other than English builds a preview
+    of that language's pictures into target/shots/<lang>/ (shot with `--lang`), never into the
+    docs."""
     from PIL import Image
     made = 0
+    raw_root, out = (RAW, OUT) if lang == "en" else (RAW / lang, ROOT / "target" / "shots" / lang)
     for s in shots:
         for mode in ("light", "dark"):
             if s.get("take"):
-                raw = RAW / mode / f"{raw_name(s['take'])}.png"
+                raw = raw_root / mode / f"{raw_name(s['take'])}.png"
             else:
                 raw = ROOT / (s["from"] if mode == "light" else s.get("from_dark", ""))
                 if mode == "dark" and not s.get("from_dark"):
@@ -274,17 +431,17 @@ def build(shots: list[dict]) -> None:
             try:
                 box = crop_box(s, ctrls, img.size)
                 img = img.crop((box[0], box[1], box[0] + box[2], box[1] + box[3]))
-                img = annotate(img, s, ctrls, box)
+                img = annotate(img, s, ctrls, box, mode, lang in RTL)
             except LookupError as e:
                 sys.exit(str(e))
             if s.get("scale"):
                 w, h = img.size
                 img = img.resize((round(w * s["scale"]), round(h * s["scale"])), Image.LANCZOS)
             name = s["id"] + ("-dark" if mode == "dark" else "") + ".webp"
-            save_webp(img, OUT / name, s.get("lossy", 0))
+            save_webp(img, out / name, s.get("lossy", 0))
             made += 1
-            print(f"  {name}  {img.size[0]}x{img.size[1]}  {(OUT / name).stat().st_size // 1024} KB")
-    print(f"{made} pictures in {OUT.relative_to(ROOT)}")
+            print(f"  {name}  {img.size[0]}x{img.size[1]}  {(out / name).stat().st_size // 1024} KB")
+    print(f"{made} pictures in {out.relative_to(ROOT)}")
 
 
 # ---- docs: the README's and the docs pages' own pictures ----------------------------------------
@@ -360,6 +517,12 @@ def budget() -> list[str]:
 
 # ---- check / snippet ----------------------------------------------------------------------------
 
+def no_id(heading: str) -> str:
+    """A heading's text without its own id (`Proxy / Socks {#proxy}`): `under` may name it with or
+    without."""
+    return re.sub(r"\s*\{#[\w-]+\}\s*$", "", heading.strip())
+
+
 def snippet(s: dict) -> str:
     return f"![{s['alt']}](images/help/{s['id']}.webp)\n*{s['caption']}*"
 
@@ -394,8 +557,9 @@ def check(shots: list[dict]) -> int:
         after = text[at + len(ref):].lstrip(" \n")
         if not after.startswith(f"*{s['caption']}*"):
             bad.append(f"{s['id']}: {s['page']}'s caption differs from the list's")
-        heads = re.findall(r"(?m)^#+ (.+)$", text[:at])
-        if s.get("under") and (not heads or heads[-1].strip() != s["under"]):
+        # A heading's own id (`## Proxy / Socks {#proxy}`) isn't part of its text.
+        heads = [no_id(h) for h in re.findall(r"(?m)^#+ (.+)$", text[:at])]
+        if s.get("under") and (not heads or heads[-1] != no_id(s["under"])):
             bad.append(f"{s['id']}: in {s['page']} under {heads[-1] if heads else 'nothing'!r}, not {s['under']!r}")
         light = OUT / f"{s['id']}.webp"
         if not light.is_file():
@@ -442,7 +606,10 @@ def main() -> int:
     m.add_argument("--renderer", default="default", help="matrix: MDM_RENDERER values (commas); default: MDM's own choice")
     m.add_argument("--zoom", default="1,1.25", help="matrix: display scales (commas)")
     m.add_argument("--states", default="rest", help="matrix: rest, hover:<button>, pressed:<button> (close, maximize, minimize, tray), comma-separated")
-    m.add_argument("--lang", default="en", help="matrix: languages, comma-separated (de: long, ar: right to left)")
+    # Also shoot and build: one language, a preview into target/shots/<lang>/ (the docs' pictures
+    # are English); a right-to-left one mirrors the arrows' start and end.
+    m.add_argument("--lang", default="en", help="matrix: languages, comma-separated (de: long, ar: right to left); "
+                   "shoot/build: one language, into target/shots/<lang>/")
     m.add_argument("--out", default="", help="matrix: the run's folder (default target/shots/matrix)")
     m.add_argument("--import", dest="import_", action="append", default=[],
                    help="matrix: another system's pictures, name=folder (<mode>/m-<theme>.png, d-<theme>.png)")
@@ -472,15 +639,17 @@ def main() -> int:
             sys.exit(f"no shot {a.id}")
         print(snippet(hit[0]))
         return 0
+    if "," in a.lang:
+        sys.exit("shoot and build take one --lang")
     if a.only:
         want = set(a.only.split(","))
         shots = [s for s in shots if s["id"] in want]
     if a.step in ("all", "shoot"):
         extra = (["-At", a.at] if a.at else []) + (["-UrlHost", a.url_host] if a.url_host else []) \
             + (["-Port", str(a.port)] if a.port else [])
-        shoot(shots, a.bin, a.work, extra)
+        shoot(shots, a.bin, a.work, extra, a.lang)
     if a.step in ("all", "build"):
-        build(shots)
+        build(shots, a.lang)
     return 0
 
 

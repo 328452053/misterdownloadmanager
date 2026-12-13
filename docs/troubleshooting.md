@@ -183,7 +183,7 @@ If a site still says *not trusted (self-signed or from an unknown issuer)*, its 
 - Installed or the plain zip: `%APPDATA%\misterdownloadmanager`. The list and settings are in `downloads.json`.
 - Portable: the `data` folder next to `misterdownloadmanager.exe`.
 - Linux: `~/.local/share/misterdownloadmanager`; a Mac: `~/Library/Application Support/misterdownloadmanager`.
-- Passwords (Sites Logins, the proxy, debrid accounts) are in the system's keychain, not in `downloads.json`; see [Options → Sites Logins](options.md#sites-logins).
+- Passwords (Sites Logins, the proxy, debrid accounts) are in the system's keychain, not in `downloads.json`; see [Options → Sites Logins](options-sites-logins.md#where-passwords-are-kept).
 
 To back up your list, quit MDM (**Tasks → Exit**) and copy `downloads.json`.
 

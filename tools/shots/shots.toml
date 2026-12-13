@@ -15,11 +15,19 @@
 #            tools/readme/browser-shots.mjs), and from_dark its night version if there is one
 #   crop     what to keep: [x, y, w, h] in the window's pixels (w or h 0: to the edge), or
 #            { around = ["control", ...], pad = 16 } the controls' area and a margin (an edge
-#            within `snap`, 24 px, is kept whole). The whole window when absent.
+#            within `snap`, 24 px, is kept whole; `full_width = true` keeps the window's whole
+#            width, a band across it). The whole window when absent.
 #   ring     controls to ring (by their accessible name, "Button:OK" by type too, "OK#2" the
 #            second of the name, or [x, y, w, h])
 #   marks    numbered markers: a control, or { at = control, n = 3, side = "left" | "right" |
 #            "top" | "bottom" | "center" | "corner" }; numbered 1, 2... unless n says
+#   arrow    arrows pointing at controls, where a ring alone doesn't say which part to look at: a
+#            control, or { to = control, from = "start" | "end" | "left" | "right" | "top" |
+#            "bottom" | "top-left" (two words: a corner) | [x, y] (a point in the window), length =
+#            56, label = "1" }. `start` (the default) and `end` follow the reading direction
+#            (mirrored in a right-to-left picture, --lang ar); the arrow stays inside the picture,
+#            shortened if needed; a label sits in a pill at its tail (keep it a number: the
+#            pictures aren't translated). Its colour follows the picture's theme.
 #   lossy    a quality (90) for a photograph, such as a video in the browser: lossy WebP there,
 #            lossless for every window
 #   alt      what the picture shows, for whoever can't see it
@@ -419,91 +427,529 @@ caption = "Help → About: the version you have."
 
 [[shot]]
 id = "options-general"
-page = "options.md"
-under = "General"
+page = "options-general.md"
+under = "Options: General"
 take = "options:general"
 alt = "Options on its General page: start with the system, the clipboard, browser integration and the browsers MDM takes downloads from"
 caption = "General: how MDM starts, and what it takes from the clipboard and the browsers."
 
 [[shot]]
 id = "options-file-types"
-page = "options.md"
-under = "File types"
+page = "options-file-types.md"
+under = "Options: File types"
 take = "options:types"
 alt = "Options on its File types page: the file types the browser hands to MDM and the sites it leaves alone"
 caption = "File types: what the browser hands over, and the sites left alone."
 
 [[shot]]
 id = "options-save-to"
-page = "options.md"
-under = "Save to"
+page = "options-save-to.md"
+under = "Options: Save to"
 take = "options:saveto"
 alt = "Options on its Save to page: a category, its file types and its folder"
 caption = "Save to: each category's file types and folder."
 
 [[shot]]
 id = "options-downloads"
-page = "options.md"
-under = "Downloads"
+page = "options-downloads.md"
+under = "Options: Downloads"
 take = "options:downloads"
 alt = "Options on its Downloads page: the start download dialog, Download complete and duplicate links"
 caption = "Downloads: which windows show, and what a duplicate link does."
 
 [[shot]]
 id = "options-connection"
-page = "options.md"
-under = "Connection"
+page = "options-connection.md"
+under = "Options: Connection"
 take = "options:connection"
-alt = "Options on its Connection page: connections per download, the network adapter and per-server exceptions"
+alt = "Options on its Connection page: connections per download, per-server exceptions, Site rules, retries, Download limits and the DNS"
 caption = "Connection: how many connections, through which network adapter."
 
 [[shot]]
 id = "options-proxy"
-page = "options.md"
-under = "Proxy / Socks"
+page = "options-proxy.md"
+under = "Options: Proxy / Socks"
 take = "options:proxy"
-alt = "Options on its Proxy / Socks page"
+alt = "Options on its Proxy / Socks page: no proxy, the system's, a script or your own, the browser's proxy, the network adapter and FTP's passive mode"
 caption = "Proxy / Socks: no proxy, the system's, or your own."
 
 [[shot]]
 id = "options-logins"
-page = "options.md"
-under = "Sites Logins"
+page = "options-sites-logins.md"
+under = "Options: Sites Logins"
 take = "options:logins"
 alt = "Options on its Sites Logins page: a list of sites with their user names"
 caption = "Sites Logins: a user name and password per site."
 
 [[shot]]
 id = "options-accounts"
-page = "options.md"
-under = "Accounts"
+page = "options-accounts.md"
+under = "Options: Accounts"
 take = "options:accounts"
 alt = "Options on its Accounts page: debrid service accounts"
 caption = "Accounts: your debrid accounts."
 
 [[shot]]
 id = "options-sounds"
-page = "options.md"
-under = "Sounds"
+page = "options-sounds.md"
+under = "Options: Sounds"
 take = "options:sounds"
 alt = "Options on its Sounds page: a sound for each event"
 caption = "Sounds: a sound for each event."
 
 [[shot]]
 id = "options-regional"
-page = "options.md"
-under = "Regional"
+page = "options-regional.md"
+under = "Options: Regional"
 take = "options:regional"
 alt = "Options on its Regional page: the system's way of writing dates and times, or your own"
 caption = "Regional: dates and times as the system writes them, or your own way."
 
 [[shot]]
 id = "options-archives"
-page = "options.md"
-under = "Archives"
+page = "options-archives.md"
+under = "Options: Archives"
 take = "options:archives"
 alt = "Options on its Archives page: extracting archives when they are downloaded, and Link grabber's look-ups"
 caption = "Archives: extract when downloaded, and where the files go."
+
+# ---- Options, one help page each (docs/options-*.md) ---------------------------------------
+
+[[shot]]
+id = "options-tabs"
+page = "options.md"
+under = "Options"
+take = "options:general"
+crop = [0, 0, 0, 120]
+ring = ["General", "Proxy / Socks"]
+alt = "The top of the Options window: its two rows of tabs, General, File types, Save to, Downloads, Connection and Remote in front, Proxy / Socks, Sites Logins, Accounts, Sounds, Regional and Archives behind"
+caption = "Two rows of tabs: click one in the back row and its row comes to the front."
+
+[[shot]]
+id = "settings-transfer"
+page = "options.md"
+under = "Export and import settings"
+take = "options:settings"
+alt = "Export / Import settings: Export to a file, Copy as text, Import from a file and Paste text"
+caption = "Export / Import...: your settings to a file or the clipboard, and back."
+
+[[shot]]
+id = "options-remote-page"
+page = "options-remote.md"
+under = "Options: Remote"
+take = "options:remote"
+alt = "Options on its Remote page: the remote control's switch, where it listens, its status, the paired devices, Send to devices and aria2 RPC"
+caption = "Remote: phones and computers on your network, and programs made for aria2."
+
+[[shot]]
+id = "general-startup"
+page = "options-general.md"
+under = "Start MDM with Windows"
+take = "options:general"
+crop = { around = ["Launch Mister Download Manager on startup"], pad = 16, full_width = true }
+arrow = [{ to = "Launch Mister Download Manager on startup", from = "end" }]
+alt = "Options, General: the arrow points at Launch Mister Download Manager on startup"
+caption = "Tick Launch Mister Download Manager on startup."
+
+[[shot]]
+id = "general-integration"
+page = "options-general.md"
+under = "Let the browser hand downloads to MDM"
+take = "options:general"
+crop = { around = ["Use advanced browser integration"], pad = 16, full_width = true }
+arrow = [{ to = "Use advanced browser integration", from = "end" }]
+alt = "Options, General: the arrow points at Use advanced browser integration"
+caption = "Use advanced browser integration: unticked, every download stays in the browser."
+
+[[shot]]
+id = "general-tray"
+page = "options-general.md"
+under = "Keep downloading after closing the window"
+take = "options:general"
+crop = { around = ["Minimize to the notification area", "Show downloads when the notification area icon is clicked"], pad = 16, full_width = true }
+arrow = [{ to = "Keep running when closing the window", from = "end" }]
+alt = "Options, General: Minimize to the notification area, Keep running when closing the window, with the arrow, and Show downloads when the notification area icon is clicked"
+caption = "Keep running when closing the window: the close button hides MDM, downloads go on."
+
+[[shot]]
+id = "general-shortcut"
+page = "options-general.md"
+under = "A keyboard shortcut to show or hide MDM"
+take = "options:general"
+crop = { around = ["Shortcut to show or hide window"], pad = 16, full_width = true }
+ring = ["Shortcut to show or hide window"]
+alt = "Options, General: Shortcut to show or hide window, its box and the Clear button"
+caption = "Click the box, press two or three keys, then OK; Clear removes the shortcut."
+
+[[shot]]
+id = "general-browsers"
+page = "options-general.md"
+under = "Which browsers MDM takes downloads from"
+take = "options:general"
+crop = { around = ["Capture downloads from the following browsers:", "Test browser integration..."], pad = 16, full_width = true }
+ring = ["Capture downloads from the following browsers:"]
+alt = "Options, General: the list of browsers MDM captures downloads from, each ticked, with Test browser integration and Add browser under it"
+caption = "Untick a browser to leave its downloads to it."
+
+[[shot]]
+id = "general-test"
+page = "options-general.md"
+under = "Check that the browser reaches MDM"
+take = "options:test"
+alt = "Test browser integration: each check with its result, from browser integration being on to the extensions that connected"
+caption = "Test browser integration: each check in order, and how to fix the first that fails."
+
+[[shot]]
+id = "general-keys"
+page = "options-general.md"
+under = "Let some downloads stay in the browser"
+take = "options:keys"
+alt = "The Keys window: hold Alt while clicking a link to let the browser download it, and Also take files the browser would open"
+caption = "Keys: Alt keeps a download in the browser; the box decides about PDF, music and video."
+
+[[shot]]
+id = "general-panels"
+page = "options-general.md"
+under = "The download button over videos"
+take = "options:panels"
+alt = "Download panels: Show a download button over videos in browsers, its size, and the sites it never shows on"
+caption = "Download panels: the button over videos, its size, and where it never shows."
+
+[[shot]]
+id = "types-list"
+page = "options-file-types.md"
+under = "Which file types MDM takes from the browser"
+take = "options:types"
+crop = [0, 120, 0, 120]
+ring = ["Default"]
+alt = "Options, File types: the list of file types MDM takes from the browser, and its Default button"
+caption = "Add a type at the end of the list, separated by a space; Default puts the original back."
+
+[[shot]]
+id = "types-small"
+page = "options-file-types.md"
+under = "Leave small files to the browser"
+take = "options:types"
+crop = { around = ["Don't take files smaller than", "Edit list ..."], pad = 16, full_width = true }
+arrow = [{ to = "Edit list ...", from = "end" }]
+alt = "Options, File types: Edit list for the addresses left to the browser, and the smallest size MDM takes"
+caption = "Edit list ... for whole addresses; the box below for the smallest file MDM takes."
+
+[[shot]]
+id = "saveto-new"
+page = "options-save-to.md"
+under = "Make your own category"
+take = "options:saveto"
+crop = { around = ["New", "Edit..."], pad = 16, full_width = true }
+ring = ["New"]
+alt = "Options, Save to: the Category list with its New and Edit buttons"
+caption = "New makes a category; Edit... changes the selected one."
+
+[[shot]]
+id = "saveto-folder"
+page = "options-save-to.md"
+under = "Change where a category's downloads are saved"
+take = "options:saveto"
+crop = { around = ["Browse"], pad = 16, full_width = true }
+ring = ["Browse"]
+alt = "Options, Save to: the category's folder and its Browse button"
+caption = "Type the folder or click Browse."
+
+[[shot]]
+id = "saveto-one-folder"
+page = "options-save-to.md"
+under = "Save every download in one folder"
+take = "options:saveto"
+crop = { around = ["Save every download in"], pad = 16, full_width = true }
+arrow = [{ to = "Save every download in", from = "end" }]
+alt = "Options, Save to: Save every download in General's folder"
+caption = "One folder for every download, whatever its category."
+
+[[shot]]
+id = "downloads-progress"
+page = "options-downloads.md"
+under = "Hide the progress window when a download starts"
+take = "options:progress"
+alt = "The Download progress window's settings: Show normally, Show minimized or Don't show, and Stack download windows in a corner of the screen"
+caption = "Customize \"Download progress\" dialog: show it, start it minimized or not at all."
+
+[[shot]]
+id = "downloads-start-dialog"
+page = "options-downloads.md"
+under = "Start downloads without the Download File Info window"
+take = "options:downloads"
+crop = { around = ["Show start download dialog", "Do not start downloading, only add files to the queue"], pad = 16, full_width = true }
+arrow = [{ to = "Show start download dialog", from = "end" }]
+alt = "Options, Downloads: Show start download dialog, and Do not start downloading, only add files to the queue"
+caption = "Untick Show start download dialog to start downloads at once."
+
+[[shot]]
+id = "downloads-queue"
+page = "options-downloads.md"
+under = "Choose a queue for Download Later"
+take = "options:downloads"
+crop = { around = ["Show queue selection panel on pressing", "Show queue selection panel on closing batch download dialogs"], pad = 16, full_width = true }
+arrow = [{ to = "Show queue selection panel on pressing", from = "end" }]
+alt = "Options, Downloads: the two queue selection panel settings, for Download Later and for batch downloads"
+caption = "Which queue Download Later and the batch windows put downloads in."
+
+[[shot]]
+id = "downloads-duplicates"
+page = "options-downloads.md"
+under = "When the same link is added twice"
+take = "options:downloads"
+crop = { around = ["If a duplicate download link is added"], pad = 16, full_width = true }
+ring = ["If a duplicate download link is added"]
+alt = "Options, Downloads: If a duplicate download link is added, and its choice"
+caption = "What a link already in the list does."
+
+[[shot]]
+id = "downloads-user-agent"
+page = "options-downloads.md"
+under = "Change the User-Agent MDM sends"
+take = "options:downloads"
+crop = { around = ["CheckBox:Automatic", "Edit:Automatic"], pad = 16, full_width = true }
+ring = ["CheckBox:Automatic"]
+alt = "Options, Downloads: User-Agent for manually added downloads, with Automatic ticked and your default browser's User-Agent"
+caption = "Untick Automatic to type a User-Agent of your own."
+
+[[shot]]
+id = "connection-number"
+page = "options-connection.md"
+under = "Download faster with more connections"
+take = "options:connection"
+crop = { around = ["Default max. conn. number", "Allow more than"], pad = 16, full_width = true }
+ring = ["Default max. conn. number"]
+alt = "Options, Connection: Default max. conn. number and Allow more than 32 connections"
+caption = "The number of connections each download may open."
+
+[[shot]]
+id = "connection-exceptions"
+page = "options-connection.md"
+under = "Fewer or more connections for one server"
+take = "options:connection"
+crop = { around = ["Exceptions:", "New"], pad = 16, full_width = true }
+ring = ["New"]
+alt = "Options, Connection: the exceptions list, a server and its number of connections, with New, Edit and Delete"
+caption = "New gives a server its own number of connections."
+
+[[shot]]
+id = "connection-site-rules"
+page = "options-connection.md"
+under = "Settings for one site: User-Agent, headers, proxy"
+take = "options:siterules"
+alt = "Site rules: each rule's site, connections, User-Agent, headers, browser-like connection and proxy, with New, Edit, Delete, Move up and Move down"
+caption = "Site rules: settings for every download from a site."
+
+[[shot]]
+id = "connection-retries"
+page = "options-connection.md"
+under = "Retry failed downloads by themselves"
+take = "options:connection"
+crop = { around = ["Retries when a download fails:"], pad = 16, full_width = true }
+ring = ["Retries when a download fails:"]
+alt = "Options, Connection: Retries when a download fails, and its number"
+caption = "How many times a failed download starts again by itself."
+
+[[shot]]
+id = "connection-limits"
+page = "options-connection.md"
+under = "Limit how much MDM downloads in a few hours"
+take = "options:connection"
+crop = { around = ["Download limits", "Show warning before stopping downloads"], pad = 16, full_width = true }
+arrow = [{ to = "Download limits", from = "end" }]
+alt = "Options, Connection: Download limits, the megabytes every so many hours, and Show warning before stopping downloads"
+caption = "Download no more than so many MBytes every so many hours."
+
+[[shot]]
+id = "connection-dns"
+page = "options-connection.md"
+under = "Use another DNS, such as Cloudflare or Quad9"
+take = "options:connection"
+crop = { around = ["DNS", "Settings..."], pad = 16, full_width = true }
+ring = ["DNS"]
+alt = "Options, Connection: the DNS list and its Settings button"
+caption = "Choose a DNS; Settings... says how it is asked."
+
+[[shot]]
+id = "proxy-manual"
+page = "options-proxy.md"
+under = "Set up an HTTP or SOCKS5 proxy"
+take = "options:proxy"
+crop = { around = ["Manual proxy/socks configuration", "Get System"], pad = 16, full_width = true }
+arrow = [{ to = "Manual proxy/socks configuration", from = "end" }]
+alt = "Options, Proxy / Socks: Manual proxy/socks configuration with its address, port, type, user name and password"
+caption = "Your own proxy: its address, port, type and login."
+
+[[shot]]
+id = "proxy-test"
+page = "options-proxy.md"
+under = "Test the proxy"
+take = "options:proxy"
+crop = { around = ["Test"], pad = 16, full_width = true }
+ring = ["Test"]
+alt = "Options, Proxy / Socks: the Test button and the line that says what the test found"
+caption = "Test: how long it took, and the address the internet sees."
+
+[[shot]]
+id = "proxy-adapter"
+page = "options-proxy.md"
+under = "Download only through the VPN (kill switch)"
+take = "options:proxy"
+crop = { around = ["Network adapter"], pad = 16, full_width = true }
+ring = ["Network adapter"]
+alt = "Options, Proxy / Socks: Network adapter, set to Any (the system chooses)"
+caption = "Choose your VPN's adapter, and nothing goes around it."
+
+[[shot]]
+id = "logins-new"
+page = "options-sites-logins.md"
+under = "Save a password for a site"
+take = "options:logins"
+crop = { around = ["New", "Remove"], pad = 16, full_width = true }
+ring = ["New"]
+alt = "Options, Sites Logins: the logins list and its New, Edit and Remove buttons"
+caption = "New adds a site's user name and password."
+
+[[shot]]
+id = "logins-cookies"
+page = "options-sites-logins.md"
+under = "Download videos that need you signed in"
+take = "options:logins"
+crop = { around = ["Off", "From a file:"], pad = 16, full_width = true }
+arrow = [{ to = "From browser:", from = "end" }]
+alt = "Options, Sites Logins: Cookies for video sites, Off, From browser with a browser and its profile, or From a file"
+caption = "Cookies for video sites: from your browser, or from a file you exported."
+
+[[shot]]
+id = "logins-certs"
+page = "options-sites-logins.md"
+under = "Sites whose certificate I trust"
+take = "options:certs"
+alt = "Allowed certificates: the sites whose certificate you chose to trust, with the reason and the certificate's fingerprint"
+caption = "Allowed certificates: Remove makes the site warn again."
+
+[[shot]]
+id = "accounts-add"
+page = "options-accounts.md"
+under = "Add a Real-Debrid, AllDebrid or other debrid account"
+take = "options:account"
+alt = "Adding a debrid account: the service, Sign in in the browser, and the box for an API token"
+caption = "Add...: choose the service, then sign in in the browser or paste a token."
+
+[[shot]]
+id = "accounts-options"
+page = "options-accounts.md"
+under = "Send torrents and magnets to the debrid service"
+take = "options:accounts"
+crop = { around = ["Download supported file-host links through these accounts", "Send torrents and magnet links to the first account instead of to peers"], pad = 16, full_width = true }
+arrow = [{ to = "Send torrents and magnet links to the first account instead of to peers", from = "end" }]
+alt = "Options, Accounts: Download supported file-host links through these accounts, and Send torrents and magnet links to the first account instead of to peers"
+caption = "Use the accounts for file hosts, and for torrents too if you like."
+
+[[shot]]
+id = "sounds-browse"
+page = "options-sounds.md"
+under = "Play a sound when a download finishes"
+take = "options:sounds"
+crop = { around = ["Browse...", "Play"], pad = 16, full_width = true }
+ring = ["Browse..."]
+alt = "Options, Sounds: the events with their sound files, and the Browse and Play buttons"
+caption = "Select an event, Browse... for a .wav file, Play to hear it."
+
+[[shot]]
+id = "regional-own-way"
+page = "options-regional.md"
+under = "Change the date and time format"
+take = "options:regional"
+crop = { around = ["As the system's region writes them", "First day of the week"], pad = 16, full_width = true }
+arrow = [{ to = "My own way:", from = "end" }]
+alt = "Options, Regional: As the system's region writes them, or My own way with the date order, the clock and the first day of the week"
+caption = "My own way: date order, clock and first day of the week."
+
+[[shot]]
+id = "regional-sound"
+page = "options-regional.md"
+under = "Download videos in another language (dubbed sound)"
+take = "options:regional"
+crop = { around = ["Sound language"], pad = 16, full_width = true }
+ring = ["Sound language"]
+alt = "Options, Regional: Videos' sound, with Each video's original chosen"
+caption = "The language a dubbed video's sound comes in."
+
+[[shot]]
+id = "archives-extract"
+page = "options-archives.md"
+under = "Extract archives automatically after download"
+take = "options:archives"
+crop = { around = ["Extract archives when their download completes", "Then move the archives to the Recycle Bin"], pad = 16, full_width = true }
+arrow = [{ to = "Extract archives when their download completes", from = "end" }]
+alt = "Options, Archives: Extract archives when their download completes, and Then move the archives to the Recycle Bin"
+caption = "Tick Extract archives when their download completes."
+
+[[shot]]
+id = "archives-into"
+page = "options-archives.md"
+under = "Extract into a folder or not"
+take = "options:archives"
+crop = { around = ["What an archive holds goes"], pad = 16, full_width = true }
+ring = ["What an archive holds goes"]
+alt = "Options, Archives: What an archive holds goes, and its choice"
+caption = "Into a folder named after the archive, or straight beside it."
+
+[[shot]]
+id = "archives-passwords"
+page = "options-archives.md"
+under = "Passwords for encrypted archives"
+take = "options:archives"
+crop = { around = ["Archive passwords..."], pad = 16, full_width = true }
+ring = ["Archive passwords..."]
+alt = "Options, Archives: the Archive passwords button"
+caption = "Archive passwords...: the passwords tried before MDM asks."
+
+[[shot]]
+id = "archives-grabber"
+page = "options-archives.md"
+under = "Click'n'Load from link sites"
+take = "options:archives"
+crop = { around = ["Look links up when they arrive (name, size, online)", "Accept Click'n'Load from web pages (port 9666)"], pad = 16, full_width = true }
+arrow = [{ to = "Accept Click'n'Load from web pages (port 9666)", from = "end" }]
+alt = "Options, Archives: Link grabber's settings, Look links up when they arrive, Hide web pages and Accept Click'n'Load from web pages"
+caption = "Link grabber's look-ups, and Click'n'Load from link sites."
+
+[[shot]]
+id = "remote-on"
+page = "options-remote.md"
+under = "Control MDM from my phone"
+take = "options:remote"
+crop = { around = ["Let phones and computers on the local network control MDM", "Port"], pad = 16, full_width = true }
+arrow = [{ to = "Let phones and computers on the local network control MDM", from = "end" }]
+alt = "Options, Remote: Let phones and computers on the local network control MDM, Listen on and Port"
+caption = "Tick it, click OK, then pair your phone."
+
+[[shot]]
+id = "remote-pair"
+page = "options-remote.md"
+under = "Pair a phone, or remove a paired one"
+take = "options:pair"
+alt = "Pair a device: a QR code, the address to open and the code to type on the phone"
+caption = "Pair a device: scan the code, or open the address and type the code."
+
+[[shot]]
+id = "remote-send-to"
+page = "options-remote.md"
+under = "Send downloads to another computer or a phone"
+take = "options:sendto"
+alt = "Send to devices: the devices this MDM sends to, those found on the network, and the address and code to pair with one"
+caption = "Send to devices: pair with another MDM to hand it downloads."
+
+[[shot]]
+id = "remote-aria2"
+page = "options-remote.md"
+under = "Use MDM as an aria2 RPC server (AriaNg)"
+take = "options:aria2"
+alt = "aria2 RPC: Answer aria2 RPC calls, its port, the local network and web pages, its secret and its address"
+caption = "aria2 RPC: the address and secret programs made for aria2 use."
 
 # ---- Tutorials ----------------------------------------------------------------------------------
 

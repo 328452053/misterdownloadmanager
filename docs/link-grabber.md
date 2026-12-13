@@ -206,5 +206,5 @@ A finished archive can still be broken: a server sent wrong bytes, or a proxy on
 ## Next steps
 
 - [Adding downloads →](adding-downloads.md)
-- [Options → Archives →](options.md#archives)
+- [Options → Archives →](options-archives.md)
 - [Browser integration →](browser-integration.md)

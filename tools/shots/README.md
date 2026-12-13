@@ -68,6 +68,9 @@ release's.
 ## Adding a picture
 
 1. Add a `[[shot]]` to `shots.toml` (its header says what each key does).
+   `ring` circles a control, `marks` numbers several, `arrow` points at one from a side
+   (`start`, `end`, `top`, a corner or a point), for a small control a ring alone doesn't make
+   plain; its tests: `python -I -m unittest discover -s tools/shots/tests`.
 2. `python tools/shots/make.py --only <id>`, then look at `docs/images/help/<id>.webp`.
 3. `python tools/shots/make.py snippet <id>` prints its Markdown; paste it into the page under
    its heading.

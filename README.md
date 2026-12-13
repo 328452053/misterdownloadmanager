@@ -354,7 +354,7 @@ right-to-left window.
   does" and a proxy for every download from a site (`*.example.com`)
   ([how](docs/connections-and-speed.md#site-rules)).
 - **Leaves you some speed**: limit one download or all of them, and see what the limit does. Speeds
-  can show in Kbit/s, Mbit/s and Gbit/s if you like ([how](docs/options.md#regional)).
+  can show in Kbit/s, Mbit/s and Gbit/s if you like ([how](docs/options-regional.md#speed-in-bits)).
 - **Tells you why it can't connect**: an antivirus, a firewall rule, a proxy, DNS or a VPN, with the
   steps for that very program ([how](docs/troubleshooting.md#cant-connect)).
 
@@ -386,7 +386,7 @@ right-to-left window.
 - **Only some files from inside a `.zip`**: **Preview** lists them, you tick the ones you want.
   Archives are tested when their download completes.
 - **Categories** by file type, each with its own folder (or **one folder for every download**), and
-  a category can take files from some sites only ([how](docs/options.md#save-to)).
+  a category can take files from some sites only ([how](docs/options-save-to.md#category-sites)).
 - **A list laid out your way**: columns you choose (**Save To**, **Download duration**, **Average
   speed**), a preview pane, drag finished files out, greyed-out downloads whose file is gone
   ([how](docs/download-list.md)). Deleted files go to the **Recycle Bin** (the Trash on macOS and

@@ -39,7 +39,19 @@ These pages explain each part of the program. The tutorials walk through the thi
 
 ## Settings
 
-- **[Options](options.md)** — every page of the Options window.
+- **[Options](options.md)** — every page of the Options window, and moving your settings to another computer.
+- **[Options: General](options-general.md)** — how MDM starts and closes, the clipboard, the browsers, the tray icon and the show-or-hide shortcut.
+- **[Options: File types](options-file-types.md)** — which downloads the browser hands to MDM, by type, site, address and size.
+- **[Options: Save to](options-save-to.md)** — categories, their folders, one folder for everything, and the mark of the web.
+- **[Options: Downloads](options-downloads.md)** — the progress and Download complete windows, queues, duplicates and the User-Agent.
+- **[Options: Connection](options-connection.md)** — connections per download, site rules, retries, Download limits and the DNS.
+- **[Options: Proxy / Socks](options-proxy.md)** — HTTP and SOCKS proxies, the browser's VPN, and the network adapter kill switch.
+- **[Options: Sites Logins](options-sites-logins.md)** — passwords for sites, cookies for video sites, yt-dlp's config and trusted certificates.
+- **[Options: Accounts](options-accounts.md)** — Real-Debrid, AllDebrid, Premiumize, TorBox and Mega-Debrid accounts.
+- **[Options: Sounds](options-sounds.md)** — a sound when a download finishes or fails.
+- **[Options: Regional](options-regional.md)** — date and time formats, speeds in Mbit/s, and a dubbed video's language.
+- **[Options: Archives](options-archives.md)** — testing and extracting archives, 7-Zip, passwords and Link grabber.
+- **[Options: Remote](options-remote.md)** — control MDM from your phone, send downloads to another MDM, aria2 RPC.
 - **[Themes](themes.md)** — the built-in looks (Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero, Aqua, Emerald), and how to make your own in a text file.
 - **[Languages](languages.md)** — the 87 interface languages, numbers and dates, right-to-left layouts, and how to help translate.
 - **[Portable mode](portable.md)** — run MDM from a folder or a USB stick without installing it.
