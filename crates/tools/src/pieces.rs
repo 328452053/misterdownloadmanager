@@ -1408,6 +1408,37 @@ async fn ask(
     Ok(Answer::Browser(answer))
 }
 
+/// A PNG's signature, and its end: the IEND chunk, whose CRC is a fixed constant.
+const PNG: &[u8] = &[137, 80, 78, 71, 13, 10, 26, 10];
+const PNG_END: &[u8] = &[0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130];
+
+/// A piece as the media it holds (#3146), or none when it holds none: empty, or only a picture
+/// (the 1x1 PNG some servers dress their pieces with, answered on its own with a 200). A picture
+/// in front of media is taken off by the caller: what follows it is the piece — whole MPEG-TS
+/// packets (a sync byte every 188, as the dressed pieces carry them) or another container.
+/// A piece with no picture in front is itself, checked no further.
+fn piece_media(data: &[u8]) -> Option<&[u8]> {
+    let mut rest = data;
+    while rest.starts_with(PNG) {
+        let end = rest.windows(PNG_END.len()).position(|w| w == PNG_END)?;
+        rest = &rest[end + PNG_END.len()..];
+    }
+    if rest.is_empty() {
+        return None;
+    }
+    if std::ptr::eq(rest, data) {
+        return Some(rest);
+    }
+    // MPEG-TS after a picture must be whole packets: a sync byte every 188 bytes (a stub of
+    // one packet's start is the picture's leavings, not media; `sniff` alone would take it).
+    let media = if rest.first() == Some(&0x47) {
+        rest.len().is_multiple_of(188) && rest.chunks(188).all(|p| p.first() == Some(&0x47))
+    } else {
+        Container::sniff(rest).is_some()
+    };
+    media.then_some(rest)
+}
+
 /// Whether `body`, a piece that came without a length (a connection closed early ends it as if
 /// whole), came short as far as it can tell: encrypted, not whole AES blocks; MPEG-TS, not whole
 /// 188-byte packets.
@@ -1537,7 +1568,7 @@ async fn fetch_piece(
         )));
     }
     set_conn(run, c, |v| v.speed = 0);
-    let data = match &piece.key {
+    let mut data = match &piece.key {
         Some(k) => {
             let key = key_of(run, &k.uri).await?;
             decrypt(&body, &key, &k.iv)
@@ -1545,6 +1576,32 @@ async fn fetch_piece(
         }
         None => body,
     };
+    // #3146: a piece holding no media (empty, or only the picture a server dresses its pieces
+    // with, answered with a 200) is asked again rather than saved as it is; when the retries
+    // are over the download fails (in `connection`) instead of finishing silently shorter. A
+    // picture in front of real media is taken off. A piece a playlist asks for zero bytes
+    // holds none by design, and a gallery's file is gallery-dl's to check.
+    if run.files.is_none() && !piece.range.is_some_and(|(_, len)| len == 0) {
+        match piece_media(&data) {
+            Some(media) => {
+                if media.len() != data.len() {
+                    run.shared.note(format!(
+                        "{} came dressed as a picture: the picture is taken off",
+                        run.one()
+                    ));
+                    data = media.to_vec();
+                }
+            }
+            None => {
+                undo(got);
+                return Err(PieceError::Again(format!(
+                    "{} holds no media: {} bytes came, and no media in them",
+                    run.one(),
+                    got
+                )));
+            }
+        }
+    }
     let file = run.file(i);
     let part = {
         let mut s = file.as_os_str().to_owned();
@@ -1881,6 +1938,54 @@ mod tests {
         (hls(&text, &base, None, None).unwrap(), whole)
     }
 
+    /// #3146: a piece answered with only a picture (200, a 1x1 PNG: the picture some servers
+    /// dress their pieces with) is asked again, and the real piece joins whole.
+    #[test]
+    fn a_piece_answered_with_only_a_picture_is_asked_again() {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let lab = rt
+            .block_on(mdm_labserver::LabServer::start(Default::default()))
+            .unwrap();
+        let (list, whole) = lab_playlist(&lab, 3, "picture_first=1");
+        let dir = tempfile::tempdir().unwrap();
+        let (ended, notes, _) = pieces_of(list, dir.path(), 2, None);
+        assert!(matches!(ended, Ended::Done(_)), "{ended:?} {notes:?}");
+        assert!(std::fs::read(dir.path().join("v.ts")).unwrap() == whole);
+        assert!(
+            notes.iter().any(|n| n.contains("holds no media")),
+            "{notes:?}"
+        );
+        rt.block_on(lab.settled());
+        let pictures = lab
+            .log()
+            .iter()
+            .filter(|e| e.outcome == "fault:picture_first")
+            .count();
+        assert_eq!(pictures, 3, "{:?}", lab.log());
+    }
+
+    /// #3146: a piece always answered with only a picture fails the download, saying so,
+    /// instead of being saved as it is (a file silently shorter than the stream).
+    #[test]
+    fn a_piece_that_is_only_a_picture_fails_the_download() {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let lab = rt
+            .block_on(mdm_labserver::LabServer::start(Default::default()))
+            .unwrap();
+        let (list, _) = lab_playlist(&lab, 2, "picture=1");
+        let dir = tempfile::tempdir().unwrap();
+        let (ended, notes, relisted) = pieces_of(list, dir.path(), 1, None);
+        match &ended {
+            Ended::Failed(e) => {
+                assert!(e.contains("holds no media"), "{e}");
+                assert!(e.contains("piece 1"), "{e}");
+            }
+            other => panic!("expected a failure, got {other:?} ({notes:?})"),
+        }
+        assert_eq!(relisted, 0, "{notes:?}");
+        assert!(!dir.path().join("v.ts").exists());
+    }
+
     /// The pieces of `list` joined into a file in `dir` with up to `connections` at once; how it
     /// ended, its notes, and how often the list was asked for again (each time `relisted`).
     fn pieces_of(
@@ -2072,6 +2177,45 @@ mod tests {
         assert!(!short_without_length(b"not MPEG-TS, any length", false));
         assert!(short_without_length(&[0; 17], true));
         assert!(!short_without_length(&[0; 32], true));
+    }
+
+    /// #3146: what a piece holds, told from its first bytes: nothing (empty, or only a
+    /// picture), the piece itself, or the media after the picture it came dressed in.
+    #[test]
+    fn what_a_piece_holds() {
+        // The 1x1 PNG the lab's `picture` fault sends (a valid PNG, IEND and all).
+        const PICTURE: &[u8] = &[
+            137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1,
+            8, 6, 0, 0, 0, 31, 21, 196, 137, 0, 0, 0, 12, 73, 68, 65, 84, 120, 156, 99, 96, 96, 96,
+            0, 0, 0, 4, 0, 1, 246, 23, 56, 85, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
+        ];
+        let ts = vec![0x47u8; 376];
+        let dressed = |media: &[u8]| {
+            let mut v = PICTURE.to_vec();
+            v.extend_from_slice(media);
+            v
+        };
+        // Nothing in it: empty, only a picture, a picture that never ends, media that
+        // follows a picture but isn't one (not whole TS packets, no container told).
+        assert_eq!(piece_media(b""), None);
+        assert_eq!(piece_media(PICTURE), None);
+        assert_eq!(piece_media(&PICTURE[..20]), None);
+        assert_eq!(piece_media(&dressed(b"not media at all")), None);
+        assert_eq!(piece_media(&dressed(&ts[..100])), None);
+        // The piece itself, untouched.
+        assert_eq!(piece_media(&ts), Some(&ts[..]));
+        assert_eq!(
+            piece_media(b"plain bytes, no picture"),
+            Some(b"plain bytes, no picture" as &[u8])
+        );
+        // The picture taken off: TS packets, a picture in front of a picture, an MP4.
+        assert_eq!(piece_media(&dressed(&ts)), Some(&ts[..]));
+        let mut twice = PICTURE.to_vec();
+        twice.extend_from_slice(&dressed(&ts));
+        assert_eq!(piece_media(&twice), Some(&ts[..]));
+        let mut mp4 = vec![0, 0, 0, 24];
+        mp4.extend_from_slice(b"ftypisom");
+        assert_eq!(piece_media(&dressed(&mp4)), Some(&mp4[..]));
     }
 
     /// The pieces an earlier run left are kept only for the pieces they are: started again with

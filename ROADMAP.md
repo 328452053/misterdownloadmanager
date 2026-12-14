@@ -3523,6 +3523,11 @@ These ship in a later version, when they're ready.
 
 ### Being built
 
+- 🔄 HLS pieces checked as they arrive: a piece answered with only a picture (or with nothing
+  at all) is asked again instead of being saved as it is, a picture in front of a piece is
+  taken off, and a piece that stays empty fails the download saying so, instead of a file
+  silently shorter than the stream
+  ([#3146](https://github.com/anefzaoui/misterdownloadmanager/issues/3146))
 - ✅ Website: the home page shows every system MDM runs on, in one row above "Created and
   maintained by", the same logos as the README's strip
   ([#3218](https://github.com/anefzaoui/misterdownloadmanager/issues/3218))
