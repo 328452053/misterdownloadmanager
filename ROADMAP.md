@@ -3523,8 +3523,9 @@ These ship in a later version, when they're ready.
 
 ### Being built
 
-- ✅ Android: Firefox for Android offers MDM for its downloads again (Settings → Downloads →
-  external download manager), as it did before MDM had a browser of its own (ISSUE_LINK)
+- ✅ Android: Firefox for Android offers MDM for its downloads again (its Download Settings →
+  Manage downloads with another app), as it did before MDM had a browser of its own
+  ([#3233](https://github.com/anefzaoui/misterdownloadmanager/issues/3233))
 - ✅ Help: what a download's error means and what to do (403 Forbidden, 404, an expired link, a
   busy server, a missing drive), why a download starts before Start Download, the two windows a
   download opens, and one Download complete window for many downloads
