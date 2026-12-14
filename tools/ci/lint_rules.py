@@ -423,6 +423,33 @@ def check_android_exported(tree: Tree) -> Iterator[Finding]:
                               f"{m.group(1)} {name} is exported to every app", name)
 
 
+# ---- a browser's activity is no download app --------------------------------------------------
+
+COMPONENT_BLOCK = re.compile(r"<(activity|activity-alias)\b([^>]*?)(?:/>|>(.*?)</\1>)", re.S)
+INTENT_FILTER = re.compile(r"<intent-filter\b[^>]*>(.*?)</intent-filter>", re.S)
+WEB_SCHEME = re.compile(r'android:scheme\s*=\s*"https?"')
+VIEW_ACTION = re.compile(r'android:name\s*=\s*"android\.intent\.action\.VIEW"')
+MIME_TYPE = re.compile(r"android:mimeType\s*=")
+
+
+def check_android_download_target(tree: Tree) -> Iterator[Finding]:
+    for path in tree.paths():
+        if not path.endswith("AndroidManifest.xml"):
+            continue
+        text = tree.text(path) or ""
+        for m in COMPONENT_BLOCK.finditer(text):
+            web = [f for f in INTENT_FILTER.findall(m.group(3) or "")
+                   if VIEW_ACTION.search(f) and WEB_SCHEME.search(f)]
+            typed = any(MIME_TYPE.search(f) for f in web)
+            untyped = any(not MIME_TYPE.search(f) for f in web)
+            if typed and untyped:
+                name = dict(ATTR.findall(m.group(2))).get("name", "?")
+                n = text.count("\n", 0, m.start()) + 1
+                yield Finding("android-download-target", path, n,
+                              f"{m.group(1)} {name} opens web pages and takes typed file links",
+                              name)
+
+
 # ---- #18 merge-conflict markers -----------------------------------------------------------------
 
 CONFLICT = re.compile(r"^(?:<{7}|>{7}|\|{7})(?: |$)")
@@ -1006,6 +1033,13 @@ RULES = [
          "an exported Android component can be started by any app on the phone.",
          "set android:exported=\"false\"; a component that must be reachable from outside is "
          "listed."),
+    Rule("android-download-target", check_android_download_target,
+         "browsers list download apps without the activities that also open web pages (Firefox "
+         "for Android's \"open the download with another app\" leaves out every browser, by "
+         "package and activity name), so a typed file-link filter on the browser's activity is "
+         "never offered.",
+         "put the typed http(s) VIEW filter on an <activity-alias> of its own (.DownloadLink), "
+         "not on the activity that opens web pages."),
     Rule("conflict-marker", check_conflict_marker,
          "a merge-conflict marker left in a file breaks it, silently in Markdown and catalogs.",
          "resolve the conflict (only ROADMAP.md keeps both sides; changelog entries are files "

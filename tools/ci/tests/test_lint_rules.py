@@ -215,6 +215,36 @@ class AndroidExported(unittest.TestCase):
         self.assertEqual([f.text for f in find("android-exported", files, allow=allow)], [".Hook", ".Files"])
 
 
+class AndroidDownloadTarget(unittest.TestCase):
+    WEB = """      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <data android:scheme="https" />
+      </intent-filter>
+"""
+    TYPED = """      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <data android:scheme="https" />
+        <data android:mimeType="*/*" />
+      </intent-filter>
+"""
+
+    def manifest(self, main: str, alias: str = "") -> dict[str, str]:
+        text = (f'<manifest><application>\n    <activity android:name=".MainActivity">\n{main}'
+                f'    </activity>\n')
+        if alias:
+            text += (f'    <activity-alias android:name=".DownloadLink" android:targetActivity=".MainActivity">\n'
+                     f'{alias}    </activity-alias>\n')
+        return {"android/app/src/main/AndroidManifest.xml": text + "</application></manifest>\n"}
+
+    def test_browser_activity_with_typed_filter_fires(self):
+        got = find("android-download-target", self.manifest(self.WEB + self.TYPED))
+        self.assertEqual([f.text for f in got], [".MainActivity"])
+
+    def test_typed_filter_on_an_alias_is_quiet(self):
+        self.assertEqual(find("android-download-target", self.manifest(self.WEB, self.TYPED)), [])
+        self.assertEqual(find("android-download-target", self.manifest(self.TYPED)), [])
+
+
 class ConflictMarker(unittest.TestCase):
     def test_fires(self):
         text = f"a\n{OURS}\nb\n{'=' * 7}\nc\n{THEIRS}\n"
