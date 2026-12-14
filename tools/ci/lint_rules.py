@@ -450,6 +450,31 @@ def check_android_download_target(tree: Tree) -> Iterator[Finding]:
                               name)
 
 
+# ---- an alias of a native activity names its library ------------------------------------------
+
+LIB_NAME = re.compile(r'<meta-data\b[^>]*android:name\s*=\s*"android\.app\.lib_name"[^>]*>', re.S)
+TARGET = re.compile(r'android:targetActivity\s*=\s*"([^"]*)"')
+
+
+def check_android_alias_lib_name(tree: Tree) -> Iterator[Finding]:
+    for path in tree.paths():
+        if not path.endswith("AndroidManifest.xml"):
+            continue
+        text = tree.text(path) or ""
+        blocks = list(COMPONENT_BLOCK.finditer(text))
+        native = {dict(ATTR.findall(m.group(2))).get("name") for m in blocks
+                  if m.group(1) == "activity" and LIB_NAME.search(m.group(3) or "")}
+        for m in blocks:
+            target = TARGET.search(m.group(2))
+            if m.group(1) == "activity-alias" and target and target.group(1) in native \
+                    and not LIB_NAME.search(m.group(3) or ""):
+                name = dict(ATTR.findall(m.group(2))).get("name", "?")
+                n = text.count("\n", 0, m.start()) + 1
+                yield Finding("android-alias-lib-name", path, n,
+                              f"activity-alias {name} of {target.group(1)} doesn't name its native library",
+                              name)
+
+
 # ---- #18 merge-conflict markers -----------------------------------------------------------------
 
 CONFLICT = re.compile(r"^(?:<{7}|>{7}|\|{7})(?: |$)")
@@ -1040,6 +1065,12 @@ RULES = [
          "never offered.",
          "put the typed http(s) VIEW filter on an <activity-alias> of its own (.DownloadLink), "
          "not on the activity that opens web pages."),
+    Rule("android-alias-lib-name", check_android_alias_lib_name,
+         "NativeActivity and GameActivity read android.app.lib_name from the component they were "
+         "started as: started through an alias without it, they load no library and the launch "
+         "fails.",
+         "repeat the target activity's <meta-data android:name=\"android.app.lib_name\"> in the "
+         "<activity-alias>."),
     Rule("conflict-marker", check_conflict_marker,
          "a merge-conflict marker left in a file breaks it, silently in Markdown and catalogs.",
          "resolve the conflict (only ROADMAP.md keeps both sides; changelog entries are files "

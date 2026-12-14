@@ -245,6 +245,27 @@ class AndroidDownloadTarget(unittest.TestCase):
         self.assertEqual(find("android-download-target", self.manifest(self.TYPED)), [])
 
 
+class AndroidAliasLibName(unittest.TestCase):
+    LIB = '      <meta-data android:name="android.app.lib_name" android:value="mdm" />\n'
+
+    def manifest(self, alias_body: str) -> dict[str, str]:
+        text = ('<manifest><application>\n'
+                f'    <activity android:name=".MainActivity">\n{self.LIB}    </activity>\n'
+                '    <activity-alias android:name=".DownloadLink" android:targetActivity=".MainActivity">\n'
+                f'{alias_body}    </activity-alias>\n'
+                '    <activity-alias android:name=".Other" android:targetActivity=".Plain">\n'
+                '    </activity-alias>\n'
+                '</application></manifest>\n')
+        return {"android/app/src/main/AndroidManifest.xml": text}
+
+    def test_alias_without_lib_name_fires(self):
+        got = find("android-alias-lib-name", self.manifest(""))
+        self.assertEqual([f.text for f in got], [".DownloadLink"])
+
+    def test_alias_with_lib_name_is_quiet(self):
+        self.assertEqual(find("android-alias-lib-name", self.manifest(self.LIB)), [])
+
+
 class ConflictMarker(unittest.TestCase):
     def test_fires(self):
         text = f"a\n{OURS}\nb\n{'=' * 7}\nc\n{THEIRS}\n"
