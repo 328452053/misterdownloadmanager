@@ -17,7 +17,7 @@ crash-handler = "0.8"
 # symbols from Breakpad .sym files (release symbols, made in CI), and with `native-symbols` from
 # the native debug info beside a program built from source.
 minidump = "0.27"
-minidump-processor = "0.27"
+minidump-processor = "0.28"
 minidump-unwind = { version = "0.27", features = ["debuginfo-unwind"] }
 breakpad-symbols = "0.27"
 # A symbol supplier of our own (analyze.rs: the release's .sym files by id); rust-minidump's
