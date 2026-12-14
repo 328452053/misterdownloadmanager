@@ -16,7 +16,7 @@ crash-handler = "0.8"
 # Mozilla's rust-minidump: stacks from a dump (unwound with each module's own unwind tables),
 # symbols from Breakpad .sym files (release symbols, made in CI), and with `native-symbols` from
 # the native debug info beside a program built from source.
-minidump = "0.27"
+minidump = "0.28"
 minidump-processor = "0.27"
 minidump-unwind = { version = "0.27", features = ["debuginfo-unwind"] }
 breakpad-symbols = "0.27"
