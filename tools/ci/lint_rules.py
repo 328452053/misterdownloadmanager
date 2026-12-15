@@ -425,7 +425,8 @@ def check_android_exported(tree: Tree) -> Iterator[Finding]:
 
 # ---- a browser's activity is no download app --------------------------------------------------
 
-COMPONENT_BLOCK = re.compile(r"<(activity|activity-alias)\b([^>]*?)(?:/>|>(.*?)</\1>)", re.S)
+# activity-alias first: `\b` holds between "activity" and "-alias".
+COMPONENT_BLOCK = re.compile(r"<(activity-alias|activity)\b([^>]*?)(?:/>|>(.*?)</\1>)", re.S)
 INTENT_FILTER = re.compile(r"<intent-filter\b[^>]*>(.*?)</intent-filter>", re.S)
 WEB_SCHEME = re.compile(r'android:scheme\s*=\s*"https?"')
 VIEW_ACTION = re.compile(r'android:name\s*=\s*"android\.intent\.action\.VIEW"')

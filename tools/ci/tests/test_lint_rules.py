@@ -265,6 +265,16 @@ class AndroidAliasLibName(unittest.TestCase):
     def test_alias_with_lib_name_is_quiet(self):
         self.assertEqual(find("android-alias-lib-name", self.manifest(self.LIB)), [])
 
+    def test_alias_before_an_activity_is_still_an_alias(self):
+        text = ('<manifest><application>\n'
+                f'    <activity android:name=".MainActivity">\n{self.LIB}    </activity>\n'
+                '    <activity-alias android:name=".DownloadLink" android:targetActivity=".MainActivity">\n'
+                '    </activity-alias>\n'
+                '    <activity android:name=".Later">\n      <intent-filter />\n    </activity>\n'
+                '</application></manifest>\n')
+        got = find("android-alias-lib-name", {"android/app/src/main/AndroidManifest.xml": text})
+        self.assertEqual([f.text for f in got], [".DownloadLink"])
+
 
 class ConflictMarker(unittest.TestCase):
     def test_fires(self):
