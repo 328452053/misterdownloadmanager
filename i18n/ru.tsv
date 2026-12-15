@@ -27,6 +27,11 @@
 #. never shown for a single download
 #. {n} = a number (keep the braces as they are)
 @plural	Are you sure you want to delete {n} download from Mister Download Manager list of downloads?|Are you sure you want to delete these {n} downloads from Mister Download Manager list of downloads?	Удалить {n} загрузку из списка Mister Download Manager?|Удалить {n} загрузки из списка Mister Download Manager?|Удалить {n} загрузок из списка Mister Download Manager?
+#. count in a download's progress window
+#. a connection closed because the user lowered the download's number of connections while it ran (what it received is kept)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	Closed: {n} connection wanted|Closed: {n} connections wanted	Закрыто по запросу: {n} соединение|Закрыто по запросу: {n} соединения|Закрыто по запросу: {n} соединений
 #. count in the Add torrent window
 #. while a magnet link's file list is fetched; {n} = peers that answered
 #. {n} = a number (keep the braces as they are)
@@ -50,10 +55,20 @@
 #. {n} = a number (keep the braces as they are)
 #. the trailing ... means it is still going on: keep it
 @plural	Found {n} peer, connecting...|Found {n} peers, connecting...	Найден {n} пир, подключение...|Найдено {n} пира, подключение...|Найдено {n} пиров, подключение...
+#. count in listbackup.rs
+#. Import download list: how many downloads Import adds to the list
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	Import adds {n} download to the list.|Import adds {n} downloads to the list.	Импорт добавит {n} загрузку в список.|Импорт добавит {n} загрузки в список.|Импорт добавит {n} загрузок в список.
 #. count in rssdlg.rs
 #. RSS feeds window, Download rules: how many articles the feeds hold now that the rule matches (it adds only new ones)
 #. {n} = a number (keep the braces as they are)
 @plural	Matches {n} article now (it adds new ones only):|Matches {n} articles now (it adds new ones only):	Сейчас найдена {n} статья (добавляются только новые):|Сейчас найдены {n} статьи (добавляются только новые):|Сейчас найдено {n} статей (добавляются только новые):
+#. count in the main window
+#. tip beside the pointer while downloads are dragged onto a queue in the Categories pane: what letting go does; {queue} is the queue's name
+#. {n} = a number; {queue} = a queue name such as "Main queue" (keep the braces as they are)
+#, machine
+@plural	Move {n} download to {queue}|Move {n} downloads to {queue}	Переместить {n} загрузку в очередь «{queue}»|Переместить {n} загрузки в очередь «{queue}»|Переместить {n} загрузок в очередь «{queue}»
 #. count in a dialog box
 #. confirmation dialog for Delete Missing; {n} = number of missing completed list entries
 #. {n} = a number (keep the braces as they are)
@@ -67,9 +82,34 @@
 #. {n} = a number (keep the braces as they are)
 @plural	There is {n} more download waiting. Cancel it too?|There are {n} more downloads waiting. Cancel them too?	Ожидает ещё {n} загрузка. Отменить и её?|Ожидают ещё {n} загрузки. Отменить и их?|Ожидают ещё {n} загрузок. Отменить и их?
 #. count in a dialog box
-#. under "Also delete the files from disk", while it is ticked: how many of the downloads being deleted are finished, whose complete files are deleted from the disk too
+#. under "Also delete the files from disk", while it is ticked: how many finished files are deleted for good, with no way to restore them (Options → General → "Delete files for good" is ticked)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also deletes {n} finished file for good.|This also deletes {n} finished files for good.	Это также удалит без возможности восстановления {n} завершённый файл.|Это также удалит без возможности восстановления {n} завершённых файла.|Это также удалит без возможности восстановления {n} завершённых файлов.
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked (Windows): how many finished files are deleted for good, with no way to restore them, because the Recycle Bin can't take them (their drive has none, such as a network share or a USB stick, or the bin is turned off or too small for them)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also deletes {n} finished file for good: the Recycle Bin can't take it.|This also deletes {n} finished files for good: the Recycle Bin can't take them.	Это также безвозвратно удалит {n} завершённый файл: его нельзя переместить в корзину.|Это также безвозвратно удалит {n} завершённых файла: их нельзя переместить в корзину.|Это также безвозвратно удалит {n} завершённых файлов: их нельзя переместить в корзину.
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked (macOS, Linux): how many finished files are deleted for good, with no way to restore them, because the Trash can't take them (their drive has none, such as a network drive or one other than the home folder's)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also deletes {n} finished file for good: the Trash can't take it.|This also deletes {n} finished files for good: the Trash can't take them.	Это также безвозвратно удалит {n} завершённый файл: его нельзя переместить в корзину.|Это также безвозвратно удалит {n} завершённых файла: их нельзя переместить в корзину.|Это также безвозвратно удалит {n} завершённых файлов: их нельзя переместить в корзину.
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked: how many of the downloads being deleted are finished, whose complete files are deleted from the disk too (for good: their drive has no Recycle Bin or Trash)
 #. {n} = a number (keep the braces as they are)
 @plural	This also deletes {n} finished file.|This also deletes {n} finished files.	Будет удален {n} загруженный файл.|Будут удалены {n} загруженных файла.|Будут удалены {n} загруженных файлов.
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked (Windows): how many finished files go to the Recycle Bin, where they can be restored from
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also moves {n} finished file to the Recycle Bin.|This also moves {n} finished files to the Recycle Bin.	Это также переместит {n} завершённый файл в корзину.|Это также переместит {n} завершённых файла в корзину.|Это также переместит {n} завершённых файлов в корзину.
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked (macOS, Linux): how many finished files go to the Trash, where they can be restored from
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also moves {n} finished file to the Trash.|This also moves {n} finished files to the Trash.	Это также переместит {n} завершённый файл в корзину.|Это также переместит {n} завершённых файла в корзину.|Это также переместит {n} завершённых файлов в корзину.
 #. count in the Options window; count in phonesettings.rs
 #. Import settings: above the list of changes; {n} is how many settings Apply changes
 #. {n} = a number (keep the braces as they are)
@@ -90,6 +130,11 @@
 #. the phone's torrent files: under a folder's name; {chosen} of its {n} files are chosen and {size} is the folder's size (as in: 312 of 2000 files · 4.1 GB)
 #. {n} = a number; {size} = a file size such as "4.2 MB" (keep the braces as they are)
 @plural	{chosen} of {n} file · {size}|{chosen} of {n} files · {size}	{chosen} из {n} файла · {size}|{chosen} из {n} файлов · {size}|{chosen} из {n} файлов · {size}
+#. count in listbackup.rs
+#. Import download list: what the file holds; {file} = its name; {version} = the MDM that saved it (like 0.6.0); {n} = how many downloads
+#. {version} = a version number; {n} = a number (keep the braces as they are)
+#, machine
+@plural	{file} was saved by Mister Download Manager {version} and holds {n} download.|{file} was saved by Mister Download Manager {version} and holds {n} downloads.	Файл {file} сохранён в Mister Download Manager {version} и содержит {n} загрузку.|Файл {file} сохранён в Mister Download Manager {version} и содержит {n} загрузки.|Файл {file} сохранён в Mister Download Manager {version} и содержит {n} загрузок.
 #. count in a download's progress window
 #. a connection closed because the server allows only that many
 #. {host} = a server name such as "example.com"; {n} = a number (keep the braces as they are)
@@ -123,6 +168,11 @@
 #. the phone's queue card: how many downloads the queue holds
 #. {n} = a number (keep the braces as they are)
 @plural	{n} download|{n} downloads	{n} загрузка|{n} загрузки|{n} загрузок
+#. count in listbackup.rs
+#. Import download list is done: how many downloads were added to the list
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download added to the list.|{n} downloads added to the list.	В список добавлена {n} загрузка.|В список добавлено {n} загрузки.|В список добавлено {n} загрузок.
 #. count in android.rs
 #. a notification's title over several downloads that completed at once; {n} = how many
 #. {n} = a number (keep the braces as they are)
@@ -132,13 +182,33 @@
 #. the summary of downloads added together (the Downloads complete window; the tip of the tray icon): {n} of them finished
 #. {n} = a number (keep the braces as they are)
 @plural	{n} download finished|{n} downloads finished	Завершена {n} загрузка|Завершены {n} загрузки|Завершено {n} загрузок
+#. count in listbackup.rs
+#. Import download list: downloads of the file that are already in the list (same address, same file): not added again
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download is in the list already and stays as it is.|{n} downloads are in the list already and stay as they are.	{n} загрузка уже есть в списке и оставлена без изменений.|{n} загрузки уже есть в списке и оставлены без изменений.|{n} загрузок уже есть в списке и оставлены без изменений.
 #. count in phonekit.rs
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} download paused|{n} downloads paused	Приостановлена {n} загрузка|Приостановлено {n} загрузки|Приостановлено {n} загрузок
+#. count in listbackup.rs
+#. Export download list saved the file; {n} = how many downloads; {file} = the file's name
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download saved to {file}, with the queues, categories and settings (no passwords or sign-ins).|{n} downloads saved to {file}, with the queues, categories and settings (no passwords or sign-ins).	В файл {file} сохранена {n} загрузка вместе с очередями, категориями и параметрами (без паролей и учётных данных).|В файл {file} сохранено {n} загрузки вместе с очередями, категориями и параметрами (без паролей и учётных данных).|В файл {file} сохранено {n} загрузок вместе с очередями, категориями и параметрами (без паролей и учётных данных).
 #. count in preview.rs
 #. {n} = a number (keep the braces as they are)
 @plural	{n} download selected|{n} downloads selected	Выбрана {n} загрузка|Выбраны {n} загрузки|Выбрано {n} загрузок
+#. count in listbackup.rs
+#. Import download list: rows of a newer MDM's list this version can't read: left out
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download was saved by a newer MDM in a way this version can't read: it is left out.|{n} downloads were saved by a newer MDM in a way this version can't read: they are left out.	{n} загрузка сохранена в более новой версии MDM в неподдерживаемом формате и пропущена.|{n} загрузки сохранены в более новой версии MDM в неподдерживаемом формате и пропущены.|{n} загрузок сохранены в более новой версии MDM в неподдерживаемом формате и пропущены.
+#. count in listbackup.rs
+#. Import download list: downloads whose folder in the file isn't on this computer or is a system folder or a startup folder: they save to their category's folder on this computer instead
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download will save to its category's folder on this computer instead: its folder in the file isn't here or isn't one downloads may go to.|{n} downloads will save to their category's folder on this computer instead: their folders in the file aren't here or aren't ones downloads may go to.	{n} загрузка будет сохранена в папку своей категории на этом компьютере: указанная в файле папка отсутствует или недоступна для сохранения.|{n} загрузки будут сохранены в папки своих категорий на этом компьютере: указанные в файле папки отсутствуют или недоступны для сохранения.|{n} загрузок будут сохранены в папки своих категорий на этом компьютере: указанные в файле папки отсутствуют или недоступны для сохранения.
 #. count in android/notices.rs; count in the main window; count in phone.rs; count in phonesystem.rs
 #. {n} = a number (keep the braces as they are)
 @plural	{n} downloading|{n} downloading	{n} загружается|{n} загружаются|{n} загружается
@@ -151,9 +221,10 @@
 #. the phone's summary card: how many downloads failed
 #. {n} = a number (keep the braces as they are)
 @plural	{n} failed|{n} failed	С ошибкой: {n}|С ошибкой: {n}|С ошибкой: {n}
-#. count in the main window; count in the Batch download window; count in batchphone.rs; count in a dialog box; count in the Link grabber window; count in the Add torrent window; count in torrentfiles.rs; count in torrentphone.rs; count in zipphone.rs; count in zippreview.rs
+#. count in the main window; count in the Batch download window; count in batchphone.rs; count in a dialog box; count in the Link grabber window; count in statswin.rs; count in the Add torrent window; count in torrentfiles.rs; count in torrentphone.rs; count in zipphone.rs; count in zippreview.rs
 #. how many files the pattern gives in all
 #. Link grabber: a package's row: {n} is its number of links
+#. Statistics window: how many downloads finished, in a list's row
 #. {n} = a number (keep the braces as they are)
 @plural	{n} file|{n} files	{n} файл|{n} файла|{n} файлов
 #. count in the main window
@@ -208,6 +279,11 @@
 #. a number of peers (computers sharing a torrent), after where they came from
 #. {n} = a number (keep the braces as they are)
 @plural	{n} peer|{n} peers	{n} пир|{n} пира|{n} пиров
+#. count in the main window
+#. event log entry: Add peers: the torrent connects to the peers typed
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} peer added|{n} peers added	Добавлен {n} пир|Добавлено {n} пира|Добавлено {n} пиров
 #. count in phoneoptions.rs
 #. the phone's Settings → Connection: how many site rules there are
 #. {n} = a number (keep the braces as they are)
@@ -264,6 +340,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} waiting in a queue|{n} waiting in a queue	{n} ожидает в очереди|{n} ожидают в очереди|{n} ожидают в очереди
+#. count in listbackup.rs
+#. Import download list is done: how many of the file's downloads were in the list already (not added twice)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} was in the list already.|{n} were in the list already.	{n} уже была в списке.|{n} уже были в списке.|{n} уже были в списке.
 #. count in the main window
 #. the tip of MDM's notification area (tray) icon: {n} windows of MDM (Download complete...) wait while a full-screen game, app or presentation is on, and show when the user is back
 #. {n} = a number (keep the braces as they are)
@@ -299,10 +380,21 @@
 #. text in the settings
 #. Options → DNS: a server address typed isn't an IP address; {what} is what was typed
 	"{what}" isn't an IP address.	"{what}" не является IP-адресом.
+#. text in a download's progress window
+#. a torrent's Trackers tab, right-click menu: opens the Add trackers window
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it is still going on: keep it
+#, machine
+	&Add trackers...	&Добавить трекеры...
 #. text in the Scheduler window
 #. verb: save the changes
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	&Apply	&Применить
+#. text in a download's progress window
+#. a torrent's Peers tab, right-click menu: never connect to this peer's address again (any torrent)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Ban this peer	&Заблокировать этот пир
 #. text in the Link grabber window
 #. Link grabber, right-click menu of the highlighted rows: tick them (their links will be downloaded)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -316,17 +408,54 @@
 #. verb: delete the queue
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	&Delete	&Удалить
+#. text in a download's progress window
+#. a torrent's Trackers tab, right-click menu: change this tracker's address
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it is still going on: keep it
+#, machine
+	&Edit tracker...	&Изменить трекер...
 #. text in the Scheduler window
 #. noun: button that opens the help
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	&Help	&Справка
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: give the highlighted files (and folders) a high download priority
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&High	&Высокий
+#. message or event log entry in the main window
+#. View menu: a check item; mini mode, a small window of the running downloads that can stay while the main window is hidden
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Mini mode	&Компактный режим
 #. button in the Scheduler window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	&New queue	&Новая очередь
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: give the highlighted files (and folders) the usual download priority
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Normal	&Обычный
+#. text in a download's progress window
+#. a torrent's Trackers tab, right-click menu: take this tracker away from the torrent
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Remove tracker	&Удалить трекер
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: rename the highlighted file or folder (on the disk too); F2
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it is still going on: keep it
+#, machine
+	&Rename...	&Переименовать...
 #. text in phonesystem.rs
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	&Scheduler and queues	&Планировщик и очереди
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: don't download the highlighted files (untick them)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Skip	&Пропустить
 #. text in the Scheduler window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	&Start now	&Начать сейчас
@@ -404,8 +533,16 @@
 #. text in a download's progress window
 	<< Hide details	<< Скрыть подробности
 #. text in the Options window
+#. Options → Sites Logins → Cookies for video sites → From a file: the tooltip of the choice and of its box
+#, machine
+	A cookie file you exported from your browser (cookies.txt, or a JSON export). MDM only reads it, again each time, and gives each video's site only that site's cookies. Used when the browser's extension didn't pass the page's own.	Файл cookie, экспортированный из браузера (cookies.txt или JSON). MDM только считывает его заново каждый раз и передаёт сайту видео только относящиеся к нему файлы cookie. Используется, если расширение браузера не передало данные страницы.
+#. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 	A debrid service downloads a file host's link with your own paid account and gives MDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Debrid-сервис загружает ссылку с файлообменника через вашу платную учётную запись и предоставляет MDM прямую ссылку. Используйте только собственную учётную запись: совместное использование учётной записи или её ссылок нарушает условия обслуживания и может привести к её блокировке. Загрузки, уже начатые браузером, остаются без изменений.
+#. text in the Options window
+#. tooltip of Options → Connection's "Retries when a download fails:" (#2694)
+#, machine
+	A download that fails because of the network, a busy or unreachable server or a timeout starts again by itself this many times, a short wait apart, and goes on from where it stopped. It keeps its place in its queue meanwhile. Never for a missing file, a refused password or a full disk. 0: off	Число автоматических попыток перезапуска загрузки с места остановки через короткие интервалы при сбое сети, перегрузке или недоступности сервера, а также при таймауте. При этом загрузка сохраняет место в очереди. Не применяется при отсутствии файла, неверном пароле или переполнении диска. 0 — отключено
 #. message or event log entry in the main window
 #. the phone's empty Failed filter: under its title
 #, machine
@@ -457,6 +594,10 @@
 #. message or event log entry in the main window
 #, machine
 	A private torrent: your own trackers aren't added	Приватный торрент: ваши трекеры не добавлены
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the disk (full, gone, a path too long, the file in use)
+#, machine
+	A problem with the disk	Проблема с диском
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the tooltip of the profile box
 	A profile's name or its folder. Empty: the profile used last. For a browser built on Chromium that isn't listed (Helium, Thorium...), choose Chromium and its profile's folder.	Имя профиля или его папка. Пусто: последний использованный профиль. Для браузера на основе Chromium, которого нет в списке (Helium, Thorium...), выберите Chromium и папку его профиля.
@@ -500,7 +641,7 @@
 #. Import settings: why the settings that run a program (the 7-Zip program, yt-dlp's own config) are not ticked when the review opens
 #, machine
 	A setting that runs a program is not ticked: tick it only if you trust where the file comes from.	Параметр, запускающий программу, не выбран: отмечайте его, только если источник файла надёжен.
-#. message or event log entry in the main window
+#. message or event log entry in the main window; text in torrent downloads
 #. tooltip on the disabled Rename box for a single-file torrent
 	A single-file torrent keeps its name	Однофайловый торрент сохраняет своё имя
 #. text in videophone.rs
@@ -589,12 +730,22 @@
 #. verb: a form's button that adds what it was filled with
 #. remote control page (on a phone): button: add the download
 	Add	Добавить
+#. text in phonetorrent.rs; text in a download's progress window
+#. a torrent's Peers tab, right-click menu: opens a window to type peers' addresses to connect to
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Add &peers...	Добавить &пиров...
 #. text in phonedl.rs
 #. the phone's ⋮ menu
 #, machine
 	Add a batch download	Добавить пакетную загрузку
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Add a download (Add URL)	Добавить загрузку (Добавить URL)
+#. text in playlistdlg.rs
+#. a menu button beside the file name template of a playlist's videos: it adds a field (the number, the title...) to the template
+#, machine
+	Add a field	Добавить поле
 #. text in a download's Properties window
 #. a download's Connection settings on a phone: the row that adds a request header
 #, machine
@@ -680,6 +831,14 @@
 #. Options → Accounts: in the empty list of accounts, under its title
 #, machine
 	Add one to download file-host links through it.	Добавьте учетную запись, чтобы загружать ссылки файлообменников через нее.
+#. text in the Add torrent window
+#. Add peers window title
+#, machine
+	Add peers	Добавление пиров
+#. text in the Add torrent window
+#. Torrent settings: a folder MDM watches; each .torrent file saved in it is added (empty: none)
+#, machine
+	Add the .torrent files saved in this folder:	Добавлять файлы .torrent, сохранённые в этой папке:
 #. text in the Options window
 #, machine
 	Add the duplicate and overwrite the existing file	Добавить дубликат и перезаписать существующий файл
@@ -698,6 +857,10 @@
 	Add the extension to {name}	Добавить расширение в {name}
 #. text in extension.rs
 	Add the free extension: files you download in your browser come here, and videos get a Download button.	Установите бесплатное расширение: загружаемые в браузере файлы будут передаваться сюда, а для видео появится кнопка «Скачать».
+#. text in pagefiles.rs
+#. Add URL window: the check box under the address; when ticked, OK reads the web page at the address and lists the files linked from it to pick from, instead of downloading the page itself
+#, machine
+	Add the page's files instead of the page	Добавлять файлы со страницы вместо самой страницы
 #. text in settingsnames.rs; text in the Add torrent window
 #. Torrent settings: add the trackers of a public tracker list (its address in the box below) to torrents that aren't private, so they find more peers
 	Add the trackers of this public list to public torrents:	Добавлять трекеры из этого публичного списка в публичные торренты:
@@ -705,9 +868,20 @@
 #. button of the question before a playlist adds many downloads: add them
 #, machine
 	Add them	Добавить их
+#. text in settingsnames.rs
+#, machine
+	Add them without asking	Добавлять без подтверждения
+#. text in the Add torrent window
+#. Torrent settings, under the watched folder: add its .torrent files straight away (every file, to the Torrents folder, started) instead of opening Add torrent for each
+#, machine
+	Add them without asking (every file, to the Torrents folder)	Добавлять без подтверждения (все файлы, в папку «Торренты»)
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: add the torrents to the list without starting them
 	Add them without starting them	Добавить без запуска
+#. text in the Batch download window
+#. Link grabber's Batch download tab, a button: the addresses the pattern makes go to the Links tab's list (a package of their own), to be looked up and ticked there before they are added
+#, machine
+	Add to list	Добавить в список
 #. text in phonebrowser.rs
 #. the phone's browser's menu: hand the page's address to MDM's Add link
 #, machine
@@ -728,7 +902,7 @@
 #. Add torrent: under "Already in the download list"; "Add trackers" is the button: use its translation
 #, machine
 	Add trackers gives the torrent in the list the new trackers.	Кнопка «Добавить трекеры» добавит новые трекеры к торренту в списке.
-#. text in the Add torrent window
+#. text in phonetorrent.rs; text in the Add torrent window
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Add trackers...	Добавить трекеры...
@@ -743,6 +917,10 @@
 #. message or event log entry in the main window
 #. event log entry: an RSS download rule added this torrent; {rule} is the rule's name, {feed} the feed's
 	Added by the RSS rule {rule} from {feed}	Добавлен правилом RSS {rule} из ленты {feed}
+#. message or event log entry in the main window
+#. event log entry: added from Torrent settings' watched folder; {file} is the .torrent's name
+#, machine
+	Added from the watched folder ({file})	Добавлено из отслеживаемой папки ({file})
 #. text in phonedl.rs
 #. the phone's message after downloads were put in a new queue; {queue} = its name
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
@@ -793,6 +971,10 @@
 #. hint under the category window's Sites box; keep a.com *.a.com as they are
 #, machine
 	Addresses separated by spaces, for example a.com *.a.com; empty takes files from every site	Адреса разделяются пробелами, например a.com *.a.com; пустое значение берёт файлы со всех сайтов
+#. text in the Add torrent window
+#. Banned peers: above the multi-line box
+#, machine
+	Addresses torrents never connect to, one a line:	Адреса, к которым торренты не должны подключаться (по одному в строке):
 #. text in phonebrowser.rs
 #. the phone's browser: the shield's sheet: the counts; {ads} = ads and trackers blocked on this page
 #, machine
@@ -847,7 +1029,7 @@
 #. the phone's Settings → Link grabber → "Only these file types": none chosen, every type is kept
 #, machine
 	All file types	Все типы файлов
-#. message or event log entry in the main window; text in settingsio.rs; text in standard windows
+#. message or event log entry in the main window; text in the Options window; text in settingsio.rs; text in standard windows
 	All files	Все файлы
 #. text in galleryphone.rs
 #. the phone's Download a gallery: no limit on how many files
@@ -868,10 +1050,19 @@
 	All the uploader's	Все добавленные автором
 #. text in helpers.rs
 	All three are open source. MDM gets them from their official releases with its own downloader and checks each file's signature before it runs. About 140 MB, once.	Все три программы имеют открытый исходный код. MDM загружает их из официальных релизов собственным загрузчиком и проверяет подпись каждого файла перед запуском. Около 140 МБ, однократно.
-#. text in cnl.rs; text in phonesystem.rs
+#. text in stats.rs
+#. Statistics window: period picker: everything recorded
+#, machine
+	All time	За всё время
+#. message or event log entry in the main window; text in cnl.rs; text in phonesystem.rs
+#. the Windows Firewall question: the button that adds the rule (asks Windows for an administrator's permission)
 #. button in the Click'n'Load window: let this site send links (remembered)
 #. the phone's notice's button: turn MDM's notifications on in Android's settings
 	Allow	Разрешить
+#. message or event log entry in the main window
+#. the Windows Firewall question, a point: what Allow does
+#, machine
+	Allow adds a rule to Windows Firewall for this program only, for incoming connections. Windows asks for an administrator's permission once.	Кнопка «Разрешить» добавляет правило только для этой программы в брандмауэр Windows для входящих соединений. Windows один раз запросит права администратора.
 #. text in phonesystem.rs
 #. the phone's queue page: a row under the start time when Android's "Alarms & reminders" doesn't allow MDM's alarms; a tap opens that setting
 #, machine
@@ -895,6 +1086,11 @@
 #. text in cnl.rs
 #. Click'n'Load window, under the question: nothing happens to the links before the user adds them in Link grabber
 	Allow only sites you use. Nothing is looked up or downloaded before you add it in Link grabber.	Разрешайте только используемые сайты. Поиск и загрузка не начинаются до добавления элементов в Перехват ссылок.
+#. text in the Add torrent window
+#. Torrent settings: button that adds MDM's Windows Firewall rule (asks Windows for an administrator's permission)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Allow...	Разрешить...
 #. text in settingsnames.rs
 #. Import settings: a site Click'n'Load may send links from
 #, machine
@@ -928,6 +1124,10 @@
 #. Options → Remote → aria2 RPC check box: also take calls from other devices, on the addresses chosen in Remote's "Listen on"
 #, machine
 	Also from the local network (Remote's Listen on)	Также из локальной сети (в разделе «Удалённый доступ»)
+#. text in listbackup.rs
+#. Import download list: tick to bring the file's settings too; Options' import review then shows each change before it is made
+#, machine
+	Also import the settings (you see each change before it is made)	Также импортировать параметры (каждое изменение отобразится перед применением)
 #. checkbox in helpers.rs
 #. Helpers: checkbox under "Keep MDM's helpers up to date automatically": also check and update on a connection the system marks as metered (a phone's hotspot, a capped data plan)
 #, machine
@@ -992,6 +1192,11 @@
 #. message or event log entry in the main window; text in the Add torrent window
 #. said when a torrent would write a file another download in the list already uses; {file} is its path
 	Another download already claims {file}. Choose a different destination.	Другая загрузка уже использует файл {file}. Выберите другую папку назначения.
+#. text in torrent downloads
+#. Rename inside a torrent refused: another of its files or folders has this name already; {name} its path in the torrent
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	Another file or folder of this torrent is already named {name}	Другой файл или папка этого торрента уже имеет имя {name}
 #. text in batchphone.rs; text in videophone.rs
 #. the phone's Download video page, Save to: another folder, chosen in Android's folder picker
 #. the trailing ... means it is still going on: keep it
@@ -1116,6 +1321,10 @@
 	Ask each time	Спрашивать каждый раз
 #. text in the Options window
 	Ask it with:	Запросить с помощью:
+#. text in the Add torrent window
+#. Add peers: under the box
+#, machine
+	Asked at once; forgotten once the torrent engine stops.	Запрашиваются сразу; удаляются после остановки торрент-движка.
 #. message or event log entry in the main window
 #. event log entry: the torrent's trackers were asked for peers again (Reannounce)
 	Asked the trackers for peers again	Повторно запрошены пиры у трекеров
@@ -1173,6 +1382,19 @@
 #. Import settings: the local automation API (status queries over MDM's command channel)
 #, machine
 	Automation API	API автоматизации
+#. text in a download's Properties window; text in statswin.rs
+#. Statistics window, Where from: the column of a site's average speed
+#, machine
+	Average speed	Средняя скорость
+#. text in a download's Properties window
+#. Properties of a finished download, under "Time taken": its average speed over the time it took. {rate} like "11.300 MB/sec"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	Average speed  {rate}	Средняя скорость: {rate}
+#. text in statswin.rs
+#. Statistics window, Summary: the data over the time spent downloading
+#, machine
+	Average speed:	Средняя скорость:
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Azerbaijan	Азербайджан
@@ -1187,13 +1409,36 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Bahrain	Бахрейн
+#. text in the Add torrent window
+#. Banned peers: under the box; a peer banned from a torrent's Peers tab lands in this list
+#, machine
+	Ban this peer in a torrent's Peers tab adds one. A line taken away is lifted when no torrent is running.	Пункт «Заблокировать этот пир» на вкладке торрента «Пиры» добавляет запись. Удаление записи снимает блокировку, когда ни один торрент не запущен.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Bangladesh	Бангладеш
+#. text in settingsnames.rs; text in the Add torrent window
+#. Import settings: Torrent settings: the peers' addresses torrents never connect to
+#. Banned peers window title
+#, machine
+	Banned peers	Заблокированные пиры
+#. button in the Add torrent window; text in the Add torrent window
+#. Torrent settings: button opening the Banned peers window (the addresses torrents never connect to)
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Banned peers...	Заблокированные пиры...
+#. message or event log entry in the main window
+#. event log entry: Ban this peer; {address} is the peer's IP address
+#, machine
+	Banned {address}: torrents never connect to it again	Адрес {address} заблокирован: торренты больше не будут подключаться к нему
+#. message or event log entry in the main window
+#. event log entry: Ban this peer: the address is banned, but a torrent talking to it couldn't let it go, with the reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	Banned, but a torrent couldn't let the peer go: {error}	Пир заблокирован, но торренту не удалось закрыть соединение с ним: {error}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Barbados	Барбадос
-#. window title in the Batch download window; text in batchphone.rs
+#. message or event log entry in the main window; window title in the Batch download window; text in batchphone.rs; text in the Link grabber window
 	Batch download	Пакетная загрузка
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -1278,7 +1523,7 @@
 #. the phone's first start: a way to download
 #, machine
 	Browse with the built-in browser	Просмотр с помощью встроенного браузера
-#. button in categories.rs; button in the Options window
+#. button in categories.rs; button in the Options window; button in partpack.rs
 #. the trailing ... means it opens a window: keep it
 	Browse...	Обзор...
 #. text in the Options window; text in phone.rs; text in phonesettings.rs
@@ -1322,6 +1567,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Burundi	Бурунди
+#. text in statswin.rs
+#. Statistics window, Reliability → Records: the day with the most data finished
+#, machine
+	Busiest day:	День с наибольшим объёмом загрузок:
 #. text in the Link grabber window
 #. Link grabber, a link's status: the server asked to try later (429, 503)
 	Busy, try later	Сервер занят, повторите позже
@@ -1330,6 +1579,14 @@
 	Button size:	Размер кнопки:
 #. message or event log entry in the main window
 	by batch download	пакетной загрузкой
+#. text in statswin.rs
+#. Statistics window, Where from: the list of categories (Video, Music...) with their data and files
+#, machine
+	By category	По категориям
+#. text in statswin.rs
+#. Statistics window, Where from: the list of kinds of download (files, videos, torrents...) with their data and files
+#, machine
+	By kind	По типам
 #. message or event log entry in the main window
 	by Link grabber	с помощью Перехвата ссылок
 #. text in countries.rs
@@ -1355,14 +1612,23 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Canada	Канада
-#. text in android/notices.rs; button in the Batch download window; text in batchphone.rs; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; button in extracting archives (a download's log, the Archive password window); text in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Options window; text in phonebrowser.rs; text in phonedl.rs; text in phonekit.rs; text in phonesettings.rs; text in a download's progress window; button in the Refresh download address window; text in remote.rs; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Add torrent window; text in torrentphone.rs; button in traypanel.rs; text in the Download video window; text in zipphone.rs; text in zippreview.rs
+#. text in android/notices.rs; button in the Batch download window; text in batchphone.rs; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; button in extracting archives (a download's log, the Archive password window); text in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Options window; text in phonebrowser.rs; text in phonedl.rs; text in phonekit.rs; text in phonesettings.rs; text in a download's progress window; button in the Refresh download address window; text in remote.rs; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Add torrent window; button in torrentfiles.rs; text in torrentphone.rs; button in traypanel.rs; text in the Download video window; text in zipphone.rs; text in zippreview.rs
 #. button: stop downloading the update
 #. the phone's browser: a button, cancel
 	Cancel	Отмена
+#. text in partpack.rs
+#. Export or Import unfinished download was stopped with Cancel while it copied
+#, machine
+	Cancelled	Отменено
 #. text in errors.rs
 	cancelled	отменено
 #. text in errors.rs
 	cannot connect to the server	не удаётся подключиться к серверу
+#. text in errors.rs
+#. a download failed: MDM couldn't open a connection to its server ({host})
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	cannot connect to {host}	не удалось подключиться к {host}
 #. message or event log entry in the main window
 #. {text} = text the user searched for (keep the braces as they are)
 	Cannot find "{text}"	Не удаётся найти «{text}»
@@ -1456,6 +1722,10 @@
 #. Import settings: what a screen reader calls the list of the changes to check first (programs, folders, connections)
 #, machine
 	Changes to check first	Изменения для первоочередной проверки
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the video's channel or uploader
+#, machine
+	Channel	Канал
 #. text in startcheck.rs
 #. button in the window that says what MDM found missing at its start: look again (after fixing it)
 #, machine
@@ -1498,11 +1768,23 @@
 #, machine
 	Checked, a crash, freeze or internal error is reported to MDM's developers by itself: where in MDM's code it happened, and which MDM and system it ran on. Nothing personal. Unchecked, the crash report window offers to send each report from your browser	Если флажок установлен, отчёты о сбоях, зависаниях или внутренних ошибках отправляются разработчикам MDM автоматически: где именно в коде MDM произошёл сбой, а также версии MDM и операционной системы. Личные данные не отправляются. Если флажок снят, в окне отчёта о сбое будет предложено отправить каждый отчёт через браузер.
 #. text in the Options window
+#. tooltip of "Delete files for good, without the Recycle Bin" (Windows)
+#, machine
+	Checked, a finished file deleted with its download is deleted for good and can't be restored; unchecked, it goes to the Recycle Bin where its drive has one. The question before deleting says which	Если флажок установлен, завершённый файл удаляется вместе с загрузкой навсегда без возможности восстановления. Если снят — перемещается в корзину, если она есть на диске. Подтверждение перед удалением укажет действие.
+#. text in the Options window
+#. tooltip of "Delete files for good, without the Trash" (macOS, Linux)
+#, machine
+	Checked, a finished file deleted with its download is deleted for good and can't be restored; unchecked, it goes to the Trash where its drive has one. The question before deleting says which	Если флажок установлен, завершённый файл удаляется вместе с загрузкой навсегда без возможности восстановления. Если снят — перемещается в корзину, если она есть на диске. Подтверждение перед удалением укажет действие.
+#. text in the Options window
 #. tooltip of the close-setting: checked keeps MDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 	Checked, closing the window keeps MDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits MDM	Если чекбокс установлен, при закрытии окна MDM продолжит работу в области уведомлений (или свернётся на панель задач), а загрузки не прервутся; если чекбокс снят, закрытие окна завершит работу MDM.
 #. text in the Options window
 #. tooltip of "Keep private-window downloads in the list": checked, downloads from a browser's private (incognito) window are saved in the list and survive MDM closing or restarting; unchecked, they are kept in memory only and are gone when MDM closes. Their cookies are never saved.
 	Checked, downloads from a browser's private window are saved in the list and are still there when MDM restarts; unchecked, they are kept in memory only and are gone when MDM closes. Their cookies are never saved	Если чекбокс установлен, загрузки из приватного окна браузера сохраняются в списке после перезапуска MDM; если чекбокс снят, они хранятся только в памяти и удаляются при закрытии MDM. Файлы cookie таких загрузок не сохраняются никогда.
+#. text in the Options window
+#. tooltip of "Keep download statistics": what the statistics record keeps and what happens when it is unticked
+#, machine
+	Checked, each download that finishes, fails or is removed before finishing is counted in Downloads → Statistics: its size, time, site name and outcome, kept on this computer only. Unchecked, nothing is counted	Если флажок установлен, каждая завершённая, неудачная или удалённая до завершения загрузка учитывается в меню «Загрузки» → «Статистика»: размер, время, адрес сайта и результат сохраняются только на этом компьютере. Если снят — ничего не учитывается.
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 	Checked: {have} of {total} there	Проверено: {have} из {total} всего
@@ -1585,11 +1867,23 @@
 #. the phone's Add torrent: the row that opens the torrent's files, to choose which to download
 #, machine
 	Choose files	Выбрать файлы
+#. text in the Options window
+#. Options → Sites Logins → Cookies for video sites → From a file: the title of the window, and the tooltip of the button, that pick the cookie file
+#, machine
+	Choose the cookie file	Выбор файла cookie
+#. text in the Options window
+#. Options → Sites Logins → Cookies for video sites: From a file chosen, no file named yet
+#, machine
+	Choose the cookie file: until then, no cookies are used.	Выберите файл cookie: пока он не выбран, файлы cookie не используются.
 #. text in langpick.rs
 	Choose the language Mister Download Manager shows its windows in:	Выберите язык интерфейса Mister Download Manager:
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the title of the window, and the tooltip of the button, that pick a browser profile's folder
 	Choose the profile's folder	Выбор папки профиля
+#. text in the Download video window
+#. why Download Now is greyed in Download video: "Subtitles only" is chosen, and no subtitles are chosen in the Subtitles list
+#, machine
+	Choose the subtitles to save	Выберите субтитры для сохранения
 #. text in netcheck.rs
 #. the network notice's steps (#2545) for the DNS chosen in MDM's Options that doesn't answer; Connection and DNS are names in MDM's Options
 #, machine
@@ -1653,7 +1947,7 @@
 	Clipboard	Буфер обмена
 #. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 	Clock:	Часы:
-#. text in archtest.rs; text in the Checksum window; text in the main window (menus, toolbar, Categories pane); text in crashui.rs; button in a dialog box; text in a dialog box; button in extension.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in helpers.rs; button in the download list; button in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonekit.rs; button in rssdlg.rs; button in setup.rs; button in torrentfiles.rs; text in traypanel.rs; text in standard windows
+#. text in archtest.rs; text in the Checksum window; text in the main window (menus, toolbar, Categories pane); text in crashui.rs; button in a dialog box; text in a dialog box; button in extension.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in helpers.rs; button in the download list; text in minimode.rs; button in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonekit.rs; button in rssdlg.rs; button in setup.rs; button in statswin.rs; button in torrentfiles.rs; text in traypanel.rs; text in standard windows
 #. both verbs: Verify = check the file now; Close = close the window
 #. tooltip of the × that closes the Categories pane
 #. verb: closes this window
@@ -1818,6 +2112,14 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Cook Islands	Острова Кука
+#. text in settingsnames.rs
+#. Import settings: Options → Sites Logins → Cookies for video sites: the cookie file chosen
+#, machine
+	Cookie file for video sites	Файл cookie для видеосайтов
+#. text in the Options window
+#. Options → Sites Logins → Cookies for video sites → From a file: the file type in its window
+#, machine
+	Cookie files	Файлы cookie
 #. group box title in the Options window; text in settingsnames.rs
 #. Options → Sites Logins: group box title: yt-dlp signs in to video sites with a browser's cookies
 	Cookies for video sites	Файлы cookie для видеосайтов
@@ -1893,6 +2195,11 @@
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: its server ({host}) couldn't be reached, for the system's reason {cause}
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 	could not reach {host} ({cause})	не удалось подключиться к {host} ({cause})
+#. text in the Refresh download address window
+#. in the Refresh download address window, when MDM couldn't read the video's page to look for its new address; {error} = the reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	Could not read its page: {error}	Не удалось прочитать страницу: {error}
 #. text in helpers.rs
 #. Helpers: the last update check failed (no network...); MDM checks again later by itself
 	Couldn't check for updates: MDM tries again later	Не удалось проверить обновления: MDM повторит попытку позже
@@ -1915,6 +2222,10 @@
 #. text in a dialog box
 #, machine
 	Create	Создать
+#. text in settingsnames.rs
+#. Import settings: Add torrent: whether a torrent of several files gets a folder of its own in Save to
+#, machine
+	Create a folder for each torrent	Создавать папку для каждого торрента
 #. checkbox in the Add torrent window; text in torrentphone.rs
 #. Add torrent: keep a multi-file torrent inside its own outer folder; untick to use Save to directly
 	Create a folder for this torrent	Создать папку для этого торрента
@@ -1973,6 +2284,18 @@
 #. text in settingsnames.rs
 #, machine
 	Dark Mode support	Поддержка тёмной темы
+#. text in statswin.rs
+#. Statistics window, Summary: the data in the downloads finished in the period
+#, machine
+	Data downloaded:	Загружено данных:
+#. text in statswin.rs
+#. Statistics window, Summary: the chart's title: data finished each day
+#, machine
+	Data per day	Данные по дням
+#. text in statswin.rs
+#. Statistics window, Summary: the chart's title: data finished each month
+#, machine
+	Data per month	Данные по месяцам
 #. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 	Date order:	Формат даты:
 #. page title in the Options window; text in settingsnames.rs
@@ -2011,6 +2334,18 @@
 	Delete archives after extracting	Удалять архивы после извлечения
 #. text in a dialog box; window title in a dialog box
 	Delete category	Удалить категорию
+#. text in statswin.rs
+#. Statistics → Reset statistics...: the question before the statistics record is deleted
+#, machine
+	Delete every download counted in the statistics, for all periods? This can't be undone. The downloads in the list and their files stay as they are.	Удалить все учтённые в статистике загрузки за все периоды? Это действие нельзя отменить. Загрузки в списке и их файлы останутся без изменений.
+#. text in the Options window; text in settingsnames.rs
+#. checkbox, Options → General (Windows): a finished file deleted with its download is deleted for good, not moved to the Recycle Bin (unticked: it goes to the Recycle Bin where its drive has one)
+#, machine
+	Delete files for good, without the Recycle Bin	Удалять файлы навсегда, без перемещения в корзину
+#. text in the Options window
+#. checkbox, Options → General (macOS, Linux): a finished file deleted with its download is deleted for good, not moved to the Trash (unticked: it goes to the Trash where its drive has one)
+#, machine
+	Delete files for good, without the Trash	Удалять файлы навсегда, без перемещения в корзину
 #. message or event log entry in the main window
 #. title of the notice when Delete Missing finds no finished download whose file is gone
 #, machine
@@ -2162,7 +2497,7 @@
 	Don't start downloading automatically from the following sites:	Не начинать загрузку автоматически со следующих сайтов:
 #. text in the Options window
 	Don't take files smaller than (KB, 0 = any size):	Не перехватывать файлы размером меньше (КБ, 0 = любой размер):
-#. text in the Options window; text in phonesystem.rs; text in a download's progress window; text in torrentfiles.rs
+#. text in the Options window; text in phonesystem.rs; text in torrentfiles.rs
 #. button: close the window (the device is paired)
 #. the phone's queue page: a download of the queue that is done
 #. column title in a torrent's files: how much of each file is downloaded
@@ -2270,12 +2605,24 @@
 #. window title: Options → Downloads → Edit... (the progress window's settings)
 	Download progress dialog	Диалоговое окно хода загрузки
 #. text in settingsnames.rs
+#. Import settings: a download's progress window opens with its details (connections, segments) shown, as Show details / Hide details last left it
+#, machine
+	Download progress: show details	Ход загрузки: показывать подробности
+#. text in settingsnames.rs
+#. Import settings: download windows (progress, Download complete) open stacked in a corner of the screen
+#, machine
+	Download progress: stack in a corner	Ход загрузки: располагать стопкой в углу экрана
+#. text in settingsnames.rs
 #. Import settings: a download's progress window opens minimized, on the taskbar
 #, machine
 	Download progress: start minimized	Ход загрузки: открывать свёрнутым
 #. text in rssdlg.rs
 #. RSS feeds window: the tab of the rules that add articles by themselves
 	Download rules	Правила загрузки
+#. text in the Options window
+#. the title of the question that comes when "Keep download statistics" is unticked in Options → General
+#, machine
+	Download statistics	Статистика загрузок
 #. text in a download's progress window
 #. tab title: how the download is going
 	Download status	Состояние загрузки
@@ -2472,6 +2819,10 @@
 #. window title: changing one site rule
 #, machine
 	Edit site rule	Изменить правило для сайта
+#. text in the Add torrent window
+#. Edit tracker window title
+#, machine
+	Edit tracker	Изменение трекера
 #. button in the Options window
 #. verb: edit the item
 #. the trailing ... means it opens a window: keep it
@@ -2499,6 +2850,15 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	empty: {n}, as in Options	пусто: {n}, как в параметрах
+#. text in a download's progress window; text in torrent downloads
+#. column title (narrow): whether the connection to the peer is encrypted (#2654); its cells say Yes or nothing
+#. a torrent's Peers tab: the connection to this peer is encrypted (its program unknown)
+#, machine
+	Encrypted	Зашифровано
+#. text in phonesettings.rs; text in settingsnames.rs; text in the Add torrent window
+#. Torrent settings: the caption before the encryption choice (connections to peers encrypted or not)
+#, machine
+	Encryption:	Шифрование:
 #. text in crashui.rs
 #. crash report window button: end the frozen MDM and start it again
 	End and restart MDM	Завершить и перезапустить MDM
@@ -2510,6 +2870,10 @@
 #. Share limits: a minutes box holds no whole number above 0
 #, machine
 	Enter a number of minutes above 0	Введите количество минут больше 0
+#. text in the Add torrent window
+#. Add peers: OK with an empty box
+#, machine
+	Enter a peer's address and port, one a line	Введите адрес и порт пира, по одному на строку
 #. text in sharelimits.rs
 #. Share limits: the share ratio box holds no number above 0
 #, machine
@@ -2564,6 +2928,10 @@
 #. the phone's queue: the schedule runs on all seven days
 #, machine
 	Every day	Каждый день
+#. text in listbackup.rs
+#. Import download list: every download of the file is in the list already (same address, same file), so there is nothing to add
+#, machine
+	Every download in this file is in your list already.	Все загрузки из этого файла уже есть в списке.
 #. text in the Options window; text in settingsnames.rs
 #. Options → Remote → Listen on: the default: each of the computer's private local network addresses (never one the internet reaches)
 	Every local network address	Все адреса локальной сети
@@ -2585,11 +2953,28 @@
 	Example:	Пример:
 #. text in the Options window; text in phoneoptions.rs
 	Exceptions:	Исключения:
+#. text in settingsnames.rs; text in the Add torrent window; text in torrentphone.rs
+#. Import settings: Add torrent: the file names whose files start unticked (*.lnk, *.exe)
+#. Excluded names window title (Add torrent → Excluded names...)
+#, machine
+	Excluded file names	Исключённые имена файлов
+#. button in the Add torrent window
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Excluded names...	Исключённые имена...
 #. text in the tray icon's menu
 #. verb: quit the app
 	Exit	Выход
+#. text in the Options window; text in settingsnames.rs
+#. checkbox, Options → Downloads (#2487): MDM exits once every download is finished
+#, machine
+	Exit MDM when all downloads finish	Закрывать MDM после завершения всех загрузок
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 	Exit Mister Download Manager when done	Выйти из Mister Download Manager по завершении
+#. text in a dialog box
+#. button, the Exit when done window's countdown (#2487): MDM exits at once
+#, machine
+	Exit now	Выйти сейчас
 #. text in the Checksum window
 	Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):	Ожидаемая контрольная сумма (MD5, SHA-1, SHA-256, SHA-512 или CRC32):
 #. message or event log entry in the main window
@@ -2618,6 +3003,10 @@
 #. the phone's Settings: the page that exports the settings to a file or as text, and imports them
 #, machine
 	Export and import	Экспорт и импорт
+#. message or event log entry in the main window
+#. title of the Save dialog of Tasks → Export → Download list backup...
+#, machine
+	Export download list	Экспорт списка загрузок
 #. text in settingsio.rs
 #, machine
 	Export settings	Экспорт параметров
@@ -2626,7 +3015,13 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Export to a file...	Экспорт в файл...
-#. button in the Options window
+#. message or event log entry in the main window; text in partpack.rs
+#. title of the Save dialog of Export unfinished download
+#. title of the window that exports a stopped download (its data so far) to one file, to go on with it on another computer
+#, machine
+	Export unfinished download	Экспорт незавершённой загрузки
+#. button in the Options window; text in partpack.rs
+#. button of the Export unfinished download window: asks where to save the file
 #. the trailing ... means it opens a window: keep it
 	Export...	Экспорт...
 #. text in the Options window; text in settingsnames.rs
@@ -2660,8 +3055,9 @@
 #. the phone's filter chip: the downloads that failed
 #, machine
 	Failed	Сбой
-#. text in a dialog box
+#. text in a dialog box; text in statswin.rs
 #. label over the list of the downloads of the group that failed
+#. Statistics window, Reliability: downloads that failed in the period (each failure counts)
 	Failed:	Не удалось:
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -2679,6 +3075,10 @@
 #. text in the Download video window
 #. tooltip of "Quick cut, at keyframes" in Download video: what it does
 	Fast: the streams are copied as they are, so the part may start a little before From	Быстро: потоки копируются без перекодирования, поэтому фрагмент может начинаться немного раньше времени «От»
+#. text in statswin.rs
+#. Statistics window, Reliability → Records: the highest average speed of one download
+#, machine
+	Fastest download:	Самая высокая средняя скорость загрузки:
 #. text in phonedl.rs
 #. the phone's sort dialog: the fastest downloads at the top
 #, machine
@@ -2703,10 +3103,14 @@
 #. text in helpers.rs
 #. helper name and what it does (ffmpeg is a program's name)
 	ffmpeg: joins picture and sound	ffmpeg: объединяет видео и аудио
+#. text in playlistdlg.rs
+#. hover text over the file name template of a playlist's videos; keep the fields in braces as they are
+#, machine
+	Fields: {number} {title} {channel} {date} {id}, with any text between them	Поля: {number} {title} {channel} {date} {id}, с любым текстом между ними
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Fiji	Фиджи
-#. text in a download's progress window; text in a download's Properties window
+#. text in a download's Properties window
 #. noun: a file of no known type
 	File	Файл
 #. text in a dialog box
@@ -2723,14 +3127,23 @@
 #. Zip preview's column: the file's name (its path inside the ZIP)
 	File Name	Имя файла
 #. text in a dialog box; text in phoneforms.rs; text in the Download video window; text in videophone.rs
+#. Download File Info: label before the file's name (its folder is in Save to, above)
 #. Move/Rename on a phone: the label over the file's new name
 	File name	Имя файла
 #. checkbox in the Find window
 	File name or part of the name	Имя файла или часть имени
+#. text in the Download video window
+#. label in Download video before the template a playlist's files are named with ({number} - {title}...)
+#, machine
+	File names	Имена файлов
 #. window title in a download's Properties window
 	File Properties	Свойства файла
 #. text in a download's progress window
 	File size	Размер файла
+#. text in the Download video window
+#. the name screen readers give the drop-down after File name in Download video: the file type the video is saved in (MP4 or MKV)
+#, machine
+	File type	Тип файла
 #. text in the Options window; text in settingsnames.rs
 #. tab title
 	File types	Типы файлов
@@ -2739,20 +3152,33 @@
 #. text in preview.rs
 #. label in the preview pane: whether the downloaded file is still where it was saved
 	File:	Файл:
-#. text in batchphone.rs; text in filetreeview.rs; text in phonefiletree.rs; text in phonetorrent.rs; text in a download's progress window; text in torrentphone.rs
+#. text in batchphone.rs; text in filetreeview.rs; text in phonefiletree.rs; text in phonetorrent.rs; text in a download's progress window; text in stats.rs; text in torrentphone.rs
 #. the phone's Batch download: the heading over the files the pattern makes
 #. tab title: the torrent's files
+#. Statistics window: a kind of download: an ordinary file from a web address
 	Files	Файлы
 #. window title in a dialog box; text in a dialog box
 	Files already there	Файлы уже существуют
 #. text in gallerydlg.rs; text in galleryphone.rs
 #. label before the box for how many of a gallery's files to download at most
 	Files at most	Максимум файлов
+#. text in statswin.rs
+#. Statistics window, Summary: how many downloads finished in the period
+#, machine
+	Files finished:	Завершено файлов:
 #. text in the Add torrent window; text in torrentphone.rs
 #. {folder} = the folder the torrent's files are saved in
 	Files go to: {folder}	Файлы сохранятся в: {folder}
 #. text in the Scheduler window; tab in the Scheduler window
 	Files in the queue	Файлы в очереди
+#. text in the Add torrent window
+#. Excluded names: above the multi-line box; keep *.lnk and *.exe as they are
+#, machine
+	Files named like these start unticked (*.lnk, *.exe), one a line:	Файлы с такими именами изначально не отмечаются (*.lnk, *.exe), по одному на строку:
+#. message or event log entry in the main window
+#. why a .torrent from the watched folder wasn't added: files of its names are already in the folder (MDM never writes into them unasked)
+#, machine
+	files of its names are already in {folder}	файлы с такими именами уже есть в папке {folder}
 #. text in the download list (sizes, speeds, status)
 #. why files being taken out of a ZIP on its server (#1775) can't be moved or renamed yet: those already out are in its folder, the others still to come there
 	Files taken out of a ZIP can be moved once they're all out	Файлы, извлечённые из ZIP-архива, можно переместить только после полного извлечения
@@ -2804,8 +3230,9 @@
 #. the phone's delete sheet, with unfinished downloads among those deleted: under "Remove from the list only"
 #, machine
 	Finished files stay; unfinished parts are deleted	Завершённые файлы остаются; незавершённые части удаляются
-#. text in preview.rs
+#. text in preview.rs; text in statswin.rs
 #. label in the preview pane: when the download finished
+#. Statistics window, Reliability: downloads that finished in the period
 	Finished:	Дата завершения:
 #. text in phonekit.rs; text in a download's progress window
 #. a download's stage on the phone after its last byte (checks, moving the file)
@@ -2827,6 +3254,11 @@
 	First day of the week:	Первый день недели:
 #. text in the Batch download window; text in batchphone.rs
 	First file:	Первый файл:
+#. text in playlistdlg.rs
+#. under a playlist's file name template: the name the first video will be saved under; {name} is a file name
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	First file: {name}	Первый файл: {name}
 #. text in the Download video window; text in videophone.rs
 #. a note in Download video while FLAC is chosen: FLAC keeps the site's (already lossy) sound exactly, it can't make it better, the file is only bigger
 	FLAC keeps the sound exactly, but it can't add quality the site's sound doesn't have: the file is only bigger.	FLAC сохраняет звук без потерь, но не может повысить исходное качество аудио с сайта — файл станет только больше.
@@ -2867,6 +3299,10 @@
 #. text in finish.rs
 #. Snooze menu of the Download complete window: show no Download complete window for this long
 	For 8 hours	На 8 часов
+#. text in the Add torrent window
+#. Excluded names: under the box; they apply to every torrent added from now on, RSS rules included
+#, machine
+	For every torrent added from now on; RSS rules leave these files out.	Для всех торрентов, добавляемых в дальнейшем; правила RSS пропускают эти файлы.
 #. text in the Batch download window
 #. {address} = an example web address with a * in the file name
 	For example:  {address}	Например: {address}
@@ -2939,6 +3375,14 @@
 #. the phone's Settings → Torrents → Port's dialog: the ports it takes, and empty for none fixed
 #, machine
 	From 1 to 65535; empty for any free port	От 1 до 65535; пусто для любого свободного порта
+#. text in settingsnames.rs
+#. Import settings: Cookies for video sites: the cookies come from a file the person chose
+#, machine
+	From a file	Из файла
+#. option (radio button) in the Options window
+#. Options → Sites Logins → Cookies for video sites: read the cookies of the file named in the box after it
+#, machine
+	From a file:	Из файла:
 #. message or event log entry in the main window
 #. where a download came from, in its log: an image gallery, by gallery-dl
 	from a gallery (gallery-dl)	из галереи (gallery-dl)
@@ -2992,6 +3436,10 @@
 	From {low} to {high}	От {low} до {high}
 #. text in the Batch download window; text in batchphone.rs
 	From:	От:
+#. text in stats.rs
+#. Statistics window: a kind of download: from an FTP server
+#, machine
+	FTP	FTP
 #. checkbox in the Options window
 	ftp	ftp
 #. tooltip (why a control is greyed) in the Options window
@@ -3003,6 +3451,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Gabon	Габон
+#. text in stats.rs
+#. Statistics window: a kind of download: image galleries (gallery-dl)
+#, machine
+	Galleries	Галереи
 #. text in galleryphone.rs
 #. the phone's Download a gallery: gallery-dl has no copy for Android that MDM can install
 #, machine
@@ -3187,6 +3639,10 @@
 #. checkbox in the Link grabber window; text in the Link grabber window; text in grabberphone.rs; checkbox in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 #. Link grabber check box (IDM's "Hide HTML files"): links to web pages are not shown
 	Hide web pages	Скрыть веб-страницы
+#. text in phonefiletree.rs
+#. a torrent file's download priority: before the Normal ones
+#, machine
+	High	Высокий
 #. text in phonebrowser.rs
 #. the phone's browser's menu: the pages seen
 #, machine
@@ -3271,8 +3727,14 @@
 	If you use a proxy, set it in Options → {proxy}. Or download {name} yourself and choose it in {helpers} → {other}.	Если вы используете прокси-сервер, настройте его в разделе «Параметры» → «{proxy}» либо загрузите {name} самостоятельно и укажите файл в «{helpers}» → «{other}».
 #. checkbox in the Options window; text in settingsnames.rs
 	Ignore file modification time changes when resuming a download	Игнорировать изменение даты модификации файла при возобновлении загрузки
-#. message or event log entry in the main window; text in the Options window
+#. message or event log entry in the main window; text in listbackup.rs; text in the Options window; text in partpack.rs
+#. button of the Import download list window: adds the file's downloads to the list
+#. button of the Import unfinished download window: writes the data into the folder and adds the download to the list
 	Import	Импорт
+#. message or event log entry in the main window; text in listbackup.rs
+#. title of the window that shows what a download list file holds before it is imported
+#, machine
+	Import download list	Импорт списка загрузок
 #. text in settingsio.rs
 #. button (and the phone's row): Options → Export / Import settings: reads settings from a file, then shows what they change
 #. the trailing ... means it is still going on: keep it
@@ -3282,6 +3744,10 @@
 #. window title: the settings an import would change, shown before they are applied
 #, machine
 	Import settings	Импорт параметров
+#. message or event log entry in the main window; text in partpack.rs
+#. title of the window that imports an unfinished download exported on another computer, to go on with it here
+#, machine
+	Import unfinished download	Импорт незавершённой загрузки
 #. button in the Options window
 #. the trailing ... means it opens a window: keep it
 	Import...	Импорт...
@@ -3330,6 +3796,10 @@
 #. the network notice's steps (#2545) when an antivirus's HTTPS scanning may break MDM's secure connections; {program} = the antivirus
 #, machine
 	In {program}, add MDM ({program_file}) to the exceptions of its web or HTTPS scanning.	В {program} добавьте MDM ({program_file}) в исключения веб-защиты или сканирования HTTPS.
+#. text in partpack.rs
+#. Export unfinished download: tick to put the download's request headers and cookies in the file too
+#, machine
+	Include request headers and cookies	Включить заголовки запросов и файлы cookie
 #. text in settingsnames.rs
 #. Import settings: Torrent settings: accept connections from other peers
 #, machine
@@ -3445,6 +3915,10 @@
 #. Certificate warning: the certificate's issuer (CA or signer)
 #, machine
 	Issuer: {issuer}	Издатель: {issuer}
+#. text in partpack.rs
+#. Import unfinished download: what happens after Import
+#, machine
+	It comes into the list stopped: Resume goes on from where it stopped. If the file changed on the server since, it starts again from the beginning.	Загрузка добавляется в список остановленной: действие «Возобновить» продолжит её с места остановки. Если файл на сервере изменился, загрузка начнётся заново.
 #. text in the Options window
 #, machine
 	It could not be paired.	Не удалось выполнить сопряжение.
@@ -3452,6 +3926,16 @@
 #. Options → Remote → Status: it could not start; {error} = the system's reason
 #. {error} = an error message (keep the braces as they are)
 	It could not start: {error}	Не удалось запустить: {error}
+#. text in torrent downloads
+#. Rename inside a torrent failed on the disk; {error} the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	It couldn't be renamed on the disk: {error}	Не удалось переименовать файл на диске: {error}
+#. message or event log entry in the main window
+#. event log entry: a file or folder inside a torrent couldn't be renamed, with the reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	It couldn't be renamed: {error}	Не удалось переименовать: {error}
 #. message or event log entry in the main window
 #, machine
 	it does not answer. Check that MDM runs there, on the same network.	не отвечает. Убедитесь, что MDM запущен там, в той же сети.
@@ -3459,6 +3943,10 @@
 #. "Keep sharing?" window, a point: no limit is set, sharing goes on until the user stops it
 #, machine
 	It goes on until you stop it.	Раздача продолжается, пока вы её не остановите.
+#. text in partpack.rs
+#. Import unfinished download: the file carries request headers or cookies (sign-ins) from the computer it was exported on
+#, machine
+	It holds request headers or cookies (private data, sign-ins) from the computer it was exported on: they are used for this download only.	Файл содержит заголовки запросов или файлы cookie (личные данные, данные для входа) с исходного компьютера: они используются только для этой загрузки.
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 	it holds too many files or folders	он содержит слишком много файлов или папок
@@ -3538,6 +4026,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Italy	Италия
+#. text in partpack.rs
+#. Import unfinished download refuses the file: its address isn't http, https or ftp (a file: or javascript: address, for example)
+#, machine
+	Its address isn't a web or FTP address (http, https, ftp), so it isn't imported.	Адрес не является веб-адресом или адресом FTP (http, https, ftp), поэтому файл не импортирован.
 #. text in rssdlg.rs
 #. RSS feeds window: in the empty list of articles of a feed not read yet
 #, machine
@@ -3549,6 +4041,10 @@
 #. Options → Remote → Send to devices: the device's certificate is not the one expected
 #, machine
 	Its certificate is not the one expected. Pair it again from its own code.	Его сертификат не соответствует ожидаемому. Подключите его снова, используя его собственный код.
+#. text in partpack.rs
+#. Import unfinished download: the file's data didn't read back as it was written (damaged on the drive or cut short); nothing of it was kept
+#, machine
+	Its data is damaged (it doesn't read back as it was written), so it isn't imported.	Данные повреждены (не совпадают с записанными), поэтому файл не импортирован.
 #. text in phonesystem.rs
 #. the phone's first start: under "Browse with the built-in browser"
 #, machine
@@ -3574,6 +4070,10 @@
 #. Share limits: a choice: this torrent's own limits, set below
 #, machine
 	Its own limits:	Индивидуальные ограничения:
+#. text in the Refresh download address window
+#. in the Refresh download address window, after MDM looked on the video's page for its new address by itself and found none
+#, machine
+	Its page has no new link for it. Open the page and pick it again, or copy the new link.	На странице нет новой ссылки для этого видео. Откройте страницу и выберите его заново или скопируйте новую ссылку.
 #. text in the download list (sizes, speeds, status)
 #. why a video download failed: ffmpeg couldn't join its picture and sound into one file; {error} = ffmpeg's reason, in English
 #. {error} = an error message (keep the braces as they are)
@@ -3588,6 +4088,10 @@
 #. the phone's Help page: the answer to "Why did a download stop?"
 #, machine
 	Its row says why. Tap Resume to go on from where it stopped. Keep notifications on, so Android lets downloads run when you leave the app.	В строке указана причина. Нажмите «Возобновить», чтобы продолжить с того места, где загрузка остановилась. Оставьте уведомления включенными, чтобы Android разрешал загрузкам работать, когда вы выходите из приложения.
+#. text in partpack.rs
+#. Import unfinished download refuses the file: the parts it lists don't match its data (outside the file, overlapping, or more or less data than they say)
+#, machine
+	Its sizes don't add up (the parts it lists don't match the data in it), so it isn't imported.	Размеры не совпадают (список частей не соответствует данным в файле), поэтому файл не импортирован.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Jamaica	Ямайка
@@ -3620,6 +4124,10 @@
 	KB/s	КБ/с
 #. text in a dialog box; text in a download's progress window; text in the Add torrent window
 	KBytes/sec	КБ/с
+#. text in the Options window; text in settingsnames.rs
+#. checkbox, Options → General: MDM keeps its statistics record (one line for each download that finishes, fails or is removed before finishing, read by Downloads → Statistics...); unticked, nothing is recorded
+#, machine
+	Keep download statistics	Вести статистику загрузок
 #. text in helpers.rs
 #. Helpers: checkbox: MDM checks for and installs newer versions of its own yt-dlp, ffmpeg, gallery-dl and Node.js by itself
 	Keep MDM's helpers up to date automatically	Автоматически обновлять вспомогательные программы MDM
@@ -3638,9 +4146,17 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Kenya	Кения
+#. text in statswin.rs
+#. Statistics window: a note at its foot: the statistics are kept and shown on this computer only
+#, machine
+	Kept on this computer only.	Хранится только на этом компьютере.
 #. text in the Add torrent window
 #. Add trackers: under the box
 	Kept with the torrent, after the trackers it has.	Сохраняются вместе с торрентом после уже добавленных трекеров.
+#. text in the Add torrent window
+#. Edit tracker: under the box
+#, machine
+	Kept with the torrent, in the tracker's place. Empty, it is removed.	Сохраняется вместе с торрентом вместо трекера. Если поле пустое, трекер удаляется.
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Keyboard shortcuts	Сочетания клавиш
 #. window title in the Options window
@@ -3677,10 +4193,22 @@
 #. message or event log entry in the main window
 #. RSS: a feed bigger than MDM reads (5 MB)
 	larger than a feed can be	превышает допустимый размер RSS-ленты
+#. text in statswin.rs
+#. Statistics window, Reliability → Records: the largest file finished
+#, machine
+	Largest file:	Самый большой файл:
 #. text in phonedl.rs
 #. the phone's sort dialog: the biggest files at the top
 #, machine
 	Largest first	Сначала самые большие
+#. text in stats.rs
+#. Statistics window: period picker: today and the 29 days before
+#, machine
+	Last 30 days	Последние 30 дней
+#. text in stats.rs
+#. Statistics window: period picker: today and the 6 days before
+#, machine
+	Last 7 days	Последние 7 дней
 #. text in the Batch download window; text in batchphone.rs
 	Last file:	Последний файл:
 #. text in the Options window
@@ -3702,6 +4230,10 @@
 	Latvia	Латвия
 #. text in the Options window; text in settingsnames.rs
 	Launch Mister Download Manager on startup	Запускать Mister Download Manager при запуске системы
+#. text in settingsnames.rs; checkbox in the Add torrent window
+#. Torrent settings: MDM doesn't take magnet links (from the browser or the system); another torrent program gets them
+#, machine
+	Leave magnet links to another program	Оставлять magnet-ссылки другой программе
 #. text in filetreeview.rs; text in phonefiletree.rs
 #. a torrent's files: a button that leaves out every file the search shows
 #. the phone's torrent files: a button that leaves out every file the search and the kind filter show
@@ -3713,6 +4245,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Lesotho	Лесото
+#. message or event log entry in the main window
+#. the Windows Firewall question's headline: may other torrent users' computers (peers) connect to MDM?
+#, machine
+	Let other peers connect to Mister Download Manager?	Разрешить другим пирам подключаться к Mister Download Manager?
 #. checkbox in the Options window; text in settingsnames.rs
 #. Options → Remote check box (off by default)
 	Let phones and computers on the local network control MDM	Разрешить телефонам и компьютерам в локальной сети управлять MDM
@@ -3791,6 +4327,7 @@
 #. Options → Archives: group box title
 	Link grabber	Перехват ссылок
 #. text in the Link grabber window
+#. Link grabber's first tab: the list of links to tick
 #. what a screen reader calls Link grabber's list
 	Links	Ссылки
 #. message or event log entry in the main window; text in the Link grabber window
@@ -3899,6 +4436,11 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Luxembourg	Люксембург
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: give the highlighted files (and folders) the highest download priority
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	Ma&ximum	Ма&ксимальный
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Macau	Макао
@@ -3917,6 +4459,10 @@
 #. text in the Link grabber window
 #. Link grabber, a link's status: a magnet link (a torrent, its files looked up once it is added)
 	Magnet link	Magnet-ссылка
+#. text in the Add torrent window
+#. Torrent settings: the hover text of "Leave magnet links to another program"
+#, machine
+	Magnet links from the browser and from other apps go to your other torrent program. .torrent files are not affected.	Magnet-ссылки из браузера и других приложений будут открываться в другой программе для торрентов. На файлы .torrent это не влияет.
 #. message or event log entry in the main window
 	Main download queue	Основная очередь загрузки
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -3974,6 +4520,10 @@
 #. text in standard windows
 #. a window's title-bar button: makes the window fill the screen
 	Maximize	Развернуть
+#. text in phonefiletree.rs
+#. a torrent file's download priority: its pieces are downloaded before all others
+#, machine
+	Maximum	Максимальный
 #. text in a dialog box
 #. {kb} is an input box (kilobytes per second), drawn where it stands in the translation
 	Maximum download speed for one file {kb} KBytes/sec	Максимальная скорость загрузки для одного файла {kb} КБ/с
@@ -4170,7 +4720,7 @@
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (60 to 150 ms)
 	medium	среднее
-#. text in phonebrowser.rs
+#. text in minimode.rs; text in phonebrowser.rs
 #. the phone's browser: a button, its menu
 #, machine
 	Menu	Меню
@@ -4203,6 +4753,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Micronesia	Микронезия
+#. text in minimode.rs; text in the tray icon's menu
+#. mini mode (#2689): a small window of the running downloads, its title (also the View menu's and the tray menu's item)
+#, machine
+	Mini mode	Компактный режим
 #. text in standard windows
 #. a window's title-bar button: minimizes the window
 	Minimize	Свернуть
@@ -4248,6 +4802,12 @@
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
 	Mister Download Manager can't open its windows: on Windows 7 it needs a graphics driver with OpenGL 2.1 or later, and this computer's has none. Install your graphics card's driver (from its maker or Windows Update), then start Mister Download Manager again.\n\n{details}	Mister Download Manager не удаётся открыть свои окна: в Windows 7 поддерживается только OpenGL, а на этом компьютере нет видеодрайвера с OpenGL 2.1 или новее. Установите драйвер видеокарты (с сайта производителя или через Центр обновления Windows), затем снова запустите Mister Download Manager.\n\n{details}
+#. text in softgl.rs
+#. 32-bit Windows 10 and 11: a system message box (Yes / No) when Mister Download Manager can't draw its windows: no graphics driver it can draw with (a PC without its graphics card's driver, a virtual machine, Remote Desktop), and on 32-bit Windows, Windows' own software renderer can't draw them either; Mesa's software renderer (llvmpipe, keep the name) can draw them instead; {size} = its download's size (e.g. 66.3 MB); {details} = the system's error, in English
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#. \\n starts a new line: break lines where they fit the translation
+#, machine
+	Mister Download Manager can't open its windows: this computer has no graphics driver it can draw them with, and on 32-bit Windows, Windows' own software renderer can't draw them either.\n\nMesa's software renderer (llvmpipe) can draw them without one. Download it now ({size}, from Mesa's builds on GitHub)? Mister Download Manager then starts again and draws with it.\n\nOr choose No, install your graphics card's driver (from its maker or Windows Update), and start Mister Download Manager again.\n\n{details}	Mister Download Manager не удаётся открыть свои окна: на этом компьютере нет видеодрайвера, с помощью которого их можно отобразить, а в 32-разрядной Windows собственный программный отрисовщик Windows также не может этого сделать.\n\nПрограммный отрисовщик Mesa (llvmpipe) может работать без него. Скачать его сейчас ({size}, из сборок Mesa на GitHub)? После этого Mister Download Manager перезапустится и будет использовать его.\n\nИли нажмите «Нет», установите драйвер видеокарты (от изготовителя или через Центр обновления Windows) и запустите Mister Download Manager снова.\n\n{details}
 #. text in crashui.rs
 #. crash report window heading: MDM crashed and is gone
 	Mister Download Manager closed unexpectedly	Mister Download Manager неожиданно закрылся
@@ -4279,6 +4839,11 @@
 	Mister Download Manager stopped responding	Mister Download Manager перестал отвечать
 #. text in crashui.rs
 	Mister Download Manager stopped responding for a while	Mister Download Manager перестал отвечать на некоторое время
+#. text in a dialog box
+#. the Exit when done window (#2487), once every download has finished: a countdown, Cancel keeps MDM open
+#. {n} = a number (keep the braces as they are)
+#, machine
+	Mister Download Manager will exit in {n} seconds.	Mister Download Manager завершит работу через {n} с.
 #. text in the Options window
 #. \\n starts a new line: break lines where they fit the translation
 	Mister Download Manager writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	Mister Download Manager записывает данные каждого потока напрямую в конечный\nфайл (используя разреженный файл-заготовку рядом с ним), поэтому временная папка и\nэтап сборки не требуются.
@@ -4292,6 +4857,14 @@
 #. text in unix.rs
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 	Mister Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	Окну Mister Download Manager для X11 требуются библиотеки {libraries}, которых нет в этой системе. Оно будет открыто в Wayland, где меню могут отображаться не рядом с заголовками.
+#. text in phonefiletree.rs
+#. a torrent folder's download priority when its files have different ones
+#, machine
+	Mixed	Смешанный
+#. text in the Download video window
+#. tooltip of the file type drop-down in Download video (MP4 or MKV); keep MKV and MP4 as they are
+#, machine
+	MKV keeps every sound and subtitle track as it comes, without converting; MP4 plays on more devices	Формат MKV сохраняет все аудиодорожки и субтитры без перекодирования; MP4 воспроизводится на большем числе устройств
 #. text in the Scheduler window
 #. Monday, as short as a calendar's column head (two letters in English)
 	Mo	Пн
@@ -4335,12 +4908,20 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Morocco	Марокко
+#. text in statswin.rs
+#, machine
+	Most common failure reasons	Основные причины ошибок
 #. text in playlistdlg.rs
 #. a quality in Download video for a whole playlist: each video's best H.264 video with AAC sound, an MP4 that every video editor, TV and phone plays; keep "(H.264 + AAC)" as it is
 	Most compatible (H.264 + AAC)	Наиболее совместимый (H.264 + AAC)
 #. text in the Download video window
 #. a choice in the Download video window: the best H.264 video with AAC sound, an MP4 that every video editor, TV and phone plays; keep "(H.264 + AAC)" as it is; {height} is the resolution (1080p)
 	Most compatible (H.264 + AAC) · {height}	Наиболее совместимый (H.264 + AAC) · {height}
+#. text in statswin.rs
+#. Statistics window, Summary: beside the chart: its tallest bar's data; {size} is e.g. 1.2 GB
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	Most: {size}	Максимум: {size}
 #. text in phoneforms.rs; button in a download's Properties window
 #. verb: move the file to another folder
 	Move	Переместить
@@ -4422,7 +5003,7 @@
 #. text in a download's progress window
 #. column title: connection number (abbreviation of Number)
 	N.	№
-#. message or event log entry in the main window; text in filetreeview.rs; text in the Link grabber window; text in phonesystem.rs; text in a download's Properties window; text in settingsnames.rs
+#. message or event log entry in the main window; text in filetreeview.rs; text in the Link grabber window; text in phonesystem.rs; text in a download's Properties window; text in settingsnames.rs; text in torrentfiles.rs
 #. the phone's dialog: a queue's name
 #. a request header's name (X-Token), in its form on a phone
 	Name	Имя
@@ -4434,6 +5015,10 @@
 #. the phone's sort dialog: by file name, Z to A
 #, machine
 	Name (Z to A)	Имя (Я–А)
+#. text in filematch.rs
+#. Excluded file names: a line starting with ! or - (which would name every other file); {line} is the line
+#, machine
+	Name the files to leave out, without ! or -: {line}	Укажите исключаемые файлы без ! или -: {line}
 #. text in filematch.rs
 #. the hint in the search box over a torrent's files: type part of a name, a pattern such as *.srt, or a regular expression between slashes; keep "*.srt" and "/regex/" as they are
 #, machine
@@ -4506,6 +5091,11 @@
 #. button: create a new item
 	New	Создать
 #. message or event log entry in the main window
+#. event log: MDM read the page a video was picked on and found its stream's new address there by itself; it goes on from it; {host} = the new address's server
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	New address found on its page ({host}): going on from it	На странице найден новый адрес ({host}): продолжение загрузки
+#. message or event log entry in the main window
 #. event log: the browser's new download of the same file gave a download that waited for a new address (its link had expired) its address, and it goes on from there; {host} = the new address's server
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 	New address from the browser ({host}): going on from it	Новый адрес из браузера ({host}): продолжение загрузки
@@ -4525,10 +5115,19 @@
 #, machine
 	New downloads of every category go to this one folder; their categories still sort the list. A download's folder can still be changed in the window that starts it, and the downloads already in the list stay where they are.	Новые загрузки каждой категории сохраняются в этой папке; их категории по-прежнему сортируют список. Папку загрузки можно изменить в окне, которое ее запускает, а загрузки, уже находящиеся в списке, остаются на своих местах.
 #. text in the Options window
+#. the question when "Keep download statistics" is unticked: Yes deletes the statistics record now kept (when OK closes Options), No keeps it
+#, machine
+	New downloads won't be counted any more. Delete the statistics kept so far as well? Yes deletes them when you press OK; No keeps them.	Новые загрузки больше не будут учитываться. Удалить уже сохранённую статистику? При выборе «Да» она будет удалена после нажатия кнопки «ОК»; при выборе «Нет» — сохранена.
+#. text in the Options window
 #, machine
 	New exception	Новое исключение
 #. text in the Options window; text in phoneoptions.rs
 	New login	Новая учётная запись
+#. text in torrentfiles.rs
+#. Rename inside a torrent: above the box; {name} the file's or folder's name now. On the disk too, while it downloads or shares
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	New name for {name}:	Новое имя для {name}:
 #. text in phonebrowser.rs
 #. the phone's browser: a command, a new private tab (no history, its own cookies)
 #, machine
@@ -4536,6 +5135,10 @@
 #. message or event log entry in the main window; text in phonesystem.rs
 #, machine
 	New queue	Новая очередь
+#. text in listbackup.rs
+#. Import download list: the queues and categories Import adds; {queues} and {categories} are counts
+#, machine
+	New queues: {queues}. New categories: {categories}.	Новые очереди: {queues}. Новые категории: {categories}.
 #. text in rssdlg.rs
 #. RSS feeds window: the name a new download rule starts with
 #. RSS feeds window, Download rules: make a new rule
@@ -4682,6 +5285,10 @@
 #. the phone's torrent files: the search and the kind filter show no file
 #, machine
 	No files match	Нет совпадений
+#. message or event log entry in the main window
+#. message after Add URL was given a web page's address with "Add the page's files instead of the page" ticked, when no file was found (or the address wasn't a web page): the address is then added as a download as usual
+#, machine
+	No files were found on this page, or the address isn't a web page. The address itself is added instead.	На этой странице файлы не найдены, либо адрес не является веб-страницей. Вместо этого добавлен сам адрес.
 #. text in a dialog box
 	No folders yet	Пока нет папок
 #. text in a dialog box
@@ -4801,9 +5408,11 @@
 #. helper name and what it does (Node.js and YouTube are names)
 #, machine
 	Node.js: unlocks YouTube's qualities	Node.js: открывает доступ к вариантам качества видео на YouTube
-#. text in the Options window; text in phone.rs; text in the Add torrent window; text in the Download video window
+#. text in the Options window; text in phone.rs; text in settingsnames.rs; text in the Add torrent window; text in torrentphone.rs; text in the Download video window
 #. the phone's Home page: no queue has a start time set
 #. the phone's Home page: nothing is uploading (a speed's place)
+#. Import settings: no watched folder
+#. Torrent settings: the watched folder's box when it is empty
 #. Torrent settings on a phone: no block list's address given
 #. in the Subtitles list of Download video: download no subtitles
 #, machine
@@ -4816,6 +5425,10 @@
 #. RSS feeds window, Download rules: no feed ticked means the rule watches all of them
 #, machine
 	None ticked: every feed.	Ничего не отмечено: все ленты.
+#. text in statswin.rs
+#. Statistics window: no speed to show (nothing timed in the period)
+#, machine
+	None yet	Пока нет
 #. text in phonetorrent.rs; text in a download's progress window
 #, machine
 	None: peers come from the DHT and other peers	Нет: пиры поступают из DHT и от других пиров
@@ -4823,6 +5436,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Norfolk Island	Остров Норфолк
+#. text in phonefiletree.rs
+#. a torrent file's download priority: the usual one
+#, machine
+	Normal	Обычный
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4842,6 +5459,10 @@
 #. text in the Checksum window
 #, machine
 	Not a checksum this can read	Нечитаемая контрольная сумма
+#. text in the Add torrent window
+#. Add peers: a line that isn't a peer's address with its port (203.0.113.5:6881)
+#, machine
+	Not a peer's address and port: {line}	Не является адресом и портом пира: {line}
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: a regular expression that can't be read, with why
 #. {error} = an error message (keep the braces as they are)
@@ -4855,6 +5476,10 @@
 #. under the search box over a torrent's files: what was typed between slashes is not a valid regular expression, so the list shows every file
 #, machine
 	Not a valid regular expression: every file is shown	Недопустимое регулярное выражение: показаны все файлы
+#. text in filematch.rs
+#. Excluded file names: a line between slashes that isn't a valid regular expression; {line} is the line
+#, machine
+	Not a valid regular expression: {line}	Недопустимое регулярное выражение: {line}
 #. text in requestedit.rs
 #. a download's Connection settings: a line of the Mirrors box isn't a web address; {address} is what was typed; keep https:// as it is
 #, machine
@@ -4863,6 +5488,26 @@
 #. why a web page couldn't be opened on the phone: the address isn't a web page
 #, machine
 	not a web page	не веб-страница
+#. message or event log entry in the main window
+#. a dropped internet shortcut's address isn't a web address at all; {item} is its file name
+#, machine
+	Not added: the shortcut {item} doesn't point to a web address. MDM downloads only http, https, ftp and magnet links.	Не добавлено: ярлык {item} не указывает на веб-адрес. MDM скачивает только по протоколам http, https, ftp и magnet-ссылкам.
+#. message or event log entry in the main window
+#. a dropped internet shortcut (.url or .desktop file) has no address in it; {item} is its file name
+#, machine
+	Not added: the shortcut {item} has no address in it.	Не добавлено: ярлык {item} не содержит адреса.
+#. message or event log entry in the main window
+#. a dropped internet shortcut points to an address MDM won't download; {item} is its file name, {scheme} the address's kind as written ("file:", "javascript:")
+#, machine
+	Not added: the shortcut {item} points to a {scheme} address. MDM downloads only http, https, ftp and magnet links.	Не добавлено: ярлык {item} указывает на адрес {scheme}. MDM скачивает только по протоколам http, https, ftp и magnet-ссылкам.
+#. message or event log entry in the main window
+#. a file dropped on MDM ends in .url or .desktop but is far bigger than a shortcut; {item} is its file name
+#, machine
+	Not added: {item} is too large to be an internet shortcut.	Не добавлено: файл {item} слишком велик для интернет-ярлыка.
+#. text in the Add torrent window
+#. Banned peers: a line that isn't an IP address
+#, machine
+	Not an IP address: {line}	Не является IP-адресом: {line}
 #. text in playlistphone.rs
 #. the phone's Download video page, a playlist's video that can't be downloaded (private, deleted)
 #, machine
@@ -4908,7 +5553,8 @@
 #. Link grabber, a link's status: a web page sent it (Click'n'Load), so it isn't looked up (name, size, online) before it is added
 #, machine
 	Not looked up	Не найдено
-#. text in cnl.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in softgl.rs; text in startcheck.rs
+#. message or event log entry in the main window; text in cnl.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in softgl.rs; text in startcheck.rs
+#. the Windows Firewall question: the button that leaves Windows Firewall as it is (never asked again)
 #. button in the Click'n'Load window: refuse these links, ask again next time
 #. button: keep MDM's Windows 7 copy (the offer to switch isn't made again)
 #, machine
@@ -4979,10 +5625,22 @@
 #. the phone's empty Finished filter: its title
 #, machine
 	Nothing finished yet	Пока ничего не завершено
+#. text in listbackup.rs
+#. Import download list: imported downloads come in stopped and imported queues with their schedule off; the user turns a schedule on in Scheduler (the queue's settings)
+#, machine
+	Nothing imported starts by itself: unfinished downloads come in stopped and new queues with their schedule off (turn it on in the queue's settings).	Импортированные элементы не запускаются автоматически: незавершённые загрузки добавляются остановленными, а новые очереди — с отключённым расписанием (его можно включить в параметрах очереди).
+#. text in listbackup.rs
+#. Import download list: what an import never does
+#, machine
+	Nothing in your list is changed or removed. Passwords and sign-ins are never in the file.	В текущем списке ничего не изменяется и не удаляется. Пароли и учётные данные никогда не сохраняются в файле.
 #. message or event log entry in the main window
 #. the phone's empty Downloading filter: its title
 #, machine
 	Nothing is downloading	Ничего не загружается
+#. text in statswin.rs
+#. Statistics window: nothing recorded in the period
+#, machine
+	Nothing recorded in this period yet. Downloads count here once they finish, fail or are removed before finishing.	За этот период данных пока нет. Загрузки учитываются здесь после их завершения, сбоя или удаления до окончания загрузки.
 #. message or event log entry in the main window
 #, machine
 	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).	В {item} нечего загружать: перетащите ссылки, файл .torrent или список адресов (.txt, .ef2).
@@ -5012,7 +5670,12 @@
 #. text in the Options window; text in phoneoptions.rs
 #, machine
 	Number	Номер
-#. text in requestedit.rs
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the video's number in the list (01, 02...)
+#, machine
+	Number in the list	Номер в списке
+#. text in a download's progress window; text in requestedit.rs
+#. a download's progress window, Speed Limiter tab: label above the number box of the download's connections, which applies at once while it downloads
 #. Site rule / a download's Connection settings: check box before the number box; unticked, the number set in Options → Connection applies
 #, machine
 	Number of connections:	Число подключений:
@@ -5027,9 +5690,14 @@
 #, machine
 	October	Октябрь
 #. option (radio button) in the Options window; text in settingsnames.rs
+#. Options → Sites Logins → Cookies for video sites: don't read any browser's cookies (the default)
 #. Import settings: an on/off setting's value: off
 #, machine
 	Off	Выкл.
+#. text in the Add torrent window
+#. Torrent settings → Encryption: never encrypt connections to peers
+#, machine
+	Off (plain connections only)	Отключено (только незашифрованные соединения)
 #. tooltip (why a control is greyed) in the Add torrent window
 #. why "Connect over uTP too" is greyed in Torrent settings: the proxy is on
 #, machine
@@ -5068,7 +5736,7 @@
 #. Link grabber, a link's status: the server hasn't the file; {status} is the HTTP code (404)
 #, machine
 	Offline ({status})	Не в сети ({status})
-#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; text in extracting archives (a download's log, the Archive password window); text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; text in moved.rs; button in the Options window; text in phonebrowser.rs; text in phonekit.rs; button in a download's Properties window; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Add torrent window; text in zipphone.rs; text in zippreview.rs
+#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; text in extracting archives (a download's log, the Archive password window); text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; text in moved.rs; button in the Options window; text in phonebrowser.rs; text in phonekit.rs; button in a download's Properties window; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Add torrent window; button in torrentfiles.rs; text in zipphone.rs; text in zippreview.rs
 #. the phone's browser: OK
 #, machine
 	OK	ОК
@@ -5164,6 +5832,10 @@
 #. checkbox in Download video: download only a part of the video or sound; the From and To boxes follow it
 #, machine
 	Only a part	Только часть
+#. text in the Download video window
+#. why the file type (MP4 or MKV) is greyed in Download video: the choice is a sound alone or the subtitles alone, which keep their own file types
+#, machine
+	Only a video can be saved as MKV: a sound alone and subtitles keep their own files	В формате MKV можно сохранить только видео: отдельное аудио и субтитры сохраняются в собственных форматах
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue" (Linux): the computer's wake alarm can be set by an administrator only
 #, machine
@@ -5273,7 +5945,7 @@
 #. the network notice's steps (#2545) for McAfee; Firewall, Settings, Internet Connections for Programs, Add are McAfee's own names; {program} = MDM's program file
 #, machine
 	Open McAfee → Firewall → Settings → Internet Connections for Programs, and give Mister Download Manager full access (or Add {program}).	Откройте McAfee → «Брандмауэр» → «Параметры» → «Интернет-соединения для программ» и предоставьте Mister Download Manager полный доступ (или нажмите «Добавить» и укажите {program}).
-#. text in the tray icon's menu; text in traypanel.rs
+#. text in minimode.rs; text in the tray icon's menu; text in traypanel.rs
 #. the notification-area icon's panel (#1365): its button that opens the main window (also the tray menu's first item)
 #, machine
 	Open Mister Download Manager	Открыть Mister Download Manager
@@ -5393,6 +6065,11 @@
 #. a download's Connection settings on a phone: the label of the box of its mirrors, other addresses of the same file
 #, machine
 	Other addresses of the same file, separated by spaces	Другие адреса того же файла, через пробел
+#. text in phonesettings.rs; text in a download's progress window; text in settingsnames.rs
+#. the phone's Settings → Torrents: a row; the number of other seeds (peers that have the whole torrent) at which sharing stops
+#. a torrent's General tab: how many others have the whole torrent and share it (seeds), as the trackers and peers report
+#, machine
+	Other seeds	Другие сиды
 #. text in settingsio.rs
 #. Import settings: heading over the rest of the changes
 #, machine
@@ -5582,9 +6259,18 @@
 #, machine
 	Peers	Пиры
 #. text in the Add torrent window
+#. Add peers: above the box; {name} is the torrent's name
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	Peers to connect to for {name}, one address and port a line:	Пиры для подключения к {name} (по одному адресу с портом на строку):
+#. text in the Add torrent window
 #. a magnet link's lookup, after 30 seconds: peers are known but none answered
 #, machine
 	Peers were found, but none answered yet. A firewall or a VPN may be blocking the connections.	Пиры найдены, но пока никто не ответил. Возможно, брандмауэр или VPN блокируют соединения.
+#. text in statswin.rs
+#. Statistics window: label before the period picker
+#, machine
+	Period:	Период:
 #. option (radio button) in the Scheduler window
 #, machine
 	Periodic synchronization	Периодическая синхронизация
@@ -5628,6 +6314,10 @@
 #. verb: plays the sound
 #, machine
 	Play	Воспроизвести
+#. text in settingsnames.rs
+#. Import settings: the template a playlist's videos are named with (Download video, File names)
+#, machine
+	Playlist file names	Имена файлов плейлиста
 #. text in regional.rs; text in the Scheduler window
 #. after noon, after a time of day (12-hour clock). Its pair is "AM": write both the same way (this language's own short marks, or both kept as AM and PM)
 #, machine
@@ -5656,6 +6346,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Portugal	Португалия
+#. text in the Add torrent window
+#. Torrent settings → Encryption: encrypt connections to peers, but connect to peers without encryption too
+#, machine
+	Prefer encrypted connections	Предпочитать шифрованные соединения
 #. text in debrid.rs
 #. Options → Accounts: a debrid account with premium (no end date given)
 #, machine
@@ -5685,6 +6379,14 @@
 #. the phone's browser: a button, the match before
 #, machine
 	Previous	Предыдущий
+#. text in filetreeview.rs
+#. column title in a torrent's files: each file's download priority (Maximum, High, Normal, Skip)
+#, machine
+	Priority	Приоритет
+#. text in phonefiletree.rs
+#. the phone's torrent files: what a screen reader says for the button that sets a file's (or folder's) download priority; {file} is the file's or folder's name, {priority} its priority now
+#, machine
+	Priority of {file}: {priority}	Приоритет файла {file}: {priority}
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneoptions.rs
 #, machine
 	Privacy policy	Политика конфиденциальности
@@ -5845,6 +6547,10 @@
 #. text in the Options window
 #, machine
 	Queue processing stopped/finished	Обработка очереди остановлена/завершена
+#. text in the Link grabber window
+#. Link grabber: label before the list of queues the downloads go to
+#, machine
+	Queue:	Очередь:
 #. text in remote.rs
 #. remote control page (on a phone): a download's state: added, waiting to start
 #, machine
@@ -5877,6 +6583,11 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Reading the file list...	Чтение списка файлов...
+#. text in statswin.rs
+#. Statistics window: while the record is being read
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Reading the statistics...	Чтение статистики...
 #. text in the Add torrent window; text in torrentphone.rs
 #. the trailing ... means it is still going on: keep it
 #, machine
@@ -5936,6 +6647,10 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Recording...	Запись...
+#. text in statswin.rs
+#. Statistics window, Reliability: the period's records (largest file, fastest download, busiest day)
+#, machine
+	Records	Рекорды
 #. message or event log entry in the main window; text in archtest.rs
 #. window title, verb: download the file again from the start
 	Redownload	Загрузить заново
@@ -5968,6 +6683,10 @@
 #. RSS feeds window, Download rules: the two boxes above hold regular expressions
 #, machine
 	Regular expressions	Регулярные выражения
+#. text in statswin.rs
+#. Statistics window: the tab with finished, failed and cancelled downloads, failure reasons and records
+#, machine
+	Reliability	Надёжность
 #. text in phonebrowser.rs
 #. the phone's browser: a button, load the page again
 #, machine
@@ -6033,6 +6752,18 @@
 #. choice in Delete category: its downloads leave the list (not their files; running ones move to General)
 #, machine
 	Remove its downloads from the list (running ones move to General)	Удалить загрузки из списка (активные переместятся в «Общие»)
+#. text in the Add torrent window
+#. Torrent settings: button that takes MDM's Windows Firewall rule away (asks Windows for an administrator's permission)
+#, machine
+	Remove rule	Удалить правило
+#. message or event log entry in the main window
+#. the question before a torrent's tracker is removed (Trackers tab → Remove tracker); {tracker} is its address
+#, machine
+	Remove the tracker {tracker} from this torrent? Add trackers can put it back.	Удалить трекер {tracker} из этого торрента? Его можно будет снова добавить.
+#. message or event log entry in the main window
+#. the title of the question before a torrent's tracker is removed
+#, machine
+	Remove tracker	Удаление трекера
 #. text in remote.rs
 #. remote control page (on a phone): question before removing a download; {name} its file name
 #. {name} = a file name (keep the braces as they are)
@@ -6043,20 +6774,34 @@
 #. {name} = a file name (keep the braces as they are)
 #, machine
 	Removed "{name}"	Удалено «{name}»
+#. text in statswin.rs
+#. Statistics window, Reliability: downloads removed from the list before they finished, in the period
+#, machine
+	Removed before finishing:	Удалено до завершения:
 #. text in phonesystem.rs
 #. the phone's message after a download left a queue
 #, machine
 	Removed from the queue	Удалено из очереди
-#. text in phonesystem.rs; text in a download's progress window; text in torrent_rename.rs
+#. message or event log entry in the main window; text in phonefiletree.rs; text in phonesystem.rs; text in a download's progress window; text in torrent_rename.rs; window title in torrentfiles.rs; text in torrentfiles.rs
 #. the phone's queue page: the top bar's button that renames the queue
 #. noun: label before the deferred new file or folder name in the progress window
 #. noun: label before the new file or folder name in Add torrent
+#. title of the box that renames a file or folder inside a torrent (Torrent → Files..., right-click → Rename...)
 #, machine
 	Rename	Переименовать
 #. text in a dialog box
 #. a button on the phone's Add a link sheet: renames the file to download
 #, machine
 	Rename the file	Переименовать файл
+#. text in torrentfiles.rs
+#. Rename inside a torrent: under the box
+#, machine
+	Renamed on the disk too; the torrent goes on sharing it under the new name.	Имя изменится и на диске; раздача торрента продолжится под новым именем.
+#. message or event log entry in the main window
+#. event log entry: a file or folder inside a torrent was renamed (Torrent → Files..., Rename); {name} its new name
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	Renamed to {name}	Переименовано в {name}
 #. text in the Batch download window
 #. group box title: what the * in the address is replaced with (numbers or letters)
 #, machine
@@ -6086,10 +6831,23 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Requests on this page: {n}	Запросы на этой странице: {n}
+#. text in the Add torrent window
+#. Torrent settings → Encryption: connect only to peers that encrypt (fewer peers)
+#, machine
+	Require encrypted connections	Требовать шифрованные подключения
 #. text in a dialog box
 #. button in the Columns dialog: put the columns back as they first were (order, widths, all shown)
 #, machine
 	Reset	Сбросить
+#. text in statswin.rs
+#. the title of the question Statistics → Reset statistics... asks
+#, machine
+	Reset statistics	Сброс статистики
+#. text in statswin.rs; button in statswin.rs
+#. Statistics window: a button: deletes the statistics record, after a question
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Reset statistics...	Сбросить статистику...
 #. text in crashui.rs
 #. crash report window button: start MDM again
 #, machine
@@ -6134,6 +6892,10 @@
 #. event log entry, past tense: the download resumed (just now)
 #, machine
 	Resumed	Возобновлено
+#. text in the Options window; text in settingsnames.rs
+#. Options → Connection (#2694): label before a number box: how many times a download that failed for a reason that may pass (the network, a busy server) starts again by itself; 0 = never
+#, machine
+	Retries when a download fails:	Попыток при сбое загрузки:
 #. button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonedl.rs; text in phonesystem.rs
 #. button: check for updates again
 #, machine
@@ -6143,6 +6905,11 @@
 #. {name} = a file name (keep the braces as they are)
 #, machine
 	Retry {name}	Повторить {name}
+#. text in the download list (sizes, speeds, status)
+#. a download's status (#2694): it failed for a reason that may pass (the network, a busy server) and starts again by itself in {n} seconds; this is try {try} of the {of} set in Options → Connection
+#. {n} = a number (keep the braces as they are)
+#, machine
+	Retrying in {n} s ({try} of {of})	Повтор через {n} с (попытка {try} из {of})
 #. text in a download's progress window
 #. a connection's state: it failed and tries again, with the reason
 #. {error} = an error message (keep the braces as they are)
@@ -6270,7 +7037,12 @@
 #. the phone's selection menu: save a copy of the torrent's .torrent file in a folder
 #, machine
 	Save the .torrent file	Сохранить .torrent-файл
+#. text in partpack.rs
+#. title of the folder picker of Import unfinished download
+#, machine
+	Save the unfinished download to	Сохранить незавершённую загрузку в
 #. text in batchphone.rs; text in a dialog box; text in gallerydlg.rs; text in galleryphone.rs; text in grabberphone.rs; text in the Options window; text in phonesettings.rs; text in a download's Properties window; text in the Add torrent window; text in torrentphone.rs; text in the Download video window; text in videophone.rs
+#. Download File Info: label before the folder the file is saved in (its name has a box of its own under it)
 #. the phone's Add a link sheet: where the file is saved
 #. tab title: where downloads are saved
 #. the phone's Properties: the folder the file is saved in
@@ -6282,9 +7054,10 @@
 	Save To...	Сохранить в...
 #. text in preview.rs; text in a download's progress window; text in a download's Properties window
 	Save To:	Путь:
-#. text in the Batch download window; text in the Link grabber window; text in rssdlg.rs
+#. text in the Batch download window; text in the Link grabber window; text in partpack.rs; text in rssdlg.rs
 #. Batch download: the folder every file goes to (a label before its box)
 #. Link grabber: the folder the package's files go to (a label before its box)
+#. Import unfinished download: the label of the folder the file is saved to
 #. RSS feeds window, Download rules: the folder the rule's torrents go to
 #, machine
 	Save to:	Сохранить в:
@@ -6301,6 +7074,11 @@
 #. title of the window that says a download went to another folder than its own
 #, machine
 	Saved to another folder	Сохранено в другую папку
+#. text in partpack.rs
+#. Export unfinished download is done; {file} = the package's name; {so_far} = like "1.20 GB of 2.00 GB (60%)"
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Saved to {file}, with {so_far} downloaded. Import it on the other computer with Tasks → Import → Unfinished download...	Сохранено в {file}, скачано {so_far}. Для продолжения загрузки на другом компьютере выберите «Задачи» → «Импорт» → «Незавершённая загрузка»...
 #. text in settingsio.rs
 #. Options → Export / Import settings: Export to a file saved them; {file} is the file's name
 #, machine
@@ -6368,6 +7146,10 @@
 #. crash report window link: shows exactly the data an automatic crash report sends
 #, machine
 	See what's sent	Посмотреть отправляемые данные
+#. text in the Add torrent window
+#. Torrent settings: the hover text of "Stop sharing once other seeds reach"
+#, machine
+	Seeds are peers that have the whole torrent. MDM counts them from what the trackers report and from the peers it meets.	Сиды — это пиры, у которых есть торрент целиком. MDM определяет их количество по ответам трекеров и встреченным пирам.
 #. text in preview.rs
 #. the preview pane when no download is selected, under its title
 #, machine
@@ -6636,6 +7418,11 @@
 #, machine
 	Sharing stopped: the share ratio reached {ratio}	Раздача остановлена: коэффициент раздачи достиг {ratio}
 #. message or event log entry in the main window
+#. event log entry, past tense: a finished torrent stopped being shared because enough other people now have the whole torrent (seeds), the number set in Torrent settings; {count} = e.g. 2
+#. {count} = a number (keep the braces as they are)
+#, machine
+	Sharing stopped: {count} other seeds have the whole torrent	Раздача остановлена: торрент целиком скачан у {count} других сидов
+#. message or event log entry in the main window
 #. event log entry on a finished torrent when re-attaching it to keep sharing failed; {error} = why
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -6699,6 +7486,10 @@
 #. text in the Options window
 #, machine
 	Show download progress dialog when a download starts	Показывать диалоговое окно хода загрузки при начале загрузки
+#. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
+#. checkbox, Options → Regional: every download speed shown (the list, the progress window, the tray) in Kbit/s, Mbit/s or Gbit/s instead of KB/sec and MB/sec; sizes and speed limits stay in bytes
+#, machine
+	Show download speeds in bits per second (Mbit/s)	Показывать скорость загрузки в битах в секунду (Мбит/с)
 #. text in the Options window; text in settingsnames.rs
 #. checkbox: a click on MDM's icon in the notification area (system tray) shows a small panel over it with the downloads now running, their progress, Pause and Cancel; unticked, the click shows or hides the main window
 #, machine
@@ -6926,8 +7717,11 @@
 #. text in preview.rs; text in a download's Properties window
 #, machine
 	Size:	Размер:
-#. text in a download's progress window; text in torrentfiles.rs
-#. a torrent file the user chose not to download
+#. text in phonefiletree.rs
+#. a torrent file's download priority: not downloaded at all (as its checkbox unticked)
+#, machine
+	Skip	Пропустить
+#. text in torrentfiles.rs
 #. status of a torrent file the user chose not to download
 #, machine
 	Skipped	Пропущено
@@ -6982,6 +7776,15 @@
 #. text in a dialog box
 #, machine
 	Some of the torrent's files are already in this folder:	Некоторые файлы торрента уже находятся в этой папке:
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason none of the others
+#, machine
+	Something else	Другая причина
+#. text in torrent downloads
+#. Rename inside a torrent refused: something with the new name is already in its folder on the disk; {name} the new name
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	Something named {name} is already in the torrent's folder	Объект с именем {name} уже существует в папке торрента
 #. text in phonedl.rs
 #, machine
 	Sort	Сортировать
@@ -7082,6 +7885,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Sri Lanka	Шри-Ланка
+#. checkbox in the Options window
+#. Options → Downloads → Edit...: progress and Download complete windows open one beside the other in the bottom corner of the screen, not over the main window
+#, machine
+	Stack download windows in a corner of the screen	Размещать окна загрузки в углу экрана стопкой
 #. text in the Link grabber window; text in grabberphone.rs; text in phonesystem.rs; text in remote.rs
 #. Link grabber button: download the ticked links now
 #. the phone's queue card: start the queue now
@@ -7207,6 +8014,14 @@
 #. column title: the account's state (premium, days left)
 #, machine
 	State	Состояние
+#. text in statswin.rs
+#. the Statistics window's title (Downloads → Statistics...)
+#, machine
+	Statistics	Статистика
+#. text in statswin.rs
+#. Statistics window, at the right of the period: the statistics record is turned off (Options → General → Keep download statistics), so downloads that end now aren't counted
+#, machine
+	Statistics are off: new downloads aren't counted.	Сбор статистики отключён: новые загрузки не учитываются.
 #. text in the Link grabber window; group box title in the Options window; text in phonedl.rs; text in a download's progress window; text in the Scheduler window; text in torrentfiles.rs
 #. the phone's sort dialog: grouped by status (downloading, paused, finished...)
 #. noun: label before the download's state
@@ -7277,6 +8092,10 @@
 #. text in the tray icon's menu
 #, machine
 	Stop main download queue	Остановить основную очередь загрузки
+#. text in phonesettings.rs; text in settingsnames.rs
+#. the phone's Settings → Torrents: a switch; the number of other seeds (peers with the whole torrent) is under it
+#, machine
+	Stop once enough other seeds share it	Останавливать при достаточном числе других сидов
 #. text in phonetorrent.rs; text in sharelimits.rs
 #. the phone's torrent page: a button: stop sharing a finished torrent with other people
 #. Share limits, what happens once a limit is reached: the torrent stops being shared and stays in the list
@@ -7290,6 +8109,10 @@
 #. Torrent settings, under "Keep sharing": stop sharing a finished torrent once its share ratio (sent ÷ received) reaches the number in the box after it
 #, machine
 	Stop sharing at a share ratio of	Остановить раздачу при коэффициенте раздачи
+#. text in the Add torrent window
+#. Torrent settings, under "Keep sharing": or stop sharing a finished torrent once the number of other seeds (peers that have the whole torrent) reaches the number in the box after it
+#, machine
+	Stop sharing once other seeds reach	Остановить раздачу, когда число сидов достигнет
 #. text in phonesettings.rs; text in settingsnames.rs; checkbox in the Add torrent window
 #. Torrent settings: stop listening when nothing needs the torrent engine
 #, machine
@@ -7365,10 +8188,26 @@
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 	Subtitles in {language} couldn't be downloaded: {site} refused (too many requests).	Субтитры на {language} не удалось загрузить: {site} отказал (слишком много запросов).
+#. text in the Download video window
+#. a choice in the Download video window, after the "Audio only" ones: only the subtitles chosen in the Subtitles list, saved as files (.srt), without the video
+#, machine
+	Subtitles only	Только субтитры
+#. text in the Download video window
+#. why Part (and the chapters) are greyed in Download video: "Subtitles only" is chosen, which downloads no video
+#, machine
+	Subtitles only downloads no video	При выборе «Только субтитры» видео не скачивается
+#. text in the Download video window
+#. why "Put them into the video" is greyed in Download video: "Subtitles only" is chosen, which saves them as files without the video
+#, machine
+	Subtitles only saves them as files, without the video	При выборе «Только субтитры» они сохраняются в виде файлов, без видео
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
 	Sudan	Судан
+#. text in statswin.rs
+#. Statistics window: the tab with the totals and the chart of data per day
+#, machine
+	Summary	Сводка
 #. text in the Options window; text in phoneoptions.rs; text in the Scheduler window; text in settingsnames.rs
 #, machine
 	Sunday	Воскресенье
@@ -7536,6 +8375,10 @@
 #. Options → Archives, in red: the program chosen with "Use another program..." isn't 7-Zip's command line program (an archiver's window was picked instead); 7z.exe is that program's file name
 #, machine
 	That isn't 7-Zip's command line program (7z.exe).	Это не программа командной строки 7-Zip (7z.exe).
+#. message or event log entry in the main window
+#. error in the Refresh download address window when a video download gets a link that is neither its stream's new address nor its page
+#, machine
+	That link is not this video's stream or page.	Эта ссылка не ведёт на поток или страницу этого видео.
 #. text in the Refresh download address window
 #. error in the Refresh download address window when the new link leads to an HTML page
 #, machine
@@ -7716,15 +8559,34 @@
 #. text in errors.rs
 #, machine
 	the connection closed before the part was complete	соединение закрылось до завершения части
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the connection failed (no network, a timeout, a refused connection)
+#, machine
+	The connection failed	Сбой подключения
 #. text in the Download video window
 #. the phone's Download video page: the connection to the site broke off while the page was read (a network filter, a weak connection)
 #, machine
 	The connection to the site broke off. Check the phone's internet connection, then look it up again.	Соединение с сайтом прервалось. Проверьте подключение телефона к Интернету, затем повторите поиск.
 #. text in errors.rs
+#. a download failed: the connection to its server ({host}) failed, for the reason in brackets after it
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	the connection to {host} failed	не удалось подключиться к {host}
+#. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: the connection to its server ({host}) was cut as it opened
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
 	the connection to {host} was cut: a firewall, or a network that blocks it	соединение с {host} было разорвано: брандмауэр или сеть блокирует его
+#. text in errors.rs
+#. a download failed: the connection to its server ({host}) broke while the file was arriving
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	the connection to {host} was lost while receiving data	соединение с {host} разорвано во время получения данных
+#. text in errors.rs
+#. a download failed: the connection to its server ({host}) was reset (cut by the server or something on the way) before the answer came
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	the connection to {host} was reset	соединение с {host} сброшено
 #. text in phonesystem.rs
 #. why a download failed (phone): the connection broke during the download
 #, machine
@@ -7823,6 +8685,10 @@
 #. error in the Refresh download address window when the file on the server changed (different ETag, date, or digest)
 #, machine
 	The file at that address has changed on the server.	Файл по этому адресу на сервере изменился.
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the file on the server changed, or the server couldn't resume it
+#, machine
+	The file changed on the server	Файл на сервере изменился
 #. text in errors.rs
 #, machine
 	the file changed on the server	файл изменился на сервере
@@ -7833,7 +8699,13 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	The file could not be moved: {error}	Не удалось переместить файл: {error}
-#. message or event log entry in the main window; text in the Options window; text in settingsio.rs
+#. text in partpack.rs
+#. Export or Import unfinished download couldn't read or write a file; {error} is the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The file could not be read or written: {error}	Не удалось прочитать или записать файл: {error}
+#. message or event log entry in the main window; text in listbackup.rs; text in the Options window; text in settingsio.rs
+#. Import download list couldn't open or read the file picked; {error} is the system's reason
 #. Options → Export / Import settings: Import from a file couldn't open or read the file picked; {error} is the system's reason
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -7842,10 +8714,18 @@
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 #, machine
 	The file does NOT match ({algorithm})	Файл НЕ совпадает ({algorithm})
+#. text in partpack.rs
+#. Export unfinished download: what the file holds and how it is used on the other computer (Tasks → Import → Unfinished download...)
+#, machine
+	The file holds the data downloaded so far, its address, referrer and file name. On another computer, Tasks → Import → Unfinished download... goes on from where it stopped.	Файл содержит скачанные данные, адрес, источник перехода и имя файла. На другом компьютере выберите «Задачи» → «Импорт» → «Незавершённая загрузка»..., чтобы продолжить с места остановки.
 #. text in errors.rs
 #. why a file taken out of a ZIP on its server failed (#1775): its bytes aren't what the ZIP's list of files says (its size or its CRC-32 checksum)
 #, machine
 	the file in the ZIP doesn't match the ZIP's list of files (its size or checksum): download the whole archive	файл в ZIP-архиве не соответствует списку файлов ZIP-архива (его размер или контрольная сумма): скачайте весь архив
+#. text in partpack.rs
+#. Import unfinished download: another download of MDM is saving to the same place right now
+#, machine
+	The file is in use	Файл уже используется
 #. text in phonesystem.rs
 #. why a download failed (phone): the server says the file doesn't exist (404)
 #, machine
@@ -7854,6 +8734,10 @@
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 #, machine
 	The file matches ({algorithm})	Файл совпадает ({algorithm})
+#. text in partpack.rs
+#. Import unfinished download refuses the file: the file name in it has a folder, .. or a device name in it
+#, machine
+	The file name in it isn't a plain file name (it has a folder or .. in it), so it isn't imported.	Имя файла содержит путь к папке или «..», поэтому загрузка не импортирована.
 #. text in a dialog box
 #. why Start Download is greyed in Download File Info (and Save As is red): the name typed, with the temporary files saved beside it while it downloads, is longer than the system allows in that folder
 #, machine
@@ -7905,6 +8789,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	The folder could not be created: {error}	Не удалось создать папку: {error}
+#. text in partpack.rs
+#. Import unfinished download: the folder typed or picked isn't there
+#, machine
+	The folder isn't there.	Папка не найдена.
 #. text in errors.rs
 #, machine
 	the folder {path} is not available (drive removed or network share offline?)	папка {path} недоступна (диск удален или сетевой ресурс отключен?)
@@ -7967,6 +8855,11 @@
 #. why a download failed (#1102): the folder and file name together are longer than Windows allows ({limit} characters, 259), counting the temporary files saved beside the file while it downloads (their names are longer). {path} = the path
 #, machine
 	the path is too long for Windows: at most {limit} characters with the files saved while it downloads. Choose a shorter file name or folder ({path})	путь слишком длинный для Windows: не более {limit} символов с файлами, сохраняемыми во время загрузки. Выберите более короткое имя файла или папки ({path})
+#. message or event log entry in the main window
+#. event log entry: Add peers failed, with the reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The peers could not be added: {error}	Не удалось добавить пиров: {error}
 #. text in netcheck.rs
 #. added to a download's error (#2545): {proxy} = the proxy's address (host:port)
 #, machine
@@ -7980,6 +8873,14 @@
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 #, machine
 	The queue "{queue}" is due to start	Очередь «{queue}» должна запуститься
+#. text in trash.rs
+#. after "{file} could not be deleted from the disk: ": the Recycle Bin wouldn't take the file, so it stayed (Windows would have deleted it for good)
+#, machine
+	the Recycle Bin can't take it (it is turned off for that drive, or the file is too big for it)	не удалось переместить файл в корзину (она отключена для этого диска или файл слишком большой)
+#. text in win32.rs
+#. after "{file} could not be deleted from the disk: ": the Recycle Bin didn't take the file, which is still in its folder
+#, machine
+	the Recycle Bin didn't take it	не удалось переместить файл в корзину
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. why updates could not be checked: the newest release on the site has no number
 #, machine
@@ -8032,6 +8933,11 @@
 #, machine
 	the secure connection failed	Не удалось установить защищенное соединение
 #. text in errors.rs
+#. a download failed: the secure (HTTPS) connection to its server ({host}) failed
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	the secure connection to {host} failed	не удалось установить защищённое подключение к {host}
+#. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: the secure connection to its server ({host}) failed, usually because an antivirus or a proxy reads secure (HTTPS) connections with a certificate of its own
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
@@ -8070,6 +8976,10 @@
 #. text in errors.rs
 #, machine
 	the server is busy ({status}); try again later	сервер занят ({status}); повторите попытку позже
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the server answered with an error code; {code} is its number (404, 503)
+#, machine
+	The server refused (HTTP {code})	Сервер отклонил запрос (HTTP {code})
 #. text in phonesystem.rs
 #. why a download failed (phone): the server refused access (403); the link may have expired
 #, machine
@@ -8111,6 +9021,10 @@
 #. why Part is greyed in Download video: the site doesn't say how long the video is (a live stream, for one)
 #, machine
 	The site doesn't say how long this video is	Сайт не указывает продолжительность этого видео
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the site sent a web page, a bot check or asked to wait
+#, machine
+	The site held it back	Сайт задержал ответ
 #. text in errors.rs
 #. why a download failed (#701): a file host answered with its own web page (a countdown before the link, a captcha, a sign-in) where the file was expected. The browser gets past it; MDM's browser extension then hands the real file back to MDM
 #, machine
@@ -8119,6 +9033,10 @@
 #. the Download video window: the site's page came cut short or the connection dropped while yt-dlp read it (asked twice already)
 #, machine
 	The site stopped sending the page partway through. Check the connection and look the page up again in a moment.	Сайт прервал отправку страницы. Проверьте подключение и повторите попытку позже.
+#. text in the Download video window
+#. the Download video window: the site asked for a sign-in; Options → Sites Logins → Cookies for video sites is From a file, and that file gave no working sign-in for the site
+#, machine
+	The site wants you signed in, and your cookie file has no working sign-in for it. Sign in to the site in your browser, export its cookies to that file again, then try again.	Для доступа к сайту требуется войти в учётную запись, но в файле cookie нет действующих данных для входа. Войдите на сайт в браузере, повторно экспортируйте файлы cookie в этот файл и повторите попытку.
 #. text in the Download video window
 #. the Download video window: the site asked for a sign-in although the browser's extension passed the page's cookies
 #, machine
@@ -8182,6 +9100,20 @@
 #. why a download failed: the issuer of the site's security certificate took it back
 #, machine
 	the site's security certificate was revoked by its issuer, so MDM won't trust it	сертификат безопасности сайта был отозван его издателем, поэтому MDM не будет доверять ему
+#. text in statswin.rs
+#. Statistics window: the record couldn't be read; {error} is the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The statistics couldn't be read: {error}	Не удалось прочитать статистику: {error}
+#. text in statswin.rs
+#. Statistics window: a note at its foot: Reset statistics... failed; {error} is the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The statistics couldn't be reset: {error}	Не удалось сбросить статистику: {error}
+#. text in statswin.rs
+#. Statistics window: a note at its foot after Reset statistics...: the record was emptied
+#, machine
+	The statistics were reset.	Статистика сброшена.
 #. text in crashui.rs
 #. crash report window: the symbols couldn't be downloaded; the report still works
 #, machine
@@ -8215,9 +9147,17 @@
 #, machine
 	The torrent could not be saved: {error}	Не удалось сохранить торрент: {error}
 #. text in torrent downloads
+#. an error: Edit or Remove tracker on a tracker the torrent doesn't have (any more)
+#, machine
+	the torrent doesn't have this tracker	в торренте нет этого трекера
+#. text in torrent downloads
 #. an error: the torrent is gone from the torrent session
 #, machine
 	the torrent is no longer there	торрент больше не существует
+#. text in torrent downloads
+#. an error: Add peers on a torrent that isn't running
+#, machine
+	the torrent isn't running	торрент не запущен
 #. text in torrent_ownership.rs
 #. unsafe path found in a saved torrent ownership record
 #. error when the saved record of a torrent's files holds a path that leaves its folder
@@ -8238,7 +9178,19 @@
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
+	The tracker could not be changed: {error}	Не удалось изменить трекер: {error}
+#. text in the Add torrent window
+#. Edit tracker: above the box with the tracker's address
+#, machine
+	The tracker's address (more lines put more trackers in its place):	Адрес трекера (дополнительные строки заменят трекер несколькими):
+#. message or event log entry in the main window
+#. {error} = an error message (keep the braces as they are)
+#, machine
 	The trackers could not be added: {error}	Не удалось добавить трекеры: {error}
+#. text in trash.rs
+#. after "{file} could not be deleted from the disk: ": the Trash (macOS, Linux) wouldn't take the file, so it stayed
+#, machine
+	the Trash can't take it	не удалось переместить файл в корзину
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -8295,6 +9247,10 @@
 #. Send to device: why it was not sent: not enough free space on the device
 #, machine
 	there is not enough free space on it.	на нем недостаточно свободного места.
+#. text in listbackup.rs
+#. Import download list: the file picked is empty
+#, machine
+	There is nothing to import: the file is empty.	Нет данных для импорта: файл пуст.
 #. text in settingsio.rs
 #. Options → Export / Import settings: Paste text or Import from a file found nothing to read
 #, machine
@@ -8321,6 +9277,10 @@
 #. Import settings: the settings were exported by a newer version of MDM
 #, machine
 	They come from a newer Mister Download Manager: what this version doesn't know is kept for when it is updated.	Они экспортированы из более новой версии Mister Download Manager: неизвестные этой версии параметры сохранены на случай её обновления.
+#. text in partpack.rs
+#. Export unfinished download, under "Include request headers and cookies": why they are left out unless ticked
+#, machine
+	They hold private data: whoever has the file can use your sign-ins on that site.	Они содержат личные данные: получивший файл сможет использовать вашу учётную запись на этом сайте.
 #. text in helpers.rs
 #, machine
 	They keep downloading if you close this window.	Они продолжат загружаться, если вы закроете это окно.
@@ -8385,10 +9345,23 @@
 #. remote control page (on a phone): label of the box naming this phone (shown in MDM's list of paired devices)
 #, machine
 	This device's name	Имя этого устройства
+#. text in partpack.rs
+#. Export unfinished download: the download has nothing on the disk to go on from (its server can't resume, or its unfinished file was removed)
+#, machine
+	This download can't go on from where it stopped (its unfinished file isn't there), so there is nothing to export.	Эту загрузку невозможно возобновить с места остановки (незавершённый файл отсутствует), поэтому экспортировать нечего.
+#. text in partpack.rs
+#. Export unfinished download, under "Include request headers and cookies" when the download has none
+#, machine
+	This download has no request headers or cookies of its own.	У этой загрузки нет собственных заголовков запроса или файлов cookie.
 #. text in phonebrowser.rs
 #. the phone's browser: a page's download MDM can't take (made by the page itself, a blob: or data: address)
 #, machine
 	This download is made by the page itself, and can't be handed to Mister Download Manager.	Эта загрузка выполняется самой страницей и не может быть передана в Mister Download Manager.
+#. text in listbackup.rs
+#. Import download list: the file was saved by a newer version of MDM whose list this one can't read; {version} = that version, like 0.9.0
+#. {version} = a version number (keep the braces as they are)
+#, machine
+	This download list was saved by a newer Mister Download Manager ({version}), and this version can't read its downloads. Update MDM, then import it again.	Этот список загрузок сохранён в более новой версии Mister Download Manager ({version}), и текущая версия не может его прочитать. Обновите MDM и повторите импорт.
 #. text in rssdlg.rs
 #. RSS feeds window: in the empty list of articles of a feed that has none
 #, machine
@@ -8414,10 +9387,30 @@
 #. why a file can't be taken out of a ZIP on its server (#1775): it is compressed with a method MDM doesn't unpack there; {method} is the method's name (BZIP2, LZMA, Deflate64…)
 #, machine
 	this file is packed in a way MDM can't unpack from the server ({method}): download the whole archive	этот файл упакован способом, который MDM не может распаковать с сервера ({method}): скачайте весь архив
+#. text in listbackup.rs
+#, machine
+	This file is too large to be a download list.	Файл слишком велик для списка загрузок.
 #. text in remote.rs
 #. remote control page (on a phone): the file chosen is too large for a .torrent file
 #, machine
 	This file is too large to be a torrent.	Этот файл слишком велик для торрент-файла.
+#. text in listbackup.rs
+#. Import download list: the file picked is something else than a download list saved with Tasks → Export → Download list backup...
+#, machine
+	This file isn't a Mister Download Manager download list. Save one with Tasks → Export → Download list backup... in the other MDM.	Этот файл не является списком загрузок Mister Download Manager. Сохраните список с помощью меню «Задачи» → «Экспорт» → «Резервная копия списка загрузок...» в другой копии MDM.
+#. text in partpack.rs
+#. Import unfinished download: the file picked isn't one (not made by Export unfinished download, or cut short while it was copied)
+#, machine
+	This file isn't an unfinished download exported by Mister Download Manager, or it is cut short.	Этот файл не является незавершённой загрузкой, экспортированной Mister Download Manager, или он обрезан.
+#. text in torrent downloads
+#. Rename inside a torrent: the file or folder isn't in it (any more)
+#, machine
+	This file isn't in the torrent	Этого файла нет в торренте
+#. text in partpack.rs
+#. Import unfinished download: the file was made by a newer MDM; {version} is its version number (like 0.7.0)
+#. {version} = a version number (keep the braces as they are)
+#, machine
+	This file was exported by a newer Mister Download Manager ({version}): update this one to import it.	Этот файл экспортирован в более новой версии Mister Download Manager ({version}): обновите программу для его импорта.
 #. message or event log entry in the main window
 #. a download's log: its folder can't be written, so it goes on in another folder; {folder} = that folder
 #, machine
@@ -8475,6 +9468,10 @@
 #. a magnet link's lookup, after 30 seconds: it can't find any peer at all
 #, machine
 	This magnet link names no trackers and the DHT is off, so no peer can be found.	Эта magnet-ссылка не содержит трекеров, а DHT отключен, поэтому не удается найти ни одного пира.
+#. text in torrent downloads
+#. Rename inside a torrent refused: the name typed can't be a file or folder name
+#, machine
+	This name can't be used: it is empty, holds a character such as / \\ : * ? " < > |, or ends with a dot or a space	Недопустимое имя: оно пустое, содержит символы / \\ : * ? " < > | или заканчивается точкой либо пробелом
 #. text in a download's progress window
 #. reason shown on the Rename box when the entered name is a reserved device name on Windows (CON, NUL, COM1…)
 #, machine
@@ -8484,6 +9481,7 @@
 #. why "Split into chapters" is greyed: ffmpeg (a helper program) is not installed
 #. why Part is greyed in Download video: ffmpeg (a helper program) is not installed
 #. why the thumbnail-as-cover checkbox is greyed: ffmpeg (a helper program) is not installed
+#. why the file type (MP4 or MKV) is greyed in Download video: ffmpeg (a helper program) is not installed
 #. why "Put them into the video" is greyed: ffmpeg (a helper program) is not installed
 #, machine
 	This needs ffmpeg	Для этого требуется ffmpeg
@@ -8594,6 +9592,10 @@
 #. the Download video window: the video needs the user to be signed in
 #, machine
 	This video needs you to be signed in. Use the Download video button over it in your browser, which passes your sign-in on, or choose your browser in Options → Sites Logins → Cookies for video sites.	Для этого видео требуется вход в систему. Используйте кнопку «Загрузить видео» над ним в браузере, которая передает ваши данные для входа, или выберите свой браузер в меню «Параметры» → «Входы на сайты» → «Файлы cookie для видеосайтов».
+#. text in stats.rs
+#. Statistics window: period picker: since January 1
+#, machine
+	This year	В этом году
 #. text in errors.rs
 #. Zip preview (#1775): a ZIP split over several files (volumes): its files can't be fetched one by one
 #, machine
@@ -8648,6 +9650,27 @@
 	Ticked: {files}, {size}	Выбрано: {files}, {size}
 #. text in a download's progress window; text in the Scheduler window
 	Time left	Осталось
+#. text in statswin.rs
+#. Statistics window, Summary: the time downloads were receiving data (paused, queued or waiting doesn't count)
+#, machine
+	Time spent downloading:	Время загрузки:
+#. text in a download's Properties window
+#. the phone's Properties of a finished download: the label before how long it took (only the time it was receiving data)
+#, machine
+	Time taken	Затраченное время
+#. text in a download's Properties window
+#. Properties of a finished download, a line in the place of "Last try": how long it took (only the time it was receiving data: pauses, queues and waits to retry don't count). {duration} like "6 min 12 sec"
+#, machine
+	Time taken  {duration}	Затраченное время:  {duration}
+#. text in a dialog box
+#. Download complete, under the size: how long the download took (only the time it was receiving data), when no average speed can be given. {duration} like "6 min 12 sec"
+#, machine
+	Time taken: {duration}	Затраченное время: {duration}
+#. text in a dialog box
+#. Download complete, under the size: how long the download took (only the time it was receiving data: pauses, queues and waits to retry don't count) and its average speed over that time. {duration} like "6 min 12 sec", {rate} like "11.300 MB/sec"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	Time taken: {duration}, average speed: {rate}	Затраченное время: {duration}, средняя скорость: {rate}
 #. text in sharelimits.rs
 #. the phone's Share limits page: how long a finished torrent may share without sending anything to anyone
 #, machine
@@ -8656,6 +9679,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Timor-Leste	Тимор-Лешти
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the video's title
+#, machine
+	Title	Название
 #. text in videophone.rs
 #. the phone's Download video page, Only a part: where the part ends
 #, machine
@@ -8679,6 +9706,10 @@
 #. text in the Batch download window; text in batchphone.rs
 #, machine
 	To:	Кому:
+#. text in stats.rs
+#. Statistics window: period picker: since midnight
+#, machine
+	Today	Сегодня
 #. text in phone.rs
 #. the phone's download row: when it finished, today; {time} = 10:42 or 10:42 AM
 #. {time} = a time of day (keep the braces as they are)
@@ -8708,6 +9739,10 @@
 #. text in errors.rs
 #, machine
 	too many redirects	слишком много перенаправлений
+#. text in statswin.rs
+#. Statistics window, Where from: the sites MDM downloaded the most data from (host names only)
+#, machine
+	Top sites	Сайты с наибольшим объёмом загрузок
 #. text in settingsnames.rs
 #. Import settings: Speed Limiter: the top speed of all downloads together
 #, machine
@@ -8750,15 +9785,24 @@
 #. an error: Torrent settings ask for the proxy, and Options → Proxy / Socks has no SOCKS5 one
 #, machine
 	Torrent settings say to use the proxy, but Proxy / Socks has no SOCKS5 proxy	В параметрах торрента указано использовать прокси, но в Прокси / SOCKS нет прокси SOCKS5
-#. text in the download list (sizes, speeds, status); text in phonesettings.rs
+#. text in the download list (sizes, speeds, status); text in phonesettings.rs; text in stats.rs
 #. category name: torrent downloads (BitTorrent)
+#. Statistics window: a kind of download: torrents and magnet links
 #, machine
 	Torrents	Торренты
+#. message or event log entry in the main window
+#. the Windows Firewall question's window title (asked once, the first time a torrent starts, Windows)
+#, machine
+	Torrents and Windows Firewall	Торренты и брандмауэр Windows
 #. text in torrent downloads
 #. an error, with the reason
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	torrents could not start: {error}	торренты не удалось запустить: {error}
+#. message or event log entry in the main window
+#. the Windows Firewall question: why it matters, for someone who never used torrents
+#, machine
+	Torrents find more peers, and download faster, when other computers can connect to yours. Windows Firewall blocks them until you allow it.	Торренты находят больше пиров и загружаются быстрее, если другие компьютеры могут подключаться к вашему. Брандмауэр Windows блокирует входящие подключения, пока вы их не разрешите.
 #. text in settingsnames.rs
 #. Import settings: Torrent settings: torrents' connections through the proxy too
 #, machine
@@ -8774,6 +9818,14 @@
 #. text in the Add torrent window
 #, machine
 	Tracker address	Адрес трекера
+#. message or event log entry in the main window
+#. event log entry: Edit tracker; {from} the tracker's address before, {to} after
+#, machine
+	Tracker {from} changed to {to}	Трекер {from} изменён на {to}
+#. message or event log entry in the main window
+#. event log entry: Remove tracker; {tracker} is its address
+#, machine
+	Tracker {tracker} removed	Трекер {tracker} удалён
 #. text in phonetorrent.rs; text in a download's progress window
 #. tab title: the servers that list the peers
 #, machine
@@ -8850,10 +9902,11 @@
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 #, machine
 	Turn off computer when done	Выключить компьютер по завершении
-#. button in a dialog box
+#. text in a dialog box
 #, machine
 	Turn off now	Выключить сейчас
-#. text in the tray icon's menu
+#. text in statswin.rs; button in statswin.rs; text in the tray icon's menu
+#. Statistics window: a button: turns the statistics record back on (Options → General → Keep download statistics)
 #. verb: turn the Speed Limiter on
 #, machine
 	Turn on	Включить
@@ -8927,14 +9980,11 @@
 #. why OK is greyed in the category dialog
 #, machine
 	Type the category's name	Введите имя категории
-#. text in phoneforms.rs
+#. text in a dialog box; text in phoneforms.rs
+#. why Start Download is greyed in Download File Info: the File name box is empty, or names a folder
 #. Move/Rename on a phone: the file name field is empty
 #, machine
 	Type the file's name	Введите имя файла
-#. text in a dialog box
-#. why Start Download is greyed in Download File Info
-#, machine
-	Type the file's name in Save As	Введите имя файла в поле «Сохранить как»
 #. text in the settings
 #. Options → DNS over TLS: the server's name (as its certificate shows it) is missing
 #, machine
@@ -9001,6 +10051,10 @@
 #. adjective: the downloads that are not complete yet
 #. remote control page (on a phone): tab: downloads not finished yet
 	Unfinished	Незавершённые
+#. message or event log entry in the main window
+#. the file type of an unfinished download's package in the Save and Open dialogs
+#, machine
+	Unfinished download	Незавершённая загрузка
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -9107,6 +10161,10 @@
 #. the phone's Home page: the speed the torrents upload at
 #, machine
 	Upload	Отдача
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the day the video was uploaded
+#, machine
+	Upload date	Дата загрузки
 #. text in phonesettings.rs; text in settingsnames.rs
 #. the phone's Settings → Torrents: the speed all torrents upload at, at most
 #, machine
@@ -9352,6 +10410,10 @@
 #. the phone's torrent files: a filter chip that shows only video files
 #, machine
 	Video	Видео
+#. text in settingsnames.rs
+#. Import settings: the file type videos are saved in (Download video: MP4 or MKV)
+#, machine
+	Video file type	Тип видеофайла
 #. text in phonebrowser.rs
 #. the phone's browser: a chip over the page: a video was found
 #, machine
@@ -9360,6 +10422,10 @@
 #. a step of the first start's setup window: yt-dlp, ffmpeg and Node.js, the programs that download videos
 #, machine
 	Video helpers	Вспомогательные программы для видео
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the video's id on its site
+#, machine
+	Video id	Идентификатор видео
 #. text in the Download video window
 #, machine
 	Video lookups use yt-dlp (about 23 MB, checked against its signature).	Для поиска видео используется yt-dlp (около 23 МБ, проверено по подписи).
@@ -9375,8 +10441,9 @@
 #. the phone's Download video page, Save to: the Video category's folder; {folder} where it is
 #, machine
 	Video: {folder}	Видео: {folder}
-#. text in phonesettings.rs; text in playlistdlg.rs
+#. text in phonesettings.rs; text in playlistdlg.rs; text in stats.rs
 #. what a screen reader calls the list of a playlist's videos
+#. Statistics window: a kind of download: videos from a page (yt-dlp)
 #, machine
 	Videos	Видео
 #. group box title in the Options window; text in settingsnames.rs
@@ -9464,6 +10531,11 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Waiting for Windows' permission...	Ожидание разрешения Windows...
+#. text in the Add torrent window
+#. Torrent settings: waiting for Windows' administrator prompt and the change
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Waiting for Windows...	Ожидание Windows...
 #. text in torrent downloads
 #. a finished torrent's sharing in its progress window: it waits for the answer to "Keep sharing?"
 #, machine
@@ -9484,6 +10556,14 @@
 #. a country's name (where a download's server is)
 #, machine
 	Wallis and Futuna	Уоллис и Футуна
+#. message or event log entry in the main window
+#. the title of the message saying a .torrent from the watched folder (Torrent settings) wasn't added
+#, machine
+	Watched folder	Отслеживаемая папка
+#. text in settingsnames.rs
+#. Import settings: Torrent settings: the folder MDM watches for .torrent files
+#, machine
+	Watched folder for .torrent files	Отслеживаемая папка для файлов .torrent
 #. text in the Scheduler window
 #. Wednesday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -9495,6 +10575,18 @@
 #. label in the preview pane: the web page the download was found on
 #, machine
 	Web page:	Веб-страница:
+#. text in torrent downloads
+#. a torrent's Peers tab: a web seed (a web server with the torrent's files) the torrent uses
+#, machine
+	Web seed	Веб-сид
+#. text in torrent downloads
+#. a torrent's Peers tab: a web seed (a web server with the torrent's files) a piece is being downloaded from now
+#, machine
+	Web seed, downloading	Веб-сид, загрузка
+#. text in torrent downloads
+#. a torrent's Peers tab: a web seed (a web server with the torrent's files) MDM stopped using: it sent bad data or kept failing
+#, machine
+	Web seed, dropped	Веб-сид, отключён
 #. text in the Scheduler window
 #, machine
 	Wednesday	Среда
@@ -9553,6 +10645,10 @@
 #. the phone's Settings → General: why "Add new downloads without starting them" can't be changed now
 #, machine
 	When "Ask before each download" is off	Когда «Спрашивать перед каждой загрузкой» выключено
+#. text in the Options window
+#. tooltip of "Exit MDM when all downloads finish"
+#, machine
+	When a download finishes and nothing else is downloading, waiting in a running queue or waiting for a queue's start time, MDM exits. Torrents that are only sharing don't keep it open, and exiting stops their sharing	Когда загрузка завершится и других активных загрузок не останется (ни в запущенной очереди, ни в ожидании времени запуска), MDM завершит работу. Торренты, которые только раздаются, не удерживают программу открытой, и при выходе их раздача прекратится
 #. text in sharelimits.rs
 #. Share limits: before the list of what happens once a limit is reached
 #, machine
@@ -9582,6 +10678,10 @@
 #. Import settings: what a changed setting does (the categories' folders)
 #, machine
 	Where downloads are saved	Папка для сохранения загрузок
+#. text in statswin.rs
+#. Statistics window: the tab with data by category, by kind of download and by site
+#, machine
+	Where from	Источники
 #. text in settingsio.rs
 #. Import settings: what a changed setting does (the proxy, DNS, site rules)
 #, machine
@@ -9628,6 +10728,27 @@
 #. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in MDM's settings, encrypted so that only this Windows account can read them
 #, machine
 	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in MDM's settings, encrypted for your Windows account.	Диспетчер учетных данных Windows не ответил, поэтому данные для входа и пароли хранятся в настройках MDM, зашифрованных для вашей учетной записи Windows.
+#. text in win32.rs
+#. after "{file} could not be deleted from the disk: ": the file was meant for the Recycle Bin, but Windows erased it instead (it can't be restored)
+#, machine
+	Windows deleted it for good instead of moving it to the Recycle Bin	Windows удалила его безвозвратно вместо перемещения в корзину
+#. text in the Add torrent window
+#. Torrent settings: Windows Firewall has MDM's rule, other peers can connect
+#, machine
+	Windows Firewall lets other peers connect.	Брандмауэр Windows разрешает подключение других пиров.
+#. text in the Add torrent window
+#. Torrent settings: Windows Firewall has no rule for MDM, it may block peers that connect
+#, machine
+	Windows Firewall may block peers that connect.	Брандмауэр Windows может блокировать входящие подключения пиров.
+#. text in the Add torrent window
+#. Torrent settings: Windows Firewall's rules couldn't be read (another firewall, a policy)
+#, machine
+	Windows Firewall's rules couldn't be read.	Не удалось прочитать правила брандмауэра Windows.
+#. text in the Add torrent window
+#. Torrent settings, under "Connect over uTP too": Windows Firewall's rules for MDM are being read
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Windows Firewall: checking...	Брандмауэр Windows: проверка...
 #. text in winupdate.rs
 #. Windows 7: Windows' own installer is installing the update (its window and the administrator prompt are Windows'); {kb} = its number
 #, machine
@@ -9705,7 +10826,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Yemen	Йемен
-#. button in a dialog box; text in a dialog box; text in the Options window; text in a download's progress window
+#. button in a dialog box; text in a dialog box; text in the Options window; text in a download's progress window; text in torrent downloads
+#. a torrent's Peers tab, the Encrypted column: the connection to this peer is encrypted
 #, machine
 	Yes	Да
 #. button in helpers.rs
@@ -9731,6 +10853,7 @@
 	You can change this any time in Settings → Torrents.	Это можно изменить в любое время в разделе «Параметры» → «Торренты».
 #. message or event log entry in the main window
 #. "Keep sharing?" window, a point: where the answer can be changed later
+#. the Windows Firewall question, a point: where the answer can be changed later
 #, machine
 	You can change this any time in Torrent settings.	Это можно изменить в любое время в параметрах торрентов.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonesystem.rs
@@ -9925,6 +11048,10 @@
 #. the tooltip of where a download's server is: {cdn} is a content delivery network's name (Cloudflare…)
 #, machine
 	{cdn} serves this file: the place is its server's, often near you, not the site owner's.	Этот файл обслуживает сеть {cdn}: показано местоположение её сервера, которое часто находится рядом с вами, а не с владельцем сайта.
+#. text in torrent downloads
+#. a torrent's Peers tab: {client} = the peer's torrent program (e.g. qBittorrent 5.0), and the connection to it is encrypted
+#, machine
+	{client}, encrypted	{client}, зашифровано
 #. text in the download list
 #. {column} = a column title (keep the braces as they are)
 #, machine
@@ -9953,6 +11080,11 @@
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
 	{done} of {size}	{done} из {size}
+#. text in partpack.rs
+#. how much of an unfinished download is on the disk; {done} and {size} are sizes like 1.20 GB, {percent} like 60%
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{done} of {size} ({percent})	{done} из {size} ({percent})
 #. text in preview.rs
 #. the preview pane: how much of a download has come; {done} and {total} sizes, e.g. "12.5 MB of 40.0 MB"
 #, machine
@@ -9967,9 +11099,21 @@
 #, machine
 	{ext} File	Файл {ext}
 #. text in a dialog box
+#. Preview of a video whose pieces are of a kind no player opens before they are made into a file
+#, machine
+	{file} can't be played while it downloads: its pieces are of a kind players don't open before they are made into a file.	Невозможно воспроизвести «{file}» во время загрузки: проигрыватели не поддерживают открытие фрагментов такого типа до их объединения в файл.
+#. text in a dialog box
+#. Preview of a video that comes as one file rather than in pieces (HLS, DASH): only a stream in pieces is put together from its start as it downloads
+#, machine
+	{file} can't be played while it downloads: only a video that comes in pieces (HLS or DASH) is put together from its start as it comes.	Невозможно воспроизвести «{file}» во время загрузки: только потоковое видео, передаваемое фрагментами (HLS или DASH), собирается с начала по мере загрузки.
+#. text in a dialog box
 #. Preview of an unfinished download on a drive (FAT32, exFAT) where it can't be opened under its own name
 #, machine
 	{file} can't be previewed on this drive.	Предпросмотр {file} невозможен на этом диске.
+#. text in partpack.rs
+#. an imported unfinished download's file changed on the server since it was exported, so its data can't be used: MDM downloads it again from the start; {file} = its name
+#, machine
+	{file} changed on the server since it was exported, so the data brought with it can't be used: it is downloading again from the beginning.	Файл «{file}» изменился на сервере с момента экспорта, поэтому перенесённые данные использовать невозможно: загрузка выполняется заново с начала.
 #. text in the main window's messages (deleting downloads' files); text in torrent downloads
 #. a message: a deleted download's file stayed on the disk; {file} = its name
 #. error dialog when a torrent's files could not be deleted; {file} is the download's name, {error} why
@@ -9987,10 +11131,26 @@
 #. a message after a download (Redownload) was to replace the file it had: {file} = that file's name, still there; {new} = the name the new copy was saved under, in the same folder
 #, machine
 	{file} could not be replaced: another program may have it open. The new download is saved beside it as {new}, and both files are kept.	Не удалось заменить файл {file}: возможно, он открыт в другой программе. Новая загрузка сохранена рядом с ним как {new}, оба файла сохранены.
+#. text in a dialog box
+#. Preview of a live stream being recorded: the video tool records it, and its file can't be opened before the recording ends
+#, machine
+	{file} is a live stream being recorded: it can be played once the recording ends.	«{file}» — это записываемая прямая трансляция: воспроизведение будет доступно после окончания записи.
 #. text in relocate.rs
 #. why a download could not be moved (after "The file could not be moved: "): a file of that name came into the new folder meanwhile; {file} is its name
 #, machine
 	{file} is already there	{file} уже существует
+#. text in a dialog box
+#. Preview of a video whose every byte is in, while its file is being made (joined, remade)
+#, machine
+	{file} is being finished: it can be played once it is done.	Выполняется окончательная обработка «{file}»: воспроизведение будет доступно по её завершении.
+#. text in a dialog box
+#. Preview of a video the video tool (yt-dlp) downloads by itself (a protected stream, another protocol): its file can't be opened before it ends
+#, machine
+	{file} is downloaded by the video tool itself: it can be played once it is done.	«{file}» загружается самой видеоутилитой: воспроизведение будет доступно по завершении.
+#. text in partpack.rs
+#. Import unfinished download is done; {file} = the download's name; {percent} = how much of it was downloaded, like 78%
+#, machine
+	{file} is in the list, stopped at {percent}: Resume goes on from there.	Файл «{file}» добавлен в список и приостановлен на {percent}: команда «Возобновить» продолжит загрузку с этого места.
 #. text in a dialog box
 	{file} is no longer where it was saved (moved or deleted). Redownload, in its right-click menu, gets it again.	Файл {file} отсутствует в папке назначения (перемещён или удалён). Чтобы загрузить его повторно, выберите в контекстном меню пункт «Загрузить заново».
 #. message or event log entry in the main window
@@ -10009,6 +11169,11 @@
 #. text in a dialog box
 #, machine
 	{file} was moved elsewhere by dragging it out of MDM, and MDM couldn't learn where. Look for it where you dropped it.	{file} был перемещен в другое место путем перетаскивания из MDM, и MDM не смог узнать, куда. Ищите его там, куда вы его перетащили.
+#. message or event log entry in the main window
+#. a .torrent from the watched folder wasn't added; {file} its name, {error} why
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	{file} was not added: {error}	Файл «{file}» не добавлен: {error}
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 #, machine
@@ -10021,6 +11186,15 @@
 #. said after Delete with files when some files stayed on the disk; {file} is the download's name; the files' paths follow it
 #, machine
 	{file}: these files stayed on the disk, because MDM didn't create them or another download uses them:	{file}: эти файлы остались на диске, потому что MDM не создавал их или их использует другая загрузка:
+#. text in partpack.rs
+#. Import unfinished download: what the file holds; {file} = the download's name; {so_far} = like "1.20 GB of 2.00 GB (60%)"; {site} = the site it comes from (like example.com); {version} = the MDM that exported it (like 0.6.0)
+#. {site} = a web site's name such as "example.com"; {version} = a version number (keep the braces as they are)
+#, machine
+	{file}: {so_far} downloaded from {site}, exported by Mister Download Manager {version}.	{file}: загружено {so_far} с {site}, экспортировано в Mister Download Manager {version}.
+#. text in partpack.rs
+#. Export unfinished download: the download and how much of it is on the disk; {file} = its name; {so_far} = like "1.20 GB of 2.00 GB (60%)"
+#, machine
+	{file}: {so_far} downloaded.	{file}: загружено {so_far}.
 #. text in the Link grabber window
 #. Link grabber's Source line: a Google Drive folder ({folder}: its name) in which a folder showed the most items Drive's page lists ({n}: 50), so it may hold more than are listed; what gets them all (Drive's own Download button, which makes a zip)
 #. {n} = a number (keep the braces as they are)
@@ -10055,10 +11229,20 @@
 #, machine
 	{host} answered {status}	{host} ответил {status}
 #. text in errors.rs
+#. a download failed: its server's name ({host}, such as cdn.example.com) has no address (not found by the DNS)
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	{host} could not be found	Не удалось найти {host}
+#. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: its server's name ({host}, such as api.github.com) wasn't found
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
 	{host} could not be found: no connection, or a network that blocks it	{host} не найден: нет подключения или сеть блокирует его
+#. text in errors.rs
+#. a download failed: there is no way to its server ({host}); the network may be down
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	{host} could not be reached	Не удалось связаться с {host}
 #. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: there is no way to its server ({host}); the network may be down
 #. {host} = a server name such as "example.com" (keep the braces as they are)
@@ -10066,9 +11250,15 @@
 	{host} could not be reached: check the connection	не удалось подключиться к {host}: проверьте подключение
 #. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: its server ({host}) didn't answer in time
+#. a download failed: its server ({host}, such as cdn.example.com or 192.168.1.5:8080) didn't answer in time
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
 	{host} did not answer in time	{host} не ответил вовремя
+#. text in errors.rs
+#. a download failed: its server ({host}) or something on the way refused the connection
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	{host} refused the connection	{host} отклонил подключение
 #. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: its server ({host}) or something on the way refused the connection
 #. {host} = a server name such as "example.com" (keep the braces as they are)
@@ -10261,6 +11451,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	{n} download removed	{n} загрузка удалена
+#. text in statswin.rs
+#. Statistics window: lines of the record that couldn't be read (cut short, edited); {n} is how many
+#. {n} = a number (keep the braces as they are)
+#, machine
+	{n} lines of the record couldn't be read and are left out.	Не удалось прочитать строк записи: {n}; они пропущены.
 #. text in zipphone.rs; text in zippreview.rs
 #. Zip preview, under the list: {n} files of the ZIP aren't listed because MDM can't take them out on their own: encrypted ones, ones packed in a way MDM can't unpack from the server, links, or names that would leave their folder; the whole archive still downloads
 #. {n} = a number (keep the braces as they are)
@@ -10491,6 +11686,10 @@
 #, machine
 	{title}: already in the list	{title}: уже в списке
 #. message or event log entry in the main window
+#. RSS feeds window, under the rules: not added, because every file of it is named in Add torrent → Excluded names
+#, machine
+	{title}: not added: every file of it is an excluded name	{title}: не добавлено, так как все его файлы имеют исключённые имена
+#. message or event log entry in the main window
 #. RSS feeds window, under the rules: not added, because files of its names are already in the folder (MDM never writes into them unasked)
 #, machine
 	{title}: not added: files of its names are already in {folder}	{title}: не добавлено: файлы с такими именами уже есть в {folder}
@@ -10596,6 +11795,8 @@ extension	All	Все
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	All qualities and subtitles...	Все качества и субтитры...
+#. text in the browser extension
+#. button after popup_access in the toolbar button's popup: the browser then asks the user to let the extension read every web site (its access to their pages, cookies and downloads)
 #, machine
 extension	Allow on all sites	Разрешить на всех сайтах
 #. text in the browser extension
@@ -11372,6 +12573,8 @@ extension	The {count} finished downloads go off the list. Their files stay where
 #. note at the top of the list in the Downloads tab of the toolbar button's popup (the list of Mister Download Manager's newest downloads) when downloads go to another Mister Download Manager (a server): the buttons that need the file on this computer are not offered; keep the name Mister Download Manager as it is
 #, machine
 extension	These are the downloads of the Mister Download Manager at {server}. Open their files there.	Это загрузки Mister Download Manager на {server}. Откройте их файлы там.
+#. text in the browser extension
+#. one line at the top of the toolbar button's popup when the extension isn't allowed to read all web sites (older Firefox asks for it after the install; or the user limited the extension's site access); followed by the button popup_access_allow; keep the name Mister Download Manager as it is
 #, machine
 extension	This browser doesn't let Mister Download Manager read web sites yet, so their downloads stay with the browser.	Этот браузер пока не разрешает Mister Download Manager читать веб-сайты, поэтому их загрузки остаются в браузере.
 #. text in the browser extension
@@ -11641,6 +12844,16 @@ menu	&Automatic	&Автоматически
 #, machine
 menu	&Classic	&Классический
 #. menu command in the main window
+#. the window menu (a right-click on the title bar)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Close	&Закрыть
+#. menu command in minimode.rs
+#. mini mode's menu (#2689): closes the small window of downloads (MDM keeps running)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Close mini mode	&Закрыть компактный режим
+#. menu command in the main window
 #. header menu: opens the dialog that chooses the list's columns
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #. the trailing ... means it opens a window: keep it
@@ -11658,6 +12871,13 @@ menu	&Delete	&Удалить
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Delete All Completed	&Удалить все завершенные
+#. menu command in the main window
+#. Tasks → Export submenu: save the whole download list (downloads, queues, categories, settings) to one file, to restore it here or on another computer
+#. Tasks → Import submenu: read a download list backup (saved with Tasks → Export → Download list backup...) and add its downloads to the list
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	&Download list backup...	&Резервная копия списка загрузок...
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -11722,6 +12942,11 @@ menu	&Report a problem	&Сообщить о проблеме
 #, machine
 menu	&Reset columns	&Сбросить столбцы
 #. menu command in the main window
+#. the window menu (a right-click on the title bar): the window back to its size before it was maximized
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Restore	&Восстановить
+#. menu command in the main window
 #. Tasks menu: the RSS feeds window (feeds of torrents, and rules that add them)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #. the trailing ... means it opens a window: keep it
@@ -11766,6 +12991,13 @@ menu	&Tutorials	&Руководства
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Undo	&Отменить
+#. menu command in the main window
+#. Tasks → Export submenu: save the selected stopped download's data so far to one file, to go on with it on another computer
+#. Tasks → Import submenu: read an unfinished download exported on another computer (Export unfinished download...) and go on with it here
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	&Unfinished download...	&Незавершённая загрузка...
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -11991,6 +13223,11 @@ menu	Edit queue	Изменить очередь
 #. View → Theme: a style theme's name (a white canvas, emerald fills, 6-point corners), a name: keep "Emerald" as written
 menu	Emerald	Emerald
 #. menu command in the main window
+#. right-click menu: save this stopped download's data so far to one file, to go on with it on another computer (Tasks → Import → Unfinished download... there)
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	Export unfinished download...	Экспортировать незавершённую загрузку...
+#. menu command in the main window
 #. verb: unpack the downloaded archive (zip, 7z, rar) into its folder
 #, machine
 menu	Extract	Извлечь
@@ -12061,6 +13298,11 @@ menu	Its last start ended before its first frame	Последний запуск
 #, machine
 menu	Luna	Luna
 #. menu command in the main window
+#. the window menu (a right-click on the title bar)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	Ma&ximize	Раз&вернуть
+#. menu command in the main window
 #. View → Draw with: a graphics system's name (Apple's), usually kept as is
 #, machine
 menu	Metal	Metal
@@ -12076,6 +13318,11 @@ menu	Metal draws with a software renderer	Metal рисует с помощью �
 #. View → Theme: a style theme's name (Windows 8's flat look); keep "Metro" unless your language writes it otherwise
 menu	Metro	Metro
 #. menu command in the main window
+#. the window menu (a right-click on the title bar)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	Mi&nimize	С&вернуть
+#. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	Mister Download Manager &Home Page	&Домашняя страница Mister Download Manager
@@ -12090,6 +13337,10 @@ menu	Native	Системная
 #. View → Draw with: a greyed note under "… didn't start here"; why: no graphics card here has a driver for that graphics system ("it")
 #, machine
 menu	No graphics card here has a driver for it	Для этой графической системы нет драйвера ни у одной видеокарты
+#. menu command in the main window
+#. View → Draw with: a greyed note under Software; no software renderer could start on this computer, so the graphics card draws MDM's windows (the log says why)
+#, machine
+menu	No software renderer started here: the graphics card draws	Программный отрисовщик не запустился: отрисовка видеокартой
 #. menu command in the main window
 #, machine
 menu	On Double click	При двойном щелчке
@@ -12243,9 +13494,17 @@ menu	Show &drop target	Показать плавающий &значок
 #, machine
 menu	Show Mister Download Manager	Показать Mister Download Manager
 #. menu command in the main window
+#. View → Draw with: a choice; the processor draws MDM's windows (a software renderer) instead of the graphics card, for a graphics driver that draws them wrongly
+#, machine
+menu	Software	Программный отрисовщик
+#. menu command in the main window
 #. View → Draw with: a greyed note; Mesa's software renderer (llvmpipe, keep the name) failed on this computer, so Windows' own software renderer (WARP, keep the name) draws
 #, machine
 menu	Software (llvmpipe) didn't start here: WARP draws	Программное средство (llvmpipe) здесь не запустилось: используется WARP
+#. menu command in the main window
+#. View → Draw with: a greyed note under Software; Mesa's software renderer, llvmpipe (keep the name), draws MDM's windows now
+#, machine
+menu	Software (llvmpipe) draws	Отрисовка программным методом (llvmpipe)
 #. menu command in the main window
 #. View → Draw with: a greyed note; Mesa's software renderer (llvmpipe, keep the name) is downloaded and draws the windows from MDM's next start
 #, machine
@@ -12265,6 +13524,17 @@ menu	Start &queue	Запустить &очередь
 #. menu command in the main window
 #, machine
 menu	Start now	Начать сейчас
+#. menu command in the main window
+#. menu item: opens the Statistics window (how much, how fast and from where MDM downloaded)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	Stat&istics...	Ста&тистика...
+#. menu command in minimode.rs
+#. mini mode's menu (#2689): a check item; its window stays over other windows
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	Stay on &top	Поверх &всех окон
 #. menu command in the main window
 #. verb: stops the queue
 #, machine
@@ -12432,6 +13702,10 @@ unit	{n} GB	{n} ГБ
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 #, machine
+unit	{n} Gbit/s	{n} Гбит/с
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
+#, machine
 unit	{n} KB	{n} КБ
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
@@ -12440,8 +13714,16 @@ unit	{n} KB/sec	{n} КБ/с
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 #, machine
+unit	{n} Kbit/s	{n} Кбит/с
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
+#, machine
 unit	{n} MB	{n} МБ
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 #, machine
 unit	{n} MB/sec	{n} МБ/с
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
+#, machine
+unit	{n} Mbit/s	{n} Мбит/с

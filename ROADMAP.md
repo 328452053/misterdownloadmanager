@@ -1997,6 +1997,8 @@ Released on 2026-12-14: everything below is in version 0.6.0.
 - ✅ A Docker image of the headless server is published with each release, at
   `ghcr.io/anefzaoui/misterdownloadmanager` (x86-64 only for now, thanks to
   [@kngkatak](https://github.com/kngkatak))
+- ✅ The Docker image is built whenever a release is published, also when the steps before it
+  were skipped (0.6.0's wasn't), and an earlier release's image can be built from its tag
 - ✅ OpenGL: no crash when the graphics driver can't switch drawing between MDM's windows for a
   moment (an Intel HD Graphics 520); that window is drawn again just after, and one that can't be
   drawn for seconds starts MDM again, as a lost graphics card does
@@ -3526,6 +3528,15 @@ These ship in a later version, when they're ready.
 - ✅ Android: Firefox for Android offers MDM for its downloads again (its Download Settings →
   Manage downloads with another app), as it did before MDM had a browser of its own
   ([#3233](https://github.com/anefzaoui/misterdownloadmanager/issues/3233))
+- ✅ YouTube: `"The page needs to be reloaded"` is recognised as an out-of-date yt-dlp failure, and
+  a Look up that fails on a system yt-dlp says so, offers **Use MDM's own copy** and looks the page
+  up again once it is in; the browser's video menu shows the same note
+  ([#2973](https://github.com/anefzaoui/misterdownloadmanager/issues/2973), in
+  [#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
+- ✅ The texts added for 0.6 (Statistics, torrents, the link grabber, delete options) translated
+  into every language, 250 to 300 per language (machine translations, marked for review); the
+  release workflow now stops when any language lacks a text
+  ([#3256](https://github.com/anefzaoui/misterdownloadmanager/issues/3256))
 - ✅ Help: what a download's error means and what to do (403 Forbidden, 404, an expired link, a
   busy server, a missing drive), why a download starts before Start Download, the two windows a
   download opens, and one Download complete window for many downloads

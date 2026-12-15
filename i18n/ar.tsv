@@ -30,6 +30,11 @@
 #. never shown for a single download
 #. {n} = a number (keep the braces as they are)
 @plural	Are you sure you want to delete {n} download from Mister Download Manager list of downloads?|Are you sure you want to delete these {n} downloads from Mister Download Manager list of downloads?	هل أنت متأكد من حذف {n} تنزيل من قائمة تنزيلات Mister Download Manager؟|هل أنت متأكد من حذف {n} تنزيل من قائمة تنزيلات Mister Download Manager؟|هل أنت متأكد من حذف {n} تنزيلين من قائمة تنزيلات Mister Download Manager؟|هل أنت متأكد من حذف {n} تنزيلات من قائمة تنزيلات Mister Download Manager؟|هل أنت متأكد من حذف {n} تنزيلا من قائمة تنزيلات Mister Download Manager؟|هل أنت متأكد من حذف {n} تنزيل من قائمة تنزيلات Mister Download Manager؟
+#. count in a download's progress window
+#. a connection closed because the user lowered the download's number of connections while it ran (what it received is kept)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	Closed: {n} connection wanted|Closed: {n} connections wanted	مغلق: {n} اتصال مطلوب|مغلق: {n} اتصال مطلوب|مغلق: {n} اتصالان مطلوبان|مغلق: {n} اتصالات مطلوبة|مغلق: {n} اتصالا مطلوبا|مغلق: {n} اتصال مطلوب
 #. count in the Add torrent window
 #. while a magnet link's file list is fetched; {n} = peers that answered
 #. {n} = a number (keep the braces as they are)
@@ -53,10 +58,20 @@
 #. {n} = a number (keep the braces as they are)
 #. the trailing ... means it is still going on: keep it
 @plural	Found {n} peer, connecting...|Found {n} peers, connecting...	تم العثور على {n} قرين، قيد الاتصال...|تم العثور على {n} قرين، قيد الاتصال...|تم العثور على {n} قرينين، قيد الاتصال...|تم العثور على {n} قرناء، قيد الاتصال...|تم العثور على {n} قرينا، قيد الاتصال...|تم العثور على {n} قرين، قيد الاتصال...
+#. count in listbackup.rs
+#. Import download list: how many downloads Import adds to the list
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	Import adds {n} download to the list.|Import adds {n} downloads to the list.	يضيف الاستيراد {n} تنزيل إلى القائمة.|يضيف الاستيراد {n} تنزيل إلى القائمة.|يضيف الاستيراد {n} تنزيلين إلى القائمة.|يضيف الاستيراد {n} تنزيلات إلى القائمة.|يضيف الاستيراد {n} تنزيلا إلى القائمة.|يضيف الاستيراد {n} تنزيل إلى القائمة.
 #. count in rssdlg.rs
 #. RSS feeds window, Download rules: how many articles the feeds hold now that the rule matches (it adds only new ones)
 #. {n} = a number (keep the braces as they are)
 @plural	Matches {n} article now (it adds new ones only):|Matches {n} articles now (it adds new ones only):	تطابق القاعدة {n} مقال الآن (لا تضيف إلا الجديد):|تطابق القاعدة {n} مقال الآن (لا تضيف إلا الجديد):|تطابق القاعدة {n} مقالان الآن (لا تضيف إلا الجديد):|تطابق القاعدة {n} مقالات الآن (لا تضيف إلا الجديد):|تطابق القاعدة {n} مقالا الآن (لا تضيف إلا الجديد):|تطابق القاعدة {n} مقال الآن (لا تضيف إلا الجديد):
+#. count in the main window
+#. tip beside the pointer while downloads are dragged onto a queue in the Categories pane: what letting go does; {queue} is the queue's name
+#. {n} = a number; {queue} = a queue name such as "Main queue" (keep the braces as they are)
+#, machine
+@plural	Move {n} download to {queue}|Move {n} downloads to {queue}	نقل {n} تنزيل إلى {queue}|نقل {n} تنزيل إلى {queue}|نقل {n} تنزيلين إلى {queue}|نقل {n} تنزيلات إلى {queue}|نقل {n} تنزيلا إلى {queue}|نقل {n} تنزيل إلى {queue}
 #. count in a dialog box
 #. confirmation dialog for Delete Missing; {n} = number of missing completed list entries
 #. {n} = a number (keep the braces as they are)
@@ -73,10 +88,35 @@
 #, machine
 @plural	There is {n} more download waiting. Cancel it too?|There are {n} more downloads waiting. Cancel them too?	توجد {n} عملية تنزيل أخرى في قائمة الانتظار. هل تريد إلغاءها أيضا؟|توجد {n} عملية تنزيل أخرى في قائمة الانتظار. هل تريد إلغاءها أيضا؟|توجد {n} عمليتا تنزيل أخريان في قائمة الانتظار. هل تريد إلغاءهما أيضا؟|توجد {n} عمليتا تنزيل أخريان في قائمة الانتظار. هل تريد إلغاءهما أيضا؟|توجد {n} عمليات تنزيل أخرى في قائمة الانتظار. هل تريد إلغاءها أيضا؟|توجد {n} عملية تنزيل أخرى في قائمة الانتظار. هل تريد إلغاءها أيضا؟
 #. count in a dialog box
-#. under "Also delete the files from disk", while it is ticked: how many of the downloads being deleted are finished, whose complete files are deleted from the disk too
+#. under "Also delete the files from disk", while it is ticked: how many finished files are deleted for good, with no way to restore them (Options → General → "Delete files for good" is ticked)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also deletes {n} finished file for good.|This also deletes {n} finished files for good.	يؤدي هذا أيضا إلى حذف {n} ملف مكتمل نهائيا.|يؤدي هذا أيضا إلى حذف {n} ملف مكتمل نهائيا.|يؤدي هذا أيضا إلى حذف {n} ملفين مكتملين نهائيا.|يؤدي هذا أيضا إلى حذف {n} ملفات مكتملة نهائيا.|يؤدي هذا أيضا إلى حذف {n} ملفا مكتملا نهائيا.|يؤدي هذا أيضا إلى حذف {n} ملف مكتمل نهائيا.
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked (Windows): how many finished files are deleted for good, with no way to restore them, because the Recycle Bin can't take them (their drive has none, such as a network share or a USB stick, or the bin is turned off or too small for them)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also deletes {n} finished file for good: the Recycle Bin can't take it.|This also deletes {n} finished files for good: the Recycle Bin can't take them.	يؤدي هذا أيضا إلى حذف {n} ملف مكتمل نهائيا: لا يمكن لسلة المحذوفات استيعابه.|يؤدي هذا أيضا إلى حذف {n} ملف مكتمل نهائيا: لا يمكن لسلة المحذوفات استيعابه.|يؤدي هذا أيضا إلى حذف {n} ملفين مكتملين نهائيا: لا يمكن لسلة المحذوفات استيعابهما.|يؤدي هذا أيضا إلى حذف {n} ملفات مكتملة نهائيا: لا يمكن لسلة المحذوفات استيعابها.|يؤدي هذا أيضا إلى حذف {n} ملفا مكتملا نهائيا: لا يمكن لسلة المحذوفات استيعابها.|يؤدي هذا أيضا إلى حذف {n} ملف مكتمل نهائيا: لا يمكن لسلة المحذوفات استيعابها.
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked (macOS, Linux): how many finished files are deleted for good, with no way to restore them, because the Trash can't take them (their drive has none, such as a network drive or one other than the home folder's)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also deletes {n} finished file for good: the Trash can't take it.|This also deletes {n} finished files for good: the Trash can't take them.	يؤدي هذا أيضا إلى حذف {n} ملف مكتمل نهائيا: لا يمكن للمهملات استيعابه.|يؤدي هذا أيضا إلى حذف {n} ملف مكتمل نهائيا: لا يمكن للمهملات استيعابه.|يؤدي هذا أيضا إلى حذف {n} ملفين مكتملين نهائيا: لا يمكن للمهملات استيعابهما.|يؤدي هذا أيضا إلى حذف {n} ملفات مكتملة نهائيا: لا يمكن للمهملات استيعابها.|يؤدي هذا أيضا إلى حذف {n} ملفا مكتملا نهائيا: لا يمكن للمهملات استيعابها.|يؤدي هذا أيضا إلى حذف {n} ملف مكتمل نهائيا: لا يمكن للمهملات استيعابها.
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked: how many of the downloads being deleted are finished, whose complete files are deleted from the disk too (for good: their drive has no Recycle Bin or Trash)
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	This also deletes {n} finished file.|This also deletes {n} finished files.	يحذف هذا أيضا {n} ملف مكتمل.|يحذف هذا أيضا {n} ملف مكتمل.|يحذف هذا أيضا {n} ملفين مكتملين.|يحذف هذا أيضا {n} ملفات مكتملة.|يحذف هذا أيضا {n} ملفا مكتملة.|يحذف هذا أيضا {n} ملف مكتمل.
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked (Windows): how many finished files go to the Recycle Bin, where they can be restored from
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also moves {n} finished file to the Recycle Bin.|This also moves {n} finished files to the Recycle Bin.	يؤدي هذا أيضا إلى نقل {n} ملف مكتمل إلى سلة المحذوفات.|يؤدي هذا أيضا إلى نقل {n} ملف مكتمل إلى سلة المحذوفات.|يؤدي هذا أيضا إلى نقل {n} ملفين مكتملين إلى سلة المحذوفات.|يؤدي هذا أيضا إلى نقل {n} ملفات مكتملة إلى سلة المحذوفات.|يؤدي هذا أيضا إلى نقل {n} ملفا مكتملا إلى سلة المحذوفات.|يؤدي هذا أيضا إلى نقل {n} ملف مكتمل إلى سلة المحذوفات.
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked (macOS, Linux): how many finished files go to the Trash, where they can be restored from
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also moves {n} finished file to the Trash.|This also moves {n} finished files to the Trash.	يؤدي هذا أيضا إلى نقل {n} ملف مكتمل إلى المهملات.|يؤدي هذا أيضا إلى نقل {n} ملف مكتمل إلى المهملات.|يؤدي هذا أيضا إلى نقل {n} ملفين مكتملين إلى المهملات.|يؤدي هذا أيضا إلى نقل {n} ملفات مكتملة إلى المهملات.|يؤدي هذا أيضا إلى نقل {n} ملفا مكتملا إلى المهملات.|يؤدي هذا أيضا إلى نقل {n} ملف مكتمل إلى المهملات.
 #. count in the Options window; count in phonesettings.rs
 #. Import settings: above the list of changes; {n} is how many settings Apply changes
 #. {n} = a number (keep the braces as they are)
@@ -101,6 +141,11 @@
 #. {n} = a number; {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
 @plural	{chosen} of {n} file · {size}|{chosen} of {n} files · {size}	{chosen} من {n} ملف · {size}|{chosen} من ملف واحد ({n}) · {size}|{chosen} من ملفين ({n}) · {size}|{chosen} من {n} ملفات · {size}|{chosen} من {n} ملفا · {size}|{chosen} من {n} ملف · {size}
+#. count in listbackup.rs
+#. Import download list: what the file holds; {file} = its name; {version} = the MDM that saved it (like 0.6.0); {n} = how many downloads
+#. {version} = a version number; {n} = a number (keep the braces as they are)
+#, machine
+@plural	{file} was saved by Mister Download Manager {version} and holds {n} download.|{file} was saved by Mister Download Manager {version} and holds {n} downloads.	حفظ Mister Download Manager {version} الملف {file}، ويحتوي على {n} تنزيل.|حفظ Mister Download Manager {version} الملف {file}، ويحتوي على {n} تنزيل.|حفظ Mister Download Manager {version} الملف {file}، ويحتوي على {n} تنزيلين.|حفظ Mister Download Manager {version} الملف {file}، ويحتوي على {n} تنزيلات.|حفظ Mister Download Manager {version} الملف {file}، ويحتوي على {n} تنزيلا.|حفظ Mister Download Manager {version} الملف {file}، ويحتوي على {n} تنزيل.
 #. count in a download's progress window
 #. a connection closed because the server allows only that many
 #. {host} = a server name such as "example.com"; {n} = a number (keep the braces as they are)
@@ -135,6 +180,11 @@
 #. the phone's queue card: how many downloads the queue holds
 #. {n} = a number (keep the braces as they are)
 @plural	{n} download|{n} downloads	{n} تنزيل|{n} تنزيل|{n} تنزيلان|{n} تنزيلات|{n} تنزيلا|{n} تنزيل
+#. count in listbackup.rs
+#. Import download list is done: how many downloads were added to the list
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download added to the list.|{n} downloads added to the list.	تمت إضافة {n} تنزيل إلى القائمة.|تمت إضافة {n} تنزيل إلى القائمة.|تمت إضافة {n} تنزيلين إلى القائمة.|تمت إضافة {n} تنزيلات إلى القائمة.|تمت إضافة {n} تنزيلا إلى القائمة.|تمت إضافة {n} تنزيل إلى القائمة.
 #. count in android.rs
 #. a notification's title over several downloads that completed at once; {n} = how many
 #. {n} = a number (keep the braces as they are)
@@ -145,14 +195,34 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} download finished|{n} downloads finished	اكتمل {n} تنزيل|اكتمل {n} تنزيل|اكتمل {n} تنزيلان|اكتملت {n} تنزيلات|اكتمل {n} تنزيلا|اكتمل {n} تنزيل
+#. count in listbackup.rs
+#. Import download list: downloads of the file that are already in the list (same address, same file): not added again
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download is in the list already and stays as it is.|{n} downloads are in the list already and stay as they are.	يوجد {n} تنزيل في القائمة بالفعل ويبقى كما هو.|يوجد {n} تنزيل في القائمة بالفعل ويبقى كما هو.|يوجد {n} تنزيلان في القائمة بالفعل ويبقيان كما هما.|توجد {n} تنزيلات في القائمة بالفعل وتبقى كما هي.|يوجد {n} تنزيلا في القائمة بالفعل وتبقى كما هي.|يوجد {n} تنزيل في القائمة بالفعل وتبقى كما هي.
 #. count in phonekit.rs
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} download paused|{n} downloads paused	{n} تنزيل متوقف مؤقتا|{n} تنزيل متوقف مؤقتا|{n} تنزيلان متوقفان مؤقتا|{n} تنزيلات متوقفة مؤقتا|{n} تنزيلا متوقفا مؤقتا|{n} تنزيل متوقف مؤقتا
+#. count in listbackup.rs
+#. Export download list saved the file; {n} = how many downloads; {file} = the file's name
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download saved to {file}, with the queues, categories and settings (no passwords or sign-ins).|{n} downloads saved to {file}, with the queues, categories and settings (no passwords or sign-ins).	تم حفظ {n} تنزيل في {file}، مع قوائم الانتظار والفئات والإعدادات (دون كلمات مرور أو بيانات تسجيل دخول).|تم حفظ {n} تنزيل في {file}، مع قوائم الانتظار والفئات والإعدادات (دون كلمات مرور أو بيانات تسجيل دخول).|تم حفظ {n} تنزيلين في {file}، مع قوائم الانتظار والفئات والإعدادات (دون كلمات مرور أو بيانات تسجيل دخول).|تم حفظ {n} تنزيلات في {file}، مع قوائم الانتظار والفئات والإعدادات (دون كلمات مرور أو بيانات تسجيل دخول).|تم حفظ {n} تنزيلا في {file}، مع قوائم الانتظار والفئات والإعدادات (دون كلمات مرور أو بيانات تسجيل دخول).|تم حفظ {n} تنزيل في {file}، مع قوائم الانتظار والفئات والإعدادات (دون كلمات مرور أو بيانات تسجيل دخول).
 #. count in preview.rs
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} download selected|{n} downloads selected	{n} تنزيل محدد|{n} تنزيل محدد|{n} تنزيلان محددان|{n} تنزيلات محددة|{n} تنزيلا محددا|{n} تنزيل محدد
+#. count in listbackup.rs
+#. Import download list: rows of a newer MDM's list this version can't read: left out
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download was saved by a newer MDM in a way this version can't read: it is left out.|{n} downloads were saved by a newer MDM in a way this version can't read: they are left out.	تم حفظ {n} تنزيل بواسطة إصدار أحدث من MDM بطريقة لا يمكن لهذا الإصدار قراءتها: تم استبعاده.|تم حفظ {n} تنزيل بواسطة إصدار أحدث من MDM بطريقة لا يمكن لهذا الإصدار قراءتها: تم استبعاده.|تم حفظ {n} تنزيلين بواسطة إصدار أحدث من MDM بطريقة لا يمكن لهذا الإصدار قراءتها: تم استبعادهما.|تم حفظ {n} تنزيلات بواسطة إصدار أحدث من MDM بطريقة لا يمكن لهذا الإصدار قراءتها: تم استبعادها.|تم حفظ {n} تنزيلا بواسطة إصدار أحدث من MDM بطريقة لا يمكن لهذا الإصدار قراءتها: تم استبعادها.|تم حفظ {n} تنزيل بواسطة إصدار أحدث من MDM بطريقة لا يمكن لهذا الإصدار قراءتها: تم استبعادها.
+#. count in listbackup.rs
+#. Import download list: downloads whose folder in the file isn't on this computer or is a system folder or a startup folder: they save to their category's folder on this computer instead
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download will save to its category's folder on this computer instead: its folder in the file isn't here or isn't one downloads may go to.|{n} downloads will save to their category's folder on this computer instead: their folders in the file aren't here or aren't ones downloads may go to.	سيتم حفظ {n} تنزيل في مجلد فئته على هذا الكمبيوتر بدلا من ذلك: مجلده الموجود في الملف ليس هنا أو ليس مجلدا مسموحا للتنزيل.|سيتم حفظ {n} تنزيل في مجلد فئته على هذا الكمبيوتر بدلا من ذلك: مجلده الموجود في الملف ليس هنا أو ليس مجلدا مسموحا للتنزيل.|سيتم حفظ {n} تنزيلين في مجلد فئتهما على هذا الكمبيوتر بدلا من ذلك: مجلدهما الموجود في الملف ليس هنا أو ليس مجلدا مسموحا للتنزيل.|سيتم حفظ {n} تنزيلات في مجلد فئاتها على هذا الكمبيوتر بدلا من ذلك: مجلداتها الموجودة في الملف ليست هنا أو ليست مجلدات مسموحة للتنزيل.|سيتم حفظ {n} تنزيلا في مجلد فئاتها على هذا الكمبيوتر بدلا من ذلك: مجلداتها الموجودة في الملف ليست هنا أو ليست مجلدات مسموحة للتنزيل.|سيتم حفظ {n} تنزيل في مجلد فئاتها على هذا الكمبيوتر بدلا من ذلك: مجلداتها الموجودة في الملف ليست هنا أو ليست مجلدات مسموحة للتنزيل.
 #. count in android/notices.rs; count in the main window; count in phone.rs; count in phonesystem.rs
 #. {n} = a number (keep the braces as they are)
 @plural	{n} downloading|{n} downloading	{n} قيد التنزيل|{n} قيد التنزيل|{n} قيد التنزيل|{n} قيد التنزيل|{n} قيد التنزيل|{n} قيد التنزيل
@@ -167,9 +237,10 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} failed|{n} failed	فشل {n} تنزيل|فشل {n} تنزيل|فشل {n} تنزيلان|فشلت {n} تنزيلات|فشل {n} تنزيلا|فشل {n} تنزيل
-#. count in the main window; count in the Batch download window; count in batchphone.rs; count in a dialog box; count in the Link grabber window; count in the Add torrent window; count in torrentfiles.rs; count in torrentphone.rs; count in zipphone.rs; count in zippreview.rs
+#. count in the main window; count in the Batch download window; count in batchphone.rs; count in a dialog box; count in the Link grabber window; count in statswin.rs; count in the Add torrent window; count in torrentfiles.rs; count in torrentphone.rs; count in zipphone.rs; count in zippreview.rs
 #. how many files the pattern gives in all
 #. Link grabber: a package's row: {n} is its number of links
+#. Statistics window: how many downloads finished, in a list's row
 #. {n} = a number (keep the braces as they are)
 @plural	{n} file|{n} files	{n} ملف|{n} ملف|{n} ملفان|{n} ملفات|{n} ملفا|{n} ملف
 #. count in the main window
@@ -225,6 +296,11 @@
 #. a number of peers (computers sharing a torrent), after where they came from
 #. {n} = a number (keep the braces as they are)
 @plural	{n} peer|{n} peers	{n} قرين|{n} قرين|{n} قرينان|{n} قرناء|{n} قرينا|{n} قرين
+#. count in the main window
+#. event log entry: Add peers: the torrent connects to the peers typed
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} peer added|{n} peers added	أضيف {n} قرين|أضيف {n} قرين|أضيف {n} قرينان|أضيف {n} قرناء|أضيف {n} قرينا|أضيف {n} قرين
 #. count in phoneoptions.rs
 #. the phone's Settings → Connection: how many site rules there are
 #. {n} = a number (keep the braces as they are)
@@ -285,6 +361,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} waiting in a queue|{n} waiting in a queue	{n} في قائمة الانتظار|{n} في قائمة الانتظار|{n} في قائمة الانتظار|{n} في قائمة الانتظار|{n} في قائمة الانتظار|{n} في قائمة الانتظار
+#. count in listbackup.rs
+#. Import download list is done: how many of the file's downloads were in the list already (not added twice)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} was in the list already.|{n} were in the list already.	كان {n} موجودا في القائمة بالفعل.|كان {n} موجودا في القائمة بالفعل.|كان {n} موجودين في القائمة بالفعل.|كانت {n} موجودة في القائمة بالفعل.|كان {n} موجودا في القائمة بالفعل.|كان {n} موجودا في القائمة بالفعل.
 #. count in the main window
 #. the tip of MDM's notification area (tray) icon: {n} windows of MDM (Download complete...) wait while a full-screen game, app or presentation is on, and show when the user is back
 #. {n} = a number (keep the braces as they are)
@@ -324,10 +405,21 @@
 #. text in the settings
 #. Options → DNS: a server address typed isn't an IP address; {what} is what was typed
 	"{what}" isn't an IP address.	"{what}" ليس عنوان IP صالحا.
+#. text in a download's progress window
+#. a torrent's Trackers tab, right-click menu: opens the Add trackers window
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it is still going on: keep it
+#, machine
+	&Add trackers...	إ&ضافة أجهزة تتبع...
 #. text in the Scheduler window
 #. verb: save the changes
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	&Apply	&تطبيق
+#. text in a download's progress window
+#. a torrent's Peers tab, right-click menu: never connect to this peer's address again (any torrent)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Ban this peer	&حظر هذا القرين
 #. text in the Link grabber window
 #. Link grabber, right-click menu of the highlighted rows: tick them (their links will be downloaded)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -341,10 +433,21 @@
 #. verb: delete the queue
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	&Delete	&حذف
+#. text in a download's progress window
+#. a torrent's Trackers tab, right-click menu: change this tracker's address
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it is still going on: keep it
+#, machine
+	&Edit tracker...	&تعديل جهاز التتبع...
 #. text in the Scheduler window
 #. noun: button that opens the help
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	&Help	&تعليمات
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: give the highlighted files (and folders) a high download priority
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&High	&عالية
 #. message or event log entry in the main window
 #. View menu: a check item; mini mode, a small window of the running downloads that can stay while the main window is hidden
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -353,10 +456,31 @@
 #. button in the Scheduler window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	&New queue	قائمة انتظار &جديدة
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: give the highlighted files (and folders) the usual download priority
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Normal	&عادية
+#. text in a download's progress window
+#. a torrent's Trackers tab, right-click menu: take this tracker away from the torrent
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Remove tracker	إ&زالة جهاز التتبع
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: rename the highlighted file or folder (on the disk too); F2
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it is still going on: keep it
+#, machine
+	&Rename...	إ&عادة تسمية...
 #. text in phonesystem.rs
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	&Scheduler and queues	&المجدول وقوائم الانتظار
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: don't download the highlighted files (untick them)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Skip	&تخطي
 #. text in the Scheduler window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	&Start now	&بدء الآن
@@ -439,8 +563,16 @@
 #. text in a download's progress window
 	<< Hide details	<< إخفاء التفاصيل
 #. text in the Options window
+#. Options → Sites Logins → Cookies for video sites → From a file: the tooltip of the choice and of its box
+#, machine
+	A cookie file you exported from your browser (cookies.txt, or a JSON export). MDM only reads it, again each time, and gives each video's site only that site's cookies. Used when the browser's extension didn't pass the page's own.	ملف تعريف ارتباط تم تصديره من مستعرضك (cookies.txt، أو تصدير بتنسيق JSON). يقرؤه MDM فقط، مجددا في كل مرة، ولا يمنح موقع كل فيديو إلا ملفات تعريف الارتباط الخاصة بذلك الموقع. يستخدم عندما لا يمرر ملحق المستعرض ملفات تعريف الارتباط الخاصة بالصفحة.
+#. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 	A debrid service downloads a file host's link with your own paid account and gives MDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	تجلب خدمة Debrid رابط موقع الاستضافة بحسابك المدفوع، ثم تمنح MDM رابطا مباشرا. استخدم حسابك فقط: مشاركة حساب أو روابطه تخالف شروط الخدمات وقد تؤدي إلى تعليقه. تظل التنزيلات التي بدأها المستعرض كما هي.
+#. text in the Options window
+#. tooltip of Options → Connection's "Retries when a download fails:" (#2694)
+#, machine
+	A download that fails because of the network, a busy or unreachable server or a timeout starts again by itself this many times, a short wait apart, and goes on from where it stopped. It keeps its place in its queue meanwhile. Never for a missing file, a refused password or a full disk. 0: off	التنزيل الذي يفشل بسبب الشبكة، أو انشغال الخادم أو تعذر الوصول إليه، أو انتهاء المهلة، يعاد تشغيله تلقائيا بهذا العدد من المرات بعد فترة انتظار قصيرة، ويستأنف من حيث توقف. ويحتفظ بمكانه في قائمة الانتظار خلال ذلك. لا يعاد أبدا لملف مفقود، أو كلمة مرور مرفوضة، أو قرص ممتلئ. 0: إيقاف
 #. message or event log entry in the main window
 #. the phone's empty Failed filter: under its title
 #, machine
@@ -499,6 +631,10 @@
 #. message or event log entry in the main window
 #, machine
 	A private torrent: your own trackers aren't added	تورنت خاص: لم تضف متتبعاتك الخاصة
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the disk (full, gone, a path too long, the file in use)
+#, machine
+	A problem with the disk	مشكلة في القرص
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the tooltip of the profile box
 	A profile's name or its folder. Empty: the profile used last. For a browser built on Chromium that isn't listed (Helium, Thorium...), choose Chromium and its profile's folder.	اسم ملف تعريف أو مجلده. اتركه فارغا لاستخدام آخر ملف تعريف. إذا كان المستعرض مبنيا على Chromium وغير مدرج (Helium، Thorium...)، فاختر Chromium ثم مجلد ملف التعريف الخاص به.
@@ -543,7 +679,7 @@
 #. Import settings: why the settings that run a program (the 7-Zip program, yt-dlp's own config) are not ticked when the review opens
 #, machine
 	A setting that runs a program is not ticked: tick it only if you trust where the file comes from.	لم يتم تحديد إعداد يشغل برنامجا: لا تحدده إلا إذا كنت تثق بمصدر الملف.
-#. message or event log entry in the main window
+#. message or event log entry in the main window; text in torrent downloads
 #. tooltip on the disabled Rename box for a single-file torrent
 #, machine
 	A single-file torrent keeps its name	يحتفظ التورنت ذو الملف الواحد باسمه
@@ -640,12 +776,22 @@
 #. remote control page (on a phone): button: add the download
 #, machine
 	Add	إضافة
+#. text in phonetorrent.rs; text in a download's progress window
+#. a torrent's Peers tab, right-click menu: opens a window to type peers' addresses to connect to
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Add &peers...	إضافة &قرناء...
 #. text in phonedl.rs
 #. the phone's ⋮ menu
 #, machine
 	Add a batch download	إضافة تنزيل جماعي
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Add a download (Add URL)	إضافة تنزيل (إضافة URL)
+#. text in playlistdlg.rs
+#. a menu button beside the file name template of a playlist's videos: it adds a field (the number, the title...) to the template
+#, machine
+	Add a field	إضافة حقل
 #. text in a download's Properties window
 #. a download's Connection settings on a phone: the row that adds a request header
 #, machine
@@ -733,6 +879,14 @@
 #. Options → Accounts: in the empty list of accounts, under its title
 #, machine
 	Add one to download file-host links through it.	أضف واحدا لتنزيل روابط مواقع الاستضافة من خلاله.
+#. text in the Add torrent window
+#. Add peers window title
+#, machine
+	Add peers	إضافة قرناء
+#. text in the Add torrent window
+#. Torrent settings: a folder MDM watches; each .torrent file saved in it is added (empty: none)
+#, machine
+	Add the .torrent files saved in this folder:	إضافة ملفات .torrent المحفوظة في هذا المجلد:
 #. text in the Options window
 	Add the duplicate and overwrite the existing file	إضافة النسخة المكررة والكتابة فوق الملف الموجود
 #. text in the Options window
@@ -754,7 +908,7 @@
 #. text in pagefiles.rs
 #. Add URL window: the check box under the address; when ticked, OK reads the web page at the address and lists the files linked from it to pick from, instead of downloading the page itself
 #, machine
-	Add the page's files instead of the page	إضافة ملفات الصفحة بدلاً من الصفحة نفسها
+	Add the page's files instead of the page	إضافة ملفات الصفحة بدلا من الصفحة
 #. text in settingsnames.rs; text in the Add torrent window
 #. Torrent settings: add the trackers of a public tracker list (its address in the box below) to torrents that aren't private, so they find more peers
 #, machine
@@ -763,9 +917,20 @@
 #. button of the question before a playlist adds many downloads: add them
 #, machine
 	Add them	أضفها
+#. text in settingsnames.rs
+#, machine
+	Add them without asking	إضافتها دون سؤال
+#. text in the Add torrent window
+#. Torrent settings, under the watched folder: add its .torrent files straight away (every file, to the Torrents folder, started) instead of opening Add torrent for each
+#, machine
+	Add them without asking (every file, to the Torrents folder)	إضافتها دون سؤال (كل ملف، إلى مجلد التورنت)
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: add the torrents to the list without starting them
 	Add them without starting them	إضافتها دون بدء تشغيلها
+#. text in the Batch download window
+#. Link grabber's Batch download tab, a button: the addresses the pattern makes go to the Links tab's list (a package of their own), to be looked up and ticked there before they are added
+#, machine
+	Add to list	إضافة إلى القائمة
 #. text in phonebrowser.rs
 #. the phone's browser's menu: hand the page's address to MDM's Add link
 #, machine
@@ -786,7 +951,7 @@
 #. Add torrent: under "Already in the download list"; "Add trackers" is the button: use its translation
 #, machine
 	Add trackers gives the torrent in the list the new trackers.	يضيف «إضافة أجهزة التتبع» إلى التورنت الموجود في القائمة أجهزة التتبع الجديدة.
-#. text in the Add torrent window
+#. text in phonetorrent.rs; text in the Add torrent window
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Add trackers...	إضافة متتبعات...
@@ -801,6 +966,10 @@
 #. message or event log entry in the main window
 #. event log entry: an RSS download rule added this torrent; {rule} is the rule's name, {feed} the feed's
 	Added by the RSS rule {rule} from {feed}	أضيفت بواسطة قاعدة RSS {rule} من {feed}
+#. message or event log entry in the main window
+#. event log entry: added from Torrent settings' watched folder; {file} is the .torrent's name
+#, machine
+	Added from the watched folder ({file})	تمت الإضافة من المجلد المراقب ({file})
 #. text in phonedl.rs
 #. the phone's message after downloads were put in a new queue; {queue} = its name
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
@@ -855,6 +1024,10 @@
 #. hint under the category window's Sites box; keep a.com *.a.com as they are
 #, machine
 	Addresses separated by spaces, for example a.com *.a.com; empty takes files from every site	العناوين مفصولة بمسافات، على سبيل المثال a.com *.a.com; فارغ يعني أخذ الملفات من كل موقع
+#. text in the Add torrent window
+#. Banned peers: above the multi-line box
+#, machine
+	Addresses torrents never connect to, one a line:	عناوين لا تتصل بها التورنت أبدا، عنوان في كل سطر:
 #. text in phonebrowser.rs
 #. the phone's browser: the shield's sheet: the counts; {ads} = ads and trackers blocked on this page
 #, machine
@@ -911,7 +1084,7 @@
 #. the phone's Settings → Link grabber → "Only these file types": none chosen, every type is kept
 #, machine
 	All file types	جميع أنواع الملفات
-#. message or event log entry in the main window; text in settingsio.rs; text in standard windows
+#. message or event log entry in the main window; text in the Options window; text in settingsio.rs; text in standard windows
 	All files	جميع الملفات
 #. text in galleryphone.rs
 #. the phone's Download a gallery: no limit on how many files
@@ -933,11 +1106,20 @@
 #. text in helpers.rs
 #, machine
 	All three are open source. MDM gets them from their official releases with its own downloader and checks each file's signature before it runs. About 140 MB, once.	ثلاثتها مفتوحة المصدر. يحصل MDM عليها من إصداراتها الرسمية باستخدام أداة التنزيل الخاصة به ويتحقق من توقيع كل ملف قبل تشغيله. حوالي 140 ميغابايت، مرة واحدة.
-#. text in cnl.rs; text in phonesystem.rs
+#. text in stats.rs
+#. Statistics window: period picker: everything recorded
+#, machine
+	All time	كل الأوقات
+#. message or event log entry in the main window; text in cnl.rs; text in phonesystem.rs
+#. the Windows Firewall question: the button that adds the rule (asks Windows for an administrator's permission)
 #. button in the Click'n'Load window: let this site send links (remembered)
 #. the phone's notice's button: turn MDM's notifications on in Android's settings
 #, machine
 	Allow	السماح
+#. message or event log entry in the main window
+#. the Windows Firewall question, a point: what Allow does
+#, machine
+	Allow adds a rule to Windows Firewall for this program only, for incoming connections. Windows asks for an administrator's permission once.	تضيف «السماح» قاعدة إلى جدار حماية Windows لهذا البرنامج فقط، للاتصالات الواردة. يطلب Windows إذن المسؤول مرة واحدة.
 #. text in phonesystem.rs
 #. the phone's queue page: a row under the start time when Android's "Alarms & reminders" doesn't allow MDM's alarms; a tap opens that setting
 #, machine
@@ -962,6 +1144,11 @@
 #. Click'n'Load window, under the question: nothing happens to the links before the user adds them in Link grabber
 #, machine
 	Allow only sites you use. Nothing is looked up or downloaded before you add it in Link grabber.	اسمح فقط بالمواقع التي تستخدمها. لا يبحث عن شيء ولا ينزل شيء قبل أن تضيفه في ملتقط الروابط.
+#. text in the Add torrent window
+#. Torrent settings: button that adds MDM's Windows Firewall rule (asks Windows for an administrator's permission)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Allow...	السماح...
 #. text in settingsnames.rs
 #. Import settings: a site Click'n'Load may send links from
 #, machine
@@ -995,6 +1182,10 @@
 #. Options → Remote → aria2 RPC check box: also take calls from other devices, on the addresses chosen in Remote's "Listen on"
 #, machine
 	Also from the local network (Remote's Listen on)	أيضا من الشبكة المحلية (استماع عن بعد)
+#. text in listbackup.rs
+#. Import download list: tick to bring the file's settings too; Options' import review then shows each change before it is made
+#, machine
+	Also import the settings (you see each change before it is made)	استيراد الإعدادات أيضا (سترى كل تغيير قبل تطبيقه)
 #. checkbox in helpers.rs
 #. Helpers: checkbox under "Keep MDM's helpers up to date automatically": also check and update on a connection the system marks as metered (a phone's hotspot, a capped data plan)
 #, machine
@@ -1062,6 +1253,11 @@
 #. said when a torrent would write a file another download in the list already uses; {file} is its path
 #, machine
 	Another download already claims {file}. Choose a different destination.	هناك تنزيل آخر يستخدم {file} بالفعل. اختر وجهة مختلفة.
+#. text in torrent downloads
+#. Rename inside a torrent refused: another of its files or folders has this name already; {name} its path in the torrent
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	Another file or folder of this torrent is already named {name}	يوجد بالفعل ملف أو مجلد آخر في هذا التورنت باسم {name}
 #. text in batchphone.rs; text in videophone.rs
 #. the phone's Download video page, Save to: another folder, chosen in Android's folder picker
 #. the trailing ... means it is still going on: keep it
@@ -1190,6 +1386,10 @@
 	Ask each time	السؤال في كل مرة
 #. text in the Options window
 	Ask it with:	اسأل باستخدام:
+#. text in the Add torrent window
+#. Add peers: under the box
+#, machine
+	Asked at once; forgotten once the torrent engine stops.	يتم طلبه فورا؛ وينسى بمجرد توقف محرك التورنت.
 #. message or event log entry in the main window
 #. event log entry: the torrent's trackers were asked for peers again (Reannounce)
 	Asked the trackers for peers again	تم الطلب من المتتبعات البحث عن قرناء مرة أخرى
@@ -1249,6 +1449,19 @@
 #. Import settings: the local automation API (status queries over MDM's command channel)
 #, machine
 	Automation API	API للأتمتة
+#. text in a download's Properties window; text in statswin.rs
+#. Statistics window, Where from: the column of a site's average speed
+#, machine
+	Average speed	متوسط السرعة
+#. text in a download's Properties window
+#. Properties of a finished download, under "Time taken": its average speed over the time it took. {rate} like "11.300 MB/sec"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	Average speed  {rate}	متوسط السرعة  {rate}
+#. text in statswin.rs
+#. Statistics window, Summary: the data over the time spent downloading
+#, machine
+	Average speed:	متوسط السرعة:
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Azerbaijan	أذربيجان
@@ -1263,13 +1476,36 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Bahrain	البحرين
+#. text in the Add torrent window
+#. Banned peers: under the box; a peer banned from a torrent's Peers tab lands in this list
+#, machine
+	Ban this peer in a torrent's Peers tab adds one. A line taken away is lifted when no torrent is running.	تضاف عناوين القرناء المحظورين عند حظرهم من علامة تبويب القرناء في أحد التورنتات. ويرفع الحظر عن أي عنوان يحذف من القائمة عند توقف كل التورنتات.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Bangladesh	بنجلاديش
+#. text in settingsnames.rs; text in the Add torrent window
+#. Import settings: Torrent settings: the peers' addresses torrents never connect to
+#. Banned peers window title
+#, machine
+	Banned peers	القرناء المحظورون
+#. button in the Add torrent window; text in the Add torrent window
+#. Torrent settings: button opening the Banned peers window (the addresses torrents never connect to)
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Banned peers...	القرناء المحظورون...
+#. message or event log entry in the main window
+#. event log entry: Ban this peer; {address} is the peer's IP address
+#, machine
+	Banned {address}: torrents never connect to it again	تم حظر {address}: لن تتصل به التورنتات مجددا
+#. message or event log entry in the main window
+#. event log entry: Ban this peer: the address is banned, but a torrent talking to it couldn't let it go, with the reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	Banned, but a torrent couldn't let the peer go: {error}	تم الحظر، لكن تعذر على التورنت التخلي عن القرين: {error}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Barbados	بربادوس
-#. window title in the Batch download window; text in batchphone.rs
+#. message or event log entry in the main window; window title in the Batch download window; text in batchphone.rs; text in the Link grabber window
 	Batch download	تنزيل جماعي
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -1355,7 +1591,7 @@
 #. the phone's first start: a way to download
 #, machine
 	Browse with the built-in browser	تصفح باستخدام المستعرض المدمج
-#. button in categories.rs; button in the Options window
+#. button in categories.rs; button in the Options window; button in partpack.rs
 #. the trailing ... means it opens a window: keep it
 	Browse...	استعراض...
 #. text in the Options window; text in phone.rs; text in phonesettings.rs
@@ -1399,6 +1635,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Burundi	بوروندي
+#. text in statswin.rs
+#. Statistics window, Reliability → Records: the day with the most data finished
+#, machine
+	Busiest day:	اليوم الأكثر نشاطا:
 #. text in the Link grabber window
 #. Link grabber, a link's status: the server asked to try later (429, 503)
 	Busy, try later	مشغول، حاول لاحقا
@@ -1408,6 +1648,14 @@
 	Button size:	حجم الزر:
 #. message or event log entry in the main window
 	by batch download	عن طريق التنزيل الجماعي
+#. text in statswin.rs
+#. Statistics window, Where from: the list of categories (Video, Music...) with their data and files
+#, machine
+	By category	حسب الفئة
+#. text in statswin.rs
+#. Statistics window, Where from: the list of kinds of download (files, videos, torrents...) with their data and files
+#, machine
+	By kind	حسب النوع
 #. message or event log entry in the main window
 	by Link grabber	بواسطة ملتقط الروابط
 #. text in countries.rs
@@ -1434,18 +1682,23 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Canada	كندا
-#. text in android/notices.rs; button in the Batch download window; text in batchphone.rs; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; button in extracting archives (a download's log, the Archive password window); text in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Options window; text in phonebrowser.rs; text in phonedl.rs; text in phonekit.rs; text in phonesettings.rs; text in a download's progress window; button in the Refresh download address window; text in remote.rs; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Add torrent window; text in torrentphone.rs; button in traypanel.rs; text in the Download video window; text in zipphone.rs; text in zippreview.rs
+#. text in android/notices.rs; button in the Batch download window; text in batchphone.rs; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; button in extracting archives (a download's log, the Archive password window); text in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Options window; text in phonebrowser.rs; text in phonedl.rs; text in phonekit.rs; text in phonesettings.rs; text in a download's progress window; button in the Refresh download address window; text in remote.rs; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Add torrent window; button in torrentfiles.rs; text in torrentphone.rs; button in traypanel.rs; text in the Download video window; text in zipphone.rs; text in zippreview.rs
 #. button: stop downloading the update
 #. the phone's browser: a button, cancel
 	Cancel	إلغاء
 #. text in partpack.rs
 #. Export or Import unfinished download was stopped with Cancel while it copied
 #, machine
-	Cancelled	أُلغي
+	Cancelled	تم الإلغاء
 #. text in errors.rs
 	cancelled	ملغى
 #. text in errors.rs
 	cannot connect to the server	تعذر الاتصال بالخادم
+#. text in errors.rs
+#. a download failed: MDM couldn't open a connection to its server ({host})
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	cannot connect to {host}	تعذر الاتصال بـ {host}
 #. message or event log entry in the main window
 #. {text} = text the user searched for (keep the braces as they are)
 	Cannot find "{text}"	تعذر العثور على "{text}"
@@ -1540,6 +1793,10 @@
 #. Import settings: what a screen reader calls the list of the changes to check first (programs, folders, connections)
 #, machine
 	Changes to check first	التغييرات التي يجب التحقق منها أولا
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the video's channel or uploader
+#, machine
+	Channel	القناة
 #. text in startcheck.rs
 #. button in the window that says what MDM found missing at its start: look again (after fixing it)
 #, machine
@@ -1584,12 +1841,24 @@
 #, machine
 	Checked, a crash, freeze or internal error is reported to MDM's developers by itself: where in MDM's code it happened, and which MDM and system it ran on. Nothing personal. Unchecked, the crash report window offers to send each report from your browser	عند تحديد هذا الخيار، يرسل تقرير عن التعطل أو التوقف أو الخطأ الداخلي إلى مطوري MDM تلقائيا: موضع حدوثه في كود MDM، وإصدار MDM والنظام اللذان كان يعمل عليهما. لا شيء شخصي. عند إلغاء تحديده، تعرض نافذة تقرير التعطل خيار إرسال كل تقرير عبر مستعرضك
 #. text in the Options window
+#. tooltip of "Delete files for good, without the Recycle Bin" (Windows)
+#, machine
+	Checked, a finished file deleted with its download is deleted for good and can't be restored; unchecked, it goes to the Recycle Bin where its drive has one. The question before deleting says which	عند التحديد، يحذف الملف المكتمل مع تنزيله نهائيا ولا يمكن استعادته؛ وعند إلغاء التحديد، ينتقل إلى سلة المحذوفات إن كانت متوفرة على القرص. يوضح السؤال المعروض قبل الحذف ما سيحدث
+#. text in the Options window
+#. tooltip of "Delete files for good, without the Trash" (macOS, Linux)
+#, machine
+	Checked, a finished file deleted with its download is deleted for good and can't be restored; unchecked, it goes to the Trash where its drive has one. The question before deleting says which	عند التحديد، يحذف الملف المكتمل مع تنزيله نهائيا ولا يمكن استعادته؛ وعند إلغاء التحديد، ينتقل إلى المهملات إن كانت متوفرة على القرص. يوضح السؤال المعروض قبل الحذف ما سيحدث
+#. text in the Options window
 #. tooltip of the close-setting: checked keeps MDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 #, machine
 	Checked, closing the window keeps MDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits MDM	عند تحديد هذا الخيار، يبقى MDM قيد التشغيل عند إغلاق النافذة: يختفي في منطقة الإشعارات (system tray) عند توفرها، أو يصغر إلى شريط المهام بخلاف ذلك، وتستمر التنزيلات؛ عند إلغاء تحديده، يؤدي الإغلاق إلى إنهاء MDM
 #. text in the Options window
 #. tooltip of "Keep private-window downloads in the list": checked, downloads from a browser's private (incognito) window are saved in the list and survive MDM closing or restarting; unchecked, they are kept in memory only and are gone when MDM closes. Their cookies are never saved.
 	Checked, downloads from a browser's private window are saved in the list and are still there when MDM restarts; unchecked, they are kept in memory only and are gone when MDM closes. Their cookies are never saved	عند تحديد هذا الخيار، تُحفظ التنزيلات القادمة من نافذة خاصة في المستعرض في القائمة وتبقى موجودة عند إعادة تشغيل MDM؛ وعند إلغاء تحديده، تبقى في الذاكرة فقط وتختفي عند إغلاق MDM. لا تُحفظ ملفات تعريف الارتباط الخاصة بها أبدًا
+#. text in the Options window
+#. tooltip of "Keep download statistics": what the statistics record keeps and what happens when it is unticked
+#, machine
+	Checked, each download that finishes, fails or is removed before finishing is counted in Downloads → Statistics: its size, time, site name and outcome, kept on this computer only. Unchecked, nothing is counted	عند التحديد، يحسب كل تنزيل يكتمل أو يفشل أو تتم إزالته قبل اكتماله في التنزيلات ← الإحصائيات: حجمه ووقته واسم موقعه ونتيجته، ويتم حفظها على هذا الكمبيوتر فقط. وعند إلغاء التحديد، لا يحسب أي شيء
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 	Checked: {have} of {total} there	تم التحقق: {have} من {total} موجود
@@ -1605,6 +1874,11 @@
 #. Helpers: MDM is asking whether a newer version of a helper exists
 #. the trailing ... means it is still going on: keep it
 	Checking for updates...	التحقق من وجود تحديثات...
+#. text in gallerydlg.rs; text in galleryphone.rs; text in the Download video window
+#. Download video: MDM is still looking for its helper programs (yt-dlp, ffmpeg) on this computer; shown for a moment where a missing helper would be offered
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Checking helpers...	قيد التحقق من البرامج المساعدة...
 #. text in gallerydlg.rs; text in galleryphone.rs
 #. in Download a gallery, while gallery-dl checks the address (offline)
 #. the trailing ... means it is still going on: keep it
@@ -1672,11 +1946,23 @@
 #. the phone's Add torrent: the row that opens the torrent's files, to choose which to download
 #, machine
 	Choose files	اختيار الملفات
+#. text in the Options window
+#. Options → Sites Logins → Cookies for video sites → From a file: the title of the window, and the tooltip of the button, that pick the cookie file
+#, machine
+	Choose the cookie file	اختيار ملف تعريف الارتباط
+#. text in the Options window
+#. Options → Sites Logins → Cookies for video sites: From a file chosen, no file named yet
+#, machine
+	Choose the cookie file: until then, no cookies are used.	اختر ملف تعريف الارتباط: لن تستخدم أي ملفات تعريف ارتباط حتى تحدده.
 #. text in langpick.rs
 	Choose the language Mister Download Manager shows its windows in:	اختر اللغة التي يعرض بها برنامج Mister Download Manager نوافذه:
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the title of the window, and the tooltip of the button, that pick a browser profile's folder
 	Choose the profile's folder	اختر مجلد ملف التعريف
+#. text in the Download video window
+#. why Download Now is greyed in Download video: "Subtitles only" is chosen, and no subtitles are chosen in the Subtitles list
+#, machine
+	Choose the subtitles to save	اختر الترجمات المراد حفظها
 #. text in netcheck.rs
 #. the network notice's steps (#2545) for the DNS chosen in MDM's Options that doesn't answer; Connection and DNS are names in MDM's Options
 #, machine
@@ -1743,7 +2029,7 @@
 	Clipboard	الحافظة
 #. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 	Clock:	الساعة:
-#. text in archtest.rs; text in the Checksum window; text in the main window (menus, toolbar, Categories pane); text in crashui.rs; button in a dialog box; text in a dialog box; button in extension.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in helpers.rs; button in the download list; button in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonekit.rs; button in rssdlg.rs; button in setup.rs; button in torrentfiles.rs; text in traypanel.rs; text in standard windows
+#. text in archtest.rs; text in the Checksum window; text in the main window (menus, toolbar, Categories pane); text in crashui.rs; button in a dialog box; text in a dialog box; button in extension.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in helpers.rs; button in the download list; text in minimode.rs; button in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonekit.rs; button in rssdlg.rs; button in setup.rs; button in statswin.rs; button in torrentfiles.rs; text in traypanel.rs; text in standard windows
 #. both verbs: Verify = check the file now; Close = close the window
 #. tooltip of the × that closes the Categories pane
 #. verb: closes this window
@@ -1914,6 +2200,14 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Cook Islands	جزر كوك
+#. text in settingsnames.rs
+#. Import settings: Options → Sites Logins → Cookies for video sites: the cookie file chosen
+#, machine
+	Cookie file for video sites	ملف تعريف الارتباط لمواقع الفيديو
+#. text in the Options window
+#. Options → Sites Logins → Cookies for video sites → From a file: the file type in its window
+#, machine
+	Cookie files	ملفات تعريف الارتباط
 #. group box title in the Options window; text in settingsnames.rs
 #. Options → Sites Logins: group box title: yt-dlp signs in to video sites with a browser's cookies
 	Cookies for video sites	ملفات تعريف الارتباط لمواقع الفيديو
@@ -1992,6 +2286,11 @@
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
 	could not reach {host} ({cause})	تعذر الوصول إلى {host} ({cause})
+#. text in the Refresh download address window
+#. in the Refresh download address window, when MDM couldn't read the video's page to look for its new address; {error} = the reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	Could not read its page: {error}	تعذرت قراءة صفحته: {error}
 #. text in helpers.rs
 #. Helpers: the last update check failed (no network...); MDM checks again later by itself
 #, machine
@@ -2017,6 +2316,10 @@
 #. text in a dialog box
 #, machine
 	Create	إنشاء
+#. text in settingsnames.rs
+#. Import settings: Add torrent: whether a torrent of several files gets a folder of its own in Save to
+#, machine
+	Create a folder for each torrent	إنشاء مجلد لكل تورنت
 #. checkbox in the Add torrent window; text in torrentphone.rs
 #. Add torrent: keep a multi-file torrent inside its own outer folder; untick to use Save to directly
 #, machine
@@ -2079,6 +2382,18 @@
 #. text in settingsnames.rs
 #, machine
 	Dark Mode support	دعم الوضع الداكن
+#. text in statswin.rs
+#. Statistics window, Summary: the data in the downloads finished in the period
+#, machine
+	Data downloaded:	البيانات التي تم تنزيلها:
+#. text in statswin.rs
+#. Statistics window, Summary: the chart's title: data finished each day
+#, machine
+	Data per day	البيانات حسب اليوم
+#. text in statswin.rs
+#. Statistics window, Summary: the chart's title: data finished each month
+#, machine
+	Data per month	البيانات حسب الشهر
 #. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 	Date order:	ترتيب التاريخ:
 #. page title in the Options window; text in settingsnames.rs
@@ -2117,6 +2432,18 @@
 	Delete archives after extracting	حذف الأرشيفات بعد الاستخراج
 #. text in a dialog box; window title in a dialog box
 	Delete category	حذف الفئة
+#. text in statswin.rs
+#. Statistics → Reset statistics...: the question before the statistics record is deleted
+#, machine
+	Delete every download counted in the statistics, for all periods? This can't be undone. The downloads in the list and their files stay as they are.	هل تريد حذف كل تنزيل تم حسابه في الإحصائيات لجميع الفترات؟ لا يمكن التراجع عن هذا الإجراء. وستبقى التنزيلات الموجودة في القائمة وملفاتها كما هي.
+#. text in the Options window; text in settingsnames.rs
+#. checkbox, Options → General (Windows): a finished file deleted with its download is deleted for good, not moved to the Recycle Bin (unticked: it goes to the Recycle Bin where its drive has one)
+#, machine
+	Delete files for good, without the Recycle Bin	حذف الملفات نهائيا دون نقلها إلى سلة المحذوفات
+#. text in the Options window
+#. checkbox, Options → General (macOS, Linux): a finished file deleted with its download is deleted for good, not moved to the Trash (unticked: it goes to the Trash where its drive has one)
+#, machine
+	Delete files for good, without the Trash	حذف الملفات نهائيا دون نقلها إلى المهملات
 #. message or event log entry in the main window
 #. title of the notice when Delete Missing finds no finished download whose file is gone
 #, machine
@@ -2271,7 +2598,7 @@
 	Don't start downloading automatically from the following sites:	عدم بدء التنزيل تلقائيا من المواقع التالية:
 #. text in the Options window
 	Don't take files smaller than (KB, 0 = any size):	تجاهل الملفات الأصغر من (كيلوبايت، 0 = أي حجم):
-#. text in the Options window; text in phonesystem.rs; text in a download's progress window; text in torrentfiles.rs
+#. text in the Options window; text in phonesystem.rs; text in torrentfiles.rs
 #. button: close the window (the device is paired)
 #. the phone's queue page: a download of the queue that is done
 #. column title in a torrent's files: how much of each file is downloaded
@@ -2383,12 +2710,24 @@
 #, machine
 	Download progress dialog	مربع حوار تقدم التنزيل
 #. text in settingsnames.rs
+#. Import settings: a download's progress window opens with its details (connections, segments) shown, as Show details / Hide details last left it
+#, machine
+	Download progress: show details	تقدم التنزيل: إظهار التفاصيل
+#. text in settingsnames.rs
+#. Import settings: download windows (progress, Download complete) open stacked in a corner of the screen
+#, machine
+	Download progress: stack in a corner	تقدم التنزيل: تجميع في زاوية
+#. text in settingsnames.rs
 #. Import settings: a download's progress window opens minimized, on the taskbar
 #, machine
 	Download progress: start minimized	تقدم التنزيل: البدء مصغرا
 #. text in rssdlg.rs
 #. RSS feeds window: the tab of the rules that add articles by themselves
 	Download rules	قواعد التنزيل
+#. text in the Options window
+#. the title of the question that comes when "Keep download statistics" is unticked in Options → General
+#, machine
+	Download statistics	إحصائيات التنزيل
 #. text in a download's progress window
 #. tab title: how the download is going
 	Download status	حالة التنزيل
@@ -2598,6 +2937,10 @@
 #. window title: changing one site rule
 #, machine
 	Edit site rule	تعديل قاعدة الموقع
+#. text in the Add torrent window
+#. Edit tracker window title
+#, machine
+	Edit tracker	تحرير أداة التتبع
 #. button in the Options window
 #. verb: edit the item
 #. the trailing ... means it opens a window: keep it
@@ -2626,6 +2969,15 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	empty: {n}, as in Options	فارغ: {n}، كما في الخيارات
+#. text in a download's progress window; text in torrent downloads
+#. column title (narrow): whether the connection to the peer is encrypted (#2654); its cells say Yes or nothing
+#. a torrent's Peers tab: the connection to this peer is encrypted (its program unknown)
+#, machine
+	Encrypted	مشفر
+#. text in phonesettings.rs; text in settingsnames.rs; text in the Add torrent window
+#. Torrent settings: the caption before the encryption choice (connections to peers encrypted or not)
+#, machine
+	Encryption:	التشفير:
 #. text in crashui.rs
 #. crash report window button: end the frozen MDM and start it again
 	End and restart MDM	إنهاء MDM وإعادة تشغيله
@@ -2637,6 +2989,10 @@
 #. Share limits: a minutes box holds no whole number above 0
 #, machine
 	Enter a number of minutes above 0	أدخل عددا للدقائق أكبر من 0
+#. text in the Add torrent window
+#. Add peers: OK with an empty box
+#, machine
+	Enter a peer's address and port, one a line	أدخل عنوان القرين ومنفذه، عنوانا واحدا في كل سطر
 #. text in sharelimits.rs
 #. Share limits: the share ratio box holds no number above 0
 #, machine
@@ -2691,6 +3047,10 @@
 #. the phone's queue: the schedule runs on all seven days
 #, machine
 	Every day	كل يوم
+#. text in listbackup.rs
+#. Import download list: every download of the file is in the list already (same address, same file), so there is nothing to add
+#, machine
+	Every download in this file is in your list already.	كل تنزيل في هذا الملف موجود بالفعل في قائمتك.
 #. text in the Options window; text in settingsnames.rs
 #. Options → Remote → Listen on: the default: each of the computer's private local network addresses (never one the internet reaches)
 #, machine
@@ -2715,11 +3075,28 @@
 	Example:	مثال:
 #. text in the Options window; text in phoneoptions.rs
 	Exceptions:	الاستثناءات:
+#. text in settingsnames.rs; text in the Add torrent window; text in torrentphone.rs
+#. Import settings: Add torrent: the file names whose files start unticked (*.lnk, *.exe)
+#. Excluded names window title (Add torrent → Excluded names...)
+#, machine
+	Excluded file names	أسماء الملفات المستبعدة
+#. button in the Add torrent window
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Excluded names...	الأسماء المستبعدة...
 #. text in the tray icon's menu
 #. verb: quit the app
 	Exit	إنهاء
+#. text in the Options window; text in settingsnames.rs
+#. checkbox, Options → Downloads (#2487): MDM exits once every download is finished
+#, machine
+	Exit MDM when all downloads finish	إنهاء MDM عند اكتمال كل التنزيلات
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 	Exit Mister Download Manager when done	الخروج من Mister Download Manager عند الانتهاء
+#. text in a dialog box
+#. button, the Exit when done window's countdown (#2487): MDM exits at once
+#, machine
+	Exit now	إنهاء الآن
 #. text in the Checksum window
 	Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):	بصمة ملف متوقعة (MD5 أو SHA-1 أو SHA-256 أو SHA-512 أو CRC32):
 #. message or event log entry in the main window
@@ -2748,6 +3125,10 @@
 #. the phone's Settings: the page that exports the settings to a file or as text, and imports them
 #, machine
 	Export and import	التصدير والاستيراد
+#. message or event log entry in the main window
+#. title of the Save dialog of Tasks → Export → Download list backup...
+#, machine
+	Export download list	تصدير قائمة التنزيلات
 #. text in settingsio.rs
 #, machine
 	Export settings	تصدير الإعدادات
@@ -2761,7 +3142,8 @@
 #. title of the window that exports a stopped download (its data so far) to one file, to go on with it on another computer
 #, machine
 	Export unfinished download	تصدير تنزيل غير مكتمل
-#. button in the Options window
+#. button in the Options window; text in partpack.rs
+#. button of the Export unfinished download window: asks where to save the file
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Export...	تصدير...
@@ -2798,8 +3180,9 @@
 #. the phone's filter chip: the downloads that failed
 #, machine
 	Failed	فاشلة
-#. text in a dialog box
+#. text in a dialog box; text in statswin.rs
 #. label over the list of the downloads of the group that failed
+#. Statistics window, Reliability: downloads that failed in the period (each failure counts)
 #, machine
 	Failed:	فشل:
 #. text in countries.rs
@@ -2819,6 +3202,10 @@
 #. tooltip of "Quick cut, at keyframes" in Download video: what it does
 #, machine
 	Fast: the streams are copied as they are, so the part may start a little before From	سريع: تنسخ التدفقات كما هي، لذلك قد يبدأ الجزء قبل «من» بقليل
+#. text in statswin.rs
+#. Statistics window, Reliability → Records: the highest average speed of one download
+#, machine
+	Fastest download:	أسرع تنزيل:
 #. text in phonedl.rs
 #. the phone's sort dialog: the fastest downloads at the top
 #, machine
@@ -2844,10 +3231,14 @@
 #. text in helpers.rs
 #. helper name and what it does (ffmpeg is a program's name)
 	ffmpeg: joins picture and sound	ffmpeg: يجمع بين الصورة والصوت
+#. text in playlistdlg.rs
+#. hover text over the file name template of a playlist's videos; keep the fields in braces as they are
+#, machine
+	Fields: {number} {title} {channel} {date} {id}, with any text between them	الحقول: {number} {title} {channel} {date} {id}، مع أي نص بينها
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Fiji	فيجي
-#. text in a download's progress window; text in a download's Properties window
+#. text in a download's Properties window
 #. noun: a file of no known type
 	File	ملف
 #. text in a dialog box
@@ -2866,14 +3257,23 @@
 #. Zip preview's column: the file's name (its path inside the ZIP)
 	File Name	اسم الملف
 #. text in a dialog box; text in phoneforms.rs; text in the Download video window; text in videophone.rs
+#. Download File Info: label before the file's name (its folder is in Save to, above)
 #. Move/Rename on a phone: the label over the file's new name
 	File name	اسم الملف
 #. checkbox in the Find window
 	File name or part of the name	اسم الملف أو جزء من الاسم
+#. text in the Download video window
+#. label in Download video before the template a playlist's files are named with ({number} - {title}...)
+#, machine
+	File names	أسماء الملفات
 #. window title in a download's Properties window
 	File Properties	خصائص الملف
 #. text in a download's progress window
 	File size	حجم الملف
+#. text in the Download video window
+#. the name screen readers give the drop-down after File name in Download video: the file type the video is saved in (MP4 or MKV)
+#, machine
+	File type	نوع الملف
 #. text in the Options window; text in settingsnames.rs
 #. tab title
 	File types	أنواع الملفات
@@ -2883,20 +3283,33 @@
 #. label in the preview pane: whether the downloaded file is still where it was saved
 #, machine
 	File:	الملف:
-#. text in batchphone.rs; text in filetreeview.rs; text in phonefiletree.rs; text in phonetorrent.rs; text in a download's progress window; text in torrentphone.rs
+#. text in batchphone.rs; text in filetreeview.rs; text in phonefiletree.rs; text in phonetorrent.rs; text in a download's progress window; text in stats.rs; text in torrentphone.rs
 #. the phone's Batch download: the heading over the files the pattern makes
 #. tab title: the torrent's files
+#. Statistics window: a kind of download: an ordinary file from a web address
 	Files	الملفات
 #. window title in a dialog box; text in a dialog box
 	Files already there	الملفات الموجودة بالفعل
 #. text in gallerydlg.rs; text in galleryphone.rs
 #. label before the box for how many of a gallery's files to download at most
 	Files at most	الحد الأقصى للملفات
+#. text in statswin.rs
+#. Statistics window, Summary: how many downloads finished in the period
+#, machine
+	Files finished:	الملفات المكتملة:
 #. text in the Add torrent window; text in torrentphone.rs
 #. {folder} = the folder the torrent's files are saved in
 	Files go to: {folder}	وجهة الملفات: {folder}
 #. text in the Scheduler window; tab in the Scheduler window
 	Files in the queue	الملفات في قائمة الانتظار
+#. text in the Add torrent window
+#. Excluded names: above the multi-line box; keep *.lnk and *.exe as they are
+#, machine
+	Files named like these start unticked (*.lnk, *.exe), one a line:	الملفات المسماة مثل هذه تبدأ دون تحديد (*.lnk, *.exe)، بمعدل واحد في كل سطر:
+#. message or event log entry in the main window
+#. why a .torrent from the watched folder wasn't added: files of its names are already in the folder (MDM never writes into them unasked)
+#, machine
+	files of its names are already in {folder}	ملفات بأسمائه موجودة بالفعل في {folder}
 #. text in the download list (sizes, speeds, status)
 #. why files being taken out of a ZIP on its server (#1775) can't be moved or renamed yet: those already out are in its folder, the others still to come there
 #, machine
@@ -2951,8 +3364,9 @@
 #. the phone's delete sheet, with unfinished downloads among those deleted: under "Remove from the list only"
 #, machine
 	Finished files stay; unfinished parts are deleted	تبقى الملفات المكتملة؛ وتحذف الأجزاء غير المكتملة
-#. text in preview.rs
+#. text in preview.rs; text in statswin.rs
 #. label in the preview pane: when the download finished
+#. Statistics window, Reliability: downloads that finished in the period
 #, machine
 	Finished:	اكتمل في:
 #. text in phonekit.rs; text in a download's progress window
@@ -2976,6 +3390,11 @@
 	First day of the week:	اليوم الأول من الأسبوع:
 #. text in the Batch download window; text in batchphone.rs
 	First file:	الملف الأول:
+#. text in playlistdlg.rs
+#. under a playlist's file name template: the name the first video will be saved under; {name} is a file name
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	First file: {name}	الملف الأول: {name}
 #. text in the Download video window; text in videophone.rs
 #. a note in Download video while FLAC is chosen: FLAC keeps the site's (already lossy) sound exactly, it can't make it better, the file is only bigger
 	FLAC keeps the sound exactly, but it can't add quality the site's sound doesn't have: the file is only bigger.	يحتفظ FLAC بالصوت تماما، ولكنه لا يمكنه إضافة جودة لا يمتلكها صوت الموقع: الملف أكبر فقط.
@@ -3021,6 +3440,10 @@
 #. Snooze menu of the Download complete window: show no Download complete window for this long
 #, machine
 	For 8 hours	لمدة 8 ساعات
+#. text in the Add torrent window
+#. Excluded names: under the box; they apply to every torrent added from now on, RSS rules included
+#, machine
+	For every torrent added from now on; RSS rules leave these files out.	لكل تورنت يضاف من الآن فصاعدا؛ تستبعد قواعد RSS هذه الملفات.
 #. text in the Batch download window
 #. {address} = an example web address with a * in the file name
 	For example:  {address}	على سبيل المثال: {address}
@@ -3095,6 +3518,14 @@
 #. the phone's Settings → Torrents → Port's dialog: the ports it takes, and empty for none fixed
 #, machine
 	From 1 to 65535; empty for any free port	من 1 إلى 65535؛ فارغ لأي منفذ متاح
+#. text in settingsnames.rs
+#. Import settings: Cookies for video sites: the cookies come from a file the person chose
+#, machine
+	From a file	من ملف
+#. option (radio button) in the Options window
+#. Options → Sites Logins → Cookies for video sites: read the cookies of the file named in the box after it
+#, machine
+	From a file:	من ملف:
 #. message or event log entry in the main window
 #. where a download came from, in its log: an image gallery, by gallery-dl
 	from a gallery (gallery-dl)	من معرض (gallery-dl)
@@ -3152,6 +3583,10 @@
 	From {low} to {high}	من {low} إلى {high}
 #. text in the Batch download window; text in batchphone.rs
 	From:	من:
+#. text in stats.rs
+#. Statistics window: a kind of download: from an FTP server
+#, machine
+	FTP	FTP
 #. checkbox in the Options window
 	ftp	FTP
 #. tooltip (why a control is greyed) in the Options window
@@ -3165,6 +3600,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Gabon	الغابون
+#. text in stats.rs
+#. Statistics window: a kind of download: image galleries (gallery-dl)
+#, machine
+	Galleries	معارض الصور
 #. text in galleryphone.rs
 #. the phone's Download a gallery: gallery-dl has no copy for Android that MDM can install
 #, machine
@@ -3353,6 +3792,10 @@
 #. checkbox in the Link grabber window; text in the Link grabber window; text in grabberphone.rs; checkbox in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 #. Link grabber check box (IDM's "Hide HTML files"): links to web pages are not shown
 	Hide web pages	إخفاء صفحات الويب
+#. text in phonefiletree.rs
+#. a torrent file's download priority: before the Normal ones
+#, machine
+	High	مرتفعة
 #. text in phonebrowser.rs
 #. the phone's browser's menu: the pages seen
 #, machine
@@ -3440,8 +3883,14 @@
 	If you use a proxy, set it in Options → {proxy}. Or download {name} yourself and choose it in {helpers} → {other}.	إذا كنت تستخدم وكيلا، فاضبطه في الخيارات ← {proxy}. أو نزل {name} بنفسك واختره في {helpers} ← {other}.
 #. checkbox in the Options window; text in settingsnames.rs
 	Ignore file modification time changes when resuming a download	تجاهل تغييرات وقت تعديل الملف عند متابعة التنزيل
-#. message or event log entry in the main window; text in the Options window
+#. message or event log entry in the main window; text in listbackup.rs; text in the Options window; text in partpack.rs
+#. button of the Import download list window: adds the file's downloads to the list
+#. button of the Import unfinished download window: writes the data into the folder and adds the download to the list
 	Import	استيراد
+#. message or event log entry in the main window; text in listbackup.rs
+#. title of the window that shows what a download list file holds before it is imported
+#, machine
+	Import download list	استيراد قائمة التنزيلات
 #. text in settingsio.rs
 #. button (and the phone's row): Options → Export / Import settings: reads settings from a file, then shows what they change
 #. the trailing ... means it is still going on: keep it
@@ -3632,7 +4081,7 @@
 #. text in partpack.rs
 #. Import unfinished download: what happens after Import
 #, machine
-	It comes into the list stopped: Resume goes on from where it stopped. If the file changed on the server since, it starts again from the beginning.	يدخل القائمة متوقفًا: «استئناف» يكمل من حيث توقف. وإن تغيّر الملف على الخادم منذ ذلك الحين، يبدأ من جديد.
+	It comes into the list stopped: Resume goes on from where it stopped. If the file changed on the server since, it starts again from the beginning.	يضاف إلى القائمة متوقفا: تتابع «متابعة» التنزيل من حيث توقف. إذا تغير الملف على الخادم منذ ذلك الحين، فسيبدأ مجددا من البداية.
 #. text in the Options window
 #, machine
 	It could not be paired.	تعذر إقرانه.
@@ -3641,6 +4090,16 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	It could not start: {error}	تعذر بدء التشغيل: {error}
+#. text in torrent downloads
+#. Rename inside a torrent failed on the disk; {error} the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	It couldn't be renamed on the disk: {error}	تعذرت إعادة تسميته على القرص: {error}
+#. message or event log entry in the main window
+#. event log entry: a file or folder inside a torrent couldn't be renamed, with the reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	It couldn't be renamed: {error}	تعذرت إعادة التسمية: {error}
 #. message or event log entry in the main window
 #, machine
 	it does not answer. Check that MDM runs there, on the same network.	لا يستجيب. تأكد من أن MDM يعمل هناك، على الشبكة نفسها.
@@ -3651,7 +4110,7 @@
 #. text in partpack.rs
 #. Import unfinished download: the file carries request headers or cookies (sign-ins) from the computer it was exported on
 #, machine
-	It holds request headers or cookies (private data, sign-ins) from the computer it was exported on: they are used for this download only.	يحوي ترويسات طلب أو ملفات تعريف ارتباط (بيانات خاصة، تسجيلات دخول) من الحاسوب الذي صُدّر منه: تُستخدم لهذا التنزيل فقط.
+	It holds request headers or cookies (private data, sign-ins) from the computer it was exported on: they are used for this download only.	يحتوي على رؤوس طلبات أو ملفات تعريف ارتباط (بيانات خاصة، وتسجيلات دخول) من الكمبيوتر الذي تم تصديره منه: وتستخدم لهذا التنزيل فقط.
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 	it holds too many files or folders	يحتوي على عدد كبير جدا من الملفات أو المجلدات
@@ -3735,7 +4194,7 @@
 #. text in partpack.rs
 #. Import unfinished download refuses the file: its address isn't http, https or ftp (a file: or javascript: address, for example)
 #, machine
-	Its address isn't a web or FTP address (http, https, ftp), so it isn't imported.	عنوانه ليس عنوان ويب أو FTP (http، https، ftp)، لذا لا يُستورد.
+	Its address isn't a web or FTP address (http, https, ftp), so it isn't imported.	عنوانه ليس عنوان ويب أو FTP (مثل http أو https أو ftp)، ولذلك لم يستورد.
 #. text in rssdlg.rs
 #. RSS feeds window: in the empty list of articles of a feed not read yet
 #, machine
@@ -3750,7 +4209,7 @@
 #. text in partpack.rs
 #. Import unfinished download: the file's data didn't read back as it was written (damaged on the drive or cut short); nothing of it was kept
 #, machine
-	Its data is damaged (it doesn't read back as it was written), so it isn't imported.	بياناته تالفة (لا تُقرأ كما كُتبت)، لذا لا يُستورد.
+	Its data is damaged (it doesn't read back as it was written), so it isn't imported.	بياناته تالفة (لا يمكن قراءتها كما كتبت)، لذا لم يتم استيراده.
 #. text in phonesystem.rs
 #. the phone's first start: under "Browse with the built-in browser"
 #, machine
@@ -3779,6 +4238,10 @@
 #. Share limits: a choice: this torrent's own limits, set below
 #, machine
 	Its own limits:	حدوده الخاصة:
+#. text in the Refresh download address window
+#. in the Refresh download address window, after MDM looked on the video's page for its new address by itself and found none
+#, machine
+	Its page has no new link for it. Open the page and pick it again, or copy the new link.	لا تحتوي صفحته على رابط جديد له. افتح الصفحة واختره مجددا، أو انسخ الرابط الجديد.
 #. text in the download list (sizes, speeds, status)
 #. why a video download failed: ffmpeg couldn't join its picture and sound into one file; {error} = ffmpeg's reason, in English
 #. {error} = an error message (keep the braces as they are)
@@ -3798,7 +4261,7 @@
 #. text in partpack.rs
 #. Import unfinished download refuses the file: the parts it lists don't match its data (outside the file, overlapping, or more or less data than they say)
 #, machine
-	Its sizes don't add up (the parts it lists don't match the data in it), so it isn't imported.	أحجامه غير متطابقة (الأجزاء التي يذكرها لا توافق البيانات التي فيه)، لذا لا يُستورد.
+	Its sizes don't add up (the parts it lists don't match the data in it), so it isn't imported.	أحجامه غير متطابقة (الأجزاء المدرجة فيه لا تطابق البيانات التي يحتوي عليها)، لذا لم يتم استيراده.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Jamaica	جامايكا
@@ -3832,6 +4295,10 @@
 	KB/s	كيلوبايت/ثانية
 #. text in a dialog box; text in a download's progress window; text in the Add torrent window
 	KBytes/sec	كيلوبايت/ثانية
+#. text in the Options window; text in settingsnames.rs
+#. checkbox, Options → General: MDM keeps its statistics record (one line for each download that finishes, fails or is removed before finishing, read by Downloads → Statistics...); unticked, nothing is recorded
+#, machine
+	Keep download statistics	الاحتفاظ بإحصائيات التنزيل
 #. text in helpers.rs
 #. Helpers: checkbox: MDM checks for and installs newer versions of its own yt-dlp, ffmpeg, gallery-dl and Node.js by itself
 #, machine
@@ -3853,9 +4320,17 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Kenya	كينيا
+#. text in statswin.rs
+#. Statistics window: a note at its foot: the statistics are kept and shown on this computer only
+#, machine
+	Kept on this computer only.	يتم حفظها على هذا الكمبيوتر فقط.
 #. text in the Add torrent window
 #. Add trackers: under the box
 	Kept with the torrent, after the trackers it has.	تبقى مع التورنت، بعد المتتبعات الموجودة فيه.
+#. text in the Add torrent window
+#. Edit tracker: under the box
+#, machine
+	Kept with the torrent, in the tracker's place. Empty, it is removed.	يتم حفظه مع التورنت، في مكان المتتبع. إذا كان فارغا، فستتم إزالته.
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Keyboard shortcuts	اختصارات لوحة المفاتيح
 #. window title in the Options window
@@ -3892,10 +4367,22 @@
 #. message or event log entry in the main window
 #. RSS: a feed bigger than MDM reads (5 MB)
 	larger than a feed can be	أكبر مما يمكن أن يكون عليه الموجز
+#. text in statswin.rs
+#. Statistics window, Reliability → Records: the largest file finished
+#, machine
+	Largest file:	أكبر ملف:
 #. text in phonedl.rs
 #. the phone's sort dialog: the biggest files at the top
 #, machine
 	Largest first	الأكبر أولا
+#. text in stats.rs
+#. Statistics window: period picker: today and the 29 days before
+#, machine
+	Last 30 days	آخر 30 يوما
+#. text in stats.rs
+#. Statistics window: period picker: today and the 6 days before
+#, machine
+	Last 7 days	آخر 7 أيام
 #. text in the Batch download window; text in batchphone.rs
 	Last file:	الملف الأخير:
 #. text in the Options window
@@ -3918,6 +4405,10 @@
 	Latvia	لاتفيا
 #. text in the Options window; text in settingsnames.rs
 	Launch Mister Download Manager on startup	تشغيل Mister Download Manager عند بدء التشغيل
+#. text in settingsnames.rs; checkbox in the Add torrent window
+#. Torrent settings: MDM doesn't take magnet links (from the browser or the system); another torrent program gets them
+#, machine
+	Leave magnet links to another program	ترك الروابط المغناطيسية لبرنامج آخر
 #. text in filetreeview.rs; text in phonefiletree.rs
 #. a torrent's files: a button that leaves out every file the search shows
 #. the phone's torrent files: a button that leaves out every file the search and the kind filter show
@@ -3929,6 +4420,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Lesotho	ليسوتو
+#. message or event log entry in the main window
+#. the Windows Firewall question's headline: may other torrent users' computers (peers) connect to MDM?
+#, machine
+	Let other peers connect to Mister Download Manager?	هل تريد السماح لقرناء آخرين بالاتصال بـ Mister Download Manager؟
 #. checkbox in the Options window; text in settingsnames.rs
 #. Options → Remote check box (off by default)
 #, machine
@@ -4009,6 +4504,7 @@
 #. Options → Archives: group box title
 	Link grabber	ملتقط الروابط
 #. text in the Link grabber window
+#. Link grabber's first tab: the list of links to tick
 #. what a screen reader calls Link grabber's list
 	Links	الروابط
 #. message or event log entry in the main window; text in the Link grabber window
@@ -4123,6 +4619,11 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Luxembourg	لوكسمبورغ
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: give the highlighted files (and folders) the highest download priority
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	Ma&ximum	&الحد الأقصى
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Macau	ماكاو
@@ -4145,6 +4646,10 @@
 #. Link grabber, a link's status: a magnet link (a torrent, its files looked up once it is added)
 #, machine
 	Magnet link	رابط مغناطيسي
+#. text in the Add torrent window
+#. Torrent settings: the hover text of "Leave magnet links to another program"
+#, machine
+	Magnet links from the browser and from other apps go to your other torrent program. .torrent files are not affected.	تنتقل الروابط المغناطيسية من المستعرض ومن التطبيقات الأخرى إلى برنامج التورنت الآخر لديك. ولا تتأثر ملفات .torrent بذلك.
 #. message or event log entry in the main window
 	Main download queue	قائمة انتظار التنزيل الرئيسية
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -4205,6 +4710,10 @@
 #. text in standard windows
 #. a window's title-bar button: makes the window fill the screen
 	Maximize	تكبير
+#. text in phonefiletree.rs
+#. a torrent file's download priority: its pieces are downloaded before all others
+#, machine
+	Maximum	الحد الأقصى
 #. text in a dialog box
 #. {kb} is an input box (kilobytes per second), drawn where it stands in the translation
 	Maximum download speed for one file {kb} KBytes/sec	الحد الأقصى لسرعة التنزيل لملف واحد {kb} كيلوبايت/ثانية
@@ -4261,6 +4770,10 @@
 #. remote control page (on a phone): an action failed
 #, machine
 	MDM could not do it.	تعذر على MDM القيام بذلك.
+#. text in videolookup.rs
+#. the browser's video menu, when MDM had just started and couldn't find out in time whether yt-dlp is installed
+#, machine
+	MDM couldn't check its helpers in time. Try again in a moment.	تعذر على MDM فحص برامجه المساعدة في الوقت المناسب. أعد المحاولة بعد قليل.
 #. text in torrent downloads
 #. question before starting/resuming a torrent that would modify files MDM did not create; Yes authorizes writes, No leaves files unchanged
 #, machine
@@ -4408,7 +4921,7 @@
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (60 to 150 ms)
 	medium	متوسط
-#. text in phonebrowser.rs
+#. text in minimode.rs; text in phonebrowser.rs
 #. the phone's browser: a button, its menu
 #, machine
 	Menu	القائمة
@@ -4494,6 +5007,12 @@
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
 	Mister Download Manager can't open its windows: on Windows 7 it needs a graphics driver with OpenGL 2.1 or later, and this computer's has none. Install your graphics card's driver (from its maker or Windows Update), then start Mister Download Manager again.\n\n{details}	لا يمكن لـ Mister Download Manager فتح نوافذه: يحتاج Windows 7 إلى برنامج تشغيل رسومات يدعم OpenGL 2.1 أو أحدث، ولا يتوفر على هذا الكمبيوتر برنامج تشغيل كهذا. ثبت برنامج تشغيل بطاقة الرسومات (من جهة تصنيعها أو عبر Windows Update)، ثم شغل Mister Download Manager مجددا.\n\n{details}
+#. text in softgl.rs
+#. 32-bit Windows 10 and 11: a system message box (Yes / No) when Mister Download Manager can't draw its windows: no graphics driver it can draw with (a PC without its graphics card's driver, a virtual machine, Remote Desktop), and on 32-bit Windows, Windows' own software renderer can't draw them either; Mesa's software renderer (llvmpipe, keep the name) can draw them instead; {size} = its download's size (e.g. 66.3 MB); {details} = the system's error, in English
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#. \\n starts a new line: break lines where they fit the translation
+#, machine
+	Mister Download Manager can't open its windows: this computer has no graphics driver it can draw them with, and on 32-bit Windows, Windows' own software renderer can't draw them either.\n\nMesa's software renderer (llvmpipe) can draw them without one. Download it now ({size}, from Mesa's builds on GitHub)? Mister Download Manager then starts again and draws with it.\n\nOr choose No, install your graphics card's driver (from its maker or Windows Update), and start Mister Download Manager again.\n\n{details}	يتعذر على Mister Download Manager فتح نوافذه: لا يحتوي هذا الكمبيوتر على برنامج تشغيل رسومات يمكنه الرسم باستخدامه، وفي إصدارات 32 بت من Windows، لا يمكن لبرنامج العرض البرمجي الخاص بنظام Windows رسمها أيضا.\n\nيمكن لبرنامج العرض البرمجي الخاص بـ Mesa المعروف باسم (llvmpipe) رسمها بدونه. هل تريد تنزيله الآن ({size}، من إصدارات Mesa على GitHub)؟ سيبدأ Mister Download Manager بعدها مجددا ويرسم باستخدامه.\n\nأو اختر «لا»، وثبت برنامج تشغيل بطاقة الرسومات (من الشركة المصنعة أو عبر Windows Update)، ثم ابدأ تشغيل Mister Download Manager مرة أخرى.\n\n{details}
 #. text in crashui.rs
 #. crash report window heading: MDM crashed and is gone
 	Mister Download Manager closed unexpectedly	توقف Mister Download Manager بشكل غير متوقع
@@ -4526,6 +5045,11 @@
 	Mister Download Manager stopped responding	توقف Mister Download Manager عن الاستجابة
 #. text in crashui.rs
 	Mister Download Manager stopped responding for a while	توقف Mister Download Manager عن الاستجابة لبعض الوقت
+#. text in a dialog box
+#. the Exit when done window (#2487), once every download has finished: a countdown, Cancel keeps MDM open
+#. {n} = a number (keep the braces as they are)
+#, machine
+	Mister Download Manager will exit in {n} seconds.	سيتم إنهاء Mister Download Manager خلال {n} ثانية.
 #. text in the Options window
 #. \\n starts a new line: break lines where they fit the translation
 	Mister Download Manager writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	يكتب Mister Download Manager كل اتصال مباشرة في الملف\nالنهائي (ملف جزء متفرق بجانبه)، لذلك لا يلزم وجود مجلد مؤقت ولا\nخطوة تجميع.
@@ -4540,6 +5064,14 @@
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 #, machine
 	Mister Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	تحتاج نافذة X11 لـMister Download Manager إلى {libraries}، وهي غير متوفرة على هذا النظام، لذا تفتح على Wayland بدلا من ذلك، حيث قد تفتح قوائمها بعيدا عن عناوينها.
+#. text in phonefiletree.rs
+#. a torrent folder's download priority when its files have different ones
+#, machine
+	Mixed	مختلطة
+#. text in the Download video window
+#. tooltip of the file type drop-down in Download video (MP4 or MKV); keep MKV and MP4 as they are
+#, machine
+	MKV keeps every sound and subtitle track as it comes, without converting; MP4 plays on more devices	يحتفظ MKV بجميع مسارات الصوت والترجمة كما هي، دون تحويل؛ ويعمل MP4 على أجهزة أكثر
 #. text in the Scheduler window
 #. Monday, as short as a calendar's column head (two letters in English)
 	Mo	الاثنين
@@ -4585,6 +5117,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Morocco	المغرب
+#. text in statswin.rs
+#, machine
+	Most common failure reasons	أسباب الفشل الأكثر شيوعا
 #. text in playlistdlg.rs
 #. a quality in Download video for a whole playlist: each video's best H.264 video with AAC sound, an MP4 that every video editor, TV and phone plays; keep "(H.264 + AAC)" as it is
 #, machine
@@ -4593,6 +5128,11 @@
 #. a choice in the Download video window: the best H.264 video with AAC sound, an MP4 that every video editor, TV and phone plays; keep "(H.264 + AAC)" as it is; {height} is the resolution (1080p)
 #, machine
 	Most compatible (H.264 + AAC) · {height}	الأكثر توافقا (H.264 + AAC) · {height}
+#. text in statswin.rs
+#. Statistics window, Summary: beside the chart: its tallest bar's data; {size} is e.g. 1.2 GB
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	Most: {size}	الأكثر: {size}
 #. text in phoneforms.rs; button in a download's Properties window
 #. verb: move the file to another folder
 	Move	نقل
@@ -4679,7 +5219,7 @@
 #. text in a download's progress window
 #. column title: connection number (abbreviation of Number)
 	N.	رقم
-#. message or event log entry in the main window; text in filetreeview.rs; text in the Link grabber window; text in phonesystem.rs; text in a download's Properties window; text in settingsnames.rs
+#. message or event log entry in the main window; text in filetreeview.rs; text in the Link grabber window; text in phonesystem.rs; text in a download's Properties window; text in settingsnames.rs; text in torrentfiles.rs
 #. the phone's dialog: a queue's name
 #. a request header's name (X-Token), in its form on a phone
 	Name	الاسم
@@ -4691,6 +5231,10 @@
 #. the phone's sort dialog: by file name, Z to A
 #, machine
 	Name (Z to A)	الاسم (ي إلى أ)
+#. text in filematch.rs
+#. Excluded file names: a line starting with ! or - (which would name every other file); {line} is the line
+#, machine
+	Name the files to leave out, without ! or -: {line}	حدد أسماء الملفات المطلوب استبعادها، دون ! أو -: {line}
 #. text in filematch.rs
 #. the hint in the search box over a torrent's files: type part of a name, a pattern such as *.srt, or a regular expression between slashes; keep "*.srt" and "/regex/" as they are
 #, machine
@@ -4763,6 +5307,11 @@
 #. button: create a new item
 	New	جديد
 #. message or event log entry in the main window
+#. event log: MDM read the page a video was picked on and found its stream's new address there by itself; it goes on from it; {host} = the new address's server
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	New address found on its page ({host}): going on from it	تم العثور على عنوان جديد في صفحته ({host}): المتابعة منه
+#. message or event log entry in the main window
 #. event log: the browser's new download of the same file gave a download that waited for a new address (its link had expired) its address, and it goes on from there; {host} = the new address's server
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
@@ -4784,9 +5333,18 @@
 #, machine
 	New downloads of every category go to this one folder; their categories still sort the list. A download's folder can still be changed in the window that starts it, and the downloads already in the list stay where they are.	تذهب التنزيلات الجديدة من كل فئة إلى هذا المجلد؛ ولا تزال فئاتها تفرز القائمة. لا يزال من الممكن تغيير مجلد التنزيل في النافذة التي تبدأه، وتبقى التنزيلات الموجودة بالفعل في القائمة في مكانها.
 #. text in the Options window
+#. the question when "Keep download statistics" is unticked: Yes deletes the statistics record now kept (when OK closes Options), No keeps it
+#, machine
+	New downloads won't be counted any more. Delete the statistics kept so far as well? Yes deletes them when you press OK; No keeps them.	لن يتم احتساب التنزيلات الجديدة بعد الآن. هل تريد حذف الإحصائيات المحفوظة حتى الآن أيضا؟ يؤدي اختيار «نعم» إلى حذفها عند النقر فوق «موافق»؛ بينما يحتفظ «لا» بها.
+#. text in the Options window
 	New exception	استثناء جديد
 #. text in the Options window; text in phoneoptions.rs
 	New login	تسجيل دخول جديد
+#. text in torrentfiles.rs
+#. Rename inside a torrent: above the box; {name} the file's or folder's name now. On the disk too, while it downloads or shares
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	New name for {name}:	اسم جديد لـ {name}:
 #. text in phonebrowser.rs
 #. the phone's browser: a command, a new private tab (no history, its own cookies)
 #, machine
@@ -4794,6 +5352,10 @@
 #. message or event log entry in the main window; text in phonesystem.rs
 #, machine
 	New queue	قائمة انتظار جديدة
+#. text in listbackup.rs
+#. Import download list: the queues and categories Import adds; {queues} and {categories} are counts
+#, machine
+	New queues: {queues}. New categories: {categories}.	قوائم الانتظار الجديدة: {queues}. الفئات الجديدة: {categories}.
 #. text in rssdlg.rs
 #. RSS feeds window: the name a new download rule starts with
 #. RSS feeds window, Download rules: make a new rule
@@ -4949,7 +5511,7 @@
 #. message or event log entry in the main window
 #. message after Add URL was given a web page's address with "Add the page's files instead of the page" ticked, when no file was found (or the address wasn't a web page): the address is then added as a download as usual
 #, machine
-	No files were found on this page, or the address isn't a web page. The address itself is added instead.	لم يُعثر على ملفات في هذه الصفحة، أو أن العنوان ليس صفحة ويب. سيُضاف العنوان نفسه بدلاً من ذلك.
+	No files were found on this page, or the address isn't a web page. The address itself is added instead.	لم يتم العثور على أي ملفات في هذه الصفحة، أو أن العنوان ليس صفحة ويب. تمت إضافة العنوان نفسه بدلا من ذلك.
 #. text in a dialog box
 	No folders yet	لا توجد مجلدات بعد
 #. text in a dialog box
@@ -5068,9 +5630,11 @@
 #. helper name and what it does (Node.js and YouTube are names)
 #, machine
 	Node.js: unlocks YouTube's qualities	Node.js: يتيح مستويات جودة YouTube
-#. text in the Options window; text in phone.rs; text in the Add torrent window; text in the Download video window
+#. text in the Options window; text in phone.rs; text in settingsnames.rs; text in the Add torrent window; text in torrentphone.rs; text in the Download video window
 #. the phone's Home page: no queue has a start time set
 #. the phone's Home page: nothing is uploading (a speed's place)
+#. Import settings: no watched folder
+#. Torrent settings: the watched folder's box when it is empty
 #. Torrent settings on a phone: no block list's address given
 #. in the Subtitles list of Download video: download no subtitles
 	None	لا شيء
@@ -5080,11 +5644,19 @@
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: no feed ticked means the rule watches all of them
 	None ticked: every feed.	لم يتم تحديد أي شيء: كل موجز.
+#. text in statswin.rs
+#. Statistics window: no speed to show (nothing timed in the period)
+#, machine
+	None yet	لا شيء حتى الآن
 #. text in phonetorrent.rs; text in a download's progress window
 	None: peers come from the DHT and other peers	لا شيء: القرناء يأتون من DHT والقرناء الآخرين
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Norfolk Island	جزيرة نورفولك
+#. text in phonefiletree.rs
+#. a torrent file's download priority: the usual one
+#, machine
+	Normal	عادية
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	North Korea	كوريا الشمالية
@@ -5099,6 +5671,10 @@
 	Norway	النرويج
 #. text in the Checksum window
 	Not a checksum this can read	ليست بصمة ملف يمكن قراءتها
+#. text in the Add torrent window
+#. Add peers: a line that isn't a peer's address with its port (203.0.113.5:6881)
+#, machine
+	Not a peer's address and port: {line}	ليس عنوان قرين ومنفذا: {line}
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: a regular expression that can't be read, with why
 #. {error} = an error message (keep the braces as they are)
@@ -5110,6 +5686,10 @@
 #. under the search box over a torrent's files: what was typed between slashes is not a valid regular expression, so the list shows every file
 #, machine
 	Not a valid regular expression: every file is shown	تعبير نمطي غير صالح: تظهر كل الملفات
+#. text in filematch.rs
+#. Excluded file names: a line between slashes that isn't a valid regular expression; {line} is the line
+#, machine
+	Not a valid regular expression: {line}	ليس تعبيرا نمطيا صالحا: {line}
 #. text in requestedit.rs
 #. a download's Connection settings: a line of the Mirrors box isn't a web address; {address} is what was typed; keep https:// as it is
 #, machine
@@ -5118,6 +5698,26 @@
 #. why a web page couldn't be opened on the phone: the address isn't a web page
 #, machine
 	not a web page	ليست صفحة ويب
+#. message or event log entry in the main window
+#. a dropped internet shortcut's address isn't a web address at all; {item} is its file name
+#, machine
+	Not added: the shortcut {item} doesn't point to a web address. MDM downloads only http, https, ftp and magnet links.	لم تتم الإضافة: لا يشير الاختصار {item} إلى عنوان ويب. لا ينزل MDM سوى روابط http وhttps وftp والروابط المغناطيسية.
+#. message or event log entry in the main window
+#. a dropped internet shortcut (.url or .desktop file) has no address in it; {item} is its file name
+#, machine
+	Not added: the shortcut {item} has no address in it.	لم تتم الإضافة: لا يحتوي الاختصار {item} على أي عنوان.
+#. message or event log entry in the main window
+#. a dropped internet shortcut points to an address MDM won't download; {item} is its file name, {scheme} the address's kind as written ("file:", "javascript:")
+#, machine
+	Not added: the shortcut {item} points to a {scheme} address. MDM downloads only http, https, ftp and magnet links.	لم تتم الإضافة: يشير الاختصار {item} إلى عنوان من النوع {scheme}. لا ينزل MDM سوى روابط http وhttps وftp والروابط المغناطيسية.
+#. message or event log entry in the main window
+#. a file dropped on MDM ends in .url or .desktop but is far bigger than a shortcut; {item} is its file name
+#, machine
+	Not added: {item} is too large to be an internet shortcut.	لم تتم الإضافة: حجم {item} أكبر من أن يكون اختصار إنترنت.
+#. text in the Add torrent window
+#. Banned peers: a line that isn't an IP address
+#, machine
+	Not an IP address: {line}	ليس عنوان IP صالحا: {line}
 #. text in playlistphone.rs
 #. the phone's Download video page, a playlist's video that can't be downloaded (private, deleted)
 #, machine
@@ -5159,7 +5759,8 @@
 #. Link grabber, a link's status: a web page sent it (Click'n'Load), so it isn't looked up (name, size, online) before it is added
 #, machine
 	Not looked up	لم يبحث عنه
-#. text in cnl.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in softgl.rs; text in startcheck.rs
+#. message or event log entry in the main window; text in cnl.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in softgl.rs; text in startcheck.rs
+#. the Windows Firewall question: the button that leaves Windows Firewall as it is (never asked again)
 #. button in the Click'n'Load window: refuse these links, ask again next time
 #. button: keep MDM's Windows 7 copy (the offer to switch isn't made again)
 	Not now	ليس الآن
@@ -5223,10 +5824,22 @@
 #. the phone's empty Finished filter: its title
 #, machine
 	Nothing finished yet	لم يكتمل أي شيء بعد
+#. text in listbackup.rs
+#. Import download list: imported downloads come in stopped and imported queues with their schedule off; the user turns a schedule on in Scheduler (the queue's settings)
+#, machine
+	Nothing imported starts by itself: unfinished downloads come in stopped and new queues with their schedule off (turn it on in the queue's settings).	لا يبدأ أي عنصر مستورد تلقائيا: تضاف التنزيلات غير المكتملة متوقفة وتضاف قوائم الانتظار الجديدة مع إيقاف جدولها الزمني (يمكنك تشغيله من إعدادات قائمة الانتظار).
+#. text in listbackup.rs
+#. Import download list: what an import never does
+#, machine
+	Nothing in your list is changed or removed. Passwords and sign-ins are never in the file.	لن يتم تغيير أو إزالة أي شيء في قائمتك. ولا يتضمن الملف أبدا كلمات المرور أو بيانات تسجيل الدخول.
 #. message or event log entry in the main window
 #. the phone's empty Downloading filter: its title
 #, machine
 	Nothing is downloading	لا يوجد شيء قيد التنزيل
+#. text in statswin.rs
+#. Statistics window: nothing recorded in the period
+#, machine
+	Nothing recorded in this period yet. Downloads count here once they finish, fail or are removed before finishing.	لم يسجل أي شيء في هذه الفترة بعد. تحتسب التنزيلات هنا بمجرد اكتمالها، أو فشلها، أو إزالتها قبل الاكتمال.
 #. message or event log entry in the main window
 	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).	لا يوجد شيء لتنزيله في {item}: أسقط الروابط أو ملف .torrent أو قائمة عناوين (.txt، .ef2).
 #. message or event log entry in the main window
@@ -5253,7 +5866,12 @@
 	Now: {value}	القيمة الآن: {value}
 #. text in the Options window; text in phoneoptions.rs
 	Number	العدد
-#. text in requestedit.rs
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the video's number in the list (01, 02...)
+#, machine
+	Number in the list	الرقم في القائمة
+#. text in a download's progress window; text in requestedit.rs
+#. a download's progress window, Speed Limiter tab: label above the number box of the download's connections, which applies at once while it downloads
 #. Site rule / a download's Connection settings: check box before the number box; unticked, the number set in Options → Connection applies
 #, machine
 	Number of connections:	عدد الاتصالات:
@@ -5265,8 +5883,13 @@
 #. text in the Scheduler window
 	October	أكتوبر
 #. option (radio button) in the Options window; text in settingsnames.rs
+#. Options → Sites Logins → Cookies for video sites: don't read any browser's cookies (the default)
 #. Import settings: an on/off setting's value: off
 	Off	إيقاف
+#. text in the Add torrent window
+#. Torrent settings → Encryption: never encrypt connections to peers
+#, machine
+	Off (plain connections only)	إيقاف (اتصالات عادية فقط)
 #. tooltip (why a control is greyed) in the Add torrent window
 #. why "Connect over uTP too" is greyed in Torrent settings: the proxy is on
 #, machine
@@ -5302,7 +5925,7 @@
 #. text in the Link grabber window
 #. Link grabber, a link's status: the server hasn't the file; {status} is the HTTP code (404)
 	Offline ({status})	غير متصل ({status})
-#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; text in extracting archives (a download's log, the Archive password window); text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; text in moved.rs; button in the Options window; text in phonebrowser.rs; text in phonekit.rs; button in a download's Properties window; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Add torrent window; text in zipphone.rs; text in zippreview.rs
+#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; text in extracting archives (a download's log, the Archive password window); text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; text in moved.rs; button in the Options window; text in phonebrowser.rs; text in phonekit.rs; button in a download's Properties window; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Add torrent window; button in torrentfiles.rs; text in zipphone.rs; text in zippreview.rs
 #. the phone's browser: OK
 	OK	موافق
 #. text in countries.rs
@@ -5387,6 +6010,10 @@
 #. checkbox in Download video: download only a part of the video or sound; the From and To boxes follow it
 #, machine
 	Only a part	جزء فقط
+#. text in the Download video window
+#. why the file type (MP4 or MKV) is greyed in Download video: the choice is a sound alone or the subtitles alone, which keep their own file types
+#, machine
+	Only a video can be saved as MKV: a sound alone and subtitles keep their own files	يمكن حفظ الفيديو فقط بتنسيق MKV: يحتفظ الصوت وحده والترجمة بملفاتهما الخاصة
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue" (Linux): the computer's wake alarm can be set by an administrator only
 	Only an administrator can allow this	يمكن للمسؤول فقط السماح بذلك
@@ -5489,7 +6116,7 @@
 #. the network notice's steps (#2545) for McAfee; Firewall, Settings, Internet Connections for Programs, Add are McAfee's own names; {program} = MDM's program file
 #, machine
 	Open McAfee → Firewall → Settings → Internet Connections for Programs, and give Mister Download Manager full access (or Add {program}).	افتح McAfee ← Firewall ← Settings ← Internet Connections for Programs، وامنح Mister Download Manager وصولا كاملا (أو Add {program}).
-#. text in the tray icon's menu; text in traypanel.rs
+#. text in minimode.rs; text in the tray icon's menu; text in traypanel.rs
 #. the notification-area icon's panel (#1365): its button that opens the main window (also the tray menu's first item)
 	Open Mister Download Manager	فتح Mister Download Manager
 #. text in netcheck.rs
@@ -5598,6 +6225,11 @@
 #. a download's Connection settings on a phone: the label of the box of its mirrors, other addresses of the same file
 #, machine
 	Other addresses of the same file, separated by spaces	عناوين أخرى للملف نفسه، تفصل بينها مسافات
+#. text in phonesettings.rs; text in a download's progress window; text in settingsnames.rs
+#. the phone's Settings → Torrents: a row; the number of other seeds (peers that have the whole torrent) at which sharing stops
+#. a torrent's General tab: how many others have the whole torrent and share it (seeds), as the trackers and peers report
+#, machine
+	Other seeds	البذور الأخرى
 #. text in settingsio.rs
 #. Import settings: heading over the rest of the changes
 #, machine
@@ -5768,8 +6400,17 @@
 #. tab title: the other computers sharing the torrent
 	Peers	القرناء
 #. text in the Add torrent window
+#. Add peers: above the box; {name} is the torrent's name
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	Peers to connect to for {name}, one address and port a line:	القرناء المطلوب الاتصال بهم لـ{name}، عنوان ومنفذ في كل سطر:
+#. text in the Add torrent window
 #. a magnet link's lookup, after 30 seconds: peers are known but none answered
 	Peers were found, but none answered yet. A firewall or a VPN may be blocking the connections.	تم العثور على قرناء، ولكن لم يرد أحد بعد. قد يمنع جدار حماية أو VPN الاتصالات.
+#. text in statswin.rs
+#. Statistics window: label before the period picker
+#, machine
+	Period:	الفترة:
 #. option (radio button) in the Scheduler window
 	Periodic synchronization	مزامنة دورية
 #. text in countries.rs
@@ -5806,6 +6447,10 @@
 #. button in the Options window
 #. verb: plays the sound
 	Play	تشغيل
+#. text in settingsnames.rs
+#. Import settings: the template a playlist's videos are named with (Download video, File names)
+#, machine
+	Playlist file names	أسماء ملفات قائمة التشغيل
 #. text in regional.rs; text in the Scheduler window
 #. after noon, after a time of day (12-hour clock). Its pair is "AM": write both the same way (this language's own short marks, or both kept as AM and PM)
 	PM	م
@@ -5829,6 +6474,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Portugal	البرتغال
+#. text in the Add torrent window
+#. Torrent settings → Encryption: encrypt connections to peers, but connect to peers without encryption too
+#, machine
+	Prefer encrypted connections	تفضيل الاتصالات المشفرة
 #. text in debrid.rs
 #. Options → Accounts: a debrid account with premium (no end date given)
 	premium	مدفوع
@@ -5853,6 +6502,14 @@
 #. the phone's browser: a button, the match before
 #, machine
 	Previous	السابق
+#. text in filetreeview.rs
+#. column title in a torrent's files: each file's download priority (Maximum, High, Normal, Skip)
+#, machine
+	Priority	الأولوية
+#. text in phonefiletree.rs
+#. the phone's torrent files: what a screen reader says for the button that sets a file's (or folder's) download priority; {file} is the file's or folder's name, {priority} its priority now
+#, machine
+	Priority of {file}: {priority}	أولوية {file}: {priority}
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneoptions.rs
 #, machine
 	Privacy policy	سياسة الخصوصية
@@ -5997,6 +6654,10 @@
 	Queue processing started	بدأ معالجة قائمة الانتظار
 #. text in the Options window
 	Queue processing stopped/finished	تم إيقاف/إنهاء معالجة قائمة الانتظار
+#. text in the Link grabber window
+#. Link grabber: label before the list of queues the downloads go to
+#, machine
+	Queue:	قائمة الانتظار:
 #. text in remote.rs
 #. remote control page (on a phone): a download's state: added, waiting to start
 #, machine
@@ -6025,6 +6686,11 @@
 #. text in the Add torrent window
 #. the trailing ... means it is still going on: keep it
 	Reading the file list...	قيد قراءة قائمة الملفات...
+#. text in statswin.rs
+#. Statistics window: while the record is being read
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Reading the statistics...	قيد قراءة الإحصائيات...
 #. text in the Add torrent window; text in torrentphone.rs
 #. the trailing ... means it is still going on: keep it
 	Reading the torrent...	قيد قراءة التورنت...
@@ -6078,6 +6744,10 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Recording...	قيد التسجيل...
+#. text in statswin.rs
+#. Statistics window, Reliability: the period's records (largest file, fastest download, busiest day)
+#, machine
+	Records	الأرقام القياسية
 #. message or event log entry in the main window; text in archtest.rs
 #. window title, verb: download the file again from the start
 	Redownload	إعادة التنزيل
@@ -6108,6 +6778,10 @@
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: the two boxes above hold regular expressions
 	Regular expressions	تعبيرات نمطية
+#. text in statswin.rs
+#. Statistics window: the tab with finished, failed and cancelled downloads, failure reasons and records
+#, machine
+	Reliability	الموثوقية
 #. text in phonebrowser.rs
 #. the phone's browser: a button, load the page again
 #, machine
@@ -6168,6 +6842,18 @@
 #. text in a dialog box
 #. choice in Delete category: its downloads leave the list (not their files; running ones move to General)
 	Remove its downloads from the list (running ones move to General)	إزالة تنزيلاته من القائمة (تنتقل التنزيلات الجارية إلى الفئة العامة)
+#. text in the Add torrent window
+#. Torrent settings: button that takes MDM's Windows Firewall rule away (asks Windows for an administrator's permission)
+#, machine
+	Remove rule	إزالة القاعدة
+#. message or event log entry in the main window
+#. the question before a torrent's tracker is removed (Trackers tab → Remove tracker); {tracker} is its address
+#, machine
+	Remove the tracker {tracker} from this torrent? Add trackers can put it back.	هل تريد إزالة المتتبع {tracker} من هذا التورنت؟ يمكن لـ «إضافة متتبعات» إعادته.
+#. message or event log entry in the main window
+#. the title of the question before a torrent's tracker is removed
+#, machine
+	Remove tracker	إزالة المتتبع
 #. text in remote.rs
 #. remote control page (on a phone): question before removing a download; {name} its file name
 #. {name} = a file name (keep the braces as they are)
@@ -6178,20 +6864,34 @@
 #. {name} = a file name (keep the braces as they are)
 #, machine
 	Removed "{name}"	تمت إزالة "{name}"
+#. text in statswin.rs
+#. Statistics window, Reliability: downloads removed from the list before they finished, in the period
+#, machine
+	Removed before finishing:	تمت إزالتها قبل الاكتمال:
 #. text in phonesystem.rs
 #. the phone's message after a download left a queue
 #, machine
 	Removed from the queue	تمت الإزالة من قائمة الانتظار
-#. text in phonesystem.rs; text in a download's progress window; text in torrent_rename.rs
+#. message or event log entry in the main window; text in phonefiletree.rs; text in phonesystem.rs; text in a download's progress window; text in torrent_rename.rs; window title in torrentfiles.rs; text in torrentfiles.rs
 #. the phone's queue page: the top bar's button that renames the queue
 #. noun: label before the deferred new file or folder name in the progress window
 #. noun: label before the new file or folder name in Add torrent
+#. title of the box that renames a file or folder inside a torrent (Torrent → Files..., right-click → Rename...)
 #, machine
 	Rename	إعادة التسمية
 #. text in a dialog box
 #. a button on the phone's Add a link sheet: renames the file to download
 #, machine
 	Rename the file	إعادة تسمية الملف
+#. text in torrentfiles.rs
+#. Rename inside a torrent: under the box
+#, machine
+	Renamed on the disk too; the torrent goes on sharing it under the new name.	أعيدت تسميته على القرص أيضا؛ ويتابع التورنت بذره بالاسم الجديد.
+#. message or event log entry in the main window
+#. event log entry: a file or folder inside a torrent was renamed (Torrent → Files..., Rename); {name} its new name
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	Renamed to {name}	أعيدت تسميته إلى {name}
 #. text in the Batch download window
 #. group box title: what the * in the address is replaced with (numbers or letters)
 	Replace asterisk to	استبدال النجمة بـ
@@ -6220,10 +6920,23 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Requests on this page: {n}	الطلبات على هذه الصفحة: {n}
+#. text in the Add torrent window
+#. Torrent settings → Encryption: connect only to peers that encrypt (fewer peers)
+#, machine
+	Require encrypted connections	اشتراط اتصالات مشفرة
 #. text in a dialog box
 #. button in the Columns dialog: put the columns back as they first were (order, widths, all shown)
 #, machine
 	Reset	إعادة تعيين
+#. text in statswin.rs
+#. the title of the question Statistics → Reset statistics... asks
+#, machine
+	Reset statistics	إعادة تعيين الإحصائيات
+#. text in statswin.rs; button in statswin.rs
+#. Statistics window: a button: deletes the statistics record, after a question
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Reset statistics...	إعادة تعيين الإحصائيات...
 #. text in crashui.rs
 #. crash report window button: start MDM again
 	Restart MDM	إعادة تشغيل MDM
@@ -6262,6 +6975,10 @@
 #. message or event log entry in the main window
 #. event log entry, past tense: the download resumed (just now)
 	Resumed	تمت المتابعة
+#. text in the Options window; text in settingsnames.rs
+#. Options → Connection (#2694): label before a number box: how many times a download that failed for a reason that may pass (the network, a busy server) starts again by itself; 0 = never
+#, machine
+	Retries when a download fails:	إعادة المحاولة عند فشل التنزيل:
 #. button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonedl.rs; text in phonesystem.rs
 #. button: check for updates again
 	Retry	إعادة المحاولة
@@ -6270,6 +6987,11 @@
 #. {name} = a file name (keep the braces as they are)
 #, machine
 	Retry {name}	إعادة محاولة {name}
+#. text in the download list (sizes, speeds, status)
+#. a download's status (#2694): it failed for a reason that may pass (the network, a busy server) and starts again by itself in {n} seconds; this is try {try} of the {of} set in Options → Connection
+#. {n} = a number (keep the braces as they are)
+#, machine
+	Retrying in {n} s ({try} of {of})	قيد إعادة المحاولة بعد {n} ثانية ({try} من {of})
 #. text in a download's progress window
 #. a connection's state: it failed and tries again, with the reason
 #. {error} = an error message (keep the braces as they are)
@@ -6382,6 +7104,7 @@
 #, machine
 	Save the unfinished download to	حفظ التنزيل غير المكتمل في
 #. text in batchphone.rs; text in a dialog box; text in gallerydlg.rs; text in galleryphone.rs; text in grabberphone.rs; text in the Options window; text in phonesettings.rs; text in a download's Properties window; text in the Add torrent window; text in torrentphone.rs; text in the Download video window; text in videophone.rs
+#. Download File Info: label before the folder the file is saved in (its name has a box of its own under it)
 #. the phone's Add a link sheet: where the file is saved
 #. tab title: where downloads are saved
 #. the phone's Properties: the folder the file is saved in
@@ -6391,9 +7114,10 @@
 	Save To...	حفظ في...
 #. text in preview.rs; text in a download's progress window; text in a download's Properties window
 	Save To:	حفظ في:
-#. text in the Batch download window; text in the Link grabber window; text in rssdlg.rs
+#. text in the Batch download window; text in the Link grabber window; text in partpack.rs; text in rssdlg.rs
 #. Batch download: the folder every file goes to (a label before its box)
 #. Link grabber: the folder the package's files go to (a label before its box)
+#. Import unfinished download: the label of the folder the file is saved to
 #. RSS feeds window, Download rules: the folder the rule's torrents go to
 	Save to:	حفظ في:
 #. text in a download's progress window
@@ -6412,7 +7136,7 @@
 #. Export unfinished download is done; {file} = the package's name; {so_far} = like "1.20 GB of 2.00 GB (60%)"
 #. the trailing ... means it is still going on: keep it
 #, machine
-	Saved to {file}, with {so_far} downloaded. Import it on the other computer with Tasks → Import → Unfinished download...	حُفظ في {file}، وقد نُزّل {so_far}. استورده على الحاسوب الآخر عبر المهام ← استيراد ← تنزيل غير مكتمل...
+	Saved to {file}, with {so_far} downloaded. Import it on the other computer with Tasks → Import → Unfinished download...	تم الحفظ في {file}، مع تنزيل {so_far}. استورده على الكمبيوتر الآخر عبر المهام ← استيراد ← تنزيل غير مكتمل...
 #. text in settingsio.rs
 #. Options → Export / Import settings: Export to a file saved them; {file} is the file's name
 #, machine
@@ -6476,6 +7200,10 @@
 #. crash report window link: shows exactly the data an automatic crash report sends
 #, machine
 	See what's sent	عرض ما يتم إرساله
+#. text in the Add torrent window
+#. Torrent settings: the hover text of "Stop sharing once other seeds reach"
+#, machine
+	Seeds are peers that have the whole torrent. MDM counts them from what the trackers report and from the peers it meets.	البذور هي قرناء لديهم التورنت كاملا. يحصيهم MDM مما تبلغه المتتبعات والقرناء الذين يلتقي بهم.
 #. text in preview.rs
 #. the preview pane when no download is selected, under its title
 #, machine
@@ -6710,6 +7438,11 @@
 #. event log entry, past tense: a finished torrent stopped being shared to others because its share ratio (sent ÷ received) reached the limit set in Torrent settings; {ratio} = e.g. 2.00
 	Sharing stopped: the share ratio reached {ratio}	توقف البذر: بلغت نسبة المشاركة {ratio}
 #. message or event log entry in the main window
+#. event log entry, past tense: a finished torrent stopped being shared because enough other people now have the whole torrent (seeds), the number set in Torrent settings; {count} = e.g. 2
+#. {count} = a number (keep the braces as they are)
+#, machine
+	Sharing stopped: {count} other seeds have the whole torrent	توقف البذر: لدى {count} من البذور الأخرى التورنت كاملا
+#. message or event log entry in the main window
 #. event log entry on a finished torrent when re-attaching it to keep sharing failed; {error} = why
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -6765,6 +7498,10 @@
 #. text in the Options window
 #, machine
 	Show download progress dialog when a download starts	إظهار مربع حوار تقدم التنزيل عند بدء التنزيل
+#. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
+#. checkbox, Options → Regional: every download speed shown (the list, the progress window, the tray) in Kbit/s, Mbit/s or Gbit/s instead of KB/sec and MB/sec; sizes and speed limits stay in bytes
+#, machine
+	Show download speeds in bits per second (Mbit/s)	إظهار سرعات التنزيل بالبت في الثانية (Mbit/s)
 #. text in the Options window; text in settingsnames.rs
 #. checkbox: a click on MDM's icon in the notification area (system tray) shows a small panel over it with the downloads now running, their progress, Pause and Cancel; unticked, the click shows or hides the main window
 #, machine
@@ -6967,8 +7704,11 @@
 	size unknown	الحجم غير معروف
 #. text in preview.rs; text in a download's Properties window
 	Size:	الحجم:
-#. text in a download's progress window; text in torrentfiles.rs
-#. a torrent file the user chose not to download
+#. text in phonefiletree.rs
+#. a torrent file's download priority: not downloaded at all (as its checkbox unticked)
+#, machine
+	Skip	تخطي
+#. text in torrentfiles.rs
 #. status of a torrent file the user chose not to download
 	Skipped	تم التجاوز
 #. text in the queues
@@ -7015,6 +7755,15 @@
 	some of its volumes are still downloading	بعض أجزائه لا تزال قيد التنزيل
 #. text in a dialog box
 	Some of the torrent's files are already in this folder:	بعض ملفات التورنت موجودة بالفعل في هذا المجلد:
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason none of the others
+#, machine
+	Something else	سبب آخر
+#. text in torrent downloads
+#. Rename inside a torrent refused: something with the new name is already in its folder on the disk; {name} the new name
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	Something named {name} is already in the torrent's folder	يوجد عنصر باسم {name} بالفعل في مجلد التورنت
 #. text in phonedl.rs
 #, machine
 	Sort	فرز
@@ -7102,6 +7851,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Sri Lanka	سريلانكا
+#. checkbox in the Options window
+#. Options → Downloads → Edit...: progress and Download complete windows open one beside the other in the bottom corner of the screen, not over the main window
+#, machine
+	Stack download windows in a corner of the screen	تكديس نوافذ التنزيل في إحدى زوايا الشاشة
 #. text in the Link grabber window; text in grabberphone.rs; text in phonesystem.rs; text in remote.rs
 #. Link grabber button: download the ticked links now
 #. the phone's queue card: start the queue now
@@ -7211,6 +7964,14 @@
 #. text in the Options window
 #. column title: the account's state (premium, days left)
 	State	الحالة
+#. text in statswin.rs
+#. the Statistics window's title (Downloads → Statistics...)
+#, machine
+	Statistics	الإحصائيات
+#. text in statswin.rs
+#. Statistics window, at the right of the period: the statistics record is turned off (Options → General → Keep download statistics), so downloads that end now aren't counted
+#, machine
+	Statistics are off: new downloads aren't counted.	الإحصائيات متوقفة: لا تحتسب التنزيلات الجديدة.
 #. text in the Link grabber window; group box title in the Options window; text in phonedl.rs; text in a download's progress window; text in the Scheduler window; text in torrentfiles.rs
 #. the phone's sort dialog: grouped by status (downloading, paused, finished...)
 #. noun: label before the download's state
@@ -7275,6 +8036,10 @@
 	Stop listing	إيقاف العرض
 #. text in the tray icon's menu
 	Stop main download queue	إيقاف قائمة انتظار التنزيل الرئيسية
+#. text in phonesettings.rs; text in settingsnames.rs
+#. the phone's Settings → Torrents: a switch; the number of other seeds (peers with the whole torrent) is under it
+#, machine
+	Stop once enough other seeds share it	إيقاف البذر عند مشاركة عدد كاف من البذور الأخرى
 #. text in phonetorrent.rs; text in sharelimits.rs
 #. the phone's torrent page: a button: stop sharing a finished torrent with other people
 #. Share limits, what happens once a limit is reached: the torrent stops being shared and stays in the list
@@ -7286,6 +8051,10 @@
 #. text in the Add torrent window
 #. Torrent settings, under "Keep sharing": stop sharing a finished torrent once its share ratio (sent ÷ received) reaches the number in the box after it
 	Stop sharing at a share ratio of	إيقاف البذر عند نسبة مشاركة
+#. text in the Add torrent window
+#. Torrent settings, under "Keep sharing": or stop sharing a finished torrent once the number of other seeds (peers that have the whole torrent) reaches the number in the box after it
+#, machine
+	Stop sharing once other seeds reach	إيقاف البذر بمجرد وصول البذور الأخرى إلى
 #. text in phonesettings.rs; text in settingsnames.rs; checkbox in the Add torrent window
 #. Torrent settings: stop listening when nothing needs the torrent engine
 	Stop the torrent engine when no torrent is running	إيقاف محرك التورنت عندما لا يكون هناك تورنت قيد التشغيل
@@ -7349,9 +8118,25 @@
 #. after a video download: {language} = a language's name, {site} = a web site's name (youtube.com); the site refused because it was asked too often
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 	Subtitles in {language} couldn't be downloaded: {site} refused (too many requests).	تعذر تنزيل ترجمات {language}: رفض {site} (طلبات كثيرة جدا).
+#. text in the Download video window
+#. a choice in the Download video window, after the "Audio only" ones: only the subtitles chosen in the Subtitles list, saved as files (.srt), without the video
+#, machine
+	Subtitles only	الترجمات فقط
+#. text in the Download video window
+#. why Part (and the chapters) are greyed in Download video: "Subtitles only" is chosen, which downloads no video
+#, machine
+	Subtitles only downloads no video	«الترجمات فقط» لا تنزل أي فيديو
+#. text in the Download video window
+#. why "Put them into the video" is greyed in Download video: "Subtitles only" is chosen, which saves them as files without the video
+#, machine
+	Subtitles only saves them as files, without the video	«الترجمات فقط» تحفظها كملفات، بدون الفيديو
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Sudan	السودان
+#. text in statswin.rs
+#. Statistics window: the tab with the totals and the chart of data per day
+#, machine
+	Summary	الملخص
 #. text in the Options window; text in phoneoptions.rs; text in the Scheduler window; text in settingsnames.rs
 	Sunday	الأحد
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -7500,6 +8285,10 @@
 #. Options → Archives, in red: the program chosen with "Use another program..." isn't 7-Zip's command line program (an archiver's window was picked instead); 7z.exe is that program's file name
 #, machine
 	That isn't 7-Zip's command line program (7z.exe).	هذا ليس برنامج سطر أوامر 7-Zip (7z.exe).
+#. message or event log entry in the main window
+#. error in the Refresh download address window when a video download gets a link that is neither its stream's new address nor its page
+#, machine
+	That link is not this video's stream or page.	هذا الرابط ليس بث هذا الفيديو ولا صفحته.
 #. text in the Refresh download address window
 #. error in the Refresh download address window when the new link leads to an HTML page
 #, machine
@@ -7662,15 +8451,34 @@
 	The computer will shut down in {n} seconds.	سيتم إيقاف تشغيل الكمبيوتر خلال {n} ثانية.
 #. text in errors.rs
 	the connection closed before the part was complete	انقطع الاتصال قبل اكتمال الجزء
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the connection failed (no network, a timeout, a refused connection)
+#, machine
+	The connection failed	فشل الاتصال
 #. text in the Download video window
 #. the phone's Download video page: the connection to the site broke off while the page was read (a network filter, a weak connection)
 #, machine
 	The connection to the site broke off. Check the phone's internet connection, then look it up again.	انقطع الاتصال بالموقع. تحقق من اتصال الهاتف بالإنترنت، ثم ابحث عنه مرة أخرى.
 #. text in errors.rs
+#. a download failed: the connection to its server ({host}) failed, for the reason in brackets after it
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	the connection to {host} failed	فشل الاتصال بـ {host}
+#. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: the connection to its server ({host}) was cut as it opened
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
 	the connection to {host} was cut: a firewall, or a network that blocks it	انقطع الاتصال بـ{host}: قد يكون السبب جدار حماية أو شبكة تمنع الاتصال
+#. text in errors.rs
+#. a download failed: the connection to its server ({host}) broke while the file was arriving
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	the connection to {host} was lost while receiving data	انقطع الاتصال بـ {host} أثناء تلقي البيانات
+#. text in errors.rs
+#. a download failed: the connection to its server ({host}) was reset (cut by the server or something on the way) before the answer came
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	the connection to {host} was reset	تمت إعادة ضبط الاتصال بـ {host}
 #. text in phonesystem.rs
 #. why a download failed (phone): the connection broke during the download
 #, machine
@@ -7758,6 +8566,10 @@
 #. error in the Refresh download address window when the file on the server changed (different ETag, date, or digest)
 #, machine
 	The file at that address has changed on the server.	تغير الملف الموجود في هذا العنوان على الخادم.
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the file on the server changed, or the server couldn't resume it
+#, machine
+	The file changed on the server	تغير الملف على الخادم
 #. text in errors.rs
 	the file changed on the server	تغير الملف على الخادم
 #. message or event log entry in the main window
@@ -7769,8 +8581,9 @@
 #. Export or Import unfinished download couldn't read or write a file; {error} is the system's reason
 #. {error} = an error message (keep the braces as they are)
 #, machine
-	The file could not be read or written: {error}	تعذّرت قراءة الملف أو كتابته: {error}
-#. message or event log entry in the main window; text in the Options window; text in settingsio.rs
+	The file could not be read or written: {error}	تعذرت قراءة الملف أو كتابته: {error}
+#. message or event log entry in the main window; text in listbackup.rs; text in the Options window; text in settingsio.rs
+#. Import download list couldn't open or read the file picked; {error} is the system's reason
 #. Options → Export / Import settings: Import from a file couldn't open or read the file picked; {error} is the system's reason
 #. {error} = an error message (keep the braces as they are)
 	The file could not be read: {error}	تعذر قراءة الملف: {error}
@@ -7780,7 +8593,7 @@
 #. text in partpack.rs
 #. Export unfinished download: what the file holds and how it is used on the other computer (Tasks → Import → Unfinished download...)
 #, machine
-	The file holds the data downloaded so far, its address, referrer and file name. On another computer, Tasks → Import → Unfinished download... goes on from where it stopped.	يحوي الملف البيانات المنزّلة حتى الآن وعنوانه والمُحيل واسم الملف. على حاسوب آخر، المهام ← استيراد ← تنزيل غير مكتمل... يكمل من حيث توقف.
+	The file holds the data downloaded so far, its address, referrer and file name. On another computer, Tasks → Import → Unfinished download... goes on from where it stopped.	يحتوي الملف على البيانات التي تم تنزيلها حتى الآن وعنوانها وموقع الإحالة واسم الملف. على كمبيوتر آخر، يتابع المهام ← استيراد ← تنزيل غير مكتمل... من حيث توقف.
 #. text in errors.rs
 #. why a file taken out of a ZIP on its server failed (#1775): its bytes aren't what the ZIP's list of files says (its size or its CRC-32 checksum)
 #, machine
@@ -7799,7 +8612,7 @@
 #. text in partpack.rs
 #. Import unfinished download refuses the file: the file name in it has a folder, .. or a device name in it
 #, machine
-	The file name in it isn't a plain file name (it has a folder or .. in it), so it isn't imported.	اسم الملف فيه ليس اسم ملف بسيطًا (فيه مجلد أو ..)، لذا لا يُستورد.
+	The file name in it isn't a plain file name (it has a folder or .. in it), so it isn't imported.	اسم الملف بداخله ليس اسم ملف صريحا (يحتوي على مجلد أو ..)، ولذا لم يتم استيراده.
 #. text in a dialog box
 #. why Start Download is greyed in Download File Info (and Save As is red): the name typed, with the temporary files saved beside it while it downloads, is longer than the system allows in that folder
 #, machine
@@ -7905,6 +8718,11 @@
 #. why a download failed (#1102): the folder and file name together are longer than Windows allows ({limit} characters, 259), counting the temporary files saved beside the file while it downloads (their names are longer). {path} = the path
 #, machine
 	the path is too long for Windows: at most {limit} characters with the files saved while it downloads. Choose a shorter file name or folder ({path})	المسار طويل جدا في Windows: {limit} حرفا كحد أقصى مع الملفات المحفوظة أثناء التنزيل. اختر اسم ملف أو مجلدا أقصر ({path})
+#. message or event log entry in the main window
+#. event log entry: Add peers failed, with the reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The peers could not be added: {error}	تعذرت إضافة القرناء: {error}
 #. text in netcheck.rs
 #. added to a download's error (#2545): {proxy} = the proxy's address (host:port)
 #, machine
@@ -7918,6 +8736,14 @@
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 #, machine
 	The queue "{queue}" is due to start	حان موعد بدء قائمة الانتظار "{queue}"
+#. text in trash.rs
+#. after "{file} could not be deleted from the disk: ": the Recycle Bin wouldn't take the file, so it stayed (Windows would have deleted it for good)
+#, machine
+	the Recycle Bin can't take it (it is turned off for that drive, or the file is too big for it)	تعذر على سلة المحذوفات استيعابه (إما أنها متوقفة لهذا القرص، أو أن الملف كبير جدا عليها)
+#. text in win32.rs
+#. after "{file} could not be deleted from the disk: ": the Recycle Bin didn't take the file, which is still in its folder
+#, machine
+	the Recycle Bin didn't take it	لم تستوعبه سلة المحذوفات
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. why updates could not be checked: the newest release on the site has no number
 	the release has no version	الإصدار ليس له رقم
@@ -7963,6 +8789,11 @@
 #. an FTPS (or other TLS) connection could not be secured
 	the secure connection failed	فشل الاتصال الآمن
 #. text in errors.rs
+#. a download failed: the secure (HTTPS) connection to its server ({host}) failed
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	the secure connection to {host} failed	فشل الاتصال الآمن بـ {host}
+#. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: the secure connection to its server ({host}) failed, usually because an antivirus or a proxy reads secure (HTTPS) connections with a certificate of its own
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
@@ -7995,6 +8826,10 @@
 	The server has a problem. Try again later.	يواجه الخادم مشكلة. حاول مرة أخرى لاحقا.
 #. text in errors.rs
 	the server is busy ({status}); try again later	الخادم مشغول ({status})؛ حاول مرة أخرى لاحقا
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the server answered with an error code; {code} is its number (404, 503)
+#, machine
+	The server refused (HTTP {code})	رفض الخادم (HTTP {code})
 #. text in phonesystem.rs
 #. why a download failed (phone): the server refused access (403); the link may have expired
 #, machine
@@ -8035,6 +8870,10 @@
 #. why Part is greyed in Download video: the site doesn't say how long the video is (a live stream, for one)
 #, machine
 	The site doesn't say how long this video is	لا يذكر الموقع مدة هذا الفيديو
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the site sent a web page, a bot check or asked to wait
+#, machine
+	The site held it back	حجزه الموقع
 #. text in errors.rs
 #. why a download failed (#701): a file host answered with its own web page (a countdown before the link, a captcha, a sign-in) where the file was expected. The browser gets past it; MDM's browser extension then hands the real file back to MDM
 #, machine
@@ -8043,6 +8882,10 @@
 #. the Download video window: the site's page came cut short or the connection dropped while yt-dlp read it (asked twice already)
 #, machine
 	The site stopped sending the page partway through. Check the connection and look the page up again in a moment.	توقف الموقع عن إرسال جزء الصفحة في المنتصف. تحقق من الاتصال وابحث عن الصفحة مرة أخرى بعد قليل.
+#. text in the Download video window
+#. the Download video window: the site asked for a sign-in; Options → Sites Logins → Cookies for video sites is From a file, and that file gave no working sign-in for the site
+#, machine
+	The site wants you signed in, and your cookie file has no working sign-in for it. Sign in to the site in your browser, export its cookies to that file again, then try again.	يطلب الموقع تسجيل الدخول، ولا يحتوي ملف تعريف الارتباط على تسجيل دخول صالح له. سجل الدخول إلى الموقع في مستعرضك، وصدر ملفات تعريف الارتباط الخاصة به إلى ذلك الملف مرة أخرى، ثم حاول مجددا.
 #. text in the Download video window
 #. the Download video window: the site asked for a sign-in although the browser's extension passed the page's cookies
 	The site wants you signed in, even with your browser's cookies for this page. Sign in to it in your browser, then try again.	يطلب الموقع تسجيل الدخول، حتى مع ملفات تعريف الارتباط الخاصة بمستعرضك لهذه الصفحة. سجل الدخول إليه في مستعرضك، ثم حاول مرة أخرى.
@@ -8104,6 +8947,20 @@
 #. why a download failed: the issuer of the site's security certificate took it back
 #, machine
 	the site's security certificate was revoked by its issuer, so MDM won't trust it	أبطلت جهة الإصدار شهادة أمان الموقع، لذلك لن يثق بها MDM
+#. text in statswin.rs
+#. Statistics window: the record couldn't be read; {error} is the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The statistics couldn't be read: {error}	تعذرت قراءة الإحصائيات: {error}
+#. text in statswin.rs
+#. Statistics window: a note at its foot: Reset statistics... failed; {error} is the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The statistics couldn't be reset: {error}	تعذرت إعادة تعيين الإحصائيات: {error}
+#. text in statswin.rs
+#. Statistics window: a note at its foot after Reset statistics...: the record was emptied
+#, machine
+	The statistics were reset.	تمت إعادة تعيين الإحصائيات.
 #. text in crashui.rs
 #. crash report window: the symbols couldn't be downloaded; the report still works
 	The symbols couldn't be fetched: some lines of the report show addresses instead of names (the developers can still read them).	تعذر جلب الرموز: تظهر بعض أسطر التقرير عناوين بدلا من الأسماء (لا يزال بإمكان المطورين قراءتها).
@@ -8132,8 +8989,16 @@
 #. {error} = an error message (keep the braces as they are)
 	The torrent could not be saved: {error}	تعذر حفظ التورنت: {error}
 #. text in torrent downloads
+#. an error: Edit or Remove tracker on a tracker the torrent doesn't have (any more)
+#, machine
+	the torrent doesn't have this tracker	لا يحتوي التورنت على هذا المتتبع
+#. text in torrent downloads
 #. an error: the torrent is gone from the torrent session
 	the torrent is no longer there	التورنت لم يعد موجودا
+#. text in torrent downloads
+#. an error: Add peers on a torrent that isn't running
+#, machine
+	the torrent isn't running	التورنت لا يعمل
 #. text in torrent_ownership.rs
 #. unsafe path found in a saved torrent ownership record
 #. error when the saved record of a torrent's files holds a path that leaves its folder
@@ -8153,7 +9018,19 @@
 	The torrent was not started because permission to use existing files was declined.	لم يبدأ التورنت لأنه تم رفض إذن استخدام الملفات الموجودة.
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
+#, machine
+	The tracker could not be changed: {error}	تعذر تغيير المتتبع: {error}
+#. text in the Add torrent window
+#. Edit tracker: above the box with the tracker's address
+#, machine
+	The tracker's address (more lines put more trackers in its place):	عنوان المتتبع (تؤدي إضافة أسطر أخرى إلى وضع مزيد من المتتبعات في مكانه):
+#. message or event log entry in the main window
+#. {error} = an error message (keep the braces as they are)
 	The trackers could not be added: {error}	تعذر إضافة المتتبعات: {error}
+#. text in trash.rs
+#. after "{file} could not be deleted from the disk: ": the Trash (macOS, Linux) wouldn't take the file, so it stayed
+#, machine
+	the Trash can't take it	لم تقبل سلة المهملات الملف
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {error} = an error message (keep the braces as they are)
 	The update couldn't be installed: {error}	تعذر تثبيت التحديث: {error}
@@ -8203,6 +9080,10 @@
 #. Send to device: why it was not sent: not enough free space on the device
 #, machine
 	there is not enough free space on it.	لا توجد مساحة فارغة كافية عليه.
+#. text in listbackup.rs
+#. Import download list: the file picked is empty
+#, machine
+	There is nothing to import: the file is empty.	لا يوجد ما يمكن استيراده: الملف فارغ.
 #. text in settingsio.rs
 #. Options → Export / Import settings: Paste text or Import from a file found nothing to read
 #, machine
@@ -8293,7 +9174,7 @@
 #. text in partpack.rs
 #. Export unfinished download: the download has nothing on the disk to go on from (its server can't resume, or its unfinished file was removed)
 #, machine
-	This download can't go on from where it stopped (its unfinished file isn't there), so there is nothing to export.	لا يمكن لهذا التنزيل أن يكمل من حيث توقف (ملفه غير المكتمل غير موجود)، لذا لا يوجد ما يُصدَّر.
+	This download can't go on from where it stopped (its unfinished file isn't there), so there is nothing to export.	لا يمكن متابعة هذا التنزيل من حيث توقف (ملفه غير المكتمل غير موجود)، لذا لا يوجد ما يمكن تصديره.
 #. text in partpack.rs
 #. Export unfinished download, under "Include request headers and cookies" when the download has none
 #, machine
@@ -8302,6 +9183,11 @@
 #. the phone's browser: a page's download MDM can't take (made by the page itself, a blob: or data: address)
 #, machine
 	This download is made by the page itself, and can't be handed to Mister Download Manager.	يتم هذا التنزيل بواسطة الصفحة نفسها، ولا يمكن تسليمه إلى Mister Download Manager.
+#. text in listbackup.rs
+#. Import download list: the file was saved by a newer version of MDM whose list this one can't read; {version} = that version, like 0.9.0
+#. {version} = a version number (keep the braces as they are)
+#, machine
+	This download list was saved by a newer Mister Download Manager ({version}), and this version can't read its downloads. Update MDM, then import it again.	تم حفظ قائمة التنزيلات هذه بواسطة إصدار أحدث من Mister Download Manager ({version})، ولا يمكن لهذا الإصدار قراءة تنزيلاتها. حدث MDM، ثم استوردها مرة أخرى.
 #. text in rssdlg.rs
 #. RSS feeds window: in the empty list of articles of a feed that has none
 #, machine
@@ -8327,19 +9213,30 @@
 #. why a file can't be taken out of a ZIP on its server (#1775): it is compressed with a method MDM doesn't unpack there; {method} is the method's name (BZIP2, LZMA, Deflate64…)
 #, machine
 	this file is packed in a way MDM can't unpack from the server ({method}): download the whole archive	هذا الملف مضغوط بطريقة لا يستطيع MDM فك ضغطها من الخادم ({method}): نزل الأرشيف بأكمله
+#. text in listbackup.rs
+#, machine
+	This file is too large to be a download list.	هذا الملف أكبر من أن يكون قائمة تنزيلات.
 #. text in remote.rs
 #. remote control page (on a phone): the file chosen is too large for a .torrent file
 #, machine
 	This file is too large to be a torrent.	هذا الملف كبير جدا ليكون ملف تورنت.
+#. text in listbackup.rs
+#. Import download list: the file picked is something else than a download list saved with Tasks → Export → Download list backup...
+#, machine
+	This file isn't a Mister Download Manager download list. Save one with Tasks → Export → Download list backup... in the other MDM.	هذا الملف ليس قائمة تنزيلات Mister Download Manager. احفظ قائمة باستخدام المهام ← تصدير ← نسخة احتياطية لقائمة التنزيلات... في MDM الآخر.
 #. text in partpack.rs
 #. Import unfinished download: the file picked isn't one (not made by Export unfinished download, or cut short while it was copied)
 #, machine
-	This file isn't an unfinished download exported by Mister Download Manager, or it is cut short.	هذا الملف ليس تنزيلًا غير مكتمل صدّره Mister Download Manager، أو أنه مبتور.
+	This file isn't an unfinished download exported by Mister Download Manager, or it is cut short.	هذا الملف ليس تنزيلا غير مكتمل تم تصديره بواسطة Mister Download Manager، أو أنه مقطوع.
+#. text in torrent downloads
+#. Rename inside a torrent: the file or folder isn't in it (any more)
+#, machine
+	This file isn't in the torrent	هذا الملف غير موجود في التورنت
 #. text in partpack.rs
 #. Import unfinished download: the file was made by a newer MDM; {version} is its version number (like 0.7.0)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	This file was exported by a newer Mister Download Manager ({version}): update this one to import it.	صُدّر هذا الملف بإصدار أحدث من Mister Download Manager ({version}): حدّث هذا الإصدار لاستيراده.
+	This file was exported by a newer Mister Download Manager ({version}): update this one to import it.	تم تصدير هذا الملف بواسطة إصدار أحدث من Mister Download Manager ({version}): حدث هذا التطبيق لاستيراده.
 #. message or event log entry in the main window
 #. a download's log: its folder can't be written, so it goes on in another folder; {folder} = that folder
 #, machine
@@ -8390,6 +9287,10 @@
 #. text in the Add torrent window
 #. a magnet link's lookup, after 30 seconds: it can't find any peer at all
 	This magnet link names no trackers and the DHT is off, so no peer can be found.	لا يحدد هذا الرابط المغناطيسي أي متتبعات وDHT متوقف، لذلك لا يمكن العثور على أي قرين.
+#. text in torrent downloads
+#. Rename inside a torrent refused: the name typed can't be a file or folder name
+#, machine
+	This name can't be used: it is empty, holds a character such as / \\ : * ? " < > |, or ends with a dot or a space	لا يمكن استخدام هذا الاسم: إما أنه فارغ، أو يحتوي على أحرف مثل / \\ : * ? " < > |، أو ينتهي بنقطة أو مسافة
 #. text in a download's progress window
 #. reason shown on the Rename box when the entered name is a reserved device name on Windows (CON, NUL, COM1…)
 #, machine
@@ -8399,6 +9300,7 @@
 #. why "Split into chapters" is greyed: ffmpeg (a helper program) is not installed
 #. why Part is greyed in Download video: ffmpeg (a helper program) is not installed
 #. why the thumbnail-as-cover checkbox is greyed: ffmpeg (a helper program) is not installed
+#. why the file type (MP4 or MKV) is greyed in Download video: ffmpeg (a helper program) is not installed
 #. why "Put them into the video" is greyed: ffmpeg (a helper program) is not installed
 	This needs ffmpeg	يتطلب هذا ffmpeg
 #. text in the Add torrent window; text in torrentphone.rs
@@ -8498,6 +9400,10 @@
 #. text in the Download video window
 #. the Download video window: the video needs the user to be signed in
 	This video needs you to be signed in. Use the Download video button over it in your browser, which passes your sign-in on, or choose your browser in Options → Sites Logins → Cookies for video sites.	يتطلب هذا الفيديو تسجيل دخولك. استخدم زر تنزيل الفيديو الموجود فوقه في مستعرضك، والذي ينقل تسجيل دخولك، أو اختر مستعرضك في الخيارات ← تسجيلات دخول المواقع ← ملفات تعريف الارتباط لمواقع الفيديو.
+#. text in stats.rs
+#. Statistics window: period picker: since January 1
+#, machine
+	This year	هذا العام
 #. text in errors.rs
 #. Zip preview (#1775): a ZIP split over several files (volumes): its files can't be fetched one by one
 #, machine
@@ -8547,6 +9453,27 @@
 	Ticked: {files}, {size}	تم تحديد: {files}، {size}
 #. text in a download's progress window; text in the Scheduler window
 	Time left	الوقت المتبقي
+#. text in statswin.rs
+#. Statistics window, Summary: the time downloads were receiving data (paused, queued or waiting doesn't count)
+#, machine
+	Time spent downloading:	الوقت المستغرق في التنزيل:
+#. text in a download's Properties window
+#. the phone's Properties of a finished download: the label before how long it took (only the time it was receiving data)
+#, machine
+	Time taken	الوقت المستغرق
+#. text in a download's Properties window
+#. Properties of a finished download, a line in the place of "Last try": how long it took (only the time it was receiving data: pauses, queues and waits to retry don't count). {duration} like "6 min 12 sec"
+#, machine
+	Time taken  {duration}	الوقت المستغرق  {duration}
+#. text in a dialog box
+#. Download complete, under the size: how long the download took (only the time it was receiving data), when no average speed can be given. {duration} like "6 min 12 sec"
+#, machine
+	Time taken: {duration}	الوقت المستغرق: {duration}
+#. text in a dialog box
+#. Download complete, under the size: how long the download took (only the time it was receiving data: pauses, queues and waits to retry don't count) and its average speed over that time. {duration} like "6 min 12 sec", {rate} like "11.300 MB/sec"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	Time taken: {duration}, average speed: {rate}	الوقت المستغرق: {duration}، متوسط السرعة: {rate}
 #. text in sharelimits.rs
 #. the phone's Share limits page: how long a finished torrent may share without sending anything to anyone
 #, machine
@@ -8554,6 +9481,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Timor-Leste	تيمور الشرقية
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the video's title
+#, machine
+	Title	العنوان
 #. text in videophone.rs
 #. the phone's Download video page, Only a part: where the part ends
 #, machine
@@ -8576,6 +9507,10 @@
 	To start the queue at its start time while Mister Download Manager is closed, Android needs it allowed in Alarms & reminders. Without it, the queue starts by itself only while the app is open; otherwise a notice around the start time lets you start it.	لبدء قائمة الانتظار في وقت بدئها أثناء إغلاق Mister Download Manager، يحتاج Android إلى السماح به في «التنبيهات والتذكيرات». بدونه، تبدأ قائمة الانتظار تلقائيا فقط أثناء فتح التطبيق؛ وإلا فإن إشعارا في وقت البدء يتيح لك بدء تشغيلها.
 #. text in the Batch download window; text in batchphone.rs
 	To:	إلى:
+#. text in stats.rs
+#. Statistics window: period picker: since midnight
+#, machine
+	Today	اليوم
 #. text in phone.rs
 #. the phone's download row: when it finished, today; {time} = 10:42 or 10:42 AM
 #. {time} = a time of day (keep the braces as they are)
@@ -8600,6 +9535,10 @@
 	Tonga	تونغا
 #. text in errors.rs
 	too many redirects	إعادة توجيه أكثر من اللازم
+#. text in statswin.rs
+#. Statistics window, Where from: the sites MDM downloaded the most data from (host names only)
+#, machine
+	Top sites	أهم المواقع
 #. text in settingsnames.rs
 #. Import settings: Speed Limiter: the top speed of all downloads together
 #, machine
@@ -8637,13 +9576,22 @@
 #. text in torrent downloads
 #. an error: Torrent settings ask for the proxy, and Options → Proxy / Socks has no SOCKS5 one
 	Torrent settings say to use the proxy, but Proxy / Socks has no SOCKS5 proxy	تطلب إعدادات التورنت استخدام الوكيل، ولكن الوكيل/Socks لا يحتوي على وكيل SOCKS5
-#. text in the download list (sizes, speeds, status); text in phonesettings.rs
+#. text in the download list (sizes, speeds, status); text in phonesettings.rs; text in stats.rs
 #. category name: torrent downloads (BitTorrent)
+#. Statistics window: a kind of download: torrents and magnet links
 	Torrents	التورنت
+#. message or event log entry in the main window
+#. the Windows Firewall question's window title (asked once, the first time a torrent starts, Windows)
+#, machine
+	Torrents and Windows Firewall	ملفات التورنت وجدار حماية Windows
 #. text in torrent downloads
 #. an error, with the reason
 #. {error} = an error message (keep the braces as they are)
 	torrents could not start: {error}	تعذر بدء التورنت: {error}
+#. message or event log entry in the main window
+#. the Windows Firewall question: why it matters, for someone who never used torrents
+#, machine
+	Torrents find more peers, and download faster, when other computers can connect to yours. Windows Firewall blocks them until you allow it.	تعثر ملفات التورنت على مزيد من القرناء، وتنزل بشكل أسرع، عندما تتمكن أجهزة الكمبيوتر الأخرى من الاتصال بجهازك. يحظر جدار حماية Windows هذه الاتصالات حتى تسمح بها.
 #. text in settingsnames.rs
 #. Import settings: Torrent settings: torrents' connections through the proxy too
 #, machine
@@ -8658,6 +9606,14 @@
 #. text in the Add torrent window
 #, machine
 	Tracker address	عنوان المتعقب
+#. message or event log entry in the main window
+#. event log entry: Edit tracker; {from} the tracker's address before, {to} after
+#, machine
+	Tracker {from} changed to {to}	تم تغيير المتتبع {from} إلى {to}
+#. message or event log entry in the main window
+#. event log entry: Remove tracker; {tracker} is its address
+#, machine
+	Tracker {tracker} removed	تمت إزالة المتتبع {tracker}
 #. text in phonetorrent.rs; text in a download's progress window
 #. tab title: the servers that list the peers
 	Trackers	المتتبعات
@@ -8723,9 +9679,10 @@
 	Turn off computer	إيقاف تشغيل الكمبيوتر
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 	Turn off computer when done	إيقاف تشغيل الكمبيوتر عند الانتهاء
-#. button in a dialog box
+#. text in a dialog box
 	Turn off now	إيقاف التشغيل الآن
-#. text in the tray icon's menu
+#. text in statswin.rs; button in statswin.rs; text in the tray icon's menu
+#. Statistics window: a button: turns the statistics record back on (Options → General → Keep download statistics)
 #. verb: turn the Speed Limiter on
 	Turn on	تشغيل
 #. text in extension.rs
@@ -8791,13 +9748,11 @@
 #. tooltip (why a control is greyed) in categories.rs; text in categories.rs
 #. why OK is greyed in the category dialog
 	Type the category's name	اكتب اسم الفئة
-#. text in phoneforms.rs
+#. text in a dialog box; text in phoneforms.rs
+#. why Start Download is greyed in Download File Info: the File name box is empty, or names a folder
 #. Move/Rename on a phone: the file name field is empty
 #, machine
 	Type the file's name	اكتب اسم الملف
-#. text in a dialog box
-#. why Start Download is greyed in Download File Info
-	Type the file's name in Save As	اكتب اسم الملف في حفظ باسم
 #. text in the settings
 #. Options → DNS over TLS: the server's name (as its certificate shows it) is missing
 	Type the name the server's certificate shows.	اكتب الاسم الذي تظهره شهادة الخادم.
@@ -8956,6 +9911,10 @@
 #. the phone's Home page: the speed the torrents upload at
 #, machine
 	Upload	الرفع
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the day the video was uploaded
+#, machine
+	Upload date	تاريخ الرفع
 #. text in phonesettings.rs; text in settingsnames.rs
 #. the phone's Settings → Torrents: the speed all torrents upload at, at most
 #, machine
@@ -9168,6 +10127,10 @@
 #. category name: video files
 #. the phone's torrent files: a filter chip that shows only video files
 	Video	فيديو
+#. text in settingsnames.rs
+#. Import settings: the file type videos are saved in (Download video: MP4 or MKV)
+#, machine
+	Video file type	نوع ملف الفيديو
 #. text in phonebrowser.rs
 #. the phone's browser: a chip over the page: a video was found
 #, machine
@@ -9176,6 +10139,10 @@
 #. a step of the first start's setup window: yt-dlp, ffmpeg and Node.js, the programs that download videos
 #, machine
 	Video helpers	البرامج المساعدة للفيديو
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the video's id on its site
+#, machine
+	Video id	معرف الفيديو
 #. text in the Download video window
 	Video lookups use yt-dlp (about 23 MB, checked against its signature).	تستخدم عمليات البحث عن الفيديو yt-dlp (حوالي 23 ميغابايت، بعد التحقق من توقيعه).
 #. text in the Download video window
@@ -9190,8 +10157,9 @@
 #. the phone's Download video page, Save to: the Video category's folder; {folder} where it is
 #, machine
 	Video: {folder}	الفيديو: {folder}
-#. text in phonesettings.rs; text in playlistdlg.rs
+#. text in phonesettings.rs; text in playlistdlg.rs; text in stats.rs
 #. what a screen reader calls the list of a playlist's videos
+#. Statistics window: a kind of download: videos from a page (yt-dlp)
 	Videos	مقاطع الفيديو
 #. group box title in the Options window; text in settingsnames.rs
 #. Options → Regional: group box title: the language of a video's sound, for videos that come with several (dubbed ones)
@@ -9271,6 +10239,11 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Waiting for Windows' permission...	في انتظار إذن Windows...
+#. text in the Add torrent window
+#. Torrent settings: waiting for Windows' administrator prompt and the change
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Waiting for Windows...	قيد انتظار Windows...
 #. text in torrent downloads
 #. a finished torrent's sharing in its progress window: it waits for the answer to "Keep sharing?"
 #, machine
@@ -9288,6 +10261,14 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Wallis and Futuna	واليس وفوتونا
+#. message or event log entry in the main window
+#. the title of the message saying a .torrent from the watched folder (Torrent settings) wasn't added
+#, machine
+	Watched folder	المجلد المراقب
+#. text in settingsnames.rs
+#. Import settings: Torrent settings: the folder MDM watches for .torrent files
+#, machine
+	Watched folder for .torrent files	المجلد المراقب لملفات .torrent
 #. text in the Scheduler window
 #. Wednesday, as short as a calendar's column head (two letters in English)
 	We	الأربعاء
@@ -9298,6 +10279,18 @@
 #. label in the preview pane: the web page the download was found on
 #, machine
 	Web page:	صفحة الويب:
+#. text in torrent downloads
+#. a torrent's Peers tab: a web seed (a web server with the torrent's files) the torrent uses
+#, machine
+	Web seed	بذرة ويب
+#. text in torrent downloads
+#. a torrent's Peers tab: a web seed (a web server with the torrent's files) a piece is being downloaded from now
+#, machine
+	Web seed, downloading	بذرة ويب، قيد التنزيل
+#. text in torrent downloads
+#. a torrent's Peers tab: a web seed (a web server with the torrent's files) MDM stopped using: it sent bad data or kept failing
+#, machine
+	Web seed, dropped	مصدر ويب، تم إسقاطه
 #. text in the Scheduler window
 	Wednesday	الأربعاء
 #. text in phonesystem.rs
@@ -9351,6 +10344,10 @@
 #. the phone's Settings → General: why "Add new downloads without starting them" can't be changed now
 #, machine
 	When "Ask before each download" is off	عند إيقاف تشغيل «السؤال قبل كل تنزيل»
+#. text in the Options window
+#. tooltip of "Exit MDM when all downloads finish"
+#, machine
+	When a download finishes and nothing else is downloading, waiting in a running queue or waiting for a queue's start time, MDM exits. Torrents that are only sharing don't keep it open, and exiting stops their sharing	عند اكتمال تنزيل وعدم وجود أي شيء آخر قيد التنزيل، أو بانتظار قائمة انتظار قيد التشغيل، أو بانتظار وقت بدء قائمة انتظار، يخرج MDM. لا تبقيه ملفات التورنت التي تكتفي بالبذر مفتوحا، ويؤدي الخروج إلى إيقاف بذرها
 #. text in sharelimits.rs
 #. Share limits: before the list of what happens once a limit is reached
 #, machine
@@ -9380,6 +10377,10 @@
 #. Import settings: what a changed setting does (the categories' folders)
 #, machine
 	Where downloads are saved	مكان حفظ التنزيلات
+#. text in statswin.rs
+#. Statistics window: the tab with data by category, by kind of download and by site
+#, machine
+	Where from	من أين
 #. text in settingsio.rs
 #. Import settings: what a changed setting does (the proxy, DNS, site rules)
 #, machine
@@ -9423,6 +10424,27 @@
 #. text in the Options window
 #. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in MDM's settings, encrypted so that only this Windows account can read them
 	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in MDM's settings, encrypted for your Windows account.	لم يستجب مدير بيانات اعتماد Windows، لذلك يتم حفظ بيانات تسجيل الدخول وكلمات المرور في إعدادات MDM، مشفرة لحساب Windows الخاص بك.
+#. text in win32.rs
+#. after "{file} could not be deleted from the disk: ": the file was meant for the Recycle Bin, but Windows erased it instead (it can't be restored)
+#, machine
+	Windows deleted it for good instead of moving it to the Recycle Bin	حذفه Windows نهائيا بدلا من نقله إلى سلة المحذوفات
+#. text in the Add torrent window
+#. Torrent settings: Windows Firewall has MDM's rule, other peers can connect
+#, machine
+	Windows Firewall lets other peers connect.	يسمح Windows Firewall للقرناء الآخرين بالاتصال.
+#. text in the Add torrent window
+#. Torrent settings: Windows Firewall has no rule for MDM, it may block peers that connect
+#, machine
+	Windows Firewall may block peers that connect.	قد يحظر Windows Firewall القرناء الذين يتصلون.
+#. text in the Add torrent window
+#. Torrent settings: Windows Firewall's rules couldn't be read (another firewall, a policy)
+#, machine
+	Windows Firewall's rules couldn't be read.	تعذرت قراءة قواعد Windows Firewall.
+#. text in the Add torrent window
+#. Torrent settings, under "Connect over uTP too": Windows Firewall's rules for MDM are being read
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Windows Firewall: checking...	Windows Firewall: قيد التحقق...
 #. text in winupdate.rs
 #. Windows 7: Windows' own installer is installing the update (its window and the administrator prompt are Windows'); {kb} = its number
 #, machine
@@ -9490,7 +10512,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Yemen	اليمن
-#. button in a dialog box; text in a dialog box; text in the Options window; text in a download's progress window
+#. button in a dialog box; text in a dialog box; text in the Options window; text in a download's progress window; text in torrent downloads
+#. a torrent's Peers tab, the Encrypted column: the connection to this peer is encrypted
 	Yes	نعم
 #. button in helpers.rs
 #. the first start's helpers: download every missing helper (yt-dlp, ffmpeg, Node.js) at once (the recommended answer)
@@ -9514,6 +10537,7 @@
 	You can change this any time in Settings → Torrents.	يمكنك تغيير هذا في أي وقت من الإعدادات ← التورنت.
 #. message or event log entry in the main window
 #. "Keep sharing?" window, a point: where the answer can be changed later
+#. the Windows Firewall question, a point: where the answer can be changed later
 #, machine
 	You can change this any time in Torrent settings.	يمكنك تغيير هذا في أي وقت من إعدادات التورنت.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonesystem.rs
@@ -9568,6 +10592,10 @@
 #. Own trackers: above the multi-line box
 #, machine
 	Your own trackers for new public torrents, one address a line:	متتبعاتك الخاصة للتورنتات العامة الجديدة، عنوان واحد لكل سطر:
+#. text in the Download video window
+#. in Download video and the browser's video menu: the look-up failed with an error typical of an outdated yt-dlp, and MDM ran the computer's own copy (not MDM's auto-updated copy); yt-dlp is a program name
+#, machine
+	Your system's yt-dlp may be out of date; MDM updates its own copy.	قد تكون نسخة yt-dlp على نظامك قديمة؛ يُحدّث MDM نسخته الخاصة.
 #. text in helpers.rs
 #. Video helpers: {path} = the system's yt-dlp, ffmpeg or gallery-dl
 	Your system's: {path}	نسخة نظامك: {path}
@@ -9683,6 +10711,10 @@
 #. text in whereis.rs
 #. the tooltip of where a download's server is: {cdn} is a content delivery network's name (Cloudflare…)
 	{cdn} serves this file: the place is its server's, often near you, not the site owner's.	{cdn} يقدم هذا الملف: المكان مكان خادمها، وغالبا ما يكون قريبا منك لا مكان مالك الموقع.
+#. text in torrent downloads
+#. a torrent's Peers tab: {client} = the peer's torrent program (e.g. qBittorrent 5.0), and the connection to it is encrypted
+#, machine
+	{client}, encrypted	{client}، مشفر
 #. text in the download list
 #. {column} = a column title (keep the braces as they are)
 	{column} contains	{column} يحتوي على
@@ -9727,13 +10759,21 @@
 #. a kind of file, by its extension: {ext} = "ZIP", "PDF"…
 	{ext} File	ملف {ext}
 #. text in a dialog box
+#. Preview of a video whose pieces are of a kind no player opens before they are made into a file
+#, machine
+	{file} can't be played while it downloads: its pieces are of a kind players don't open before they are made into a file.	لا يمكن تشغيل {file} أثناء تنزيله: قطعه من نوع لا تفتحه المشغلات قبل تجميعها في ملف.
+#. text in a dialog box
+#. Preview of a video that comes as one file rather than in pieces (HLS, DASH): only a stream in pieces is put together from its start as it downloads
+#, machine
+	{file} can't be played while it downloads: only a video that comes in pieces (HLS or DASH) is put together from its start as it comes.	لا يمكن تشغيل {file} أثناء تنزيله: يتم فقط تجميع الفيديو الذي يأتي على شكل قطع (HLS أو DASH) من بدايته أثناء وروده.
+#. text in a dialog box
 #. Preview of an unfinished download on a drive (FAT32, exFAT) where it can't be opened under its own name
 #, machine
 	{file} can't be previewed on this drive.	لا يمكن معاينة {file} على هذا القرص.
 #. text in partpack.rs
 #. an imported unfinished download's file changed on the server since it was exported, so its data can't be used: MDM downloads it again from the start; {file} = its name
 #, machine
-	{file} changed on the server since it was exported, so the data brought with it can't be used: it is downloading again from the beginning.	تغيّر {file} على الخادم منذ تصديره، لذا لا يمكن استخدام البيانات التي جاءت معه: يُنزَّل من جديد من البداية.
+	{file} changed on the server since it was exported, so the data brought with it can't be used: it is downloading again from the beginning.	تغير {file} على الخادم منذ تصديره، لذا لا يمكن استخدام البيانات المجلوبة معه: يجري تنزيله مجددا من البداية.
 #. text in the main window's messages (deleting downloads' files); text in torrent downloads
 #. a message: a deleted download's file stayed on the disk; {file} = its name
 #. error dialog when a torrent's files could not be deleted; {file} is the download's name, {error} why
@@ -9748,10 +10788,22 @@
 #. a message after a download (Redownload) was to replace the file it had: {file} = that file's name, still there; {new} = the name the new copy was saved under, in the same folder
 #, machine
 	{file} could not be replaced: another program may have it open. The new download is saved beside it as {new}, and both files are kept.	تعذر استبدال {file}: قد يكون برنامج آخر يفتحه. تم حفظ التنزيل الجديد بجانبه باسم {new}، وتم الاحتفاظ بالملفين.
+#. text in a dialog box
+#. Preview of a live stream being recorded: the video tool records it, and its file can't be opened before the recording ends
+#, machine
+	{file} is a live stream being recorded: it can be played once the recording ends.	{file} هو بث مباشر قيد التسجيل: يمكن تشغيله بمجرد انتهاء التسجيل.
 #. text in relocate.rs
 #. why a download could not be moved (after "The file could not be moved: "): a file of that name came into the new folder meanwhile; {file} is its name
 #, machine
 	{file} is already there	{file} موجود بالفعل
+#. text in a dialog box
+#. Preview of a video whose every byte is in, while its file is being made (joined, remade)
+#, machine
+	{file} is being finished: it can be played once it is done.	يجري إنهاء {file}: يمكن تشغيله بمجرد اكتماله.
+#. text in a dialog box
+#. Preview of a video the video tool (yt-dlp) downloads by itself (a protected stream, another protocol): its file can't be opened before it ends
+#, machine
+	{file} is downloaded by the video tool itself: it can be played once it is done.	يتم تنزيل {file} بواسطة أداة الفيديو نفسها: يمكن تشغيله بمجرد اكتماله.
 #. text in partpack.rs
 #. Import unfinished download is done; {file} = the download's name; {percent} = how much of it was downloaded, like 78%
 #, machine
@@ -9774,6 +10826,11 @@
 #. text in a dialog box
 #, machine
 	{file} was moved elsewhere by dragging it out of MDM, and MDM couldn't learn where. Look for it where you dropped it.	تم نقل {file} إلى مكان آخر بسحبه من MDM، ولم يتمكن MDM من معرفة مكانه. ابحث عنه حيث أسقطته.
+#. message or event log entry in the main window
+#. a .torrent from the watched folder wasn't added; {file} its name, {error} why
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	{file} was not added: {error}	لم تتم إضافة {file}: {error}
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 	{file}: the file does NOT match its checksum ({algorithm})	{file}: الملف لا يطابق بصمته ({algorithm})
@@ -9788,11 +10845,11 @@
 #. Import unfinished download: what the file holds; {file} = the download's name; {so_far} = like "1.20 GB of 2.00 GB (60%)"; {site} = the site it comes from (like example.com); {version} = the MDM that exported it (like 0.6.0)
 #. {site} = a web site's name such as "example.com"; {version} = a version number (keep the braces as they are)
 #, machine
-	{file}: {so_far} downloaded from {site}, exported by Mister Download Manager {version}.	{file}: نُزّل {so_far} من {site}، صدّره Mister Download Manager {version}.
+	{file}: {so_far} downloaded from {site}, exported by Mister Download Manager {version}.	{file}: تم تنزيل {so_far} من {site}، صدره Mister Download Manager {version}.
 #. text in partpack.rs
 #. Export unfinished download: the download and how much of it is on the disk; {file} = its name; {so_far} = like "1.20 GB of 2.00 GB (60%)"
 #, machine
-	{file}: {so_far} downloaded.	{file}: نُزّل {so_far}.
+	{file}: {so_far} downloaded.	{file}: تم تنزيل {so_far}.
 #. text in the Link grabber window
 #. Link grabber's Source line: a Google Drive folder ({folder}: its name) in which a folder showed the most items Drive's page lists ({n}: 50), so it may hold more than are listed; what gets them all (Drive's own Download button, which makes a zip)
 #. {n} = a number (keep the braces as they are)
@@ -9825,10 +10882,20 @@
 #, machine
 	{host} answered {status}	أجاب {host} بـ {status}
 #. text in errors.rs
+#. a download failed: its server's name ({host}, such as cdn.example.com) has no address (not found by the DNS)
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	{host} could not be found	تعذر العثور على {host}
+#. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: its server's name ({host}, such as api.github.com) wasn't found
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
 	{host} could not be found: no connection, or a network that blocks it	تعذر العثور على {host}: لا يوجد اتصال، أو شبكة تمنعه
+#. text in errors.rs
+#. a download failed: there is no way to its server ({host}); the network may be down
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	{host} could not be reached	تعذر الوصول إلى {host}
 #. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: there is no way to its server ({host}); the network may be down
 #. {host} = a server name such as "example.com" (keep the braces as they are)
@@ -9836,9 +10903,15 @@
 	{host} could not be reached: check the connection	تعذر الوصول إلى {host}: تحقق من الاتصال
 #. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: its server ({host}) didn't answer in time
+#. a download failed: its server ({host}, such as cdn.example.com or 192.168.1.5:8080) didn't answer in time
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
 	{host} did not answer in time	لم يجب {host} في الوقت المحدد
+#. text in errors.rs
+#. a download failed: its server ({host}) or something on the way refused the connection
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	{host} refused the connection	رفض {host} الاتصال
 #. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: its server ({host}) or something on the way refused the connection
 #. {host} = a server name such as "example.com" (keep the braces as they are)
@@ -10020,6 +11093,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	{n} download removed	{n} تنزيل تمت إزالته
+#. text in statswin.rs
+#. Statistics window: lines of the record that couldn't be read (cut short, edited); {n} is how many
+#. {n} = a number (keep the braces as they are)
+#, machine
+	{n} lines of the record couldn't be read and are left out.	تعذرت قراءة {n} سطر من السجل وتم استبعادها.
 #. text in zipphone.rs; text in zippreview.rs
 #. Zip preview, under the list: {n} files of the ZIP aren't listed because MDM can't take them out on their own: encrypted ones, ones packed in a way MDM can't unpack from the server, links, or names that would leave their folder; the whole archive still downloads
 #. {n} = a number (keep the braces as they are)
@@ -10227,6 +11305,10 @@
 #. RSS feeds window, under the rules: a rule's article is a torrent the list already has
 	{title}: already in the list	{title}: مضاف بالفعل إلى القائمة
 #. message or event log entry in the main window
+#. RSS feeds window, under the rules: not added, because every file of it is named in Add torrent → Excluded names
+#, machine
+	{title}: not added: every file of it is an excluded name	{title}: لم تتم إضافته: كل ملف فيه هو اسم مستبعد
+#. message or event log entry in the main window
 #. RSS feeds window, under the rules: not added, because files of its names are already in the folder (MDM never writes into them unasked)
 	{title}: not added: files of its names are already in {folder}	{title}: لم تتم الإضافة: ملفات بأسمائها موجودة بالفعل في {folder}
 #. message or event log entry in the main window
@@ -10243,6 +11325,10 @@
 #. column title in the download list in the download list
 #. past participle: when the download was added
 column	Added	تاريخ الإضافة
+#. column title in the download list in the download list
+#. column title: the download's average speed over the time it was active (what came in, divided by its Download duration)
+#, machine
+column	Average speed	متوسط السرعة
 #. column title in the download list in the download list
 #. noun: the download's description
 column	Description	الوصف
@@ -10318,6 +11404,8 @@ extension	All	الكل
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	All qualities and subtitles...	كل الجودات والترجمات...
+#. text in the browser extension
+#. button after popup_access in the toolbar button's popup: the browser then asks the user to let the extension read every web site (its access to their pages, cookies and downloads)
 #, machine
 extension	Allow on all sites	السماح على كل المواقع
 #. text in the browser extension
@@ -11057,6 +12145,8 @@ extension	The {count} finished downloads go off the list. Their files stay where
 #. note at the top of the list in the Downloads tab of the toolbar button's popup (the list of Mister Download Manager's newest downloads) when downloads go to another Mister Download Manager (a server): the buttons that need the file on this computer are not offered; keep the name Mister Download Manager as it is
 #, machine
 extension	These are the downloads of the Mister Download Manager at {server}. Open their files there.	هذه هي تنزيلات Mister Download Manager على {server}. افتح ملفاتها هناك.
+#. text in the browser extension
+#. one line at the top of the toolbar button's popup when the extension isn't allowed to read all web sites (older Firefox asks for it after the install; or the user limited the extension's site access); followed by the button popup_access_allow; keep the name Mister Download Manager as it is
 #, machine
 extension	This browser doesn't let Mister Download Manager read web sites yet, so their downloads stay with the browser.	لا يسمح هذا المستعرض لـ Mister Download Manager بقراءة مواقع الويب بعد، لذا تبقى تنزيلاتها مع المستعرض.
 #. text in the browser extension
@@ -11297,6 +12387,11 @@ menu	&Automatic	تلقا&ئي
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Classic	كلا&سيكي
+#. menu command in the main window
+#. the window menu (a right-click on the title bar)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Close	&إغلاق
 #. menu command in minimode.rs
 #. mini mode's menu (#2689): closes the small window of downloads (MDM keeps running)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -11316,6 +12411,13 @@ menu	&Delete	&حذف
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Delete All Completed	&حذف كل المكتملة
+#. menu command in the main window
+#. Tasks → Export submenu: save the whole download list (downloads, queues, categories, settings) to one file, to restore it here or on another computer
+#. Tasks → Import submenu: read a download list backup (saved with Tasks → Export → Download list backup...) and add its downloads to the list
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	&Download list backup...	نسخة &احتياطية لقائمة التنزيلات...
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Download Now	&تنزيل الآن
@@ -11368,6 +12470,11 @@ menu	&Report a problem	&الإبلاغ عن مشكلة
 #. header menu: put the columns back as they first were (order, widths, all shown)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Reset columns	إعادة تعيين الأع&مدة
+#. menu command in the main window
+#. the window menu (a right-click on the title bar): the window back to its size before it was maximized
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Restore	&استعادة
 #. menu command in the main window
 #. Tasks menu: the RSS feeds window (feeds of torrents, and rules that add them)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -11666,6 +12773,11 @@ menu	Its last start ended before its first frame	انتهى آخر بدء تشغ
 #, machine
 menu	Luna	Luna
 #. menu command in the main window
+#. the window menu (a right-click on the title bar)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	Ma&ximize	&تكبير
+#. menu command in the main window
 #. View → Draw with: a graphics system's name (Apple's), usually kept as is
 menu	Metal	Metal
 #. menu command in the main window
@@ -11679,6 +12791,11 @@ menu	Metal draws with a software renderer	يرسم Metal باستخدام عار
 #. View → Theme: a style theme's name (Windows 8's flat look); keep "Metro" unless your language writes it otherwise
 menu	Metro	مترو
 #. menu command in the main window
+#. the window menu (a right-click on the title bar)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	Mi&nimize	&تصغير
+#. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Mister Download Manager &Home Page	الصفحة ال&رئيسية لـ Mister Download Manager
 #. menu command in the main window
@@ -11689,6 +12806,10 @@ menu	Native	أصلي
 #. menu command in the main window
 #. View → Draw with: a greyed note under "… didn't start here"; why: no graphics card here has a driver for that graphics system ("it")
 menu	No graphics card here has a driver for it	لا توجد بطاقة رسومات هنا لها تعريف
+#. menu command in the main window
+#. View → Draw with: a greyed note under Software; no software renderer could start on this computer, so the graphics card draws MDM's windows (the log says why)
+#, machine
+menu	No software renderer started here: the graphics card draws	لم يبدأ أي عارض برمجي هنا: ترسم بطاقة الرسومات
 #. menu command in the main window
 menu	On Double click	عند النقر المزدوج
 #. menu command in the main window
@@ -11820,9 +12941,17 @@ menu	Show &drop target	إظهار هدف الإ&فلات
 #. menu command in the main window
 menu	Show Mister Download Manager	إظهار Mister Download Manager
 #. menu command in the main window
+#. View → Draw with: a choice; the processor draws MDM's windows (a software renderer) instead of the graphics card, for a graphics driver that draws them wrongly
+#, machine
+menu	Software	البرمجي
+#. menu command in the main window
 #. View → Draw with: a greyed note; Mesa's software renderer (llvmpipe, keep the name) failed on this computer, so Windows' own software renderer (WARP, keep the name) draws
 #, machine
 menu	Software (llvmpipe) didn't start here: WARP draws	لم يبدأ البرنامج (llvmpipe) هنا: يرسم WARP
+#. menu command in the main window
+#. View → Draw with: a greyed note under Software; Mesa's software renderer, llvmpipe (keep the name), draws MDM's windows now
+#, machine
+menu	Software (llvmpipe) draws	يرسم العارض البرمجي (llvmpipe)
 #. menu command in the main window
 #. View → Draw with: a greyed note; Mesa's software renderer (llvmpipe, keep the name) is downloaded and draws the windows from MDM's next start
 #, machine
@@ -11839,6 +12968,12 @@ menu	Speed &Limiter	محدد ال&سرعة
 menu	Start &queue	بدء قا&ئمة الانتظار
 #. menu command in the main window
 menu	Start now	بدء الآن
+#. menu command in the main window
+#. menu item: opens the Statistics window (how much, how fast and from where MDM downloaded)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	Stat&istics...	&إحصائيات...
 #. menu command in minimode.rs
 #. mini mode's menu (#2689): a check item; its window stays over other windows
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -11978,13 +13113,25 @@ toolbar	Stop Queue	إيقاف قائمة الانتظار
 unit	{n} GB	{n} غيغابايت
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
+#, machine
+unit	{n} Gbit/s	{n} جيجابت/ث
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
 unit	{n} KB	{n} كيلوبايت
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 unit	{n} KB/sec	{n} كيلوبايت/ثانية
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
+#, machine
+unit	{n} Kbit/s	{n} كيلوبت/ث
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
 unit	{n} MB	{n} ميغابايت
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 unit	{n} MB/sec	{n} ميغابايت/ثانية
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
+#, machine
+unit	{n} Mbit/s	{n} ميجابت/ث

@@ -2467,8 +2467,12 @@ pub fn note_with_link(
     if cut {
         full_on_hover(ui, first_rect.union(rest_rect), (id, "note"), s);
     }
-    let rest_w = text_width(p, &rest).min(right - GAP - link_w - x);
-    link(ui, p, x + rest_w + GAP, second, label, id)
+    let link_x = if rest.is_empty() {
+        x
+    } else {
+        x + text_width(p, &rest).min(right - GAP - link_w - x) + GAP
+    };
+    link(ui, p, link_x, second, label, id)
 }
 
 /// A disabled control says why on hover: `reason` (English, translated here) while `disabled`.

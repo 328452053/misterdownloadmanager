@@ -5651,8 +5651,10 @@ msgstr ""
 msgid "How to allow it"
 msgstr ""
 
-#. button in the Options window
+#. button in the Options window; text in the Download video window; text in videolookup.rs
 #. button in Test browser integration: open the help page's section for the problem
+#. link after the note that a failed video look-up used the system's yt-dlp: opens the help page that explains how MDM updates its own helpers
+#. link in the browser's video menu, after the note that a failed look-up used the system's yt-dlp: opens the help page that explains how MDM updates its own helpers
 msgid "How to fix it"
 msgstr ""
 
@@ -14196,8 +14198,9 @@ msgstr ""
 msgid "Use FTP in PASV mode"
 msgstr ""
 
-#. text in helpers.rs
+#. text in helpers.rs; text in the Download video window
 #. Video helpers: button: go back to the copy MDM downloads and checks itself
+#. button in Download video: install MDM's own yt-dlp instead of the system's copy
 msgid "Use MDM's own copy"
 msgstr ""
 
@@ -15054,6 +15057,11 @@ msgstr ""
 #. text in the Add torrent window
 #. Own trackers: above the multi-line box
 msgid "Your own trackers for new public torrents, one address a line:"
+msgstr ""
+
+#. text in the Download video window
+#. in Download video and the browser's video menu: the look-up failed with an error typical of an outdated yt-dlp, and MDM ran the computer's own copy (not MDM's auto-updated copy); yt-dlp is a program name
+msgid "Your system's yt-dlp may be out of date; MDM updates its own copy."
 msgstr ""
 
 #. text in helpers.rs

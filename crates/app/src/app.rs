@@ -5931,11 +5931,17 @@ impl App {
                 }
             }
             // A YouTube Look up that found no format (#3108): `video-failed:runtime` for want of
-            // a JavaScript runtime, as yt-dlp says it; `video-failed` the same words without.
+            // a JavaScript runtime, as yt-dlp says it; `video-failed:outdated` for YouTube's
+            // "The page needs to be reloaded" on a system yt-dlp (#2973); `video-failed` the
+            // format error without the runtime warning.
             "video-failed" => {
                 self.run(Cmd::VideoPage, None, ctx);
                 if let Some(v) = &mut self.video_dlg {
-                    v.show_sample_failure(tab == "runtime");
+                    if tab == "outdated" {
+                        v.show_sample_outdated_failure();
+                    } else {
+                        v.show_sample_failure(tab == "runtime");
+                    }
                 }
             }
             // The phone's quality sheet over Download video's page: the sample video's

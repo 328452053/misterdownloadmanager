@@ -1,0 +1,88 @@
+# The Docker image for servers and NAS systems (docs/server.md, Dockerfile), built from one
+# release's tag and pushed to GitHub's container registry as :<tag>, :<version> and :latest.
+#
+# release.yml calls it once the release is published. Started by hand (Actions -> Docker image ->
+# Run workflow), it builds the image of a release whose own run didn't (0.6.0's was skipped when
+# the jobs before publish were skipped). Only a published release's tag is built.
+name: Docker image
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release tag to build (vX.Y.Z)
+        type: string
+        required: true
+      latest:
+        description: Also move :latest to it
+        type: boolean
+        default: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release tag to build (vX.Y.Z); its release must be published
+        type: string
+        required: true
+      latest:
+        description: Also move :latest to it (only for the newest release)
+        type: boolean
+        default: true
+
+# Read-only for every job; the job says what more it needs.
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    name: docker
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+      contents: read
+    steps:
+      - name: A published release's tag
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::not a release tag (vX.Y.Z): $TAG"; exit 1
+          fi
+          state="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease --jq '"\(.isDraft) \(.isPrerelease)"')"
+          if [ "$state" != "false false" ]; then
+            echo "::error::$TAG has no published release (draft, pre-release: $state)"; exit 1
+          fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+
+      - name: Image tags
+        id: tags
+        env:
+          TAG: ${{ inputs.tag }}
+          LATEST: ${{ inputs.latest }}
+        run: |
+          python3 tools/release/version.py check --tag "$TAG"
+          repo="${GITHUB_REPOSITORY,,}"
+          tags="ghcr.io/${repo}:${TAG},ghcr.io/${repo}:${TAG#v}"
+          if [ "$LATEST" = "true" ]; then tags="${tags},ghcr.io/${repo}:latest"; fi
+          echo "tags=${tags}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@471d1dc4e07e5cdedd4c2171150001c434f0b7a4 # v6.15.0
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.tags.outputs.tags }}

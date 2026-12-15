@@ -76,8 +76,8 @@ msgstr[1] "के तपाईं Mister Download Manager को डाउनल
 msgctxt "@plural"
 msgid "Closed: {n} connection wanted"
 msgid_plural "Closed: {n} connections wanted"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "बन्द गरियो: {n} वटा चाहिएका जडान"
+msgstr[1] "बन्द गरियो: {n} वटा चाहिएका जडान"
 
 #. count in the Add torrent window
 #. while a magnet link's file list is fetched; {n} = peers that answered
@@ -132,8 +132,8 @@ msgstr[1] "{n} वटा पियर फेला परे, जडान ह�
 msgctxt "@plural"
 msgid "Import adds {n} download to the list."
 msgid_plural "Import adds {n} downloads to the list."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "आयात गर्दा सूचीमा {n} वटा डाउनलोड थपिनेछ।"
+msgstr[1] "आयात गर्दा सूचीमा {n} वटा डाउनलोड थपिनेछन्।"
 
 #. count in rssdlg.rs
 #. RSS feeds window, Download rules: how many articles the feeds hold now that the rule matches (it adds only new ones)
@@ -150,8 +150,8 @@ msgstr[1] "अहिले {n} वटा लेखसँग मेल खान�
 msgctxt "@plural"
 msgid "Move {n} download to {queue}"
 msgid_plural "Move {n} downloads to {queue}"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} वटा डाउनलोड {queue} मा सार्नुहोस्"
+msgstr[1] "{n} वटा डाउनलोड {queue} मा सार्नुहोस्"
 
 #. count in a dialog box
 #. confirmation dialog for Delete Missing; {n} = number of missing completed list entries
@@ -186,8 +186,8 @@ msgstr[1] "{n} वटा डाउनलोड अझै पर्खिरह�
 msgctxt "@plural"
 msgid "This also deletes {n} finished file for good."
 msgid_plural "This also deletes {n} finished files for good."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "यसले {n} वटा पूरा भएको फाइल पनि स्थायी रूपमा मेटाउँछ।"
+msgstr[1] "यसले {n} वटा पूरा भएका फाइल पनि स्थायी रूपमा मेटाउँछ।"
 
 #. count in a dialog box
 #. under "Also delete the files from disk", while it is ticked (Windows): how many finished files are deleted for good, with no way to restore them, because the Recycle Bin can't take them (their drive has none, such as a network share or a USB stick, or the bin is turned off or too small for them)
@@ -195,8 +195,8 @@ msgstr[1] ""
 msgctxt "@plural"
 msgid "This also deletes {n} finished file for good: the Recycle Bin can't take it."
 msgid_plural "This also deletes {n} finished files for good: the Recycle Bin can't take them."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "यसले {n} वटा पूरा भएको फाइल पनि स्थायी रूपमा मेटाउँछ: Recycle Bin ले यसलाई लिन सक्दैन।"
+msgstr[1] "यसले {n} वटा पूरा भएका फाइल पनि स्थायी रूपमा मेटाउँछ: Recycle Bin ले तिनलाई लिन सक्दैन।"
 
 #. count in a dialog box
 #. under "Also delete the files from disk", while it is ticked (macOS, Linux): how many finished files are deleted for good, with no way to restore them, because the Trash can't take them (their drive has none, such as a network drive or one other than the home folder's)
@@ -204,8 +204,8 @@ msgstr[1] ""
 msgctxt "@plural"
 msgid "This also deletes {n} finished file for good: the Trash can't take it."
 msgid_plural "This also deletes {n} finished files for good: the Trash can't take them."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "यसले {n} वटा पूरा भएको फाइल पनि स्थायी रूपमा मेटाउँछ: Trash ले यसलाई लिन सक्दैन।"
+msgstr[1] "यसले {n} वटा पूरा भएका फाइल पनि स्थायी रूपमा मेटाउँछ: Trash ले तिनलाई लिन सक्दैन।"
 
 #. count in a dialog box
 #. under "Also delete the files from disk", while it is ticked: how many of the downloads being deleted are finished, whose complete files are deleted from the disk too (for good: their drive has no Recycle Bin or Trash)
@@ -222,8 +222,8 @@ msgstr[1] "यसले {n} वटा पूरा भएका फाइल प
 msgctxt "@plural"
 msgid "This also moves {n} finished file to the Recycle Bin."
 msgid_plural "This also moves {n} finished files to the Recycle Bin."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "यसले {n} वटा पूरा भएको फाइल पनि Recycle Bin मा सार्छ।"
+msgstr[1] "यसले {n} वटा पूरा भएका फाइल पनि Recycle Bin मा सार्छ।"
 
 #. count in a dialog box
 #. under "Also delete the files from disk", while it is ticked (macOS, Linux): how many finished files go to the Trash, where they can be restored from
@@ -231,8 +231,8 @@ msgstr[1] ""
 msgctxt "@plural"
 msgid "This also moves {n} finished file to the Trash."
 msgid_plural "This also moves {n} finished files to the Trash."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "यसले {n} वटा पूरा भएको फाइल पनि Trash मा सार्छ।"
+msgstr[1] "यसले {n} वटा पूरा भएका फाइल पनि Trash मा सार्छ।"
 
 #. count in the Options window; count in phonesettings.rs
 #. Import settings: above the list of changes; {n} is how many settings Apply changes
@@ -285,8 +285,8 @@ msgstr[1] "{n} मध्ये {chosen} फाइलहरू · {size}"
 msgctxt "@plural"
 msgid "{file} was saved by Mister Download Manager {version} and holds {n} download."
 msgid_plural "{file} was saved by Mister Download Manager {version} and holds {n} downloads."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{file} लाई Mister Download Manager {version} द्वारा सुरक्षित गरिएको थियो र यसमा {n} वटा डाउनलोड छ।"
+msgstr[1] "{file} लाई Mister Download Manager {version} द्वारा सुरक्षित गरिएको थियो र यसमा {n} वटा डाउनलोडहरू छन्।"
 
 #. count in a download's progress window
 #. a connection closed because the server allows only that many
@@ -364,8 +364,8 @@ msgstr[1] "{n} वटा डाउनलोड"
 msgctxt "@plural"
 msgid "{n} download added to the list."
 msgid_plural "{n} downloads added to the list."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "सूचीमा {n} वटा डाउनलोड थपियो।"
+msgstr[1] "सूचीमा {n} वटा डाउनलोड थपिए।"
 
 #. count in android.rs
 #. a notification's title over several downloads that completed at once; {n} = how many
@@ -391,8 +391,8 @@ msgstr[1] "{n} डाउनलोडहरू पूरा भए"
 msgctxt "@plural"
 msgid "{n} download is in the list already and stays as it is."
 msgid_plural "{n} downloads are in the list already and stay as they are."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} वटा डाउनलोड पहिले नै सूचीमा छ र यथावत् रहनेछ।"
+msgstr[1] "{n} वटा डाउनलोड पहिले नै सूचीमा छन् र यथावत् रहनेछन्।"
 
 #. count in phonekit.rs
 #. {n} = a number (keep the braces as they are)
@@ -408,8 +408,8 @@ msgstr[1] "{n} वटा डाउनलोड पज गरिए"
 msgctxt "@plural"
 msgid "{n} download saved to {file}, with the queues, categories and settings (no passwords or sign-ins)."
 msgid_plural "{n} downloads saved to {file}, with the queues, categories and settings (no passwords or sign-ins)."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "लाम, वर्ग र सेटिङहरू सहित (पासवर्ड वा साइन-इनहरू बिना) {n} वटा डाउनलोड {file} मा सुरक्षित गरियो।"
+msgstr[1] "लाम, वर्ग र सेटिङहरू सहित (पासवर्ड वा साइन-इनहरू बिना) {n} वटा डाउनलोड {file} मा सुरक्षित गरियो।"
 
 #. count in preview.rs
 #. {n} = a number (keep the braces as they are)
@@ -425,8 +425,8 @@ msgstr[1] "{n} वटा डाउनलोड चयन गरियो"
 msgctxt "@plural"
 msgid "{n} download was saved by a newer MDM in a way this version can't read: it is left out."
 msgid_plural "{n} downloads were saved by a newer MDM in a way this version can't read: they are left out."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} वटा डाउनलोड नयाँ MDM ले यस संस्करणले पढ्न नसक्ने तरिकाले सुरक्षित गरेको थियो: यसलाई छोडिएको छ।"
+msgstr[1] "{n} वटा डाउनलोड नयाँ MDM ले यस संस्करणले पढ्न नसक्ने तरिकाले सुरक्षित गरेका थिए: तिनलाई छोडिएको छ।"
 
 #. count in listbackup.rs
 #. Import download list: downloads whose folder in the file isn't on this computer or is a system folder or a startup folder: they save to their category's folder on this computer instead
@@ -434,8 +434,8 @@ msgstr[1] ""
 msgctxt "@plural"
 msgid "{n} download will save to its category's folder on this computer instead: its folder in the file isn't here or isn't one downloads may go to."
 msgid_plural "{n} downloads will save to their category's folder on this computer instead: their folders in the file aren't here or aren't ones downloads may go to."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} वटा डाउनलोड यस कम्प्युटरमा यसको वर्गको फोल्डरमा सुरक्षित हुनेछ: फाइलमा भएको यसको फोल्डर यहाँ छैन वा डाउनलोडका लागि उपयुक्त छैन।"
+msgstr[1] "{n} वटा डाउनलोड यस कम्प्युटरमा तिनको वर्गको फोल्डरमा सुरक्षित हुनेछन्: फाइलमा भएका तिनका फोल्डरहरू यहाँ छैनन् वा डाउनलोडका लागि उपयुक्त छैनन्।"
 
 #. count in android/notices.rs; count in the main window; count in phone.rs; count in phonesystem.rs
 #. {n} = a number (keep the braces as they are)
@@ -586,8 +586,8 @@ msgstr[1] "{n} वटा पियर"
 msgctxt "@plural"
 msgid "{n} peer added"
 msgid_plural "{n} peers added"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} वटा पियर थपियो"
+msgstr[1] "{n} वटा पियर थपिए"
 
 #. count in phoneoptions.rs
 #. the phone's Settings → Connection: how many site rules there are
@@ -710,8 +710,8 @@ msgstr[1] "{n} वटा डाउनलोड लाममा पर्खि�
 msgctxt "@plural"
 msgid "{n} was in the list already."
 msgid_plural "{n} were in the list already."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} वटा पहिले नै सूचीमा थियो।"
+msgstr[1] "{n} वटा पहिले नै सूचीमा थिए।"
 
 #. count in the main window
 #. the tip of MDM's notification area (tray) icon: {n} windows of MDM (Download complete...) wait while a full-screen game, app or presentation is on, and show when the user is back
@@ -790,7 +790,7 @@ msgstr "\"{what}\" एउटा IP ठेगाना होइन।"
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #. the trailing ... means it is still going on: keep it
 msgid "&Add trackers..."
-msgstr ""
+msgstr "&ट्र्याकर थप्नुहोस्..."
 
 #. text in the Scheduler window
 #. verb: save the changes
@@ -802,7 +802,7 @@ msgstr "लागू &गर्नुहोस्"
 #. a torrent's Peers tab, right-click menu: never connect to this peer's address again (any torrent)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 msgid "&Ban this peer"
-msgstr ""
+msgstr "यो &पियरलाई प्रतिबन्धित गर्नुहोस्"
 
 #. text in the Link grabber window
 #. Link grabber, right-click menu of the highlighted rows: tick them (their links will be downloaded)
@@ -827,7 +827,7 @@ msgstr "मेट्नुहोस् &D"
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #. the trailing ... means it is still going on: keep it
 msgid "&Edit tracker..."
-msgstr ""
+msgstr "ट्र्याकर &सम्पादन गर्नुहोस्..."
 
 #. text in the Scheduler window
 #. noun: button that opens the help
@@ -839,13 +839,13 @@ msgstr "मद्दत &H"
 #. a torrent's files, right-click menu: give the highlighted files (and folders) a high download priority
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 msgid "&High"
-msgstr ""
+msgstr "&उच्च"
 
 #. message or event log entry in the main window
 #. View menu: a check item; mini mode, a small window of the running downloads that can stay while the main window is hidden
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 msgid "&Mini mode"
-msgstr ""
+msgstr "&मिनी मोड"
 
 #. button in the Scheduler window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -856,20 +856,20 @@ msgstr "नयाँ &कतार"
 #. a torrent's files, right-click menu: give the highlighted files (and folders) the usual download priority
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 msgid "&Normal"
-msgstr ""
+msgstr "&सामान्य"
 
 #. text in a download's progress window
 #. a torrent's Trackers tab, right-click menu: take this tracker away from the torrent
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 msgid "&Remove tracker"
-msgstr ""
+msgstr "ट्र्याकर &हटाउनुहोस्"
 
 #. text in filetreeview.rs
 #. a torrent's files, right-click menu: rename the highlighted file or folder (on the disk too); F2
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #. the trailing ... means it is still going on: keep it
 msgid "&Rename..."
-msgstr ""
+msgstr "&नाम परिवर्तन गर्नुहोस्..."
 
 #. text in phonesystem.rs
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -880,7 +880,7 @@ msgstr "&तालिका र कतारहरू"
 #. a torrent's files, right-click menu: don't download the highlighted files (untick them)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 msgid "&Skip"
-msgstr ""
+msgstr "&छोड्नुहोस्"
 
 #. text in the Scheduler window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -999,7 +999,7 @@ msgstr "<< विवरणहरू लुकाउनुहोस्"
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites → From a file: the tooltip of the choice and of its box
 msgid "A cookie file you exported from your browser (cookies.txt, or a JSON export). MDM only reads it, again each time, and gives each video's site only that site's cookies. Used when the browser's extension didn't pass the page's own."
-msgstr ""
+msgstr "तपाईंले आफ्नो ब्राउजरबाट निर्यात गर्नुभएको कुकी फाइल (cookies.txt, वा JSON निर्यात)। MDM ले यसलाई मात्र पढ्छ, प्रत्येक पटक फेरि, र प्रत्येक भिडियोको साइटलाई त्यस साइटको कुकीहरू मात्र दिन्छ। ब्राउजरको विस्तारले पृष्ठको आफ्नै पास नगर्दा प्रयोग गरिन्छ।"
 
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
@@ -1009,7 +1009,7 @@ msgstr "एक डिब्रिड सेवाले तपाईंको �
 #. text in the Options window
 #. tooltip of Options → Connection's "Retries when a download fails:" (#2694)
 msgid "A download that fails because of the network, a busy or unreachable server or a timeout starts again by itself this many times, a short wait apart, and goes on from where it stopped. It keeps its place in its queue meanwhile. Never for a missing file, a refused password or a full disk. 0: off"
-msgstr ""
+msgstr "नेटवर्क, व्यस्त वा पहुँच नभएको सर्भर वा टाइमआउटका कारण असफल भएको डाउनलोड छोटो प्रतीक्षापछि यति पटक आफैं पुनः सुरु हुन्छ, र जहाँ रोकिएको थियो त्यहीँबाट अघि बढ्छ। यस बीचमा यसले आफ्नो लाममा आफ्नो स्थान सुरक्षित राख्छ। हराएको फाइल, अस्वीकृत पासवर्ड वा भरिएको डिस्कको लागि कहिल्यै हुँदैन। 0: बन्द"
 
 #. message or event log entry in the main window
 #. the phone's empty Failed filter: under its title
@@ -1089,7 +1089,7 @@ msgstr "एक निजी टोरेन्ट: तपाईंका आफ�
 #. text in stats.rs
 #. Statistics window, Reliability: a failure reason: the disk (full, gone, a path too long, the file in use)
 msgid "A problem with the disk"
-msgstr ""
+msgstr "डिस्कसँग सम्बन्धित समस्या"
 
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the tooltip of the profile box
@@ -1286,7 +1286,7 @@ msgstr "थप्नुहोस्"
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #. the trailing ... means it is still going on: keep it
 msgid "Add &peers..."
-msgstr ""
+msgstr "पियरहरू &थप्नुहोस्..."
 
 #. text in phonedl.rs
 #. the phone's ⋮ menu
@@ -1300,7 +1300,7 @@ msgstr "डाउनलोड थप्नुहोस् (URL थप्नु�
 #. text in playlistdlg.rs
 #. a menu button beside the file name template of a playlist's videos: it adds a field (the number, the title...) to the template
 msgid "Add a field"
-msgstr ""
+msgstr "फाँट थप्नुहोस्"
 
 #. text in a download's Properties window
 #. a download's Connection settings on a phone: the row that adds a request header
@@ -1425,12 +1425,12 @@ msgstr "यसबाट फाइल-होस्ट लिङ्कहरू �
 #. text in the Add torrent window
 #. Add peers window title
 msgid "Add peers"
-msgstr ""
+msgstr "पियरहरू थप्नुहोस्"
 
 #. text in the Add torrent window
 #. Torrent settings: a folder MDM watches; each .torrent file saved in it is added (empty: none)
 msgid "Add the .torrent files saved in this folder:"
-msgstr ""
+msgstr "यो फोल्डरमा सुरक्षित गरिएका .torrent फाइलहरू थप्नुहोस्:"
 
 #. text in the Options window
 msgid "Add the duplicate and overwrite the existing file"
@@ -1463,7 +1463,7 @@ msgstr "नि:शुल्क एक्सटेन्सन थप्नुह
 #. text in pagefiles.rs
 #. Add URL window: the check box under the address; when ticked, OK reads the web page at the address and lists the files linked from it to pick from, instead of downloading the page itself
 msgid "Add the page's files instead of the page"
-msgstr ""
+msgstr "पृष्ठको सट्टा पृष्ठका फाइलहरू थप्नुहोस्"
 
 #. text in settingsnames.rs; text in the Add torrent window
 #. Torrent settings: add the trackers of a public tracker list (its address in the box below) to torrents that aren't private, so they find more peers
@@ -1477,12 +1477,12 @@ msgstr "तिनीहरूलाई थप्नुहोस्"
 
 #. text in settingsnames.rs
 msgid "Add them without asking"
-msgstr ""
+msgstr "नसोधीकन थप्नुहोस्"
 
 #. text in the Add torrent window
 #. Torrent settings, under the watched folder: add its .torrent files straight away (every file, to the Torrents folder, started) instead of opening Add torrent for each
 msgid "Add them without asking (every file, to the Torrents folder)"
-msgstr ""
+msgstr "नसोधीकन थप्नुहोस् (प्रत्येक फाइल, Torrents फोल्डरमा)"
 
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: add the torrents to the list without starting them
@@ -1492,7 +1492,7 @@ msgstr "तिनीहरूलाई सुरु नगरी थप्नु
 #. text in the Batch download window
 #. Link grabber's Batch download tab, a button: the addresses the pattern makes go to the Links tab's list (a package of their own), to be looked up and ticked there before they are added
 msgid "Add to list"
-msgstr ""
+msgstr "सूचीमा थप्नुहोस्"
 
 #. text in phonebrowser.rs
 #. the phone's browser's menu: hand the page's address to MDM's Add link
@@ -1549,7 +1549,7 @@ msgstr "RSS नियम {rule} द्वारा {feed} बाट थपिय
 #. message or event log entry in the main window
 #. event log entry: added from Torrent settings' watched folder; {file} is the .torrent's name
 msgid "Added from the watched folder ({file})"
-msgstr ""
+msgstr "निगरानी गरिएको फोल्डरबाट थपियो ({file})"
 
 #. text in phonedl.rs
 #. the phone's message after downloads were put in a new queue; {queue} = its name
@@ -1628,7 +1628,7 @@ msgstr "स्पेसले अलग गरिएका ठेगानाह
 #. text in the Add torrent window
 #. Banned peers: above the multi-line box
 msgid "Addresses torrents never connect to, one a line:"
-msgstr ""
+msgstr "टोरेन्टहरूले कहिल्यै जडान नगर्ने ठेगानाहरू, प्रत्येक पङ्क्तिमा एउटा:"
 
 #. text in phonebrowser.rs
 #. the phone's browser: the shield's sheet: the counts; {ads} = ads and trackers blocked on this page
@@ -1742,7 +1742,7 @@ msgstr "यी तीनवटै खुला स्रोत हुन्। M
 #. text in stats.rs
 #. Statistics window: period picker: everything recorded
 msgid "All time"
-msgstr ""
+msgstr "सबै समय"
 
 #. message or event log entry in the main window; text in cnl.rs; text in phonesystem.rs
 #. the Windows Firewall question: the button that adds the rule (asks Windows for an administrator's permission)
@@ -1754,7 +1754,7 @@ msgstr "अनुमति दिनुहोस्"
 #. message or event log entry in the main window
 #. the Windows Firewall question, a point: what Allow does
 msgid "Allow adds a rule to Windows Firewall for this program only, for incoming connections. Windows asks for an administrator's permission once."
-msgstr ""
+msgstr "Allow ले आगमन जडानहरूका लागि यो कार्यक्रमको लागि मात्र Windows Firewall मा नियम थप्छ। Windows ले एक पटक प्रशासकको अनुमति माग्छ।"
 
 #. text in phonesystem.rs
 #. the phone's queue page: a row under the start time when Android's "Alarms & reminders" doesn't allow MDM's alarms; a tap opens that setting
@@ -1791,7 +1791,7 @@ msgstr "तपाईंले प्रयोग गर्ने साइटह
 #. Torrent settings: button that adds MDM's Windows Firewall rule (asks Windows for an administrator's permission)
 #. the trailing ... means it is still going on: keep it
 msgid "Allow..."
-msgstr ""
+msgstr "अनुमति दिनुहोस्..."
 
 #. text in settingsnames.rs
 #. Import settings: a site Click'n'Load may send links from
@@ -1844,7 +1844,7 @@ msgstr "स्थानीय नेटवर्कबाट पनि (रि�
 #. text in listbackup.rs
 #. Import download list: tick to bring the file's settings too; Options' import review then shows each change before it is made
 msgid "Also import the settings (you see each change before it is made)"
-msgstr ""
+msgstr "सेटिङहरू पनि आयात गर्नुहोस् (प्रत्येक परिवर्तन लागू हुनुअघि तपाईंले देख्न सक्नुहुन्छ)"
 
 #. checkbox in helpers.rs
 #. Helpers: checkbox under "Keep MDM's helpers up to date automatically": also check and update on a connection the system marks as metered (a phone's hotspot, a capped data plan)
@@ -1947,7 +1947,7 @@ msgstr "अर्को डाउनलोडले {file} पहिले न�
 #. Rename inside a torrent refused: another of its files or folders has this name already; {name} its path in the torrent
 #. {name} = a file name (keep the braces as they are)
 msgid "Another file or folder of this torrent is already named {name}"
-msgstr ""
+msgstr "यो टोरेन्टको अर्को फाइल वा फोल्डरको नाम पहिले नै {name} छ"
 
 #. text in batchphone.rs; text in videophone.rs
 #. the phone's Download video page, Save to: another folder, chosen in Android's folder picker
@@ -2131,7 +2131,7 @@ msgstr "यसबाट सोध्नुहोस्:"
 #. text in the Add torrent window
 #. Add peers: under the box
 msgid "Asked at once; forgotten once the torrent engine stops."
-msgstr ""
+msgstr "तुरुन्तै सोधिन्छ; टोरेन्ट इन्जिन रोकिएपछि हटाइन्छ।"
 
 #. message or event log entry in the main window
 #. event log entry: the torrent's trackers were asked for peers again (Reannounce)
@@ -2223,18 +2223,18 @@ msgstr "अटोमेसन API"
 #. text in a download's Properties window; text in statswin.rs
 #. Statistics window, Where from: the column of a site's average speed
 msgid "Average speed"
-msgstr ""
+msgstr "औसत गति"
 
 #. text in a download's Properties window
 #. Properties of a finished download, under "Time taken": its average speed over the time it took. {rate} like "11.300 MB/sec"
 #. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
 msgid "Average speed  {rate}"
-msgstr ""
+msgstr "औसत गति  {rate}"
 
 #. text in statswin.rs
 #. Statistics window, Summary: the data over the time spent downloading
 msgid "Average speed:"
-msgstr ""
+msgstr "औसत गति:"
 
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -2260,7 +2260,7 @@ msgstr "बहराइन"
 #. text in the Add torrent window
 #. Banned peers: under the box; a peer banned from a torrent's Peers tab lands in this list
 msgid "Ban this peer in a torrent's Peers tab adds one. A line taken away is lifted when no torrent is running."
-msgstr ""
+msgstr "टोरेन्टको Peers ट्याबमा यो पियरलाई प्रतिबन्ध लगाउँदा सूचीमा एउटा थपिन्छ। कुनै पनि टोरेन्ट नचलिरहेको बेला सूचीबाट हटाइएको प्रतिबन्ध फुकुवा हुन्छ।"
 
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -2271,24 +2271,24 @@ msgstr "बंगलादेश"
 #. Import settings: Torrent settings: the peers' addresses torrents never connect to
 #. Banned peers window title
 msgid "Banned peers"
-msgstr ""
+msgstr "प्रतिबन्धित पियरहरू"
 
 #. button in the Add torrent window; text in the Add torrent window
 #. Torrent settings: button opening the Banned peers window (the addresses torrents never connect to)
 #. the trailing ... means it opens a window: keep it
 msgid "Banned peers..."
-msgstr ""
+msgstr "प्रतिबन्धित पियरहरू..."
 
 #. message or event log entry in the main window
 #. event log entry: Ban this peer; {address} is the peer's IP address
 msgid "Banned {address}: torrents never connect to it again"
-msgstr ""
+msgstr "{address} लाई प्रतिबन्ध लगाइयो: टोरेन्टहरू यसमा फेरि कहिल्यै जडान हुने छैनन्"
 
 #. message or event log entry in the main window
 #. event log entry: Ban this peer: the address is banned, but a torrent talking to it couldn't let it go, with the reason
 #. {error} = an error message (keep the braces as they are)
 msgid "Banned, but a torrent couldn't let the peer go: {error}"
-msgstr ""
+msgstr "प्रतिबन्ध लगाइयो, तर टोरेन्टले पियरको जडान विच्छेद गर्न सकेन: {error}"
 
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -2494,7 +2494,7 @@ msgstr "बुरुन्डी"
 #. text in statswin.rs
 #. Statistics window, Reliability → Records: the day with the most data finished
 msgid "Busiest day:"
-msgstr ""
+msgstr "सबैभन्दा व्यस्त दिन:"
 
 #. text in the Link grabber window
 #. Link grabber, a link's status: the server asked to try later (429, 503)
@@ -2513,12 +2513,12 @@ msgstr "ब्याच डाउनलोडद्वारा"
 #. text in statswin.rs
 #. Statistics window, Where from: the list of categories (Video, Music...) with their data and files
 msgid "By category"
-msgstr ""
+msgstr "वर्ग अनुसार"
 
 #. text in statswin.rs
 #. Statistics window, Where from: the list of kinds of download (files, videos, torrents...) with their data and files
 msgid "By kind"
-msgstr ""
+msgstr "प्रकार अनुसार"
 
 #. message or event log entry in the main window
 msgid "by Link grabber"
@@ -2568,7 +2568,7 @@ msgstr "रद्द गर्नुहोस्"
 #. text in partpack.rs
 #. Export or Import unfinished download was stopped with Cancel while it copied
 msgid "Cancelled"
-msgstr ""
+msgstr "रद्द गरियो"
 
 #. text in errors.rs
 msgid "cancelled"
@@ -2582,7 +2582,7 @@ msgstr "सर्भरमा जडान गर्न सकिँदैन"
 #. a download failed: MDM couldn't open a connection to its server ({host})
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 msgid "cannot connect to {host}"
-msgstr ""
+msgstr "{host} मा जडान गर्न सकिँदैन"
 
 #. message or event log entry in the main window
 #. {text} = text the user searched for (keep the braces as they are)
@@ -2724,7 +2724,7 @@ msgstr "पहिले जाँच गर्नुपर्ने परिव
 #. text in playlistdlg.rs
 #. a field of a playlist's file name template: the video's channel or uploader
 msgid "Channel"
-msgstr ""
+msgstr "च्यानल"
 
 #. text in startcheck.rs
 #. button in the window that says what MDM found missing at its start: look again (after fixing it)
@@ -2789,12 +2789,12 @@ msgstr "चयन गरिएमा, क्र्यास, फ्रिज व
 #. text in the Options window
 #. tooltip of "Delete files for good, without the Recycle Bin" (Windows)
 msgid "Checked, a finished file deleted with its download is deleted for good and can't be restored; unchecked, it goes to the Recycle Bin where its drive has one. The question before deleting says which"
-msgstr ""
+msgstr "चयन गरिएमा, डाउनलोडसँगै मेटाइएको पूरा फाइल स्थायी रूपमा मेटिन्छ र पुनर्स्थापना गर्न सकिँदैन; चयन नगरिएमा, यो ड्राइभमा Recycle Bin उपलब्ध भएमा फाइल त्यहाँ जान्छ। मेटाउनुअघि सोधिने प्रश्नले कुन विकल्प लागू हुनेछ भनेर बताउँछ"
 
 #. text in the Options window
 #. tooltip of "Delete files for good, without the Trash" (macOS, Linux)
 msgid "Checked, a finished file deleted with its download is deleted for good and can't be restored; unchecked, it goes to the Trash where its drive has one. The question before deleting says which"
-msgstr ""
+msgstr "चयन गरिएमा, डाउनलोडसँगै मेटाइएको पूरा फाइल स्थायी रूपमा मेटिन्छ र पुनर्स्थापना गर्न सकिँदैन; चयन नगरिएमा, यो ड्राइभमा Trash उपलब्ध भएमा फाइल त्यहाँ जान्छ। मेटाउनुअघि सोधिने प्रश्नले कुन विकल्प लागू हुनेछ भनेर बताउँछ"
 
 #. text in the Options window
 #. tooltip of the close-setting: checked keeps MDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
@@ -2809,7 +2809,7 @@ msgstr "जाँच गरिएको अवस्थामा, ब्रा�
 #. text in the Options window
 #. tooltip of "Keep download statistics": what the statistics record keeps and what happens when it is unticked
 msgid "Checked, each download that finishes, fails or is removed before finishing is counted in Downloads → Statistics: its size, time, site name and outcome, kept on this computer only. Unchecked, nothing is counted"
-msgstr ""
+msgstr "चयन गरिएमा, पूरा हुने, असफल हुने वा पूरा हुनुअघि हटाइने प्रत्येक डाउनलोड डाउनलोडहरू → तथ्याङ्कमा गणना गरिन्छ: यसको आकार, समय, साइटको नाम र परिणाम यस कम्प्युटरमा मात्र राखिन्छ। चयन नगरिएमा, केही पनि गणना गरिँदैन"
 
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
@@ -2837,7 +2837,7 @@ msgstr "अद्यावधिकहरूको लागि जाँच ग
 #. Download video: MDM is still looking for its helper programs (yt-dlp, ffmpeg) on this computer; shown for a moment where a missing helper would be offered
 #. the trailing ... means it is still going on: keep it
 msgid "Checking helpers..."
-msgstr ""
+msgstr "सहयोगी प्रोग्रामहरू जाँच गर्दै..."
 
 #. text in gallerydlg.rs; text in galleryphone.rs
 #. in Download a gallery, while gallery-dl checks the address (offline)
@@ -2934,12 +2934,12 @@ msgstr "फाइलहरू छान्नुहोस्"
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites → From a file: the title of the window, and the tooltip of the button, that pick the cookie file
 msgid "Choose the cookie file"
-msgstr ""
+msgstr "कुकी फाइल छान्नुहोस्"
 
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: From a file chosen, no file named yet
 msgid "Choose the cookie file: until then, no cookies are used."
-msgstr ""
+msgstr "कुकी फाइल छान्नुहोस्: त्यतिन्जेलसम्म कुनै पनि कुकी प्रयोग गरिने छैन।"
 
 #. text in langpick.rs
 msgid "Choose the language Mister Download Manager shows its windows in:"
@@ -2953,7 +2953,7 @@ msgstr "प्रोफाइलको फोल्डर छान्नुह�
 #. text in the Download video window
 #. why Download Now is greyed in Download video: "Subtitles only" is chosen, and no subtitles are chosen in the Subtitles list
 msgid "Choose the subtitles to save"
-msgstr ""
+msgstr "सुरक्षित गर्न उपशीर्षकहरू छान्नुहोस्"
 
 #. text in netcheck.rs
 #. the network notice's steps (#2545) for the DNS chosen in MDM's Options that doesn't answer; Connection and DNS are names in MDM's Options
@@ -3283,12 +3283,12 @@ msgstr "कुक टापुहरू"
 #. text in settingsnames.rs
 #. Import settings: Options → Sites Logins → Cookies for video sites: the cookie file chosen
 msgid "Cookie file for video sites"
-msgstr ""
+msgstr "भिडियो साइटहरूका लागि कुकी फाइल"
 
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites → From a file: the file type in its window
 msgid "Cookie files"
-msgstr ""
+msgstr "कुकी फाइलहरू"
 
 #. group box title in the Options window; text in settingsnames.rs
 #. Options → Sites Logins: group box title: yt-dlp signs in to video sites with a browser's cookies
@@ -3400,7 +3400,7 @@ msgstr "{host} मा पुग्न सकिएन ({cause})"
 #. in the Refresh download address window, when MDM couldn't read the video's page to look for its new address; {error} = the reason
 #. {error} = an error message (keep the braces as they are)
 msgid "Could not read its page: {error}"
-msgstr ""
+msgstr "यसको पृष्ठ पढ्न सकिएन: {error}"
 
 #. text in helpers.rs
 #. Helpers: the last update check failed (no network...); MDM checks again later by itself
@@ -3437,7 +3437,7 @@ msgstr "सिर्जना गर्नुहोस्"
 #. text in settingsnames.rs
 #. Import settings: Add torrent: whether a torrent of several files gets a folder of its own in Save to
 msgid "Create a folder for each torrent"
-msgstr ""
+msgstr "प्रत्येक टोरेन्टको लागि एउटा फोल्डर सिर्जना गर्नुहोस्"
 
 #. checkbox in the Add torrent window; text in torrentphone.rs
 #. Add torrent: keep a multi-file torrent inside its own outer folder; untick to use Save to directly
@@ -3536,17 +3536,17 @@ msgstr "गाढा मोड समर्थन"
 #. text in statswin.rs
 #. Statistics window, Summary: the data in the downloads finished in the period
 msgid "Data downloaded:"
-msgstr ""
+msgstr "डाउनलोड गरिएको डेटा:"
 
 #. text in statswin.rs
 #. Statistics window, Summary: the chart's title: data finished each day
 msgid "Data per day"
-msgstr ""
+msgstr "प्रतिदिन डेटा"
 
 #. text in statswin.rs
 #. Statistics window, Summary: the chart's title: data finished each month
 msgid "Data per month"
-msgstr ""
+msgstr "प्रति महिना डेटा"
 
 #. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 msgid "Date order:"
@@ -3616,17 +3616,17 @@ msgstr "श्रेणी मेट्नुहोस्"
 #. text in statswin.rs
 #. Statistics → Reset statistics...: the question before the statistics record is deleted
 msgid "Delete every download counted in the statistics, for all periods? This can't be undone. The downloads in the list and their files stay as they are."
-msgstr ""
+msgstr "के सबै अवधिका लागि तथ्याङ्कमा गणना गरिएका सबै डाउनलोड मेटाउन चाहनुहुन्छ? यो कार्य पूर्ववत गर्न सकिँदैन। सूचीमा रहेका डाउनलोडहरू र तिनका फाइलहरू जस्ताका तस्तै रहनेछन्।"
 
 #. text in the Options window; text in settingsnames.rs
 #. checkbox, Options → General (Windows): a finished file deleted with its download is deleted for good, not moved to the Recycle Bin (unticked: it goes to the Recycle Bin where its drive has one)
 msgid "Delete files for good, without the Recycle Bin"
-msgstr ""
+msgstr "Recycle Bin मा नराखी, फाइलहरू स्थायी रूपमा मेटाउनुहोस्"
 
 #. text in the Options window
 #. checkbox, Options → General (macOS, Linux): a finished file deleted with its download is deleted for good, not moved to the Trash (unticked: it goes to the Trash where its drive has one)
 msgid "Delete files for good, without the Trash"
-msgstr ""
+msgstr "Trash मा नराखी, फाइलहरू स्थायी रूपमा मेटाउनुहोस्"
 
 #. message or event log entry in the main window
 #. title of the notice when Delete Missing finds no finished download whose file is gone
@@ -4019,12 +4019,12 @@ msgstr "डाउनलोड प्रगति संवाद"
 #. text in settingsnames.rs
 #. Import settings: a download's progress window opens with its details (connections, segments) shown, as Show details / Hide details last left it
 msgid "Download progress: show details"
-msgstr ""
+msgstr "डाउनलोड प्रगति: विवरणहरू देखाउनुहोस्"
 
 #. text in settingsnames.rs
 #. Import settings: download windows (progress, Download complete) open stacked in a corner of the screen
 msgid "Download progress: stack in a corner"
-msgstr ""
+msgstr "डाउनलोड प्रगति: स्क्रिनको कुनामा स्ट्याक गर्नुहोस्"
 
 #. text in settingsnames.rs
 #. Import settings: a download's progress window opens minimized, on the taskbar
@@ -4039,7 +4039,7 @@ msgstr "डाउनलोड नियमहरू"
 #. text in the Options window
 #. the title of the question that comes when "Keep download statistics" is unticked in Options → General
 msgid "Download statistics"
-msgstr ""
+msgstr "डाउनलोड तथ्याङ्क"
 
 #. text in a download's progress window
 #. tab title: how the download is going
@@ -4343,7 +4343,7 @@ msgstr "साइट नियम सम्पादन गर्नुहोस
 #. text in the Add torrent window
 #. Edit tracker window title
 msgid "Edit tracker"
-msgstr ""
+msgstr "ट्र्याकर सम्पादन गर्नुहोस्"
 
 #. button in the Options window
 #. verb: edit the item
@@ -4390,12 +4390,12 @@ msgstr "खाली: {n}, विकल्पहरूमा जस्तै"
 #. column title (narrow): whether the connection to the peer is encrypted (#2654); its cells say Yes or nothing
 #. a torrent's Peers tab: the connection to this peer is encrypted (its program unknown)
 msgid "Encrypted"
-msgstr ""
+msgstr "इन्क्रिप्ट गरिएको"
 
 #. text in phonesettings.rs; text in settingsnames.rs; text in the Add torrent window
 #. Torrent settings: the caption before the encryption choice (connections to peers encrypted or not)
 msgid "Encryption:"
-msgstr ""
+msgstr "इन्क्रिप्शन:"
 
 #. text in crashui.rs
 #. crash report window button: end the frozen MDM and start it again
@@ -4418,7 +4418,7 @@ msgstr "0 भन्दा माथिको मिनेटको सङ्ख�
 #. text in the Add torrent window
 #. Add peers: OK with an empty box
 msgid "Enter a peer's address and port, one a line"
-msgstr ""
+msgstr "पियरको ठेगाना र पोर्ट प्रति पङ्क्ति एउटा प्रविष्ट गर्नुहोस्"
 
 #. text in sharelimits.rs
 #. Share limits: the share ratio box holds no number above 0
@@ -4508,7 +4508,7 @@ msgstr "हरेक दिन"
 #. text in listbackup.rs
 #. Import download list: every download of the file is in the list already (same address, same file), so there is nothing to add
 msgid "Every download in this file is in your list already."
-msgstr ""
+msgstr "यो फाइलमा भएका सबै डाउनलोडहरू तपाईंको सूचीमा पहिले नै छन्।"
 
 #. text in the Options window; text in settingsnames.rs
 #. Options → Remote → Listen on: the default: each of the computer's private local network addresses (never one the internet reaches)
@@ -4547,12 +4547,12 @@ msgstr "अपवादहरू:"
 #. Import settings: Add torrent: the file names whose files start unticked (*.lnk, *.exe)
 #. Excluded names window title (Add torrent → Excluded names...)
 msgid "Excluded file names"
-msgstr ""
+msgstr "बहिष्कृत गरिएका फाइल नामहरू"
 
 #. button in the Add torrent window
 #. the trailing ... means it opens a window: keep it
 msgid "Excluded names..."
-msgstr ""
+msgstr "बहिष्कृत गरिएका नामहरू..."
 
 #. text in the tray icon's menu
 #. verb: quit the app
@@ -4562,7 +4562,7 @@ msgstr "बाहिर निस्कनुहोस्"
 #. text in the Options window; text in settingsnames.rs
 #. checkbox, Options → Downloads (#2487): MDM exits once every download is finished
 msgid "Exit MDM when all downloads finish"
-msgstr ""
+msgstr "सबै डाउनलोड पूरा भएपछि MDM बन्द हुन्छ"
 
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 msgid "Exit Mister Download Manager when done"
@@ -4571,7 +4571,7 @@ msgstr "सम्पन्न भएपछि Mister Download Manager बाट 
 #. text in a dialog box
 #. button, the Exit when done window's countdown (#2487): MDM exits at once
 msgid "Exit now"
-msgstr ""
+msgstr "अहिले बन्द गर्नुहोस्"
 
 #. text in the Checksum window
 msgid "Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):"
@@ -4616,7 +4616,7 @@ msgstr "निर्यात र इम्पोर्ट"
 #. message or event log entry in the main window
 #. title of the Save dialog of Tasks → Export → Download list backup...
 msgid "Export download list"
-msgstr ""
+msgstr "डाउनलोड सूची निर्यात गर्नुहोस्"
 
 #. text in settingsio.rs
 msgid "Export settings"
@@ -4632,7 +4632,7 @@ msgstr "फाइलमा निर्यात गर्नुहोस्..."
 #. title of the Save dialog of Export unfinished download
 #. title of the window that exports a stopped download (its data so far) to one file, to go on with it on another computer
 msgid "Export unfinished download"
-msgstr ""
+msgstr "अपूर्ण डाउनलोड निर्यात गर्नुहोस्"
 
 #. button in the Options window; text in partpack.rs
 #. button of the Export unfinished download window: asks where to save the file
@@ -4724,7 +4724,7 @@ msgstr "छिटो: स्ट्रिमहरू जस्ताका त�
 #. text in statswin.rs
 #. Statistics window, Reliability → Records: the highest average speed of one download
 msgid "Fastest download:"
-msgstr ""
+msgstr "सबैभन्दा छिटो डाउनलोड:"
 
 #. text in phonedl.rs
 #. the phone's sort dialog: the fastest downloads at the top
@@ -4768,7 +4768,7 @@ msgstr "ffmpeg: तस्विर र आवाज जोड्छ"
 #. text in playlistdlg.rs
 #. hover text over the file name template of a playlist's videos; keep the fields in braces as they are
 msgid "Fields: {number} {title} {channel} {date} {id}, with any text between them"
-msgstr ""
+msgstr "क्षेत्रहरू: {number} {title} {channel} {date} {id}, बीचमा कुनै पनि पाठसहित"
 
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -4813,7 +4813,7 @@ msgstr "फाइलको नाम वा नामको अंश"
 #. text in the Download video window
 #. label in Download video before the template a playlist's files are named with ({number} - {title}...)
 msgid "File names"
-msgstr ""
+msgstr "फाइल नामहरू"
 
 #. window title in a download's Properties window
 msgid "File Properties"
@@ -4826,7 +4826,7 @@ msgstr "फाइलको आकार"
 #. text in the Download video window
 #. the name screen readers give the drop-down after File name in Download video: the file type the video is saved in (MP4 or MKV)
 msgid "File type"
-msgstr ""
+msgstr "फाइलको प्रकार"
 
 #. text in the Options window; text in settingsnames.rs
 #. tab title
@@ -4861,7 +4861,7 @@ msgstr "अधिकतम फाइलहरू"
 #. text in statswin.rs
 #. Statistics window, Summary: how many downloads finished in the period
 msgid "Files finished:"
-msgstr ""
+msgstr "पूरा भएका फाइलहरू:"
 
 #. text in the Add torrent window; text in torrentphone.rs
 #. {folder} = the folder the torrent's files are saved in
@@ -4875,12 +4875,12 @@ msgstr "लाममा रहेका फाइलहरू"
 #. text in the Add torrent window
 #. Excluded names: above the multi-line box; keep *.lnk and *.exe as they are
 msgid "Files named like these start unticked (*.lnk, *.exe), one a line:"
-msgstr ""
+msgstr "यस्ता नाम भएका फाइलहरू अनटिक अवस्थामा सुरु हुन्छन् (*.lnk, *.exe), प्रति पङ्क्ति एउटा:"
 
 #. message or event log entry in the main window
 #. why a .torrent from the watched folder wasn't added: files of its names are already in the folder (MDM never writes into them unasked)
 msgid "files of its names are already in {folder}"
-msgstr ""
+msgstr "यसका नाम गरेका फाइलहरू पहिले नै {folder} मा छन्"
 
 #. text in the download list (sizes, speeds, status)
 #. why files being taken out of a ZIP on its server (#1775) can't be moved or renamed yet: those already out are in its folder, the others still to come there
@@ -5001,7 +5001,7 @@ msgstr "पहिलो फाइल:"
 #. under a playlist's file name template: the name the first video will be saved under; {name} is a file name
 #. {name} = a file name (keep the braces as they are)
 msgid "First file: {name}"
-msgstr ""
+msgstr "पहिलो फाइल: {name}"
 
 #. text in the Download video window; text in videophone.rs
 #. a note in Download video while FLAC is chosen: FLAC keeps the site's (already lossy) sound exactly, it can't make it better, the file is only bigger
@@ -5065,7 +5065,7 @@ msgstr "8 घण्टाको लागि"
 #. text in the Add torrent window
 #. Excluded names: under the box; they apply to every torrent added from now on, RSS rules included
 msgid "For every torrent added from now on; RSS rules leave these files out."
-msgstr ""
+msgstr "अबदेखि थपिने प्रत्येक टोरेन्टका लागि लागू हुन्छ; RSS नियमहरूले यी फाइलहरूलाई समावेश गर्दैनन्।"
 
 #. text in the Batch download window
 #. {address} = an example web address with a * in the file name
@@ -5178,12 +5178,12 @@ msgstr "1 देखि 65535 सम्म; कुनै पनि खाली �
 #. text in settingsnames.rs
 #. Import settings: Cookies for video sites: the cookies come from a file the person chose
 msgid "From a file"
-msgstr ""
+msgstr "फाइलबाट"
 
 #. option (radio button) in the Options window
 #. Options → Sites Logins → Cookies for video sites: read the cookies of the file named in the box after it
 msgid "From a file:"
-msgstr ""
+msgstr "फाइलबाट:"
 
 #. message or event log entry in the main window
 #. where a download came from, in its log: an image gallery, by gallery-dl
@@ -5273,7 +5273,7 @@ msgstr "बाट:"
 #. text in stats.rs
 #. Statistics window: a kind of download: from an FTP server
 msgid "FTP"
-msgstr ""
+msgstr "FTP"
 
 #. checkbox in the Options window
 msgid "ftp"
@@ -5297,7 +5297,7 @@ msgstr "गाबोन"
 #. text in stats.rs
 #. Statistics window: a kind of download: image galleries (gallery-dl)
 msgid "Galleries"
-msgstr ""
+msgstr "ग्यालरीहरू"
 
 #. text in galleryphone.rs
 #. the phone's Download a gallery: gallery-dl has no copy for Android that MDM can install
@@ -5583,7 +5583,7 @@ msgstr "वेब पृष्ठहरू लुकाउनुहोस्"
 #. text in phonefiletree.rs
 #. a torrent file's download priority: before the Normal ones
 msgid "High"
-msgstr ""
+msgstr "उच्च"
 
 #. text in phonebrowser.rs
 #. the phone's browser's menu: the pages seen
@@ -5652,8 +5652,10 @@ msgstr "{name} मा एक्सटेन्सन कसरी थप्न�
 msgid "How to allow it"
 msgstr "यसलाई कसरी अनुमति दिने"
 
-#. button in the Options window
+#. button in the Options window; text in the Download video window; text in videolookup.rs
 #. button in Test browser integration: open the help page's section for the problem
+#. link after the note that a failed video look-up used the system's yt-dlp: opens the help page that explains how MDM updates its own helpers
+#. link in the browser's video menu, after the note that a failed look-up used the system's yt-dlp: opens the help page that explains how MDM updates its own helpers
 msgid "How to fix it"
 msgstr "कसरी ठीक गर्ने"
 
@@ -5722,7 +5724,7 @@ msgstr "आयात गर्नुहोस्"
 #. message or event log entry in the main window; text in listbackup.rs
 #. title of the window that shows what a download list file holds before it is imported
 msgid "Import download list"
-msgstr ""
+msgstr "डाउनलोड सूची आयात गर्नुहोस्"
 
 #. text in settingsio.rs
 #. button (and the phone's row): Options → Export / Import settings: reads settings from a file, then shows what they change
@@ -5738,7 +5740,7 @@ msgstr "सेटिङ इम्पोर्ट"
 #. message or event log entry in the main window; text in partpack.rs
 #. title of the window that imports an unfinished download exported on another computer, to go on with it here
 msgid "Import unfinished download"
-msgstr ""
+msgstr "अपूर्ण डाउनलोड आयात गर्नुहोस्"
 
 #. button in the Options window
 #. the trailing ... means it opens a window: keep it
@@ -5813,7 +5815,7 @@ msgstr "{program} मा, यसको वेब वा HTTPS स्क्या
 #. text in partpack.rs
 #. Export unfinished download: tick to put the download's request headers and cookies in the file too
 msgid "Include request headers and cookies"
-msgstr ""
+msgstr "अनुरोध हेडरहरू र कुकीहरू समावेश गर्नुहोस्"
 
 #. text in settingsnames.rs
 #. Import settings: Torrent settings: accept connections from other peers
@@ -5989,7 +5991,7 @@ msgstr "जारीकर्ता: {issuer}"
 #. text in partpack.rs
 #. Import unfinished download: what happens after Import
 msgid "It comes into the list stopped: Resume goes on from where it stopped. If the file changed on the server since, it starts again from the beginning."
-msgstr ""
+msgstr "यो रोकिएको अवस्थामा सूचीमा आउँछ: पुन: सुरु गर्दा रोकिएकै ठाउँबाट अगाडि बढ्छ। यदि त्यसपछि सर्भरमा फाइल परिवर्तन भएको छ भने, यो फेरि सुरुदेखि सुरु हुन्छ।"
 
 #. text in the Options window
 msgid "It could not be paired."
@@ -6005,13 +6007,13 @@ msgstr "यो सुरु हुन सकेन: {error}"
 #. Rename inside a torrent failed on the disk; {error} the system's reason
 #. {error} = an error message (keep the braces as they are)
 msgid "It couldn't be renamed on the disk: {error}"
-msgstr ""
+msgstr "डिस्कमा नाम परिवर्तन गर्न सकिएन: {error}"
 
 #. message or event log entry in the main window
 #. event log entry: a file or folder inside a torrent couldn't be renamed, with the reason
 #. {error} = an error message (keep the braces as they are)
 msgid "It couldn't be renamed: {error}"
-msgstr ""
+msgstr "नाम परिवर्तन गर्न सकिएन: {error}"
 
 #. message or event log entry in the main window
 msgid "it does not answer. Check that MDM runs there, on the same network."
@@ -6025,7 +6027,7 @@ msgstr "तपाईंले नरोकेसम्म यो जारी �
 #. text in partpack.rs
 #. Import unfinished download: the file carries request headers or cookies (sign-ins) from the computer it was exported on
 msgid "It holds request headers or cookies (private data, sign-ins) from the computer it was exported on: they are used for this download only."
-msgstr ""
+msgstr "यसमा निर्यात गरिएको कम्प्युटरका अनुरोध हेडरहरू वा कुकीहरू (निजी डेटा, साइन-इनहरू) छन्: ती यो डाउनलोडका लागि मात्र प्रयोग हुन्छन्।"
 
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
@@ -6141,7 +6143,7 @@ msgstr "इटाली"
 #. text in partpack.rs
 #. Import unfinished download refuses the file: its address isn't http, https or ftp (a file: or javascript: address, for example)
 msgid "Its address isn't a web or FTP address (http, https, ftp), so it isn't imported."
-msgstr ""
+msgstr "यसको ठेगाना वेब वा FTP ठेगाना (http, https, ftp) होइन, त्यसैले यसलाई आयात गरिएन।"
 
 #. text in rssdlg.rs
 #. RSS feeds window: in the empty list of articles of a feed not read yet
@@ -6160,7 +6162,7 @@ msgstr "यसको प्रमाणपत्र अपेक्षित प
 #. text in partpack.rs
 #. Import unfinished download: the file's data didn't read back as it was written (damaged on the drive or cut short); nothing of it was kept
 msgid "Its data is damaged (it doesn't read back as it was written), so it isn't imported."
-msgstr ""
+msgstr "यसको डेटा क्षतिग्रस्त छ (यो लेखिएजस्तो गरी पढ्न सकिएन), त्यसैले यसलाई आयात गरिएन।"
 
 #. text in phonesystem.rs
 #. the phone's first start: under "Browse with the built-in browser"
@@ -6201,7 +6203,7 @@ msgstr "यसको आफ्नै सीमाहरू:"
 #. text in the Refresh download address window
 #. in the Refresh download address window, after MDM looked on the video's page for its new address by itself and found none
 msgid "Its page has no new link for it. Open the page and pick it again, or copy the new link."
-msgstr ""
+msgstr "यसको पृष्ठमा यसका लागि नयाँ लिङ्क छैन। पृष्ठ खोल्नुहोस् र यसलाई फेरि छान्नुहोस्, वा नयाँ लिङ्क प्रतिलिपि गर्नुहोस्।"
 
 #. text in the download list (sizes, speeds, status)
 #. why a video download failed: ffmpeg couldn't join its picture and sound into one file; {error} = ffmpeg's reason, in English
@@ -6227,7 +6229,7 @@ msgstr "यसको पङ्क्तिले कारण बताउँछ
 #. text in partpack.rs
 #. Import unfinished download refuses the file: the parts it lists don't match its data (outside the file, overlapping, or more or less data than they say)
 msgid "Its sizes don't add up (the parts it lists don't match the data in it), so it isn't imported."
-msgstr ""
+msgstr "यसका आकारहरू मेल खाँदैनन् (यसमा सूचीबद्ध भागहरू यसमा भएको डेटासँग मेल खाँदैनन्), त्यसैले यसलाई आयात गरिएन।"
 
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -6287,7 +6289,7 @@ msgstr "KBytes/सेकेन्ड"
 #. text in the Options window; text in settingsnames.rs
 #. checkbox, Options → General: MDM keeps its statistics record (one line for each download that finishes, fails or is removed before finishing, read by Downloads → Statistics...); unticked, nothing is recorded
 msgid "Keep download statistics"
-msgstr ""
+msgstr "डाउनलोड तथ्याङ्क राख्नुहोस्"
 
 #. text in helpers.rs
 #. Helpers: checkbox: MDM checks for and installs newer versions of its own yt-dlp, ffmpeg, gallery-dl and Node.js by itself
@@ -6321,7 +6323,7 @@ msgstr "केन्या"
 #. text in statswin.rs
 #. Statistics window: a note at its foot: the statistics are kept and shown on this computer only
 msgid "Kept on this computer only."
-msgstr ""
+msgstr "यो कम्प्युटरमा मात्र राखिन्छ।"
 
 #. text in the Add torrent window
 #. Add trackers: under the box
@@ -6331,7 +6333,7 @@ msgstr "यसमा रहेका ट्र्याकरहरू पछि
 #. text in the Add torrent window
 #. Edit tracker: under the box
 msgid "Kept with the torrent, in the tracker's place. Empty, it is removed."
-msgstr ""
+msgstr "टोरेन्टसँग, ट्र्याकरको ठाउँमा राखिन्छ। खाली भएमा, यसलाई हटाइन्छ।"
 
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 msgid "Keyboard shortcuts"
@@ -6395,7 +6397,7 @@ msgstr "फिड हुन सक्ने भन्दा ठूलो"
 #. text in statswin.rs
 #. Statistics window, Reliability → Records: the largest file finished
 msgid "Largest file:"
-msgstr ""
+msgstr "सबैभन्दा ठूलो फाइल:"
 
 #. text in phonedl.rs
 #. the phone's sort dialog: the biggest files at the top
@@ -6405,12 +6407,12 @@ msgstr "सबैभन्दा ठूलो पहिले"
 #. text in stats.rs
 #. Statistics window: period picker: today and the 29 days before
 msgid "Last 30 days"
-msgstr ""
+msgstr "पछिल्ला 30 दिन"
 
 #. text in stats.rs
 #. Statistics window: period picker: today and the 6 days before
 msgid "Last 7 days"
-msgstr ""
+msgstr "पछिल्ला 7 दिन"
 
 #. text in the Batch download window; text in batchphone.rs
 msgid "Last file:"
@@ -6449,7 +6451,7 @@ msgstr "कम्प्युटर सुरु हुँदा Mister Download
 #. text in settingsnames.rs; checkbox in the Add torrent window
 #. Torrent settings: MDM doesn't take magnet links (from the browser or the system); another torrent program gets them
 msgid "Leave magnet links to another program"
-msgstr ""
+msgstr "म्याग्नेट लिङ्कहरू अर्को कार्यक्रमका लागि छोड्नुहोस्"
 
 #. text in filetreeview.rs; text in phonefiletree.rs
 #. a torrent's files: a button that leaves out every file the search shows
@@ -6470,7 +6472,7 @@ msgstr "लेसोथो"
 #. message or event log entry in the main window
 #. the Windows Firewall question's headline: may other torrent users' computers (peers) connect to MDM?
 msgid "Let other peers connect to Mister Download Manager?"
-msgstr ""
+msgstr "अन्य peer हरूलाई Mister Download Manager मा जडान गर्न दिने?"
 
 #. checkbox in the Options window; text in settingsnames.rs
 #. Options → Remote check box (off by default)
@@ -6751,7 +6753,7 @@ msgstr "लक्जेम्बर्ग"
 #. a torrent's files, right-click menu: give the highlighted files (and folders) the highest download priority
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 msgid "Ma&ximum"
-msgstr ""
+msgstr "&अधिकतम"
 
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -6786,7 +6788,7 @@ msgstr "म्याग्नेट लिङ्क"
 #. text in the Add torrent window
 #. Torrent settings: the hover text of "Leave magnet links to another program"
 msgid "Magnet links from the browser and from other apps go to your other torrent program. .torrent files are not affected."
-msgstr ""
+msgstr "ब्राउजर र अन्य एपहरूका Magnet लिङ्कहरू तपाईंको अर्को torrent कार्यक्रममा जान्छन्। .torrent फाइलहरू प्रभावित हुँदैनन्।"
 
 #. message or event log entry in the main window
 msgid "Main download queue"
@@ -6892,7 +6894,7 @@ msgstr "अधिकतम गर्नुहोस्"
 #. text in phonefiletree.rs
 #. a torrent file's download priority: its pieces are downloaded before all others
 msgid "Maximum"
-msgstr ""
+msgstr "अधिकतम"
 
 #. text in a dialog box
 #. {kb} is an input box (kilobytes per second), drawn where it stands in the translation
@@ -6973,7 +6975,7 @@ msgstr "MDM ले यो गर्न सकेन।"
 #. text in videolookup.rs
 #. the browser's video menu, when MDM had just started and couldn't find out in time whether yt-dlp is installed
 msgid "MDM couldn't check its helpers in time. Try again in a moment."
-msgstr ""
+msgstr "MDM ले आफ्ना सहयोगीहरू समयमै जाँच गर्न सकेन। केही बेरपछि फेरि प्रयास गर्नुहोस्।"
 
 #. text in torrent downloads
 #. question before starting/resuming a torrent that would modify files MDM did not create; Yes authorizes writes, No leaves files unchanged
@@ -7209,7 +7211,7 @@ msgstr "माइक्रोनेसिया"
 #. text in minimode.rs; text in the tray icon's menu
 #. mini mode (#2689): a small window of the running downloads, its title (also the View menu's and the tray menu's item)
 msgid "Mini mode"
-msgstr ""
+msgstr "मिनी मोड"
 
 #. text in standard windows
 #. a window's title-bar button: minimizes the window
@@ -7279,7 +7281,7 @@ msgstr "Mister Download Manager ले आफ्ना सञ्झ्याल�
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #. \\n starts a new line: break lines where they fit the translation
 msgid "Mister Download Manager can't open its windows: this computer has no graphics driver it can draw them with, and on 32-bit Windows, Windows' own software renderer can't draw them either.\n\nMesa's software renderer (llvmpipe) can draw them without one. Download it now ({size}, from Mesa's builds on GitHub)? Mister Download Manager then starts again and draws with it.\n\nOr choose No, install your graphics card's driver (from its maker or Windows Update), and start Mister Download Manager again.\n\n{details}"
-msgstr ""
+msgstr "Mister Download Manager ले आफ्ना सञ्झ्यालहरू खोल्न सक्दैन: यो कम्प्युटरमा यसले कोर्न सक्ने कुनै ग्राफिक्स ड्राइभर छैन, र 32-bit Windows मा, Windows को आफ्नै सफ्टवेयर रेन्डररले पनि तिनीहरूलाई कोर्न सक्दैन।\n\nMesa को सफ्टवेयर रेन्डरर (llvmpipe) ले त्यस बिना नै कोर्न सक्छ। के यसलाई अहिले डाउनलोड गर्ने (GitHub मा Mesa को बिल्डहरूबाट {size})? त्यसपछि Mister Download Manager पुन: सुरु हुन्छ र यसको मद्दतले कोर्छ।\n\nवा ‘होइन’ रोज्नुहोस्, आफ्नो ग्राफिक्स कार्डको ड्राइभर स्थापना गर्नुहोस् (यसको निर्माता वा Windows Update बाट), र Mister Download Manager पुन: सुरु गर्नुहोस्।\n\n{details}"
 
 #. text in crashui.rs
 #. crash report window heading: MDM crashed and is gone
@@ -7334,7 +7336,7 @@ msgstr "Mister Download Manager ले केही समयदेखि प्
 #. the Exit when done window (#2487), once every download has finished: a countdown, Cancel keeps MDM open
 #. {n} = a number (keep the braces as they are)
 msgid "Mister Download Manager will exit in {n} seconds."
-msgstr ""
+msgstr "Mister Download Manager {n} सेकेन्डमा बन्द हुनेछ।"
 
 #. text in the Options window
 #. \\n starts a new line: break lines where they fit the translation
@@ -7360,12 +7362,12 @@ msgstr "Mister Download Manager को X11 विन्डोलाई {librarie
 #. text in phonefiletree.rs
 #. a torrent folder's download priority when its files have different ones
 msgid "Mixed"
-msgstr ""
+msgstr "मिश्रित"
 
 #. text in the Download video window
 #. tooltip of the file type drop-down in Download video (MP4 or MKV); keep MKV and MP4 as they are
 msgid "MKV keeps every sound and subtitle track as it comes, without converting; MP4 plays on more devices"
-msgstr ""
+msgstr "MKV ले प्रत्येक ध्वनि र सबटाइटल ट्र्याकलाई रूपान्तरण नगरी जस्ताको तस्तै राख्छ; MP4 धेरै उपकरणहरूमा चल्छ"
 
 #. text in the Scheduler window
 #. Monday, as short as a calendar's column head (two letters in English)
@@ -7437,7 +7439,7 @@ msgstr "मोरोक्को"
 
 #. text in statswin.rs
 msgid "Most common failure reasons"
-msgstr ""
+msgstr "असफल हुनुका सबैभन्दा सामान्य कारणहरू"
 
 #. text in playlistdlg.rs
 #. a quality in Download video for a whole playlist: each video's best H.264 video with AAC sound, an MP4 that every video editor, TV and phone plays; keep "(H.264 + AAC)" as it is
@@ -7453,7 +7455,7 @@ msgstr "सबैभन्दा मिल्दो (H.264 + AAC) · {height}"
 #. Statistics window, Summary: beside the chart: its tallest bar's data; {size} is e.g. 1.2 GB
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 msgid "Most: {size}"
-msgstr ""
+msgstr "अधिकतम: {size}"
 
 #. text in phoneforms.rs; button in a download's Properties window
 #. verb: move the file to another folder
@@ -7607,7 +7609,7 @@ msgstr "नाम (Z देखि A)"
 #. text in filematch.rs
 #. Excluded file names: a line starting with ! or - (which would name every other file); {line} is the line
 msgid "Name the files to leave out, without ! or -: {line}"
-msgstr ""
+msgstr "! वा - बिना, नसमेटिने फाइलहरूको नाम दिनुहोस्: {line}"
 
 #. text in filematch.rs
 #. the hint in the search box over a torrent's files: type part of a name, a pattern such as *.srt, or a regular expression between slashes; keep "*.srt" and "/regex/" as they are
@@ -7717,7 +7719,7 @@ msgstr "नयाँ"
 #. event log: MDM read the page a video was picked on and found its stream's new address there by itself; it goes on from it; {host} = the new address's server
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 msgid "New address found on its page ({host}): going on from it"
-msgstr ""
+msgstr "यसको पृष्ठमा नयाँ ठेगाना फेला पर्यो ({host}): यसबाट निरन्तरता दिइँदै छ"
 
 #. message or event log entry in the main window
 #. event log: the browser's new download of the same file gave a download that waited for a new address (its link had expired) its address, and it goes on from there; {host} = the new address's server
@@ -7749,7 +7751,7 @@ msgstr "प्रत्येक श्रेणीका नयाँ डाउ
 #. text in the Options window
 #. the question when "Keep download statistics" is unticked: Yes deletes the statistics record now kept (when OK closes Options), No keeps it
 msgid "New downloads won't be counted any more. Delete the statistics kept so far as well? Yes deletes them when you press OK; No keeps them."
-msgstr ""
+msgstr "नयाँ डाउनलोडहरू अब गणना गरिने छैनन्। अहिलेसम्म राखिएका तथ्याङ्कहरू पनि मेटाउने? तपाईंले ठीक छ थिच्दा ‘हो’ ले ती मेटाउँछ; ‘होइन’ ले ती राख्छ।"
 
 #. text in the Options window
 msgid "New exception"
@@ -7763,7 +7765,7 @@ msgstr "नयाँ लगइन"
 #. Rename inside a torrent: above the box; {name} the file's or folder's name now. On the disk too, while it downloads or shares
 #. {name} = a file name (keep the braces as they are)
 msgid "New name for {name}:"
-msgstr ""
+msgstr "{name} को नयाँ नाम:"
 
 #. text in phonebrowser.rs
 #. the phone's browser: a command, a new private tab (no history, its own cookies)
@@ -7777,7 +7779,7 @@ msgstr "नयाँ लाम"
 #. text in listbackup.rs
 #. Import download list: the queues and categories Import adds; {queues} and {categories} are counts
 msgid "New queues: {queues}. New categories: {categories}."
-msgstr ""
+msgstr "नयाँ लामहरू: {queues}। नयाँ वर्गहरू: {categories}।"
 
 #. text in rssdlg.rs
 #. RSS feeds window: the name a new download rule starts with
@@ -7991,7 +7993,7 @@ msgstr "कुनै फाइल मेल खाएन"
 #. message or event log entry in the main window
 #. message after Add URL was given a web page's address with "Add the page's files instead of the page" ticked, when no file was found (or the address wasn't a web page): the address is then added as a download as usual
 msgid "No files were found on this page, or the address isn't a web page. The address itself is added instead."
-msgstr ""
+msgstr "यो पृष्ठमा कुनै फाइलहरू फेला परेनन्, वा ठेगाना कुनै वेब पृष्ठ होइन। यसको सट्टा ठेगाना नै थपिएको छ।"
 
 #. text in a dialog box
 msgid "No folders yet"
@@ -8184,7 +8186,7 @@ msgstr "कुनै पनि टिक गरिएको छैन: हरे
 #. text in statswin.rs
 #. Statistics window: no speed to show (nothing timed in the period)
 msgid "None yet"
-msgstr ""
+msgstr "अहिलेसम्म केही छैन"
 
 #. text in phonetorrent.rs; text in a download's progress window
 msgid "None: peers come from the DHT and other peers"
@@ -8198,7 +8200,7 @@ msgstr "नोरफोक टापु"
 #. text in phonefiletree.rs
 #. a torrent file's download priority: the usual one
 msgid "Normal"
-msgstr ""
+msgstr "सामान्य"
 
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -8227,7 +8229,7 @@ msgstr "यो पढ्न सकिने चेकसम होइन"
 #. text in the Add torrent window
 #. Add peers: a line that isn't a peer's address with its port (203.0.113.5:6881)
 msgid "Not a peer's address and port: {line}"
-msgstr ""
+msgstr "peer को ठेगाना र पोर्ट होइन: {line}"
 
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: a regular expression that can't be read, with why
@@ -8248,7 +8250,7 @@ msgstr "अवैध नियमित अभिव्यक्ति: प्�
 #. text in filematch.rs
 #. Excluded file names: a line between slashes that isn't a valid regular expression; {line} is the line
 msgid "Not a valid regular expression: {line}"
-msgstr ""
+msgstr "मान्य रेगुलर अभिव्यक्ति होइन: {line}"
 
 #. text in requestedit.rs
 #. a download's Connection settings: a line of the Mirrors box isn't a web address; {address} is what was typed; keep https:// as it is
@@ -8263,27 +8265,27 @@ msgstr "वेब पृष्ठ होइन"
 #. message or event log entry in the main window
 #. a dropped internet shortcut's address isn't a web address at all; {item} is its file name
 msgid "Not added: the shortcut {item} doesn't point to a web address. MDM downloads only http, https, ftp and magnet links."
-msgstr ""
+msgstr "थपिएन: सर्टकट {item} ले वेब ठेगानालाई सङ्केत गर्दैन। MDM ले केवल http, https, ftp र magnet लिङ्कहरू डाउनलोड गर्छ।"
 
 #. message or event log entry in the main window
 #. a dropped internet shortcut (.url or .desktop file) has no address in it; {item} is its file name
 msgid "Not added: the shortcut {item} has no address in it."
-msgstr ""
+msgstr "थपिएन: सर्टकट {item} मा कुनै ठेगाना छैन।"
 
 #. message or event log entry in the main window
 #. a dropped internet shortcut points to an address MDM won't download; {item} is its file name, {scheme} the address's kind as written ("file:", "javascript:")
 msgid "Not added: the shortcut {item} points to a {scheme} address. MDM downloads only http, https, ftp and magnet links."
-msgstr ""
+msgstr "थपिएन: सर्टकट {item} ले {scheme} ठेगानालाई सङ्केत गर्छ। MDM ले केवल http, https, ftp र magnet लिङ्कहरू डाउनलोड गर्छ।"
 
 #. message or event log entry in the main window
 #. a file dropped on MDM ends in .url or .desktop but is far bigger than a shortcut; {item} is its file name
 msgid "Not added: {item} is too large to be an internet shortcut."
-msgstr ""
+msgstr "थपिएन: {item} इन्टरनेट सर्टकट हुनका लागि धेरै ठूलो छ।"
 
 #. text in the Add torrent window
 #. Banned peers: a line that isn't an IP address
 msgid "Not an IP address: {line}"
-msgstr ""
+msgstr "IP ठेगाना होइन: {line}"
 
 #. text in playlistphone.rs
 #. the phone's Download video page, a playlist's video that can't be downloaded (private, deleted)
@@ -8435,12 +8437,12 @@ msgstr "अहिलेसम्म केही पनि पूरा भए�
 #. text in listbackup.rs
 #. Import download list: imported downloads come in stopped and imported queues with their schedule off; the user turns a schedule on in Scheduler (the queue's settings)
 msgid "Nothing imported starts by itself: unfinished downloads come in stopped and new queues with their schedule off (turn it on in the queue's settings)."
-msgstr ""
+msgstr "आयात गरिएको केही पनि स्वतः सुरु हुँदैन: पूरा नभएका डाउनलोडहरू रोकिएका रूपमा र नयाँ लामहरू तिनीहरूको कार्यतालिका बन्द भएको रूपमा आउँछन् (लामको सेटिङहरूमा यसलाई सक्रिय गर्नुहोस्)।"
 
 #. text in listbackup.rs
 #. Import download list: what an import never does
 msgid "Nothing in your list is changed or removed. Passwords and sign-ins are never in the file."
-msgstr ""
+msgstr "तपाईंको सूचीको केही पनि परिवर्तन वा हटाइने छैन। पासवर्ड र साइन-इनहरू फाइलमा कहिल्यै हुँदैनन्।"
 
 #. message or event log entry in the main window
 #. the phone's empty Downloading filter: its title
@@ -8450,7 +8452,7 @@ msgstr "केही पनि डाउनलोड भइरहेको छ�
 #. text in statswin.rs
 #. Statistics window: nothing recorded in the period
 msgid "Nothing recorded in this period yet. Downloads count here once they finish, fail or are removed before finishing."
-msgstr ""
+msgstr "यो अवधिमा अहिलेसम्म केही पनि रेकर्ड गरिएको छैन। डाउनलोडहरू समाप्त भएपछि, असफल भएपछि वा समाप्त हुनुअघि हटाइएमा मात्र यहाँ गणना हुन्छन्।"
 
 #. message or event log entry in the main window
 msgid "Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2)."
@@ -8492,7 +8494,7 @@ msgstr "सङ्ख्या"
 #. text in playlistdlg.rs
 #. a field of a playlist's file name template: the video's number in the list (01, 02...)
 msgid "Number in the list"
-msgstr ""
+msgstr "सूचीमा नम्बर"
 
 #. text in a download's progress window; text in requestedit.rs
 #. a download's progress window, Speed Limiter tab: label above the number box of the download's connections, which applies at once while it downloads
@@ -8522,7 +8524,7 @@ msgstr "बन्द"
 #. text in the Add torrent window
 #. Torrent settings → Encryption: never encrypt connections to peers
 msgid "Off (plain connections only)"
-msgstr ""
+msgstr "बन्द (सादा जडानहरू मात्र)"
 
 #. tooltip (why a control is greyed) in the Add torrent window
 #. why "Connect over uTP too" is greyed in Torrent settings: the proxy is on
@@ -8697,7 +8699,7 @@ msgstr "एउटा भाग मात्र"
 #. text in the Download video window
 #. why the file type (MP4 or MKV) is greyed in Download video: the choice is a sound alone or the subtitles alone, which keep their own file types
 msgid "Only a video can be saved as MKV: a sound alone and subtitles keep their own files"
-msgstr ""
+msgstr "भिडियोलाई मात्र MKV को रूपमा सुरक्षित गर्न सकिन्छ: एक्लो ध्वनि र सबटाइटलहरूले आफ्नै फाइलहरू राख्छन्"
 
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue" (Linux): the computer's wake alarm can be set by an administrator only
@@ -8990,7 +8992,7 @@ msgstr "खाली ठाउँद्वारा छुट्याइएक�
 #. the phone's Settings → Torrents: a row; the number of other seeds (peers that have the whole torrent) at which sharing stops
 #. a torrent's General tab: how many others have the whole torrent and share it (seeds), as the trackers and peers report
 msgid "Other seeds"
-msgstr ""
+msgstr "अन्य seed हरू"
 
 #. text in settingsio.rs
 #. Import settings: heading over the rest of the changes
@@ -9229,7 +9231,7 @@ msgstr "पियरहरू"
 #. Add peers: above the box; {name} is the torrent's name
 #. {name} = a file name (keep the braces as they are)
 msgid "Peers to connect to for {name}, one address and port a line:"
-msgstr ""
+msgstr "{name} का लागि जडान गर्नुपर्ने peer हरू, प्रति पङ्क्ति एक ठेगाना र पोर्ट:"
 
 #. text in the Add torrent window
 #. a magnet link's lookup, after 30 seconds: peers are known but none answered
@@ -9239,7 +9241,7 @@ msgstr "पियरहरू फेला परे, तर अहिलेस�
 #. text in statswin.rs
 #. Statistics window: label before the period picker
 msgid "Period:"
-msgstr ""
+msgstr "अवधि:"
 
 #. option (radio button) in the Scheduler window
 msgid "Periodic synchronization"
@@ -9298,7 +9300,7 @@ msgstr "प्ले गर्नुहोस्"
 #. text in settingsnames.rs
 #. Import settings: the template a playlist's videos are named with (Download video, File names)
 msgid "Playlist file names"
-msgstr ""
+msgstr "प्लेलिस्ट फाइल नामहरू"
 
 #. text in regional.rs; text in the Scheduler window
 #. after noon, after a time of day (12-hour clock). Its pair is "AM": write both the same way (this language's own short marks, or both kept as AM and PM)
@@ -9338,7 +9340,7 @@ msgstr "पोर्चुगल"
 #. text in the Add torrent window
 #. Torrent settings → Encryption: encrypt connections to peers, but connect to peers without encryption too
 msgid "Prefer encrypted connections"
-msgstr ""
+msgstr "इन्क्रिप्ट गरिएका जडानहरूलाई प्राथमिकता दिनुहोस्"
 
 #. text in debrid.rs
 #. Options → Accounts: a debrid account with premium (no end date given)
@@ -9379,12 +9381,12 @@ msgstr "अघिल्लो"
 #. text in filetreeview.rs
 #. column title in a torrent's files: each file's download priority (Maximum, High, Normal, Skip)
 msgid "Priority"
-msgstr ""
+msgstr "प्राथमिकता"
 
 #. text in phonefiletree.rs
 #. the phone's torrent files: what a screen reader says for the button that sets a file's (or folder's) download priority; {file} is the file's or folder's name, {priority} its priority now
 msgid "Priority of {file}: {priority}"
-msgstr ""
+msgstr "{file} को प्राथमिकता: {priority}"
 
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneoptions.rs
 msgid "Privacy policy"
@@ -9590,7 +9592,7 @@ msgstr "क्यू प्रशोधन रोकियो/सम्पन्
 #. text in the Link grabber window
 #. Link grabber: label before the list of queues the downloads go to
 msgid "Queue:"
-msgstr ""
+msgstr "कतार:"
 
 #. text in remote.rs
 #. remote control page (on a phone): a download's state: added, waiting to start
@@ -9636,7 +9638,7 @@ msgstr "फाइल सूची पढ्दै..."
 #. Statistics window: while the record is being read
 #. the trailing ... means it is still going on: keep it
 msgid "Reading the statistics..."
-msgstr ""
+msgstr "तथ्याङ्क पढ्दै..."
 
 #. text in the Add torrent window; text in torrentphone.rs
 #. the trailing ... means it is still going on: keep it
@@ -9713,7 +9715,7 @@ msgstr "रेकर्ड गर्दै..."
 #. text in statswin.rs
 #. Statistics window, Reliability: the period's records (largest file, fastest download, busiest day)
 msgid "Records"
-msgstr ""
+msgstr "रेकर्डहरू"
 
 #. message or event log entry in the main window; text in archtest.rs
 #. window title, verb: download the file again from the start
@@ -9762,7 +9764,7 @@ msgstr "नियमित अभिव्यक्तिहरू"
 #. text in statswin.rs
 #. Statistics window: the tab with finished, failed and cancelled downloads, failure reasons and records
 msgid "Reliability"
-msgstr ""
+msgstr "विश्वसनीयता"
 
 #. text in phonebrowser.rs
 #. the phone's browser: a button, load the page again
@@ -9848,17 +9850,17 @@ msgstr "यसका डाउनलोडहरूलाई सूचीबा�
 #. text in the Add torrent window
 #. Torrent settings: button that takes MDM's Windows Firewall rule away (asks Windows for an administrator's permission)
 msgid "Remove rule"
-msgstr ""
+msgstr "नियम हटाउनुहोस्"
 
 #. message or event log entry in the main window
 #. the question before a torrent's tracker is removed (Trackers tab → Remove tracker); {tracker} is its address
 msgid "Remove the tracker {tracker} from this torrent? Add trackers can put it back."
-msgstr ""
+msgstr "के तपाईं यो टोरेन्टबाट {tracker} ट्र्याकर हटाउन चाहनुहुन्छ? ट्र्याकर थपेर यसलाई फेरि राख्न सकिन्छ।"
 
 #. message or event log entry in the main window
 #. the title of the question before a torrent's tracker is removed
 msgid "Remove tracker"
-msgstr ""
+msgstr "ट्र्याकर हटाउनुहोस्"
 
 #. text in remote.rs
 #. remote control page (on a phone): question before removing a download; {name} its file name
@@ -9875,7 +9877,7 @@ msgstr "\"{name}\" हटाइयो"
 #. text in statswin.rs
 #. Statistics window, Reliability: downloads removed from the list before they finished, in the period
 msgid "Removed before finishing:"
-msgstr ""
+msgstr "सकिनुअघि हटाइएका:"
 
 #. text in phonesystem.rs
 #. the phone's message after a download left a queue
@@ -9898,13 +9900,13 @@ msgstr "फाइलको नाम परिवर्तन गर्नुह
 #. text in torrentfiles.rs
 #. Rename inside a torrent: under the box
 msgid "Renamed on the disk too; the torrent goes on sharing it under the new name."
-msgstr ""
+msgstr "डिस्कमा पनि नाम परिवर्तन गरियो; टोरेन्टले यसलाई नयाँ नाममा सेयर गरिरहन्छ।"
 
 #. message or event log entry in the main window
 #. event log entry: a file or folder inside a torrent was renamed (Torrent → Files..., Rename); {name} its new name
 #. {name} = a file name (keep the braces as they are)
 msgid "Renamed to {name}"
-msgstr ""
+msgstr "{name} नाममा परिवर्तन गरियो"
 
 #. text in the Batch download window
 #. group box title: what the * in the address is replaced with (numbers or letters)
@@ -9945,7 +9947,7 @@ msgstr "यो पृष्ठमा अनुरोधहरू: {n}"
 #. text in the Add torrent window
 #. Torrent settings → Encryption: connect only to peers that encrypt (fewer peers)
 msgid "Require encrypted connections"
-msgstr ""
+msgstr "इन्क्रिप्ट गरिएका जडानहरू आवश्यक पर्ने"
 
 #. text in a dialog box
 #. button in the Columns dialog: put the columns back as they first were (order, widths, all shown)
@@ -9955,13 +9957,13 @@ msgstr "रिसेट गर्नुहोस्"
 #. text in statswin.rs
 #. the title of the question Statistics → Reset statistics... asks
 msgid "Reset statistics"
-msgstr ""
+msgstr "तथ्याङ्क रिसेट गर्नुहोस्"
 
 #. text in statswin.rs; button in statswin.rs
 #. Statistics window: a button: deletes the statistics record, after a question
 #. the trailing ... means it opens a window: keep it
 msgid "Reset statistics..."
-msgstr ""
+msgstr "तथ्याङ्क रिसेट गर्नुहोस्..."
 
 #. text in crashui.rs
 #. crash report window button: start MDM again
@@ -10021,7 +10023,7 @@ msgstr "जारी राखियो"
 #. text in the Options window; text in settingsnames.rs
 #. Options → Connection (#2694): label before a number box: how many times a download that failed for a reason that may pass (the network, a busy server) starts again by itself; 0 = never
 msgid "Retries when a download fails:"
-msgstr ""
+msgstr "डाउनलोड असफल हुँदा पुन: प्रयासहरू:"
 
 #. button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonedl.rs; text in phonesystem.rs
 #. button: check for updates again
@@ -10038,7 +10040,7 @@ msgstr "{name} फेरि प्रयास गर्नुहोस्"
 #. a download's status (#2694): it failed for a reason that may pass (the network, a busy server) and starts again by itself in {n} seconds; this is try {try} of the {of} set in Options → Connection
 #. {n} = a number (keep the braces as they are)
 msgid "Retrying in {n} s ({try} of {of})"
-msgstr ""
+msgstr "{n} सेकेन्डमा पुन: प्रयास गर्दै ({of} को {try})"
 
 #. text in a download's progress window
 #. a connection's state: it failed and tries again, with the reason
@@ -10203,7 +10205,7 @@ msgstr ".torrent फाइल सुरक्षित गर्नुहोस�
 #. text in partpack.rs
 #. title of the folder picker of Import unfinished download
 msgid "Save the unfinished download to"
-msgstr ""
+msgstr "अपूर्ण डाउनलोड यसमा बचत गर्नुहोस्"
 
 #. text in batchphone.rs; text in a dialog box; text in gallerydlg.rs; text in galleryphone.rs; text in grabberphone.rs; text in the Options window; text in phonesettings.rs; text in a download's Properties window; text in the Add torrent window; text in torrentphone.rs; text in the Download video window; text in videophone.rs
 #. Download File Info: label before the folder the file is saved in (its name has a box of its own under it)
@@ -10250,7 +10252,7 @@ msgstr "अर्को फोल्डरमा सुरक्षित गर
 #. Export unfinished download is done; {file} = the package's name; {so_far} = like "1.20 GB of 2.00 GB (60%)"
 #. the trailing ... means it is still going on: keep it
 msgid "Saved to {file}, with {so_far} downloaded. Import it on the other computer with Tasks → Import → Unfinished download..."
-msgstr ""
+msgstr "{file} मा सुरक्षित गरियो, जसमा {so_far} डाउनलोड भएको छ। अर्को कम्प्युटरमा Tasks → Import → Unfinished download... मार्फत यसलाई आयात गर्नुहोस्..."
 
 #. text in settingsio.rs
 #. Options → Export / Import settings: Export to a file saved them; {file} is the file's name
@@ -10338,7 +10340,7 @@ msgstr "के पठाइन्छ हेर्नुहोस्"
 #. text in the Add torrent window
 #. Torrent settings: the hover text of "Stop sharing once other seeds reach"
 msgid "Seeds are peers that have the whole torrent. MDM counts them from what the trackers report and from the peers it meets."
-msgstr ""
+msgstr "सिड भनेका पूरा टोरेन्ट भएका पियरहरू हुन्। MDM ले ट्र्याकरहरूले रिपोर्ट गरेका र आफूले भेटेका पियरहरूका आधारमा तिनीहरूको गणना गर्छ।"
 
 #. text in preview.rs
 #. the preview pane when no download is selected, under its title
@@ -10677,7 +10679,7 @@ msgstr "साझेदारी रोकियो: साझेदारी �
 #. event log entry, past tense: a finished torrent stopped being shared because enough other people now have the whole torrent (seeds), the number set in Torrent settings; {count} = e.g. 2
 #. {count} = a number (keep the braces as they are)
 msgid "Sharing stopped: {count} other seeds have the whole torrent"
-msgstr ""
+msgstr "सेयरिङ रोकियो: अन्य {count} वटा सिडसँग पूरा टोरेन्ट छ"
 
 #. message or event log entry in the main window
 #. event log entry on a finished torrent when re-attaching it to keep sharing failed; {error} = why
@@ -10764,7 +10766,7 @@ msgstr "डाउनलोड सुरु हुँदा डाउनलोड
 #. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 #. checkbox, Options → Regional: every download speed shown (the list, the progress window, the tray) in Kbit/s, Mbit/s or Gbit/s instead of KB/sec and MB/sec; sizes and speed limits stay in bytes
 msgid "Show download speeds in bits per second (Mbit/s)"
-msgstr ""
+msgstr "डाउनलोड गति प्रति सेकेन्ड बिटमा देखाउनुहोस् (Mbit/s)"
 
 #. text in the Options window; text in settingsnames.rs
 #. checkbox: a click on MDM's icon in the notification area (system tray) shows a small panel over it with the downloads now running, their progress, Pause and Cancel; unticked, the click shows or hides the main window
@@ -11054,7 +11056,7 @@ msgstr "साइज:"
 #. text in phonefiletree.rs
 #. a torrent file's download priority: not downloaded at all (as its checkbox unticked)
 msgid "Skip"
-msgstr ""
+msgstr "छोड्नुहोस्"
 
 #. text in torrentfiles.rs
 #. status of a torrent file the user chose not to download
@@ -11128,13 +11130,13 @@ msgstr "टोरेन्टका केही फाइलहरू पहि
 #. text in stats.rs
 #. Statistics window, Reliability: a failure reason none of the others
 msgid "Something else"
-msgstr ""
+msgstr "अन्य केही"
 
 #. text in torrent downloads
 #. Rename inside a torrent refused: something with the new name is already in its folder on the disk; {name} the new name
 #. {name} = a file name (keep the braces as they are)
 msgid "Something named {name} is already in the torrent's folder"
-msgstr ""
+msgstr "{name} नाम गरेको वस्तु टोरेन्टको फोल्डरमा पहिले नै अवस्थित छ"
 
 #. text in phonedl.rs
 msgid "Sort"
@@ -11265,7 +11267,7 @@ msgstr "श्रीलंका"
 #. checkbox in the Options window
 #. Options → Downloads → Edit...: progress and Download complete windows open one beside the other in the bottom corner of the screen, not over the main window
 msgid "Stack download windows in a corner of the screen"
-msgstr ""
+msgstr "डाउनलोड विन्डोहरूलाई स्क्रिनको एउटा कुनामा चाङ लगाउनुहोस्"
 
 #. text in the Link grabber window; text in grabberphone.rs; text in phonesystem.rs; text in remote.rs
 #. Link grabber button: download the ticked links now
@@ -11426,12 +11428,12 @@ msgstr "स्थिति"
 #. text in statswin.rs
 #. the Statistics window's title (Downloads → Statistics...)
 msgid "Statistics"
-msgstr ""
+msgstr "तथ्याङ्क"
 
 #. text in statswin.rs
 #. Statistics window, at the right of the period: the statistics record is turned off (Options → General → Keep download statistics), so downloads that end now aren't counted
 msgid "Statistics are off: new downloads aren't counted."
-msgstr ""
+msgstr "तथ्याङ्क बन्द छ: नयाँ डाउनलोडहरू गणना गरिँदैनन्।"
 
 #. text in the Link grabber window; group box title in the Options window; text in phonedl.rs; text in a download's progress window; text in the Scheduler window; text in torrentfiles.rs
 #. the phone's sort dialog: grouped by status (downloading, paused, finished...)
@@ -11523,7 +11525,7 @@ msgstr "मुख्य डाउनलोड लाम रोक्नुहो
 #. text in phonesettings.rs; text in settingsnames.rs
 #. the phone's Settings → Torrents: a switch; the number of other seeds (peers with the whole torrent) is under it
 msgid "Stop once enough other seeds share it"
-msgstr ""
+msgstr "पर्याप्त अन्य सिडहरूले यसलाई सेयर गरेपछि रोक्नुहोस्"
 
 #. text in phonetorrent.rs; text in sharelimits.rs
 #. the phone's torrent page: a button: stop sharing a finished torrent with other people
@@ -11544,7 +11546,7 @@ msgstr "साझेदारी अनुपातमा साझेदार�
 #. text in the Add torrent window
 #. Torrent settings, under "Keep sharing": or stop sharing a finished torrent once the number of other seeds (peers that have the whole torrent) reaches the number in the box after it
 msgid "Stop sharing once other seeds reach"
-msgstr ""
+msgstr "अन्य सिडहरूको सङ्ख्या पुगेपछि सेयरिङ रोक्नुहोस्"
 
 #. text in phonesettings.rs; text in settingsnames.rs; checkbox in the Add torrent window
 #. Torrent settings: stop listening when nothing needs the torrent engine
@@ -11642,17 +11644,17 @@ msgstr "{language} मा उपशीर्षकहरू डाउनलो�
 #. text in the Download video window
 #. a choice in the Download video window, after the "Audio only" ones: only the subtitles chosen in the Subtitles list, saved as files (.srt), without the video
 msgid "Subtitles only"
-msgstr ""
+msgstr "उपशीर्षकहरू मात्र"
 
 #. text in the Download video window
 #. why Part (and the chapters) are greyed in Download video: "Subtitles only" is chosen, which downloads no video
 msgid "Subtitles only downloads no video"
-msgstr ""
+msgstr "उपशीर्षक मात्र चयन गर्दा भिडियो डाउनलोड हुँदैन"
 
 #. text in the Download video window
 #. why "Put them into the video" is greyed in Download video: "Subtitles only" is chosen, which saves them as files without the video
 msgid "Subtitles only saves them as files, without the video"
-msgstr ""
+msgstr "उपशीर्षक मात्र चयन गर्दा ती भिडियोबिना फाइलका रूपमा सुरक्षित हुन्छन्"
 
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -11662,7 +11664,7 @@ msgstr "सुडान"
 #. text in statswin.rs
 #. Statistics window: the tab with the totals and the chart of data per day
 msgid "Summary"
-msgstr ""
+msgstr "सारांश"
 
 #. text in the Options window; text in phoneoptions.rs; text in the Scheduler window; text in settingsnames.rs
 msgid "Sunday"
@@ -11877,7 +11879,7 @@ msgstr "त्यो 7-Zip को कमान्ड लाइन प्रो�
 #. message or event log entry in the main window
 #. error in the Refresh download address window when a video download gets a link that is neither its stream's new address nor its page
 msgid "That link is not this video's stream or page."
-msgstr ""
+msgstr "त्यो लिङ्क यो भिडियोको स्ट्रिम वा पृष्ठ होइन।"
 
 #. text in the Refresh download address window
 #. error in the Refresh download address window when the new link leads to an HTML page
@@ -12109,7 +12111,7 @@ msgstr "भाग पूरा हुनु अघि जडान बन्द 
 #. text in stats.rs
 #. Statistics window, Reliability: a failure reason: the connection failed (no network, a timeout, a refused connection)
 msgid "The connection failed"
-msgstr ""
+msgstr "जडान असफल भयो"
 
 #. text in the Download video window
 #. the phone's Download video page: the connection to the site broke off while the page was read (a network filter, a weak connection)
@@ -12120,7 +12122,7 @@ msgstr "साइटमा जडान विच्छेद भयो। फ�
 #. a download failed: the connection to its server ({host}) failed, for the reason in brackets after it
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 msgid "the connection to {host} failed"
-msgstr ""
+msgstr "{host} मा जडान असफल भयो"
 
 #. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: the connection to its server ({host}) was cut as it opened
@@ -12132,13 +12134,13 @@ msgstr "{host} सँगको जडान काटियो: फायरव�
 #. a download failed: the connection to its server ({host}) broke while the file was arriving
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 msgid "the connection to {host} was lost while receiving data"
-msgstr ""
+msgstr "डेटा प्राप्त गर्दा {host} सँगको जडान विच्छेद भयो"
 
 #. text in errors.rs
 #. a download failed: the connection to its server ({host}) was reset (cut by the server or something on the way) before the answer came
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 msgid "the connection to {host} was reset"
-msgstr ""
+msgstr "{host} सँगको जडान रिसेट भयो"
 
 #. text in phonesystem.rs
 #. why a download failed (phone): the connection broke during the download
@@ -12267,7 +12269,7 @@ msgstr "त्यस ठेगानाको फाइल सर्भरमा
 #. text in stats.rs
 #. Statistics window, Reliability: a failure reason: the file on the server changed, or the server couldn't resume it
 msgid "The file changed on the server"
-msgstr ""
+msgstr "सर्भरमा फाइल परिवर्तन भयो"
 
 #. text in errors.rs
 msgid "the file changed on the server"
@@ -12286,7 +12288,7 @@ msgstr "फाइल सार्न सकिएन: {error}"
 #. Export or Import unfinished download couldn't read or write a file; {error} is the system's reason
 #. {error} = an error message (keep the braces as they are)
 msgid "The file could not be read or written: {error}"
-msgstr ""
+msgstr "फाइल पढ्न वा लेख्न सकिएन: {error}"
 
 #. message or event log entry in the main window; text in listbackup.rs; text in the Options window; text in settingsio.rs
 #. Import download list couldn't open or read the file picked; {error} is the system's reason
@@ -12303,7 +12305,7 @@ msgstr "फाइल मिल्दैन ({algorithm})"
 #. text in partpack.rs
 #. Export unfinished download: what the file holds and how it is used on the other computer (Tasks → Import → Unfinished download...)
 msgid "The file holds the data downloaded so far, its address, referrer and file name. On another computer, Tasks → Import → Unfinished download... goes on from where it stopped."
-msgstr ""
+msgstr "यो फाइलमा हालसम्म डाउनलोड गरिएको डेटा, यसको ठेगाना, सन्दर्भकर्ता र फाइल नाम हुन्छ। अर्को कम्प्युटरमा, कार्यहरू → आयात गर्नुहोस् → अपूर्ण डाउनलोड... चयन गर्दा डाउनलोड रोकिएको ठाउँबाट जारी हुन्छ।"
 
 #. text in errors.rs
 #. why a file taken out of a ZIP on its server failed (#1775): its bytes aren't what the ZIP's list of files says (its size or its CRC-32 checksum)
@@ -12313,7 +12315,7 @@ msgstr "ZIP मा भएको फाइल ZIP को फाइलहरूक
 #. text in partpack.rs
 #. Import unfinished download: another download of MDM is saving to the same place right now
 msgid "The file is in use"
-msgstr ""
+msgstr "फाइल प्रयोगमा छ"
 
 #. text in phonesystem.rs
 #. why a download failed (phone): the server says the file doesn't exist (404)
@@ -12328,7 +12330,7 @@ msgstr "फाइल मिल्छ ({algorithm})"
 #. text in partpack.rs
 #. Import unfinished download refuses the file: the file name in it has a folder, .. or a device name in it
 msgid "The file name in it isn't a plain file name (it has a folder or .. in it), so it isn't imported."
-msgstr ""
+msgstr "यसमा भएको फाइल नाम सामान्य फाइल नाम होइन (यसमा फोल्डर वा .. समावेश छ), त्यसैले यसलाई आयात गरिएको छैन।"
 
 #. text in a dialog box
 #. why Start Download is greyed in Download File Info (and Save As is red): the name typed, with the temporary files saved beside it while it downloads, is longer than the system allows in that folder
@@ -12397,7 +12399,7 @@ msgstr "फोल्डर सिर्जना गर्न सकिएन: {
 #. text in partpack.rs
 #. Import unfinished download: the folder typed or picked isn't there
 msgid "The folder isn't there."
-msgstr ""
+msgstr "फोल्डर भेटिएन।"
 
 #. text in errors.rs
 msgid "the folder {path} is not available (drive removed or network share offline?)"
@@ -12481,7 +12483,7 @@ msgstr "Windows मा मार्ग धेरै लामो छ: डाउ�
 #. event log entry: Add peers failed, with the reason
 #. {error} = an error message (keep the braces as they are)
 msgid "The peers could not be added: {error}"
-msgstr ""
+msgstr "सहकर्मीहरू थप्न सकिएन: {error}"
 
 #. text in netcheck.rs
 #. added to a download's error (#2545): {proxy} = the proxy's address (host:port)
@@ -12502,12 +12504,12 @@ msgstr "लाम “{queue}” सुरु हुने बेला भयो
 #. text in trash.rs
 #. after "{file} could not be deleted from the disk: ": the Recycle Bin wouldn't take the file, so it stayed (Windows would have deleted it for good)
 msgid "the Recycle Bin can't take it (it is turned off for that drive, or the file is too big for it)"
-msgstr ""
+msgstr "Recycle Bin ले यसलाई लिन सक्दैन (त्यो ड्राइभका लागि यो बन्द गरिएको छ, वा फाइल धेरै ठूलो छ)"
 
 #. text in win32.rs
 #. after "{file} could not be deleted from the disk: ": the Recycle Bin didn't take the file, which is still in its folder
 msgid "the Recycle Bin didn't take it"
-msgstr ""
+msgstr "Recycle Bin ले यसलाई लिएन"
 
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. why updates could not be checked: the newest release on the site has no number
@@ -12577,7 +12579,7 @@ msgstr "सुरक्षित जडान असफल भयो"
 #. a download failed: the secure (HTTPS) connection to its server ({host}) failed
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 msgid "the secure connection to {host} failed"
-msgstr ""
+msgstr "{host} सँगको सुरक्षित जडान असफल भयो"
 
 #. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: the secure connection to its server ({host}) failed, usually because an antivirus or a proxy reads secure (HTTPS) connections with a certificate of its own
@@ -12632,7 +12634,7 @@ msgstr "सर्भर व्यस्त छ ({status}); पछि फेर�
 #. text in stats.rs
 #. Statistics window, Reliability: a failure reason: the server answered with an error code; {code} is its number (404, 503)
 msgid "The server refused (HTTP {code})"
-msgstr ""
+msgstr "सर्भरले अस्वीकार गर्‍यो (HTTP {code})"
 
 #. text in phonesystem.rs
 #. why a download failed (phone): the server refused access (403); the link may have expired
@@ -12688,7 +12690,7 @@ msgstr "साइटले यो भिडियो कति लामो छ 
 #. text in stats.rs
 #. Statistics window, Reliability: a failure reason: the site sent a web page, a bot check or asked to wait
 msgid "The site held it back"
-msgstr ""
+msgstr "साइटले यसलाई रोक्यो"
 
 #. text in errors.rs
 #. why a download failed (#701): a file host answered with its own web page (a countdown before the link, a captcha, a sign-in) where the file was expected. The browser gets past it; MDM's browser extension then hands the real file back to MDM
@@ -12703,7 +12705,7 @@ msgstr "साइटले पृष्ठ पठाउन बीचमै र�
 #. text in the Download video window
 #. the Download video window: the site asked for a sign-in; Options → Sites Logins → Cookies for video sites is From a file, and that file gave no working sign-in for the site
 msgid "The site wants you signed in, and your cookie file has no working sign-in for it. Sign in to the site in your browser, export its cookies to that file again, then try again."
-msgstr ""
+msgstr "साइटले तपाईं साइन इन भएको चाहन्छ, र तपाईंको कुकी फाइलमा यसका लागि काम गर्ने साइन-इन छैन। आफ्नो ब्राउजरमा उक्त साइटमा साइन इन गर्नुहोस्, त्यसका कुकीहरू फेरि त्यो फाइलमा निर्यात गर्नुहोस्, अनि फेरि प्रयास गर्नुहोस्।"
 
 #. text in the Download video window
 #. the Download video window: the site asked for a sign-in although the browser's extension passed the page's cookies
@@ -12788,18 +12790,18 @@ msgstr "साइटको सुरक्षा प्रमाणपत्र 
 #. Statistics window: the record couldn't be read; {error} is the system's reason
 #. {error} = an error message (keep the braces as they are)
 msgid "The statistics couldn't be read: {error}"
-msgstr ""
+msgstr "तथ्याङ्क पढ्न सकिएन: {error}"
 
 #. text in statswin.rs
 #. Statistics window: a note at its foot: Reset statistics... failed; {error} is the system's reason
 #. {error} = an error message (keep the braces as they are)
 msgid "The statistics couldn't be reset: {error}"
-msgstr ""
+msgstr "तथ्याङ्क रिसेट गर्न सकिएन: {error}"
 
 #. text in statswin.rs
 #. Statistics window: a note at its foot after Reset statistics...: the record was emptied
 msgid "The statistics were reset."
-msgstr ""
+msgstr "तथ्याङ्क रिसेट गरियो।"
 
 #. text in crashui.rs
 #. crash report window: the symbols couldn't be downloaded; the report still works
@@ -12844,7 +12846,7 @@ msgstr "टोरेन्ट बचत गर्न सकिएन: {error}"
 #. text in torrent downloads
 #. an error: Edit or Remove tracker on a tracker the torrent doesn't have (any more)
 msgid "the torrent doesn't have this tracker"
-msgstr ""
+msgstr "टोरेन्टमा यो ट्र्याकर छैन"
 
 #. text in torrent downloads
 #. an error: the torrent is gone from the torrent session
@@ -12854,7 +12856,7 @@ msgstr "टोरेन्ट अब त्यहाँ छैन"
 #. text in torrent downloads
 #. an error: Add peers on a torrent that isn't running
 msgid "the torrent isn't running"
-msgstr ""
+msgstr "टोरेन्ट चलिरहेको छैन"
 
 #. text in torrent_ownership.rs
 #. unsafe path found in a saved torrent ownership record
@@ -12880,12 +12882,12 @@ msgstr "अवस्थित फाइलहरू प्रयोग गर्
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 msgid "The tracker could not be changed: {error}"
-msgstr ""
+msgstr "ट्र्याकर परिवर्तन गर्न सकिएन: {error}"
 
 #. text in the Add torrent window
 #. Edit tracker: above the box with the tracker's address
 msgid "The tracker's address (more lines put more trackers in its place):"
-msgstr ""
+msgstr "ट्र्याकरको ठेगाना (थप पङ्क्तिहरूले यसको सट्टामा थप ट्र्याकरहरू राख्छन्):"
 
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
@@ -12895,7 +12897,7 @@ msgstr "ट्र्याकरहरू थप्न सकिएन: {error}"
 #. text in trash.rs
 #. after "{file} could not be deleted from the disk: ": the Trash (macOS, Linux) wouldn't take the file, so it stayed
 msgid "the Trash can't take it"
-msgstr ""
+msgstr "Trash ले यसलाई लिन सक्दैन"
 
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {error} = an error message (keep the braces as they are)
@@ -12971,7 +12973,7 @@ msgstr "त्यसमा पर्याप्त खाली ठाउँ �
 #. text in listbackup.rs
 #. Import download list: the file picked is empty
 msgid "There is nothing to import: the file is empty."
-msgstr ""
+msgstr "आयात गर्न केही पनि छैन: फाइल खाली छ।"
 
 #. text in settingsio.rs
 #. Options → Export / Import settings: Paste text or Import from a file found nothing to read
@@ -13009,7 +13011,7 @@ msgstr "यी नयाँ Mister Download Manager बाट आएका ह�
 #. text in partpack.rs
 #. Export unfinished download, under "Include request headers and cookies": why they are left out unless ticked
 msgid "They hold private data: whoever has the file can use your sign-ins on that site."
-msgstr ""
+msgstr "तिनीहरूमा व्यक्तिगत डेटा हुन्छ: फाइल पाउने जोसुकैले त्यो साइटमा तपाईंको साइन-इन प्रयोग गर्न सक्छ।"
 
 #. text in helpers.rs
 msgid "They keep downloading if you close this window."
@@ -13095,12 +13097,12 @@ msgstr "यो यन्त्रको नाम"
 #. text in partpack.rs
 #. Export unfinished download: the download has nothing on the disk to go on from (its server can't resume, or its unfinished file was removed)
 msgid "This download can't go on from where it stopped (its unfinished file isn't there), so there is nothing to export."
-msgstr ""
+msgstr "यो डाउनलोड रोकिएको ठाउँबाट अघि बढ्न सक्दैन (यसको अधुरो फाइल भेटिएन), त्यसैले निर्यात गर्न केही पनि छैन।"
 
 #. text in partpack.rs
 #. Export unfinished download, under "Include request headers and cookies" when the download has none
 msgid "This download has no request headers or cookies of its own."
-msgstr ""
+msgstr "यो डाउनलोडको आफ्नै कुनै अनुरोध हेडर वा कुकीहरू छैनन्।"
 
 #. text in phonebrowser.rs
 #. the phone's browser: a page's download MDM can't take (made by the page itself, a blob: or data: address)
@@ -13111,7 +13113,7 @@ msgstr "यो डाउनलोड पृष्ठ आफैले बना�
 #. Import download list: the file was saved by a newer version of MDM whose list this one can't read; {version} = that version, like 0.9.0
 #. {version} = a version number (keep the braces as they are)
 msgid "This download list was saved by a newer Mister Download Manager ({version}), and this version can't read its downloads. Update MDM, then import it again."
-msgstr ""
+msgstr "यो डाउनलोड सूची नयाँ Mister Download Manager ({version}) द्वारा सुरक्षित गरिएको थियो, र यो संस्करणले यसका डाउनलोडहरू पढ्न सक्दैन। MDM अद्यावधिक गर्नुहोस्, अनि यसलाई फेरि आयात गर्नुहोस्।"
 
 #. text in rssdlg.rs
 #. RSS feeds window: in the empty list of articles of a feed that has none
@@ -13146,7 +13148,7 @@ msgstr "यो फाइल MDM ले सर्भरबाट अनप्य�
 
 #. text in listbackup.rs
 msgid "This file is too large to be a download list."
-msgstr ""
+msgstr "यो फाइल डाउनलोड सूची हुनका लागि धेरै ठूलो छ।"
 
 #. text in remote.rs
 #. remote control page (on a phone): the file chosen is too large for a .torrent file
@@ -13156,23 +13158,23 @@ msgstr "यो फाइल टोरेन्ट हुनको लागि �
 #. text in listbackup.rs
 #. Import download list: the file picked is something else than a download list saved with Tasks → Export → Download list backup...
 msgid "This file isn't a Mister Download Manager download list. Save one with Tasks → Export → Download list backup... in the other MDM."
-msgstr ""
+msgstr "यो फाइल Mister Download Manager डाउनलोड सूची होइन। अर्को MDM मा कार्यहरू → निर्यात गर्नुहोस् → डाउनलोड सूची ब्याकअप... मार्फत एउटा सुरक्षित गर्नुहोस्।"
 
 #. text in partpack.rs
 #. Import unfinished download: the file picked isn't one (not made by Export unfinished download, or cut short while it was copied)
 msgid "This file isn't an unfinished download exported by Mister Download Manager, or it is cut short."
-msgstr ""
+msgstr "यो फाइल Mister Download Manager द्वारा निर्यात गरिएको अधुरो डाउनलोड होइन, वा यसको केही भाग छुटेको छ।"
 
 #. text in torrent downloads
 #. Rename inside a torrent: the file or folder isn't in it (any more)
 msgid "This file isn't in the torrent"
-msgstr ""
+msgstr "यो फाइल टोरेन्टमा छैन"
 
 #. text in partpack.rs
 #. Import unfinished download: the file was made by a newer MDM; {version} is its version number (like 0.7.0)
 #. {version} = a version number (keep the braces as they are)
 msgid "This file was exported by a newer Mister Download Manager ({version}): update this one to import it."
-msgstr ""
+msgstr "यो फाइल नयाँ Mister Download Manager ({version}) द्वारा निर्यात गरिएको थियो: यसलाई आयात गर्न यो संस्करण अद्यावधिक गर्नुहोस्।"
 
 #. message or event log entry in the main window
 #. a download's log: its folder can't be written, so it goes on in another folder; {folder} = that folder
@@ -13249,7 +13251,7 @@ msgstr "यो म्याग्नेट लिङ्कले कुनै �
 #. text in torrent downloads
 #. Rename inside a torrent refused: the name typed can't be a file or folder name
 msgid "This name can't be used: it is empty, holds a character such as / \\ : * ? \" < > |, or ends with a dot or a space"
-msgstr ""
+msgstr "यो नाम प्रयोग गर्न सकिँदैन: यो खाली छ, / \\ : * ? \" < > | जस्ता वर्णहरू समावेश छन्, वा डट वा स्पेसबाट अन्त्य हुन्छ"
 
 #. text in a download's progress window
 #. reason shown on the Rename box when the entered name is a reserved device name on Windows (CON, NUL, COM1…)
@@ -13403,7 +13405,7 @@ msgstr "यो भिडियोलाई तपाईं साइन इन �
 #. text in stats.rs
 #. Statistics window: period picker: since January 1
 msgid "This year"
-msgstr ""
+msgstr "यो वर्ष"
 
 #. text in errors.rs
 #. Zip preview (#1775): a ZIP split over several files (volumes): its files can't be fetched one by one
@@ -13478,28 +13480,28 @@ msgstr "बाँकी समय"
 #. text in statswin.rs
 #. Statistics window, Summary: the time downloads were receiving data (paused, queued or waiting doesn't count)
 msgid "Time spent downloading:"
-msgstr ""
+msgstr "डाउनलोड गर्न लागेको समय:"
 
 #. text in a download's Properties window
 #. the phone's Properties of a finished download: the label before how long it took (only the time it was receiving data)
 msgid "Time taken"
-msgstr ""
+msgstr "लागेको समय"
 
 #. text in a download's Properties window
 #. Properties of a finished download, a line in the place of "Last try": how long it took (only the time it was receiving data: pauses, queues and waits to retry don't count). {duration} like "6 min 12 sec"
 msgid "Time taken  {duration}"
-msgstr ""
+msgstr "लागेको समय  {duration}"
 
 #. text in a dialog box
 #. Download complete, under the size: how long the download took (only the time it was receiving data), when no average speed can be given. {duration} like "6 min 12 sec"
 msgid "Time taken: {duration}"
-msgstr ""
+msgstr "लागेको समय: {duration}"
 
 #. text in a dialog box
 #. Download complete, under the size: how long the download took (only the time it was receiving data: pauses, queues and waits to retry don't count) and its average speed over that time. {duration} like "6 min 12 sec", {rate} like "11.300 MB/sec"
 #. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
 msgid "Time taken: {duration}, average speed: {rate}"
-msgstr ""
+msgstr "लागेको समय: {duration}, औसत गति: {rate}"
 
 #. text in sharelimits.rs
 #. the phone's Share limits page: how long a finished torrent may share without sending anything to anyone
@@ -13514,7 +13516,7 @@ msgstr "टिमोर-लेस्टे"
 #. text in playlistdlg.rs
 #. a field of a playlist's file name template: the video's title
 msgid "Title"
-msgstr ""
+msgstr "शीर्षक"
 
 #. text in videophone.rs
 #. the phone's Download video page, Only a part: where the part ends
@@ -13548,7 +13550,7 @@ msgstr "यसका लागि:"
 #. text in stats.rs
 #. Statistics window: period picker: since midnight
 msgid "Today"
-msgstr ""
+msgstr "आज"
 
 #. text in phone.rs
 #. the phone's download row: when it finished, today; {time} = 10:42 or 10:42 AM
@@ -13589,7 +13591,7 @@ msgstr "धेरै रिडाइरेक्टहरू"
 #. text in statswin.rs
 #. Statistics window, Where from: the sites MDM downloaded the most data from (host names only)
 msgid "Top sites"
-msgstr ""
+msgstr "शीर्ष साइटहरू"
 
 #. text in settingsnames.rs
 #. Import settings: Speed Limiter: the top speed of all downloads together
@@ -13653,7 +13655,7 @@ msgstr "टोरेन्टहरू"
 #. message or event log entry in the main window
 #. the Windows Firewall question's window title (asked once, the first time a torrent starts, Windows)
 msgid "Torrents and Windows Firewall"
-msgstr ""
+msgstr "टोरेन्टहरू र Windows Firewall"
 
 #. text in torrent downloads
 #. an error, with the reason
@@ -13664,7 +13666,7 @@ msgstr "टोरन्ट सुरु हुन सकेन: {error}"
 #. message or event log entry in the main window
 #. the Windows Firewall question: why it matters, for someone who never used torrents
 msgid "Torrents find more peers, and download faster, when other computers can connect to yours. Windows Firewall blocks them until you allow it."
-msgstr ""
+msgstr "अन्य कम्प्युटरहरू तपाईंको कम्प्युटरसँग जोडिन सक्दा टोरेन्टहरूले थप सहकर्मीहरू फेला पार्छन् र छिटो डाउनलोड हुन्छन्। तपाईंले अनुमति नदिएसम्म Windows Firewall ले तिनीहरूलाई रोक्छ।"
 
 #. text in settingsnames.rs
 #. Import settings: Torrent settings: torrents' connections through the proxy too
@@ -13688,12 +13690,12 @@ msgstr "ट्र्याकर ठेगाना"
 #. message or event log entry in the main window
 #. event log entry: Edit tracker; {from} the tracker's address before, {to} after
 msgid "Tracker {from} changed to {to}"
-msgstr ""
+msgstr "ट्र्याकर {from} बाट {to} मा परिवर्तन गरियो"
 
 #. message or event log entry in the main window
 #. event log entry: Remove tracker; {tracker} is its address
 msgid "Tracker {tracker} removed"
-msgstr ""
+msgstr "Tracker {tracker} हटाइयो"
 
 #. text in phonetorrent.rs; text in a download's progress window
 #. tab title: the servers that list the peers
@@ -13983,7 +13985,7 @@ msgstr "अधुरो"
 #. message or event log entry in the main window
 #. the file type of an unfinished download's package in the Save and Open dialogs
 msgid "Unfinished download"
-msgstr ""
+msgstr "अधुरो डाउनलोड"
 
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -14118,7 +14120,7 @@ msgstr "अपलोड"
 #. text in playlistdlg.rs
 #. a field of a playlist's file name template: the day the video was uploaded
 msgid "Upload date"
-msgstr ""
+msgstr "अपलोड गरिएको मिति"
 
 #. text in phonesettings.rs; text in settingsnames.rs
 #. the phone's Settings → Torrents: the speed all torrents upload at, at most
@@ -14197,8 +14199,9 @@ msgstr "अवस्थित टोरेन्ट फाइलहरू प्
 msgid "Use FTP in PASV mode"
 msgstr "PASV मोडमा FTP प्रयोग गर्नुहोस्"
 
-#. text in helpers.rs
+#. text in helpers.rs; text in the Download video window
 #. Video helpers: button: go back to the copy MDM downloads and checks itself
+#. button in Download video: install MDM's own yt-dlp instead of the system's copy
 msgid "Use MDM's own copy"
 msgstr "MDM को आफ्नै प्रतिलिपि प्रयोग गर्नुहोस्"
 
@@ -14431,7 +14434,7 @@ msgstr "भिडियो"
 #. text in settingsnames.rs
 #. Import settings: the file type videos are saved in (Download video: MP4 or MKV)
 msgid "Video file type"
-msgstr ""
+msgstr "भिडियो फाइलको प्रकार"
 
 #. text in phonebrowser.rs
 #. the phone's browser: a chip over the page: a video was found
@@ -14446,7 +14449,7 @@ msgstr "भिडियो सहयोगीहरू"
 #. text in playlistdlg.rs
 #. a field of a playlist's file name template: the video's id on its site
 msgid "Video id"
-msgstr ""
+msgstr "भिडियो ID"
 
 #. text in the Download video window
 msgid "Video lookups use yt-dlp (about 23 MB, checked against its signature)."
@@ -14581,7 +14584,7 @@ msgstr "Windows को अनुमतिको प्रतीक्षा ग�
 #. Torrent settings: waiting for Windows' administrator prompt and the change
 #. the trailing ... means it is still going on: keep it
 msgid "Waiting for Windows..."
-msgstr ""
+msgstr "Windows को प्रतीक्षा गर्दै..."
 
 #. text in torrent downloads
 #. a finished torrent's sharing in its progress window: it waits for the answer to "Keep sharing?"
@@ -14611,12 +14614,12 @@ msgstr "वालिस र फुटुना"
 #. message or event log entry in the main window
 #. the title of the message saying a .torrent from the watched folder (Torrent settings) wasn't added
 msgid "Watched folder"
-msgstr ""
+msgstr "हेरिएको फोल्डर"
 
 #. text in settingsnames.rs
 #. Import settings: Torrent settings: the folder MDM watches for .torrent files
 msgid "Watched folder for .torrent files"
-msgstr ""
+msgstr ".torrent फाइलहरूका लागि हेरिएको फोल्डर"
 
 #. text in the Scheduler window
 #. Wednesday, as short as a calendar's column head (two letters in English)
@@ -14636,17 +14639,17 @@ msgstr "वेब पृष्ठ:"
 #. text in torrent downloads
 #. a torrent's Peers tab: a web seed (a web server with the torrent's files) the torrent uses
 msgid "Web seed"
-msgstr ""
+msgstr "वेब सीड"
 
 #. text in torrent downloads
 #. a torrent's Peers tab: a web seed (a web server with the torrent's files) a piece is being downloaded from now
 msgid "Web seed, downloading"
-msgstr ""
+msgstr "Web seed, डाउनलोड हुँदैछ"
 
 #. text in torrent downloads
 #. a torrent's Peers tab: a web seed (a web server with the torrent's files) MDM stopped using: it sent bad data or kept failing
 msgid "Web seed, dropped"
-msgstr ""
+msgstr "Web seed, हटाइयो"
 
 #. text in the Scheduler window
 msgid "Wednesday"
@@ -14724,7 +14727,7 @@ msgstr "जब \"प्रत्येक डाउनलोड गर्नु�
 #. text in the Options window
 #. tooltip of "Exit MDM when all downloads finish"
 msgid "When a download finishes and nothing else is downloading, waiting in a running queue or waiting for a queue's start time, MDM exits. Torrents that are only sharing don't keep it open, and exiting stops their sharing"
-msgstr ""
+msgstr "कुनै डाउनलोड भइरहेमा, चलिरहेको लाममा प्रतीक्षा गरिरहेको भए वा लाम सुरु हुने समयको प्रतीक्षामा भए, MDM बन्द हुँदैन। केवल सेयर भइरहेका टोरेन्टहरूले MDM खुला राख्दैनन्। MDM बन्द हुँदा तिनीहरूको सेयरिङ रोकिन्छ"
 
 #. text in sharelimits.rs
 #. Share limits: before the list of what happens once a limit is reached
@@ -14765,7 +14768,7 @@ msgstr "डाउनलोडहरू सुरक्षित गरिने 
 #. text in statswin.rs
 #. Statistics window: the tab with data by category, by kind of download and by site
 msgid "Where from"
-msgstr ""
+msgstr "स्रोत"
 
 #. text in settingsio.rs
 #. Import settings: what a changed setting does (the proxy, DNS, site rules)
@@ -14829,28 +14832,28 @@ msgstr "Windows Credential Manager ले जवाफ दिएन, त्य�
 #. text in win32.rs
 #. after "{file} could not be deleted from the disk: ": the file was meant for the Recycle Bin, but Windows erased it instead (it can't be restored)
 msgid "Windows deleted it for good instead of moving it to the Recycle Bin"
-msgstr ""
+msgstr "Windows ले यसलाई Recycle Bin मा सार्नुको सट्टा स्थायी रूपमा मेटायो"
 
 #. text in the Add torrent window
 #. Torrent settings: Windows Firewall has MDM's rule, other peers can connect
 msgid "Windows Firewall lets other peers connect."
-msgstr ""
+msgstr "Windows Firewall ले अन्य peer हरूलाई जडान गर्न अनुमति दिन्छ।"
 
 #. text in the Add torrent window
 #. Torrent settings: Windows Firewall has no rule for MDM, it may block peers that connect
 msgid "Windows Firewall may block peers that connect."
-msgstr ""
+msgstr "Windows Firewall ले जडान गर्ने peer हरूलाई अवरुद्ध गर्न सक्छ।"
 
 #. text in the Add torrent window
 #. Torrent settings: Windows Firewall's rules couldn't be read (another firewall, a policy)
 msgid "Windows Firewall's rules couldn't be read."
-msgstr ""
+msgstr "Windows Firewall का नियमहरू पढ्न सकिएन।"
 
 #. text in the Add torrent window
 #. Torrent settings, under "Connect over uTP too": Windows Firewall's rules for MDM are being read
 #. the trailing ... means it is still going on: keep it
 msgid "Windows Firewall: checking..."
-msgstr ""
+msgstr "Windows Firewall: जाँच गर्दै..."
 
 #. text in winupdate.rs
 #. Windows 7: Windows' own installer is installing the update (its window and the administrator prompt are Windows'); {kb} = its number
@@ -15057,6 +15060,11 @@ msgstr "तपाईंका आफ्नै ट्र्याकरहरू"
 msgid "Your own trackers for new public torrents, one address a line:"
 msgstr "नयाँ सार्वजनिक टोरेन्टहरूका लागि तपाईंका आफ्नै ट्र्याकरहरू, एक लाइनमा एउटा ठेगाना:"
 
+#. text in the Download video window
+#. in Download video and the browser's video menu: the look-up failed with an error typical of an outdated yt-dlp, and MDM ran the computer's own copy (not MDM's auto-updated copy); yt-dlp is a program name
+msgid "Your system's yt-dlp may be out of date; MDM updates its own copy."
+msgstr ""
+
 #. text in helpers.rs
 #. Video helpers: {path} = the system's yt-dlp, ffmpeg or gallery-dl
 msgid "Your system's: {path}"
@@ -15227,7 +15235,7 @@ msgstr "{cdn} ले यो फाइल सेवा गर्छ: यसको
 #. text in torrent downloads
 #. a torrent's Peers tab: {client} = the peer's torrent program (e.g. qBittorrent 5.0), and the connection to it is encrypted
 msgid "{client}, encrypted"
-msgstr ""
+msgstr "{client}, इन्क्रिप्ट गरिएको"
 
 #. text in the download list
 #. {column} = a column title (keep the braces as they are)
@@ -15267,7 +15275,7 @@ msgstr "{size} को {done}"
 #. how much of an unfinished download is on the disk; {done} and {size} are sizes like 1.20 GB, {percent} like 60%
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 msgid "{done} of {size} ({percent})"
-msgstr ""
+msgstr "{size} मध्ये {done} ({percent})"
 
 #. text in preview.rs
 #. the preview pane: how much of a download has come; {done} and {total} sizes, e.g. "12.5 MB of 40.0 MB"
@@ -15288,12 +15296,12 @@ msgstr "{ext} फाइल"
 #. text in a dialog box
 #. Preview of a video whose pieces are of a kind no player opens before they are made into a file
 msgid "{file} can't be played while it downloads: its pieces are of a kind players don't open before they are made into a file."
-msgstr ""
+msgstr "डाउनलोड भइरहेका बेला {file} प्ले गर्न सकिँदैन: यसका टुक्राहरू त्यस्ता प्रकारका हुन् जसलाई फाइल नबनाएसम्म प्लेयरहरूले खोल्दैनन्।"
 
 #. text in a dialog box
 #. Preview of a video that comes as one file rather than in pieces (HLS, DASH): only a stream in pieces is put together from its start as it downloads
 msgid "{file} can't be played while it downloads: only a video that comes in pieces (HLS or DASH) is put together from its start as it comes."
-msgstr ""
+msgstr "डाउनलोड भइरहेका बेला {file} प्ले गर्न सकिँदैन: टुक्रामा आउने भिडियो (HLS वा DASH) मात्र आउँदै गर्दा सुरुबाट जोडिन्छ।"
 
 #. text in a dialog box
 #. Preview of an unfinished download on a drive (FAT32, exFAT) where it can't be opened under its own name
@@ -15303,7 +15311,7 @@ msgstr "यो ड्राइभमा {file} पूर्वावलोकन
 #. text in partpack.rs
 #. an imported unfinished download's file changed on the server since it was exported, so its data can't be used: MDM downloads it again from the start; {file} = its name
 msgid "{file} changed on the server since it was exported, so the data brought with it can't be used: it is downloading again from the beginning."
-msgstr ""
+msgstr "एक्सपोर्ट गरिएपछि {file} सर्भरमा परिवर्तन भयो, त्यसैले योसँग ल्याइएको डेटा प्रयोग गर्न सकिँदैन: यो सुरुबाट फेरि डाउनलोड भइरहेको छ।"
 
 #. text in the main window's messages (deleting downloads' files); text in torrent downloads
 #. a message: a deleted download's file stayed on the disk; {file} = its name
@@ -15329,7 +15337,7 @@ msgstr "{file} लाई प्रतिस्थापन गर्न सक�
 #. text in a dialog box
 #. Preview of a live stream being recorded: the video tool records it, and its file can't be opened before the recording ends
 msgid "{file} is a live stream being recorded: it can be played once the recording ends."
-msgstr ""
+msgstr "{file} रेकर्ड भइरहेको लाइभ स्ट्रिम हो: रेकर्डिङ समाप्त भएपछि यसलाई प्ले गर्न सकिन्छ।"
 
 #. text in relocate.rs
 #. why a download could not be moved (after "The file could not be moved: "): a file of that name came into the new folder meanwhile; {file} is its name
@@ -15339,17 +15347,17 @@ msgstr "{file} पहिले नै त्यहाँ छ"
 #. text in a dialog box
 #. Preview of a video whose every byte is in, while its file is being made (joined, remade)
 msgid "{file} is being finished: it can be played once it is done."
-msgstr ""
+msgstr "{file} तयार गरिँदैछ: यो सम्पन्न भएपछि प्ले गर्न सकिन्छ।"
 
 #. text in a dialog box
 #. Preview of a video the video tool (yt-dlp) downloads by itself (a protected stream, another protocol): its file can't be opened before it ends
 msgid "{file} is downloaded by the video tool itself: it can be played once it is done."
-msgstr ""
+msgstr "{file} भिडियो उपकरणले नै डाउनलोड गर्दैछ: यो पूरा भएपछि प्ले गर्न सकिन्छ।"
 
 #. text in partpack.rs
 #. Import unfinished download is done; {file} = the download's name; {percent} = how much of it was downloaded, like 78%
 msgid "{file} is in the list, stopped at {percent}: Resume goes on from there."
-msgstr ""
+msgstr "{file} सूचीमा छ, {percent} मा रोकिएको छ: फेरि सुरु गर्नुहोस् चयन गर्दा त्यहीँबाट जारी हुन्छ।"
 
 #. text in a dialog box
 msgid "{file} is no longer where it was saved (moved or deleted). Redownload, in its right-click menu, gets it again."
@@ -15379,7 +15387,7 @@ msgstr "{file} लाई MDM बाट बाहिर तानेर अन्
 #. a .torrent from the watched folder wasn't added; {file} its name, {error} why
 #. {error} = an error message (keep the braces as they are)
 msgid "{file} was not added: {error}"
-msgstr ""
+msgstr "{file} थपिएन: {error}"
 
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
@@ -15400,12 +15408,12 @@ msgstr "{file}: MDM ले यी फाइलहरू सिर्जना �
 #. Import unfinished download: what the file holds; {file} = the download's name; {so_far} = like "1.20 GB of 2.00 GB (60%)"; {site} = the site it comes from (like example.com); {version} = the MDM that exported it (like 0.6.0)
 #. {site} = a web site's name such as "example.com"; {version} = a version number (keep the braces as they are)
 msgid "{file}: {so_far} downloaded from {site}, exported by Mister Download Manager {version}."
-msgstr ""
+msgstr "{file}: {site} बाट {so_far} डाउनलोड गरियो, Mister Download Manager {version} द्वारा एक्सपोर्ट गरियो।"
 
 #. text in partpack.rs
 #. Export unfinished download: the download and how much of it is on the disk; {file} = its name; {so_far} = like "1.20 GB of 2.00 GB (60%)"
 msgid "{file}: {so_far} downloaded."
-msgstr ""
+msgstr "{file}: {so_far} डाउनलोड भयो।"
 
 #. text in the Link grabber window
 #. Link grabber's Source line: a Google Drive folder ({folder}: its name) in which a folder showed the most items Drive's page lists ({n}: 50), so it may hold more than are listed; what gets them all (Drive's own Download button, which makes a zip)
@@ -15451,7 +15459,7 @@ msgstr "{host} ले {status} जवाफ दियो"
 #. a download failed: its server's name ({host}, such as cdn.example.com) has no address (not found by the DNS)
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 msgid "{host} could not be found"
-msgstr ""
+msgstr "{host} फेला पार्न सकिएन"
 
 #. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: its server's name ({host}, such as api.github.com) wasn't found
@@ -15463,7 +15471,7 @@ msgstr "{host} फेला पार्न सकिएन: जडान छै
 #. a download failed: there is no way to its server ({host}); the network may be down
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 msgid "{host} could not be reached"
-msgstr ""
+msgstr "{host} मा पुग्न सकिएन"
 
 #. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: there is no way to its server ({host}); the network may be down
@@ -15482,7 +15490,7 @@ msgstr "{host} ले समयमा जवाफ दिएन"
 #. a download failed: its server ({host}) or something on the way refused the connection
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 msgid "{host} refused the connection"
-msgstr ""
+msgstr "{host} ले जडान अस्वीकार गर्यो"
 
 #. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: its server ({host}) or something on the way refused the connection
@@ -15722,7 +15730,7 @@ msgstr "{n} वटा डाउनलोड हटाइए"
 #. Statistics window: lines of the record that couldn't be read (cut short, edited); {n} is how many
 #. {n} = a number (keep the braces as they are)
 msgid "{n} lines of the record couldn't be read and are left out."
-msgstr ""
+msgstr "रेकर्डका {n} पङ्क्तिहरू पढ्न सकिएन र छाडिएका छन्।"
 
 #. text in zipphone.rs; text in zippreview.rs
 #. Zip preview, under the list: {n} files of the ZIP aren't listed because MDM can't take them out on their own: encrypted ones, ones packed in a way MDM can't unpack from the server, links, or names that would leave their folder; the whole archive still downloads
@@ -16011,7 +16019,7 @@ msgstr "{title}: सूचीमा पहिले नै छ"
 #. message or event log entry in the main window
 #. RSS feeds window, under the rules: not added, because every file of it is named in Add torrent → Excluded names
 msgid "{title}: not added: every file of it is an excluded name"
-msgstr ""
+msgstr "{title}: थपिएन: यसका सबै फाइलका नाम बहिष्कृत नामहरूमा छन्"
 
 #. message or event log entry in the main window
 #. RSS feeds window, under the rules: not added, because files of its names are already in the folder (MDM never writes into them unasked)
@@ -16045,7 +16053,7 @@ msgstr "थपियो"
 #. column title: the download's average speed over the time it was active (what came in, divided by its Download duration)
 msgctxt "column"
 msgid "Average speed"
-msgstr ""
+msgstr "औसत गति"
 
 #. column title in the download list in the download list
 #. noun: the download's description
@@ -16181,7 +16189,7 @@ msgstr "सबै गुणस्तर र उपशीर्षकहरू...
 #. button after popup_access in the toolbar button's popup: the browser then asks the user to let the extension read every web site (its access to their pages, cookies and downloads)
 msgctxt "extension"
 msgid "Allow on all sites"
-msgstr ""
+msgstr "सबै साइटहरूमा अनुमति दिनुहोस्"
 
 #. text in the browser extension
 #. choice under Send downloads to: an MDM running on another computer of the network, such as a home server; keep the name Mister Download Manager as it is
@@ -16610,7 +16618,7 @@ msgstr "यसको ठेगाना विकल्पहरू → फा�
 #. under the switch Pause on (site) at the top of the toolbar button's popup: what the switch does and how long it lasts
 msgctxt "extension"
 msgid "Its downloads go to the browser until you turn this off or close the browser"
-msgstr ""
+msgstr "तपाईंले यसलाई बन्द नगरेसम्म वा ब्राउजर बन्द नगरेसम्म यसका डाउनलोडहरू ब्राउजरमा जान्छन्"
 
 #. text in the browser extension
 #. said briefly in the Downloads tab of the toolbar button's popup (the list of Mister Download Manager's newest downloads) when a download's file can't be opened, copied or shared
@@ -17009,7 +17017,7 @@ msgstr "पहिले यसलाई पज गर्नुहोस्।"
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 msgctxt "extension"
 msgid "Pause on {site}"
-msgstr ""
+msgstr "{site} मा पज गर्नुहोस्"
 
 #. text in the browser extension
 #. screen readers' name of a running download's Pause button in the Downloads tab of the toolbar button's popup (the list of Mister Download Manager's newest downloads)
@@ -17028,7 +17036,7 @@ msgstr "पज गरियो"
 #. tooltip of the extension's toolbar button on a tab whose site the user paused with the popup's Pause on (site) switch
 msgctxt "extension"
 msgid "Paused on this site: its downloads stay with the browser"
-msgstr ""
+msgstr "यो साइटमा पज गरिएको छ: यसका डाउनलोडहरू ब्राउजरमै रहनेछन्"
 
 #. text in the browser extension
 #. status when the user switched off taking downloads in the toolbar button's popup
@@ -17194,7 +17202,7 @@ msgstr "फोल्डरमा देखाउनुहोस्"
 #. Option in the toolbar button's popup, off by default: the Download video button also shows over YouTube's miniplayer (the small player in a corner of the page while you browse other videos)
 msgctxt "extension"
 msgid "Show the download button over YouTube's miniplayer"
-msgstr ""
+msgstr "YouTube को मिनीप्लेयरमा डाउनलोड बटन देखाउनुहोस्"
 
 #. text in the browser extension
 #. screen readers' name of a download's Show in folder button in the Downloads tab of the toolbar button's popup (the list of Mister Download Manager's newest downloads)
@@ -17335,7 +17343,7 @@ msgstr "यी {server} मा रहेको Mister Download Manager का �
 #. one line at the top of the toolbar button's popup when the extension isn't allowed to read all web sites (older Firefox asks for it after the install; or the user limited the extension's site access); followed by the button popup_access_allow; keep the name Mister Download Manager as it is
 msgctxt "extension"
 msgid "This browser doesn't let Mister Download Manager read web sites yet, so their downloads stay with the browser."
-msgstr ""
+msgstr "यो ब्राउजरले Mister Download Manager लाई अहिलेसम्म वेबसाइटहरूमा पहुँच गर्न दिएको छैन, त्यसैले तिनीहरूका डाउनलोडहरू ब्राउजरमै रहनेछन्।"
 
 #. text in the browser extension
 #. why a download stayed with the browser: the app's Options don't capture downloads from this browser (its box is unticked in the list of browsers)
@@ -17438,13 +17446,13 @@ msgstr "भिडियो"
 #. Heading in the toolbar button's popup, This page tab: the page's video with its qualities (1080p, 720p, audio only...) to download, as the Download video button's menu lists them
 msgctxt "extension"
 msgid "Video on this page"
-msgstr ""
+msgstr "यो पृष्ठको भिडियो"
 
 #. text in the browser extension
 #. chip in the menu of the download button over a video, filtering the list of qualities: show only the picture without its sound (a video file with no audio track); also the caption above those lines; short
 msgctxt "extension"
 msgid "Video only, no sound"
-msgstr ""
+msgstr "भिडियो मात्र, अडियो बिना"
 
 #. text in the browser extension
 #. pairing failed: codes tried too fast
@@ -17738,14 +17746,14 @@ msgstr "&क्लासिक"
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 msgctxt "menu"
 msgid "&Close"
-msgstr ""
+msgstr "बन्&द गर्नुहोस्"
 
 #. menu command in minimode.rs
 #. mini mode's menu (#2689): closes the small window of downloads (MDM keeps running)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 msgctxt "menu"
 msgid "&Close mini mode"
-msgstr ""
+msgstr "मिनी मोड बन्&द गर्नुहोस्"
 
 #. menu command in the main window
 #. header menu: opens the dialog that chooses the list's columns
@@ -17780,7 +17788,7 @@ msgstr "सबै पूरा भएका डाउनलोड मेटा�
 #. the trailing ... means it opens a window: keep it
 msgctxt "menu"
 msgid "&Download list backup..."
-msgstr ""
+msgstr "&डाउनलोड सूची ब्याकअप..."
 
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -17879,7 +17887,7 @@ msgstr "स्तम्भहरू &पूर्ववत् गर्नुह
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 msgctxt "menu"
 msgid "&Restore"
-msgstr ""
+msgstr "&पुनर्स्थापना गर्नुहोस्"
 
 #. menu command in the main window
 #. Tasks menu: the RSS feeds window (feeds of torrents, and rules that add them)
@@ -17953,7 +17961,7 @@ msgstr "&पूर्ववत गर्नुहोस्"
 #. the trailing ... means it opens a window: keep it
 msgctxt "menu"
 msgid "&Unfinished download..."
-msgstr ""
+msgstr "अ&पूर्ण डाउनलोड..."
 
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -18298,7 +18306,7 @@ msgstr "Emerald"
 #. the trailing ... means it opens a window: keep it
 msgctxt "menu"
 msgid "Export unfinished download..."
-msgstr ""
+msgstr "अपूर्ण डाउनलोड निर्यात गर्नुहोस्..."
 
 #. menu command in the main window
 #. verb: unpack the downloaded archive (zip, 7z, rar) into its folder
@@ -18413,7 +18421,7 @@ msgstr "Luna"
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 msgctxt "menu"
 msgid "Ma&ximize"
-msgstr ""
+msgstr "अ&धिकतम गर्नुहोस्"
 
 #. menu command in the main window
 #. View → Draw with: a graphics system's name (Apple's), usually kept as is
@@ -18444,7 +18452,7 @@ msgstr "Metro"
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 msgctxt "menu"
 msgid "Mi&nimize"
-msgstr ""
+msgstr "न्यू&नतम गर्नुहोस्"
 
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -18473,7 +18481,7 @@ msgstr "यहाँ कुनै ग्राफिक्स कार्डम
 #. View → Draw with: a greyed note under Software; no software renderer could start on this computer, so the graphics card draws MDM's windows (the log says why)
 msgctxt "menu"
 msgid "No software renderer started here: the graphics card draws"
-msgstr ""
+msgstr "यहाँ कुनै सफ्टवेयर रेन्डरर सुरु भएन: ग्राफिक्स कार्डले रेन्डर गर्छ"
 
 #. menu command in the main window
 msgctxt "menu"
@@ -18707,7 +18715,7 @@ msgstr "Mister Download Manager देखाउनुहोस्"
 #. View → Draw with: a choice; the processor draws MDM's windows (a software renderer) instead of the graphics card, for a graphics driver that draws them wrongly
 msgctxt "menu"
 msgid "Software"
-msgstr ""
+msgstr "सफ्टवेयर"
 
 #. menu command in the main window
 #. View → Draw with: a greyed note; Mesa's software renderer (llvmpipe, keep the name) failed on this computer, so Windows' own software renderer (WARP, keep the name) draws
@@ -18719,7 +18727,7 @@ msgstr "सफ्टवेयर (llvmpipe) यहाँ सुरु भएन:
 #. View → Draw with: a greyed note under Software; Mesa's software renderer, llvmpipe (keep the name), draws MDM's windows now
 msgctxt "menu"
 msgid "Software (llvmpipe) draws"
-msgstr ""
+msgstr "सफ्टवेयर (llvmpipe) ले रेन्डर गर्छ"
 
 #. menu command in the main window
 #. View → Draw with: a greyed note; Mesa's software renderer (llvmpipe, keep the name) is downloaded and draws the windows from MDM's next start
@@ -18756,14 +18764,14 @@ msgstr "अहिले सुरु गर्नुहोस्"
 #. the trailing ... means it opens a window: keep it
 msgctxt "menu"
 msgid "Stat&istics..."
-msgstr ""
+msgstr "तथ्याङ्&क..."
 
 #. menu command in minimode.rs
 #. mini mode's menu (#2689): a check item; its window stays over other windows
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 msgctxt "menu"
 msgid "Stay on &top"
-msgstr ""
+msgstr "सधैँ मा&थि राख्नुहोस्"
 
 #. menu command in the main window
 #. verb: stops the queue
@@ -19018,7 +19026,7 @@ msgstr "{n} GB"
 #. {n} = a number (keep the braces as they are)
 msgctxt "unit"
 msgid "{n} Gbit/s"
-msgstr ""
+msgstr "{n} Gbit/से"
 
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
@@ -19036,7 +19044,7 @@ msgstr "{n} KB/सेकेन्ड"
 #. {n} = a number (keep the braces as they are)
 msgctxt "unit"
 msgid "{n} Kbit/s"
-msgstr ""
+msgstr "{n} Kbit/से"
 
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
@@ -19054,4 +19062,4 @@ msgstr "{n} MB/सेकेन्ड"
 #. {n} = a number (keep the braces as they are)
 msgctxt "unit"
 msgid "{n} Mbit/s"
-msgstr ""
+msgstr "{n} Mbit/से"

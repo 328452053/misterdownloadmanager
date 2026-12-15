@@ -90,7 +90,7 @@ fn refreshed_choice_index(old: &Choice, choices: &[Choice]) -> Option<usize> {
 }
 
 /// Which helper is being installed.
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Tool {
     YtDlp,
     Ffmpeg,
@@ -176,6 +176,10 @@ pub struct VideoDialog {
     /// The error is yt-dlp's look-up finding no format for want of a JavaScript runtime
     /// (#3108, `mdm_tools::proc::runtime_missing_failure`): the runtime is offered with it.
     runtime_failed: bool,
+    /// The error is yt-dlp's look-up failing with words that usually mean yt-dlp is out of date
+    /// (#2973, #2731, `mdm_tools::autoupdate::outdated`): when MDM ran the system's copy (which
+    /// MDM never updates automatically), MDM's own copy is offered with it.
+    outdated_failed: bool,
     focused: bool,
     /// Download Now (true) or Later, once chosen.
     start_now: Option<bool>,
@@ -409,6 +413,7 @@ impl VideoDialog {
             rows: Default::default(),
             error: None,
             runtime_failed: false,
+            outdated_failed: false,
             focused: false,
             start_now: None,
             auto_look: false,
@@ -729,6 +734,7 @@ impl VideoDialog {
         self.sheet_scrolled = false;
         self.rows = Default::default();
         self.runtime_failed = false;
+        self.outdated_failed = false;
         self.error = choices
             .is_empty()
             .then(|| crate::i18n::t("No video this can download on that page").into());
@@ -1136,8 +1142,15 @@ impl VideoDialog {
                     ));
                 }
                 // With a JavaScript runtime YouTube lists its qualities: the page is looked up
-                // again (#1448).
+                // again (#1448). The same when yt-dlp is installed or switched to MDM's own copy
+                // after an outdated system copy failed (#2973) for a page already typed.
                 Ok(_) if tool == Tool::JsRuntime => self.auto_look = true,
+                Ok(_) if tool == Tool::YtDlp => {
+                    self.outdated_failed = false;
+                    if !self.page.trim().is_empty() {
+                        self.auto_look = true;
+                    }
+                }
                 // With ffmpeg the qualities that need merging appear (`follow_tools`, once the
                 // helpers are read again).
                 Ok(_) => {}
@@ -1583,6 +1596,7 @@ impl VideoDialog {
             self.list = None;
             self.error = None;
             self.runtime_failed = false;
+            self.outdated_failed = false;
         }
     }
 
@@ -1607,6 +1621,7 @@ impl VideoDialog {
         // (on some days only the sound): said on the title's line and the one under it, with
         // the help page's section on installing one.
         let runtime_note = self.runtime_note();
+        let outdated_note = self.outdated_note(&ytdlp);
         let offer = self.offer(&dir, &ytdlp, &ffmpeg);
         let install_at = offer
             .as_ref()
@@ -1664,6 +1679,23 @@ impl VideoDialog {
                 "video-runtime",
             ) {
                 crate::help::open_page(JS_RUNTIME_HELP);
+            }
+        } else if outdated_note {
+            let x = winui::note_mark(ui, &p, o.x + 11.0, line_y, Some(crate::icons::Mark::Fail));
+            if winui::note_with_link(
+                ui,
+                &p,
+                x,
+                line_y,
+                16.0,
+                outdated_system_ytdlp_note(),
+                winui::ERROR(),
+                o.x + status_right,
+                // i18n: link after the note that a failed video look-up used the system's yt-dlp: opens the help page that explains how MDM updates its own helpers
+                "How to fix it",
+                "video-outdated",
+            ) {
+                crate::help::open_page(HELPER_UPDATES_HELP);
             }
         } else if let Some(msg) = merge_note {
             winui::fit(
@@ -1748,13 +1780,13 @@ impl VideoDialog {
                 self.install(tool, dir, rt, ui.ctx());
             }
         }
-        // An error too long for its line, with no choices below it: read whole in their place.
+        // An error too long for its line, or below a two-line status note, with no choices below
+        // it: read whole in their place.
         let error_in_list = self.video.is_none()
             && self.list.is_none()
-            && self
-                .error
-                .as_ref()
-                .is_some_and(|e| winui::text_width(&p, e) > (width(ui.ctx()) - 22.0));
+            && self.error.as_ref().is_some_and(|e| {
+                runtime_note || outdated_note || winui::text_width(&p, e) > (width(ui.ctx()) - 22.0)
+            });
         if let Some(e) = self.error.as_ref().filter(|_| !error_in_list) {
             let x = winui::note_mark(
                 ui,
@@ -2506,6 +2538,17 @@ impl VideoDialog {
                     )
                 },
             )),
+            // #2973, #2731: the look-up failed with words meaning yt-dlp is out of date while
+            // MDM ran the system's copy (which MDM never updates automatically); offer MDM's own
+            // copy, which MDM keeps up to date, and look the page up again once it is in.
+            (Some(_), _) if self.outdated_note(ytdlp) && mdm_tools::ytdlp_asset().is_some() => {
+                Some((
+                    Tool::YtDlp,
+                    // i18n: button in Download video: install MDM's own yt-dlp instead of the system's copy
+                    crate::i18n::mark("Use MDM's own copy"),
+                    outdated_system_ytdlp_note(),
+                ))
+            }
             // #1448, #1470, #1570: YouTube said yt-dlp had no JavaScript runtime, and MDM has a
             // Node.js of its own to offer for this system (looked up again once it is installed).
             // Before ffmpeg: the line says what's missing is the runtime, and without one YouTube
@@ -2561,8 +2604,17 @@ impl VideoDialog {
         }
     }
 
+    /// #2973, #2731: a look-up that failed with words meaning yt-dlp is out of date while MDM
+    /// ran the system's copy (which MDM never updates automatically).
+    fn outdated_note(&self, ytdlp: &Option<mdm_tools::Installed>) -> bool {
+        self.error.is_some()
+            && self.outdated_failed
+            && ytdlp.as_ref().is_some_and(mdm_tools::Installed::is_system)
+            && !mdm_tools::helpers_frozen()
+    }
+
     /// The Look up failed with yt-dlp's message `e`: said in plain words, and the JavaScript
-    /// runtime offered when it is what was missing (#3108).
+    /// runtime (#3108) or MDM's own yt-dlp (#2973) offered when it is what was missing or stale.
     fn look_up_failed(&mut self, e: &str) {
         let browser = self
             .looking
@@ -2573,7 +2625,31 @@ impl VideoDialog {
         // What yt-dlp said, as it said it: the line shown is in plain words.
         tracing::info!("video look-up failed: {}", plain_tool_error(e));
         self.runtime_failed = mdm_tools::proc::runtime_missing_failure(e);
+        self.outdated_failed = !self.runtime_failed
+            && mdm_tools::autoupdate::outdated(mdm_tools::autoupdate::Tool::YtDlp, e);
         self.error = Some(request_error(e, &browser));
+    }
+
+    /// A YouTube Look up that failed with YouTube's "The page needs to be reloaded" on an
+    /// outdated system yt-dlp (`/show video-failed:outdated`, #2973).
+    pub fn show_sample_outdated_failure(&mut self) {
+        self.page = "https://www.youtube.com/watch?v=aqz-KE-bpKQ".into();
+        self.looked_up = self.page.clone();
+        self.auto_look = false;
+        // A sample system yt-dlp so `/show video-failed:outdated` shows the note and button even
+        // on a computer without a system copy (`follow_tools` leaves it alone while `tools_seen`
+        // is `None`).
+        self.tools = Some((
+            mdm_tools::tools_dir().or_else(|| Some(PathBuf::from("tools"))),
+            Some(mdm_tools::Installed {
+                version: "system".into(),
+                exe: PathBuf::from("yt-dlp"),
+            }),
+            None,
+            None,
+        ));
+        self.tools_seen = None;
+        self.look_up_failed("yt-dlp failed: [youtube] aqz-KE-bpKQ: The page needs to be reloaded.");
     }
 
     /// A YouTube Look up that failed for want of a JavaScript runtime, as yt-dlp says it
@@ -3583,6 +3659,9 @@ pub(crate) fn default_subs(v: &Video, c: &Choice, pref: &Subs) -> Subs {
 /// #852: the help page's section on installing a JavaScript runtime for yt-dlp.
 pub(crate) const JS_RUNTIME_HELP: &str = "video.md#javascript-runtime";
 
+/// #2973: the help page's section on how MDM updates its own copies of helpers.
+pub(crate) const HELPER_UPDATES_HELP: &str = "video.md#helper-updates";
+
 /// #852: what a YouTube look-up yt-dlp made without a JavaScript runtime says: in the Download
 /// video window, and in the browser's quality menu.
 pub(crate) fn js_runtime_note() -> &'static str {
@@ -3590,6 +3669,14 @@ pub(crate) fn js_runtime_note() -> &'static str {
     crate::i18n::t(
         "YouTube needs a JavaScript runtime to list its video qualities: install Node.js or Deno, then look it up again",
     )
+}
+
+/// #2973, #2731: what a failed look-up says when MDM ran the system's yt-dlp (which MDM never
+/// updates automatically) and the failure looks like an outdated yt-dlp: in the Download video
+/// window, and in the browser's quality menu.
+pub(crate) fn outdated_system_ytdlp_note() -> &'static str {
+    // i18n: in Download video and the browser's video menu: the look-up failed with an error typical of an outdated yt-dlp, and MDM ran the computer's own copy (not MDM's auto-updated copy); yt-dlp is a program name
+    crate::i18n::t("Your system's yt-dlp may be out of date; MDM updates its own copy.")
 }
 
 /// The title of the page the browser played video `v` on (`mdm_ipc::Command::video_title`,
@@ -4980,6 +5067,71 @@ mod tests {
             false,
         );
         assert!(!d.runtime_note());
+    }
+
+    /// #2973, #2731: a look-up that fails with words meaning yt-dlp is out of date while MDM ran
+    /// the system's copy says so and offers MDM's own copy; MDM's own copy, a missing runtime, or
+    /// a refusal a newer version can't help (private video) doesn't.
+    #[test]
+    fn a_look_up_failed_on_an_outdated_system_ytdlp_offers_mdms_own_copy() {
+        let system = Some(mdm_tools::Installed {
+            version: "system".into(),
+            exe: PathBuf::from("yt-dlp"),
+        });
+        let own = Some(mdm_tools::Installed {
+            version: "2026.12.12".into(),
+            exe: PathBuf::from("tools/yt-dlp/2026.12.12/yt-dlp"),
+        });
+        let dir = Some(PathBuf::from("tools"));
+        let mut d = VideoDialog::blank(PathBuf::from("."));
+        d.show_sample_outdated_failure();
+        assert!(
+            d.tools
+                .as_ref()
+                .and_then(|t| t.1.as_ref())
+                .is_some_and(mdm_tools::Installed::is_system),
+            "show_sample_outdated_failure sets a sample system yt-dlp"
+        );
+        let error = d.error.clone().unwrap_or_default();
+        assert!(
+            error.contains("The page needs to be reloaded"),
+            "yt-dlp's words stay: {error}"
+        );
+        assert!(
+            d.outdated_note(&system),
+            "the outdated-system-ytdlp note shows with the error: {error}"
+        );
+        assert!(!d.runtime_note());
+        let offered = d.offer(&dir, &system, &None);
+        if mdm_tools::ytdlp_asset().is_some() {
+            assert_eq!(
+                offered.map(|(tool, label, _)| (tool, label)),
+                Some((Tool::YtDlp, "Use MDM's own copy")),
+                "Use MDM's own copy is offered for an outdated system yt-dlp"
+            );
+        }
+        // MDM's own copy (kept up to date by MDM): never shows the system-copy note.
+        assert!(!d.outdated_note(&own));
+        assert!(d.offer(&dir, &own, &None).map(|(tool, ..)| tool) != Some(Tool::YtDlp));
+        // A missing JavaScript runtime takes precedence over the system-copy note.
+        d.show_sample_failure(true);
+        assert!(d.runtime_note());
+        assert!(!d.outdated_note(&system));
+        // A refusal a newer yt-dlp can't help (private video): neither note shows.
+        d.look_up_failed("yt-dlp failed: [youtube] aqz-KE-bpKQ: Private video.");
+        assert!(!d.outdated_note(&system));
+        assert!(!d.runtime_note());
+        // A new look-up result clears it.
+        d.show_sample_outdated_failure();
+        assert!(d.outdated_note(&system));
+        d.set_video_with_merge(
+            mdm_tools::resolve::parse(
+                br#"{"title":"A talk","formats":[{"format_id":"18","ext":"mp4","height":360,"vcodec":"avc1","acodec":"mp4a"}]}"#,
+            )
+            .unwrap(),
+            false,
+        );
+        assert!(!d.outdated_note(&system));
     }
 
     #[test]
