@@ -936,6 +936,21 @@ mod tests {
         app.phone_trash = None;
         assert!(app.has_downloads(), "restored by Undo");
     }
+
+    #[test]
+    fn empty_trash_removes_deleted_video_from_items() {
+        let url = "http://files.test/1/video.mp4".parse().unwrap();
+        let mut item = Item::new(1, url, PathBuf::from("video.mp4"), Category::Video);
+        item.status = Status::Complete;
+        let mut app = crate::app::start_disk_tests::app_with(vec![item]);
+        app.phone_remove(vec![1], false);
+        assert!(app.in_trash(1));
+        assert_eq!(app.items.len(), 1);
+        app.phone_empty_trash();
+        assert!(!app.in_trash(1));
+        assert!(app.items.is_empty());
+        assert!(app.dirty);
+    }
 }
 
 #[cfg(test)]
