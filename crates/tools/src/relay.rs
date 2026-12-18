@@ -39,10 +39,25 @@ const USER: &str = "mdm";
 /// Where a relay's connections go, read for each one: the network adapter's route and the DNS.
 pub type Net = Arc<dyn Fn() -> (Route, DnsChoice) + Send + Sync>;
 
-/// The HTTP proxy (`http://host:port`) a connection to `host:port` is tried through when it got
-/// no answer directly, read for each one (#2730: "No proxy/socks", direct first, the system's
-/// proxy after); None: the failure stands. Only while no adapter holds the connections.
-pub type Fallback = Arc<dyn Fn(&str, u16) -> Option<String> + Send + Sync>;
+/// "No proxy/socks", direct first (#2730): the HTTP proxy (`http://host:port`) a connection to
+/// `host:port` goes through instead of directly, read for each one. Only while no adapter holds
+/// the connections.
+#[derive(Clone)]
+pub struct Fallback {
+    /// The proxy now, without a direct try: its server gave no answer directly a moment ago.
+    pub now: ProxyFor,
+    /// The server gave no answer directly: it is noted, and the proxy to try (None: none, and
+    /// the failure stands).
+    pub failed: ProxyFor,
+    /// The proxy gave no answer either: the server's note is dropped.
+    pub proxy_failed: ForServer,
+}
+
+/// For a server (host, port): the proxy to go through, if any.
+pub type ProxyFor = Arc<dyn Fn(&str, u16) -> Option<String> + Send + Sync>;
+
+/// Something done for a server (host, port).
+pub type ForServer = Arc<dyn Fn(&str, u16) + Send + Sync>;
 
 /// A running relay; it stops when dropped.
 pub struct Relay {
@@ -158,25 +173,43 @@ async fn serve(mut client: TcpStream, inner: Arc<Inner>) -> io::Result<()> {
         return reply(&mut client, 400, "Bad Request").await;
     };
     let (route, dns) = (inner.net)();
-    let mut server = match open(&route, &dns, &target.host, target.port).await {
-        Ok(s) => s,
-        // No answer directly (#2730): through the fallback proxy, when there is one. Never
-        // around a chosen adapter.
-        Err(why) => match inner
-            .fallback
-            .as_ref()
-            .filter(|_| route.is_any())
-            .and_then(|f| f(&target.host, target.port))
+    // "No proxy/socks", direct first (#2730): never around a chosen adapter.
+    let fallback = inner.fallback.as_ref().filter(|_| route.is_any());
+    let (host, port) = (target.host.as_str(), target.port);
+    let asked = &target;
+    let through = |proxy: String| async move {
+        let got = via(&proxy, asked).await;
+        if got.is_err()
+            && let Some(f) = fallback
         {
-            Some(proxy) => match tunnel(&proxy, &target.host, target.port).await {
-                Ok(s) => s,
-                Err(also) => return reply(&mut client, 502, &format!("{why}; {also}")).await,
+            (f.proxy_failed)(host, port);
+        }
+        got
+    };
+    // A server that gave no answer directly a moment ago goes through the proxy at once.
+    let now = fallback.and_then(|f| (f.now)(host, port));
+    let direct = now.is_none();
+    let (mut server, forward_head) = match now {
+        Some(proxy) => match through(proxy).await {
+            Ok(s) => s,
+            Err(why) => return reply(&mut client, 502, &why).await,
+        },
+        None => match open(&route, &dns, host, port).await {
+            Ok(s) => (s, target.forward.clone()),
+            // No answer directly: through the proxy, when there is one.
+            Err(why) => match fallback.and_then(|f| (f.failed)(host, port)) {
+                Some(proxy) => match through(proxy).await {
+                    Ok(s) => s,
+                    Err(also) => {
+                        return reply(&mut client, 502, &format!("{why}; {also}")).await;
+                    }
+                },
+                None => return reply(&mut client, 502, &why).await,
             },
-            None => return reply(&mut client, 502, &why).await,
         },
     };
     let _ = server.set_nodelay(true);
-    let forward = match &target.forward {
+    let forward = match &forward_head {
         None => {
             client
                 .write_all(b"HTTP/1.1 200 Connection established\r\n\r\n")
@@ -186,6 +219,23 @@ async fn serve(mut client: TcpStream, inner: Arc<Inner>) -> io::Result<()> {
         Some(head) => {
             server.write_all(head).await?;
             true
+        }
+    };
+    // A direct connection the server cut before a byte of its answer (a reset where a network
+    // drops what it filters, as TLS begins): its server is noted, so the helper's next try goes
+    // through the proxy (#2730).
+    let cut_early = {
+        let fallback = fallback.filter(|_| direct).cloned();
+        let (host, port) = (host.to_owned(), port);
+        move |e: &io::Error| {
+            if let Some(f) = &fallback
+                && matches!(
+                    e.kind(),
+                    io::ErrorKind::ConnectionReset | io::ErrorKind::ConnectionAborted
+                )
+            {
+                let _ = (f.failed)(&host, port);
+            }
         }
     };
     // What the helper sent after its head (the start of a body, or of TLS).
@@ -199,10 +249,24 @@ async fn serve(mut client: TcpStream, inner: Arc<Inner>) -> io::Result<()> {
         std::future::pending::<()>().await
     };
     let down = async move {
-        if forward {
-            pass_response_head(&mut sr, &mut cw).await?;
+        if forward && let Err(e) = pass_response_head(&mut sr, &mut cw).await {
+            cut_early(&e);
+            return Err(e);
         }
-        tokio::io::copy(&mut sr, &mut cw).await?;
+        let mut first = vec![0u8; 16 * 1024];
+        let n = match sr.read(&mut first).await {
+            Ok(n) => n,
+            Err(e) => {
+                if !forward {
+                    cut_early(&e);
+                }
+                return Err(e);
+            }
+        };
+        cw.write_all(&first[..n]).await?;
+        if n > 0 {
+            tokio::io::copy(&mut sr, &mut cw).await?;
+        }
         cw.shutdown().await
     };
     tokio::select! {
@@ -232,18 +296,38 @@ async fn open(route: &Route, dns: &DnsChoice, host: &str, port: u16) -> Result<T
     Err(why)
 }
 
-/// A tunnel to `host:port` through the HTTP proxy `proxy` (`http://host:port`): its `CONNECT`
-/// answered with 200; else why not.
-async fn tunnel(proxy: &str, host: &str, port: u16) -> Result<TcpStream, String> {
+/// `target` through the HTTP proxy `proxy` (#2730): a tunnel ([`tunnel`]) for a `CONNECT`, the
+/// connection to the proxy with the request's head in absolute form for a plain `http://`
+/// request (proxies that tunnel only port 443 take that); else why not.
+async fn via(proxy: &str, target: &Target) -> Result<(TcpStream, Option<Vec<u8>>), String> {
+    match &target.proxied {
+        None => Ok((tunnel(proxy, &target.host, target.port).await?, None)),
+        Some(head) => Ok((connect_proxy(proxy).await?, Some(head.clone()))),
+    }
+}
+
+/// A connection to the HTTP proxy `proxy` (`http://host:port`).
+async fn connect_proxy(proxy: &str) -> Result<TcpStream, String> {
     let at = url::Url::parse(proxy)
         .ok()
         .filter(|u| u.scheme() == "http")
-        .and_then(|u| Some((u.host_str()?.trim_matches(['[', ']']).to_owned(), u.port()?)))
+        .and_then(|u| {
+            Some((
+                u.host_str()?.trim_matches(['[', ']']).to_owned(),
+                u.port_or_known_default()?,
+            ))
+        })
         .ok_or_else(|| format!("the system's proxy {proxy} isn't an HTTP proxy"))?;
-    let mut s = tokio::time::timeout(CONNECT_TIME, TcpStream::connect((at.0.as_str(), at.1)))
+    tokio::time::timeout(CONNECT_TIME, TcpStream::connect((at.0.as_str(), at.1)))
         .await
         .map_err(|_| format!("the system's proxy {proxy} didn't answer"))?
-        .map_err(|e| format!("the system's proxy {proxy}: {e}"))?;
+        .map_err(|e| format!("the system's proxy {proxy}: {e}"))
+}
+
+/// A tunnel to `host:port` through the HTTP proxy `proxy` (`http://host:port`): its `CONNECT`
+/// answered with 200; else why not.
+async fn tunnel(proxy: &str, host: &str, port: u16) -> Result<TcpStream, String> {
+    let mut s = connect_proxy(proxy).await?;
     let authority = if host.contains(':') {
         format!("[{host}]:{port}")
     } else {
@@ -372,11 +456,13 @@ struct Request {
     headers: Vec<(String, String)>,
 }
 
-/// Where a request goes: a tunnel (`forward` None) or a plain request sent on with this head.
+/// Where a request goes: a tunnel (`forward` None) or a plain request sent on with this head;
+/// `proxied`, that request's head for an HTTP proxy (absolute form).
 struct Target {
     host: String,
     port: u16,
     forward: Option<Vec<u8>>,
+    proxied: Option<Vec<u8>>,
 }
 
 impl Request {
@@ -440,6 +526,7 @@ impl Request {
                 host,
                 port,
                 forward: None,
+                proxied: None,
             });
         }
         let url = url::Url::parse(&self.target).ok()?;
@@ -453,7 +540,7 @@ impl Request {
             path.push('?');
             path.push_str(q);
         }
-        let mut head = format!("{} {path} {}\r\n", self.method, self.version);
+        let mut head = String::new();
         let mut has_host = false;
         for (name, value) in &self.headers {
             if [
@@ -475,10 +562,19 @@ impl Request {
             head.push_str(&format!("Host: {authority}\r\n"));
         }
         head.push_str("Connection: close\r\n\r\n");
+        let mut absolute = url.clone();
+        let _ = absolute.set_username("");
+        let _ = absolute.set_password(None);
+        absolute.set_fragment(None);
         Some(Target {
             host,
             port,
-            forward: Some(head.into_bytes()),
+            forward: Some(
+                format!("{} {path} {}\r\n{head}", self.method, self.version).into_bytes(),
+            ),
+            proxied: Some(
+                format!("{} {absolute} {}\r\n{head}", self.method, self.version).into_bytes(),
+            ),
         })
     }
 }

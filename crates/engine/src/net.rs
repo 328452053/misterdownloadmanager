@@ -218,7 +218,8 @@ pub fn system_proxy(url: &url::Url) -> Option<String> {
 
 /// The system's proxy as a test sets it instead of the system's own settings, so a test never
 /// changes the computer's settings: [`set_test_system_proxy`] in a test, or
-/// `MDM_TEST_SYSTEM_PROXY=http://127.0.0.1:PORT` (read once) for a test copy of MDM.
+/// `MDM_TEST_SYSTEM_PROXY=http://127.0.0.1:PORT` (read once; `none`: no proxy at all) for a test
+/// copy of MDM.
 #[derive(Clone)]
 enum TestProxy {
     Unread,
@@ -236,6 +237,7 @@ fn test_system_proxy() -> TestProxy {
         return now;
     }
     let read = match std::env::var("MDM_TEST_SYSTEM_PROXY") {
+        Ok(s) if s.trim().eq_ignore_ascii_case("none") => TestProxy::Set(None),
         Ok(s) if !s.trim().is_empty() => TestProxy::Set(Some(s.trim().to_owned())),
         _ => TestProxy::Systems,
     };
@@ -253,6 +255,35 @@ pub fn set_test_system_proxy(server: Option<&str>) {
 /// under "No proxy/socks", direct first ([`Proxy::DirectFirst`](crate::Proxy::DirectFirst)).
 const DIRECT_FAILED_FOR: std::time::Duration = std::time::Duration::from_secs(10 * 60);
 
+/// [`DIRECT_FAILED_FOR`], or a test's shorter time ([`set_test_direct_failed_for`]), in ms.
+static DIRECT_FAILED_FOR_MS: std::sync::atomic::AtomicU64 =
+    std::sync::atomic::AtomicU64::new(DIRECT_FAILED_FOR.as_millis() as u64);
+
+fn direct_failed_for() -> std::time::Duration {
+    static FROM_ENV: std::sync::Once = std::sync::Once::new();
+    FROM_ENV.call_once(|| {
+        if let Some(ms) = std::env::var("MDM_TEST_DIRECT_FAILED_MS")
+            .ok()
+            .and_then(|v| v.trim().parse::<u64>().ok())
+        {
+            DIRECT_FAILED_FOR_MS.store(ms, std::sync::atomic::Ordering::Relaxed);
+        }
+    });
+    std::time::Duration::from_millis(
+        DIRECT_FAILED_FOR_MS.load(std::sync::atomic::Ordering::Relaxed),
+    )
+}
+
+/// Tests: how long a server that got no answer directly goes through the system's proxy (a
+/// shortened clock). `MDM_TEST_DIRECT_FAILED_MS` does the same for a test copy of MDM.
+#[doc(hidden)]
+pub fn set_test_direct_failed_for(time: std::time::Duration) {
+    DIRECT_FAILED_FOR_MS.store(
+        time.as_millis() as u64,
+        std::sync::atomic::Ordering::Relaxed,
+    );
+}
+
 /// The servers (`host:port`) that got no answer directly, and when (#2730).
 static DIRECT_FAILED: std::sync::Mutex<Vec<(String, std::time::Instant)>> =
     std::sync::Mutex::new(Vec::new());
@@ -260,43 +291,138 @@ static DIRECT_FAILED: std::sync::Mutex<Vec<(String, std::time::Instant)>> =
 fn server_key(url: &url::Url) -> Option<String> {
     Some(format!(
         "{}:{}",
-        url.host_str()?.to_ascii_lowercase(),
+        url.host_str()?
+            .trim_matches(['[', ']'])
+            .to_ascii_lowercase(),
         url.port_or_known_default()?
     ))
 }
 
+/// What "Use system settings" is for a [`Proxy::DirectFirst`](crate::Proxy::DirectFirst)
+/// setting: the system's setup script when it has one (`Proxy::Pac`), else its proxy settings
+/// (`Proxy::System`). None: another setting.
+fn systems_choice(proxy: &crate::Proxy) -> Option<crate::Proxy> {
+    match proxy {
+        crate::Proxy::DirectFirst {
+            script: Some(script),
+        } => Some(crate::Proxy::Pac {
+            script: script.clone(),
+        }),
+        crate::Proxy::DirectFirst { script: None } => Some(crate::Proxy::System),
+        _ => None,
+    }
+}
+
+/// The proxy `choice` (the system's settings, or its setup script) gives `url`: a script's
+/// first proxy (a `DIRECT` before it says to try directly first, which was done); its settings'
+/// when the script doesn't run. None: straight to the server.
+fn through(choice: &crate::Proxy, url: &url::Url) -> Option<String> {
+    match choice {
+        crate::Proxy::Pac { script } => match crate::pac::routes(script, url) {
+            Ok(routes) => routes.into_iter().find_map(|r| match r {
+                crate::pac::Route::Proxy(p) => Some(p),
+                crate::pac::Route::Direct => None,
+            }),
+            Err(_) => system_proxy(url),
+        },
+        _ => system_proxy(url),
+    }
+}
+
+/// The proxy `url` would be tried through under `proxy` once it got no answer directly:
+/// "Use system settings"' proxy for it, its setup script included (#2730). None: none, or not
+/// "No proxy/socks", direct first.
+pub fn fallback_proxy(proxy: &crate::Proxy, url: &url::Url) -> Option<String> {
+    through(&systems_choice(proxy)?, url)
+}
+
 /// `url`'s server got no answer directly under [`Proxy::DirectFirst`](crate::Proxy::DirectFirst)
 /// (#2730): its connections go through the system's proxy for a while
-/// ([`DIRECT_FAILED_FOR`]). Whether there is a system's proxy to go through (else nothing is
-/// noted, and the failure stands).
-pub fn direct_failed(url: &url::Url) -> bool {
-    let (Some(key), Some(_)) = (server_key(url), system_proxy(url)) else {
+/// ([`DIRECT_FAILED_FOR`]). Whether there is a system's proxy for it to go through (else nothing
+/// is noted, and the failure stands).
+pub fn direct_failed(proxy: &crate::Proxy, url: &url::Url) -> bool {
+    let (Some(key), Some(_)) = (server_key(url), fallback_proxy(proxy, url)) else {
         return false;
     };
     let mut failed = DIRECT_FAILED.lock().unwrap();
-    failed.retain(|(k, at)| *k != key && at.elapsed() < DIRECT_FAILED_FOR);
+    let keep = direct_failed_for();
+    failed.retain(|(k, at)| *k != key && at.elapsed() < keep);
     failed.push((key, std::time::Instant::now()));
     true
 }
 
-/// The proxy a client for `url` uses under `proxy`: [`Proxy::DirectFirst`](crate::Proxy) is
-/// the system's for a server that got no answer directly a moment ago ([`direct_failed`]),
-/// else no proxy; any other setting is itself.
-pub fn direct_first(proxy: &crate::Proxy, url: &url::Url) -> crate::Proxy {
-    if *proxy != crate::Proxy::DirectFirst {
-        return proxy.clone();
+/// `url`'s server gave no answer through the system's proxy either (a proxy program that has
+/// quit leaves the setting on): its note is dropped, so its next try is direct again rather
+/// than stuck on a proxy that doesn't answer (#2730).
+pub fn proxy_failed(url: &url::Url) {
+    if let Some(key) = server_key(url) {
+        DIRECT_FAILED.lock().unwrap().retain(|(k, _)| *k != key);
     }
-    let failed = server_key(url).is_some_and(|key| {
+}
+
+/// Whether `url`'s server got no answer directly a moment ago ([`direct_failed`]).
+pub fn noted(url: &url::Url) -> bool {
+    let keep = direct_failed_for();
+    server_key(url).is_some_and(|key| {
         DIRECT_FAILED
             .lock()
             .unwrap()
             .iter()
-            .any(|(k, at)| *k == key && at.elapsed() < DIRECT_FAILED_FOR)
-    });
-    if failed {
-        crate::Proxy::System
-    } else {
-        crate::Proxy::None
+            .any(|(k, at)| *k == key && at.elapsed() < keep)
+    })
+}
+
+/// The proxy a client for `url` uses under `proxy`: [`Proxy::DirectFirst`](crate::Proxy) is
+/// "Use system settings" for a server that got no answer directly a moment ago
+/// ([`direct_failed`]), else no proxy; any other setting is itself. With a setup script, its
+/// proxy for `url` (a `DIRECT` before it was the direct try), as one proxy for the client.
+pub fn direct_first(proxy: &crate::Proxy, url: &url::Url) -> crate::Proxy {
+    match systems_choice(proxy) {
+        None => proxy.clone(),
+        Some(crate::Proxy::System) if noted(url) => crate::Proxy::System,
+        Some(choice) if noted(url) => match through(&choice, url) {
+            Some(through) => crate::Proxy::Manual {
+                url: through,
+                login: None,
+                http: true,
+                https: true,
+            },
+            None => crate::Proxy::None,
+        },
+        Some(_) => crate::Proxy::None,
+    }
+}
+
+/// `builder` for MDM's own request to `url` outside the downloads' clients (#2730): under "No
+/// proxy/socks", direct first, no proxy, or "Use system settings"' proxy once `url`'s server
+/// gave no answer directly ([`direct_first`]); under any other setting the system's proxy, as
+/// these requests always went.
+pub fn own_proxy(
+    builder: reqwest::ClientBuilder,
+    proxy: &crate::Proxy,
+    url: &url::Url,
+) -> reqwest::ClientBuilder {
+    if systems_choice(proxy).is_none() {
+        return with_system_proxy(builder);
+    }
+    match direct_first(proxy, url) {
+        crate::Proxy::Manual { url: through, .. } => match reqwest::Proxy::all(&through) {
+            Ok(through) => builder.no_proxy().proxy(through),
+            Err(_) => builder.no_proxy(),
+        },
+        crate::Proxy::System => builder
+            .no_proxy()
+            .proxy(reqwest::Proxy::custom(system_proxy)),
+        _ => builder.no_proxy(),
+    }
+}
+
+/// The address of the request that got no answer in `e`, when the error says it (#2730: the
+/// server to try through the proxy, which may be a service's rather than the file's).
+pub fn no_answer_at(e: &crate::Error) -> Option<url::Url> {
+    match e {
+        crate::Error::Http(h) => h.url().cloned(),
+        _ => None,
     }
 }
 
@@ -456,16 +582,21 @@ pub(crate) fn bind_route(
 
 /// A client builder for MDM's own requests to `url`'s server (release lists, the update check),
 /// with the chosen DNS and adapter as downloads have them, and the system's proxy
-/// ([`with_system_proxy`]). With an adapter chosen, that proxy is looked up now and checked; one on this
-/// computer carries the requests unbound.
+/// ([`with_system_proxy`]); under "No proxy/socks", direct first (`proxy`), directly first
+/// ([`own_proxy`], #2730). With an adapter chosen, the system's proxy is looked up now and
+/// checked; one on this computer carries the requests unbound.
 pub fn client_builder(
     dns: &crate::dns::DnsChoice,
     route: &Route,
     url: &str,
+    proxy: &crate::Proxy,
 ) -> Result<reqwest::ClientBuilder, NetError> {
     let builder = reqwest::Client::builder().dns_resolver(crate::dns::client_resolver(dns, route));
     if route.is_any() {
-        return Ok(with_system_proxy(builder));
+        return Ok(match url::Url::parse(url) {
+            Ok(u) => own_proxy(builder, proxy, &u),
+            Err(_) => with_system_proxy(builder),
+        });
     }
     let url = url::Url::parse(url).map_err(|_| NetError::Down {
         label: route.label().unwrap_or_default().to_owned(),

@@ -3532,10 +3532,11 @@ These ship in a later version, when they're ready.
   one of your downloads can't connect
   ([#3335](https://github.com/anefzaoui/misterdownloadmanager/issues/3335), in
   [#2730](https://github.com/anefzaoui/misterdownloadmanager/issues/2730))
-- ✅ "No proxy/socks" connects directly first, always: with "Use proxy/socks from a browser's
-  request if there are download errors" ticked, only a server that gives no answer directly is
-  tried again through the system's proxy, for downloads, MDM's own downloads and update check,
-  and video pages and galleries
+- ✅ "No proxy/socks", when chosen, connects directly first, always: with "Use proxy/socks from
+  a browser's request if there are download errors" ticked, only a server that gives no answer
+  directly is tried again as "Use system settings" goes (its setup script included), for
+  downloads, MDM's own requests, and video pages and galleries; a setting never changed shows
+  as "Use system settings", as it always worked
   ([discussion #3214](https://github.com/anefzaoui/misterdownloadmanager/discussions/3214), in
   [#2730](https://github.com/anefzaoui/misterdownloadmanager/issues/2730))
 - ✅ Android: Helpers no longer lists Node.js, which has no build for Android and so could only

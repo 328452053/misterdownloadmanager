@@ -473,7 +473,7 @@ mod imp {
         // "No proxy/socks", direct first (#2730): the system's only for a server that gave no
         // answer directly a moment ago.
         let (address, login) = match &net::direct_first(&opts.proxy, url) {
-            Proxy::None | Proxy::Direct | Proxy::DirectFirst => (None, None),
+            Proxy::None | Proxy::Direct | Proxy::DirectFirst { .. } => (None, None),
             Proxy::System => (net::system_proxy(url), None),
             Proxy::Manual {
                 url: proxy,

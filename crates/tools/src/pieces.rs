@@ -779,6 +779,9 @@ const DOWN_PATIENCE: Duration = Duration::from_secs(600);
 /// What every connection shares.
 struct Run {
     client: reqwest::Client,
+    /// "No proxy/socks", direct first (#2730): a client through "Use system settings"' proxy for
+    /// each server that gave no answer directly, by host and port.
+    through: Mutex<HashMap<(String, u16), reqwest::Client>>,
     /// The browser-like connection, once a piece needed it (or the playlist did): every request
     /// goes on it from then on (#1289).
     browser: Mutex<Option<Connection>>,
@@ -935,6 +938,7 @@ pub async fn download(
     }
     let run = Arc::new(Run {
         client,
+        through: Default::default(),
         browser: Mutex::new(browser),
         opts: opts.clone(),
         headers,
@@ -1379,12 +1383,33 @@ async fn ask(
     let browser = match run.browser() {
         Some(b) => b,
         None => {
-            let req = run.client.get(url.clone()).headers(headers.clone());
-            let sent = tokio::select! {
-                _ = run.cancel.cancelled() => return Err(PieceError::Stopped),
-                r = req.send() => r,
+            let mut client = run.client_for(url);
+            let mut again = true;
+            let resp = loop {
+                let req = client.get(url.clone()).headers(headers.clone());
+                let sent = tokio::select! {
+                    _ = run.cancel.cancelled() => return Err(PieceError::Stopped),
+                    r = req.send() => r,
+                };
+                match sent {
+                    Ok(resp) => break resp,
+                    // No answer directly: once more through the system's proxy (#2730).
+                    Err(e) if again && run.through_system(url, &e) => {
+                        again = false;
+                        client = run.client_for(url);
+                    }
+                    Err(e) => {
+                        // The proxy gave no answer either: the server's note is dropped, so its
+                        // next try is direct again (#2730).
+                        if !again
+                            && mdm_engine::net::gives_no_answer(mdm_engine::fault::of_http(&e))
+                        {
+                            mdm_engine::net::proxy_failed(url);
+                        }
+                        return Err(PieceError::Again(e.to_string()));
+                    }
+                }
             };
-            let resp = sent.map_err(|e| PieceError::Again(e.to_string()))?;
             if !browserlike::refuses_programs(resp.status(), resp.headers()) {
                 return Ok(Answer::Http(resp));
             }
@@ -1406,6 +1431,47 @@ async fn ask(
         )));
     }
     Ok(Answer::Browser(answer))
+}
+
+impl Run {
+    /// Whether "No proxy/socks", direct first, may send `url`'s server through the system's
+    /// proxy (#2730): never around a chosen network adapter.
+    fn direct_first(&self) -> bool {
+        matches!(self.opts.proxy, mdm_engine::Proxy::DirectFirst { .. }) && self.opts.route.is_any()
+    }
+
+    /// The client for `url`: the run's, or under "No proxy/socks", direct first, one through
+    /// "Use system settings"' proxy for a server that gave no answer directly a moment ago
+    /// (#2730), made once for that server.
+    fn client_for(&self, url: &Url) -> reqwest::Client {
+        let key = (
+            url.host_str().unwrap_or_default().to_owned(),
+            url.port_or_known_default().unwrap_or(0),
+        );
+        if !self.direct_first() || !mdm_engine::net::noted(url) {
+            return self.client.clone();
+        }
+        let mut through = self.through.lock().unwrap();
+        if let Some(c) = through.get(&key) {
+            return c.clone();
+        }
+        match mdm_engine::http_client(&self.opts, url) {
+            Ok(c) => {
+                through.insert(key, c.clone());
+                c
+            }
+            Err(_) => self.client.clone(),
+        }
+    }
+
+    /// `url`'s server gave no answer directly (`e`) under "No proxy/socks", direct first, and the
+    /// system has a proxy for it: it is noted (#2730), and the request goes once more, through it.
+    fn through_system(&self, url: &Url, e: &reqwest::Error) -> bool {
+        self.direct_first()
+            && mdm_engine::net::gives_no_answer(mdm_engine::fault::of_http(e))
+            && !mdm_engine::net::noted(url)
+            && mdm_engine::net::direct_failed(&self.opts.proxy, url)
+    }
 }
 
 /// Whether `body`, a piece that came without a length (a connection closed early ends it as if
@@ -1916,6 +1982,95 @@ mod tests {
             None,
         ));
         (ended, shared.take_notes(), asked.load(Ordering::SeqCst))
+    }
+
+    /// #2730: "No proxy/socks", direct first: a gallery's files from a server that gives no
+    /// answer directly (a name only the system's proxy knows) go once more through that proxy,
+    /// and the files after the first go through it at once; a server that answers directly
+    /// never reaches the proxy.
+    #[test]
+    fn files_from_a_server_with_no_answer_directly_come_through_the_systems_proxy() {
+        use mdm_labserver::httpproxy::{HttpProxy, HttpProxyConfig};
+        const PROXIED: &str = "mdm-pieces-proxied.invalid";
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let lab = rt
+            .block_on(mdm_labserver::LabServer::start(Default::default()))
+            .unwrap();
+        let proxy = rt
+            .block_on(HttpProxy::start(
+                "127.0.0.1:0".parse().unwrap(),
+                HttpProxyConfig {
+                    names: vec![(PROXIED.into(), "127.0.0.1".parse().unwrap())],
+                    ..Default::default()
+                },
+            ))
+            .unwrap();
+        mdm_engine::net::set_test_system_proxy(Some(&proxy.url()));
+        let port = lab.addr().port();
+        let get = |host: &str, dir: &Path| {
+            let list: Vec<Piece> = (0..3)
+                .map(|i| Piece {
+                    url: Url::parse(&format!(
+                        "http://{host}:{port}/gen/64K/f{i}.bin?seed={}",
+                        50 + i
+                    ))
+                    .unwrap(),
+                    range: None,
+                    key: None,
+                })
+                .collect();
+            let files: Vec<PathBuf> = (0..3).map(|i| dir.join(format!("f{i}.bin"))).collect();
+            let opts = mdm_engine::Options {
+                proxy: mdm_engine::Proxy::DirectFirst { script: None },
+                retry_delay: Duration::from_millis(50),
+                ..Default::default()
+            };
+            let shared = Arc::new(Shared::default());
+            let ended = rt.block_on(download(
+                list,
+                Target::Files(files.clone()),
+                HeaderMap::new(),
+                opts,
+                Arc::new(Limiter::new(None)),
+                CancellationToken::new(),
+                shared.clone(),
+                Arc::new(|| Err("listed once".to_owned())),
+                None,
+            ));
+            (ended, shared.take_notes(), files)
+        };
+        let check = |files: &[PathBuf]| {
+            for (i, f) in files.iter().enumerate() {
+                let mut want = vec![0; 64 * 1024];
+                mdm_labserver::content::fill(50 + i as u64, 0, &mut want);
+                assert!(std::fs::read(f).unwrap() == want, "{f:?}");
+            }
+        };
+
+        let dir = tempfile::tempdir().unwrap();
+        let (ended, notes, files) = get("127.0.0.1", dir.path());
+        assert!(matches!(ended, Ended::Done(_)), "{ended:?} {notes:?}");
+        check(&files);
+        assert!(
+            proxy.seen().is_empty(),
+            "the proxy was asked: {:?}",
+            proxy.seen()
+        );
+
+        let dir = tempfile::tempdir().unwrap();
+        let (ended, notes, files) = get(PROXIED, dir.path());
+        mdm_engine::net::set_test_system_proxy(None);
+        assert!(matches!(ended, Ended::Done(_)), "{ended:?} {notes:?}");
+        check(&files);
+        let carried = proxy.seen();
+        assert_eq!(
+            carried
+                .iter()
+                .filter(|r| r.target == PROXIED && r.ok)
+                .count(),
+            3,
+            "each file once, through the proxy: {carried:?}"
+        );
     }
 
     /// #1289: a stream whose pieces sit behind a bot check that lets only browsers through (the

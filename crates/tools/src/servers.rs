@@ -82,10 +82,12 @@ impl Prober {
         // while it's down.
         let route = crate::proc::route();
         let client = rt.block_on(async {
+            // "No proxy/socks", direct first (#2730): as yt-dlp's own connections go.
             mdm_engine::net::client_builder(
                 &Default::default(),
                 &route,
                 "https://www.googlevideo.com/",
+                &crate::proc::proxy(),
             )
             .ok()?
             .timeout(Duration::from_secs(8))

@@ -93,8 +93,17 @@ pub fn system_script() -> Option<Arc<str>> {
     script(&address)
 }
 
-/// The address of the system's automatic configuration script, when it is on.
+/// The address of the system's automatic configuration script, when it is on. A test copy of
+/// MDM is given one with `MDM_TEST_SYSTEM_PAC` (an address or a path), so no test changes the
+/// computer's settings (#2730).
 fn system_script_address() -> Option<String> {
+    if let Some(test) = std::env::var("MDM_TEST_SYSTEM_PAC")
+        .ok()
+        .map(|a| a.trim().to_owned())
+        .filter(|a| !a.is_empty())
+    {
+        return Some(test);
+    }
     #[cfg(windows)]
     return crate::win32::system_proxy_script();
     // Linux desktops and macOS keep theirs in their own settings (GNOME's, KDE's, the network

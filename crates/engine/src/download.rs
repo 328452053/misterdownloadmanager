@@ -306,13 +306,15 @@ pub enum Proxy {
     /// "No proxy/socks" chosen on purpose (#1616): direct connections as [`Proxy::None`], and
     /// yt-dlp and gallery-dl are kept off the system's and the environment's proxy too.
     Direct,
-    /// "No proxy/socks" with "Use proxy/socks from a browser's request if there are download
-    /// errors" ticked (#2730): direct connections first, always. When a server gets no answer
-    /// directly (its name not found, the connection refused, cut, unreachable or not answered in
-    /// time), the download (or MDM's own request) is tried once more through the system's proxy,
-    /// and that server's next connections go through it for a while ([`net::direct_failed`]).
-    /// yt-dlp and gallery-dl go through the helpers' relay, which does the same per connection.
-    DirectFirst,
+    /// "No proxy/socks" chosen, with "Use proxy/socks from a browser's request if there are
+    /// download errors" ticked (#2730): direct connections first, always. When a server gets no
+    /// answer directly (its name not found, the connection refused, cut, unreachable or not
+    /// answered in time), the download (or MDM's own request) is tried once more as "Use system
+    /// settings" would: through `script`, the system's setup script when it has one, else its
+    /// proxy settings. That server's next connections go through it for a while
+    /// ([`net::direct_failed`]). yt-dlp and gallery-dl go through the helpers' relay, which does
+    /// the same per connection.
+    DirectFirst { script: Option<Arc<str>> },
     /// "Use system settings": Windows' proxy (and the environment's).
     System,
     /// "Manual proxy/socks configuration": `http://host:port` (or `socks5://…`), with an
@@ -1398,27 +1400,60 @@ async fn look_at(
     // "No proxy/socks", direct first (#2730): no answer directly, once more through the
     // system's proxy.
     let (info, kept, _) = match looked {
-        Err(e) if again_through_system(opts, &url, &e, false) => {
-            probe_kept_with(url, headers, opts, false, &cancel).await?
-        }
-        looked => looked?,
+        Err(e) => match again_through_system(opts, &url, &e, false) {
+            Some(server) => {
+                let again = probe_kept_with(url, headers, opts, false, &cancel).await;
+                proxy_try_ended(&server, &again);
+                again?
+            }
+            None => return Err(e),
+        },
+        Ok(looked) => looked,
     };
     Ok((info, kept))
 }
 
-/// Whether a run under `opts` that ended with `e` is tried once more, now through the system's
-/// proxy (#2730): "No proxy/socks" with the browser's box ticked ([`Proxy::DirectFirst`]), the
-/// direct try got no answer from `url`'s server (`answered`: no answer of the server reached
-/// this download either) and the system has a proxy for it. Its server is then noted
-/// ([`net::direct_failed`]), so the next try's clients go through that proxy.
-fn again_through_system(opts: &Options, url: &Url, e: &Error, answered: bool) -> bool {
-    opts.proxy == Proxy::DirectFirst
-        && !answered
-        // FTP takes no system's proxy.
-        && matches!(url.scheme(), "http" | "https")
-        && net::direct_first(&opts.proxy, url) != Proxy::System
+/// The server a run of `url` under `opts` that ended with `e` got no answer from, when the run
+/// is tried once more through "Use system settings"' proxy (#2730): "No proxy/socks", direct
+/// first ([`Proxy::DirectFirst`]), no network adapter chosen (its route is kept), the direct try
+/// got no answer from that server (`answered`: no answer of the file's server reached this
+/// download either), it wasn't already going through the proxy, and the system has a proxy
+/// for it. That server is then noted ([`net::direct_failed`]), so the next try's clients go
+/// through the proxy for it, and for it alone: the file's host behind a service's address that
+/// gave no answer (#44) stays direct.
+fn again_through_system(opts: &Options, url: &Url, e: &Error, answered: bool) -> Option<Url> {
+    if !matches!(opts.proxy, Proxy::DirectFirst { .. })
+        || answered
+        || !opts.route.is_any()
+        || !net::no_answer(e)
+    {
+        return None;
+    }
+    let server = net::no_answer_at(e).unwrap_or_else(|| url.clone());
+    // FTP takes no system's proxy.
+    (matches!(server.scheme(), "http" | "https")
+        && !net::noted(&server)
+        && net::direct_failed(&opts.proxy, &server))
+    .then_some(server)
+}
+
+/// The try through the system's proxy for `server` ended with `got`: when the proxy gave no
+/// answer either (a proxy program that quit leaves the system's setting on), the server's note
+/// is dropped, so its next try is direct again (#2730).
+fn proxy_try_ended<T>(server: &Url, got: &Result<T, Error>) {
+    if let Err(e) = got
         && net::no_answer(e)
-        && net::direct_failed(url)
+    {
+        net::proxy_failed(server);
+    }
+}
+
+/// The event a download's log gets when it goes on through the system's proxy (#2730).
+fn through_system_event(server: &Url, e: &Error) -> String {
+    format!(
+        "No answer directly from {} ({e}): trying through the system's proxy",
+        server.host_str().unwrap_or("the server")
+    )
 }
 
 /// What a waiting download expects when checking a candidate fresh address
@@ -3078,7 +3113,7 @@ fn client_with(
     // proxy's): known here for each kind of setting.
     let mut proxied = false;
     let builder = match (&opts.proxy, system) {
-        (Proxy::None | Proxy::Direct | Proxy::DirectFirst, _) => builder.no_proxy(),
+        (Proxy::None | Proxy::Direct | Proxy::DirectFirst { .. }, _) => builder.no_proxy(),
         (Proxy::System, Some(Some(proxy))) => {
             check_proxy(&proxy, true)?;
             proxied = true;
@@ -3337,12 +3372,15 @@ async fn run_fresh(
     )
     .await;
     match first {
-        Err(e) if again_through_system(&opts, &url, &e, shared.answered()) => {
-            shared.event(format!(
-                "No answer directly ({e}): trying through the system's proxy"
-            ));
-            run_fresh_once(req, opts, shared, cancel, None).await
-        }
+        Err(e) => match again_through_system(&opts, &url, &e, shared.answered()) {
+            Some(server) => {
+                shared.event(through_system_event(&server, &e));
+                let again = run_fresh_once(req, opts, shared, cancel, None).await;
+                proxy_try_ended(&server, &again);
+                again
+            }
+            None => Err(e),
+        },
         first => first,
     }
 }
@@ -4164,12 +4202,15 @@ async fn run_resume(
     .await;
     // Nothing of the server's came, so nothing was written: the same state is resumed again.
     match first {
-        Err(e) if again_through_system(&opts, &url, &e, shared.answered()) => {
-            shared.event(format!(
-                "No answer directly ({e}): trying through the system's proxy"
-            ));
-            run_resume_once(saved, state_file, headers, opts, shared, cancel).await
-        }
+        Err(e) => match again_through_system(&opts, &url, &e, shared.answered()) {
+            Some(server) => {
+                shared.event(through_system_event(&server, &e));
+                let again = run_resume_once(saved, state_file, headers, opts, shared, cancel).await;
+                proxy_try_ended(&server, &again);
+                again
+            }
+            None => Err(e),
+        },
         first => first,
     }
 }
@@ -6458,9 +6499,10 @@ async fn first_get(
     let server = crate::hosts::server_of(url);
     // "No proxy/socks", direct first (#2730): a server that gives no answer directly is tried
     // through the system's proxy at once, when there is one for it.
-    let fall_back = opts.proxy == Proxy::DirectFirst
-        && net::direct_first(&opts.proxy, url) != Proxy::System
-        && net::system_proxy(url).is_some();
+    let fall_back = matches!(opts.proxy, Proxy::DirectFirst { .. })
+        && opts.route.is_any()
+        && !net::noted(url)
+        && net::fallback_proxy(&opts.proxy, url).is_some();
     let ((resp, headers, took), _) = first_try(opts, shared, cancel, &server, fall_back, || {
         get(
             client,

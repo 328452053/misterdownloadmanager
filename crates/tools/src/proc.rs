@@ -460,6 +460,11 @@ static PROXY: std::sync::RwLock<mdm_engine::Proxy> =
     std::sync::RwLock::new(mdm_engine::Proxy::None);
 
 /// The proxy every helper run goes through (the app's setting).
+/// The proxy setting the helpers' runs (and the checks made for them) follow.
+pub(crate) fn proxy() -> mdm_engine::Proxy {
+    PROXY.read().unwrap().clone()
+}
+
 pub fn set_proxy(proxy: mdm_engine::Proxy) {
     if *PROXY.read().unwrap() != proxy {
         *PROXY.write().unwrap() = proxy;
@@ -556,7 +561,7 @@ fn proxy_given(proxy: &mdm_engine::Proxy, url: Option<&url::Url>) -> ProxyGiven 
     match proxy {
         Proxy::None => ProxyGiven::Nothing,
         Proxy::Direct => ProxyGiven::Direct,
-        Proxy::DirectFirst => ProxyGiven::Relayed,
+        Proxy::DirectFirst { .. } => ProxyGiven::Relayed,
         // On Windows, Windows' settings alone (#2228): with no proxy there, the helper goes
         // straight to the site too, whatever HTTP_PROXY and the like say.
         Proxy::System if cfg!(windows) => {
@@ -663,6 +668,8 @@ const PROXY_VARS: [&str; 6] = [
 /// `given` on `cmd`: the arguments to pass (before `--`), the environment set.
 fn give_proxy(cmd: &mut Command, helper: Helper, given: ProxyGiven) -> Vec<String> {
     match given {
+        // In the environment alone: the relay's address carries its password, which is never
+        // put on the command line. yt-dlp, gallery-dl and what they start read it there.
         ProxyGiven::Relayed => match relay() {
             Ok(relay) => {
                 let url = relay.url();
@@ -670,7 +677,7 @@ fn give_proxy(cmd: &mut Command, helper: Helper, given: ProxyGiven) -> Vec<Strin
                     cmd.env(var, &url);
                 }
                 cmd.env_remove("NO_PROXY").env_remove("no_proxy");
-                vec!["--proxy".into(), url]
+                Vec::new()
             }
             // No relay (no socket for it): straight to the site, never the proxy first.
             Err(e) => {
@@ -713,26 +720,47 @@ fn relay() -> Result<Arc<crate::relay::Relay>, ProcError> {
     if let Some(r) = slot.as_ref() {
         return Ok(r.clone());
     }
-    // "No proxy/socks", direct first (#2730): a server that gives no answer directly is tried
-    // through the system's (HTTP) proxy.
-    let fallback: crate::relay::Fallback = Arc::new(|host: &str, port: u16| {
-        if *PROXY.read().unwrap() != mdm_engine::Proxy::DirectFirst {
-            return None;
-        }
-        let scheme = if port == 80 { "http" } else { "https" };
-        let host = if host.contains(':') {
-            format!("[{host}]")
-        } else {
-            host.to_owned()
-        };
-        let url = url::Url::parse(&format!("{scheme}://{host}:{port}/")).ok()?;
-        mdm_engine::net::system_proxy(&url)
-    });
+    // "No proxy/socks", direct first (#2730): a server that gives no answer directly goes
+    // through "Use system settings"' proxy (its setup script included) for a while, as the
+    // downloads' do (`mdm_engine::net::direct_failed`); one that answers stays direct.
+    let fallback = crate::relay::Fallback {
+        now: Arc::new(|host: &str, port: u16| {
+            let proxy = PROXY.read().unwrap().clone();
+            let url = relay_target(host, port)?;
+            mdm_engine::net::noted(&url)
+                .then(|| mdm_engine::net::fallback_proxy(&proxy, &url))
+                .flatten()
+        }),
+        failed: Arc::new(|host: &str, port: u16| {
+            let proxy = PROXY.read().unwrap().clone();
+            let url = relay_target(host, port)?;
+            mdm_engine::net::direct_failed(&proxy, &url)
+                .then(|| mdm_engine::net::fallback_proxy(&proxy, &url))
+                .flatten()
+        }),
+        proxy_failed: Arc::new(|host: &str, port: u16| {
+            if let Some(url) = relay_target(host, port) {
+                mdm_engine::net::proxy_failed(&url);
+            }
+        }),
+    };
     let relay = crate::relay::Relay::start_with(Arc::new(|| (route(), dns())), Some(fallback))
         .map(Arc::new)
         .map_err(|e| ProcError::Start("the network adapter's relay".into(), e))?;
     *slot = Some(relay.clone());
     Ok(relay)
+}
+
+/// The address a relayed connection to `host:port` stands for, as the downloads' are noted:
+/// `http` on port 80, `https` on any other.
+fn relay_target(host: &str, port: u16) -> Option<url::Url> {
+    let scheme = if port == 80 { "http" } else { "https" };
+    let host = if host.contains(':') {
+        format!("[{host}]")
+    } else {
+        host.to_owned()
+    };
+    url::Url::parse(&format!("{scheme}://{host}:{port}/")).ok()
 }
 
 /// Which helper [`through_adapter`] sets up.

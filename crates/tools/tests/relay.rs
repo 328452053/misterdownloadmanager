@@ -153,6 +153,8 @@ fn plain_and_tunnelled_requests_leave_from_the_adapter() {
 #[test]
 fn no_answer_directly_goes_through_the_fallback_proxy() {
     use mdm_labserver::httpproxy::{HttpProxy, HttpProxyConfig};
+    use mdm_tools::relay::Fallback;
+    use std::collections::HashSet;
     let (rt, lab) = lab();
     let port = lab_port(&lab);
     let proxy = rt
@@ -160,16 +162,37 @@ fn no_answer_directly_goes_through_the_fallback_proxy() {
             "127.0.0.1:0".parse().unwrap(),
             HttpProxyConfig {
                 names: vec![("mdm-proxied.invalid".into(), "127.0.0.1".parse().unwrap())],
-                on_request: None,
+                ..Default::default()
             },
         ))
         .unwrap();
-    let proxy_url = proxy.url();
+    // The servers noted, as the engine's `net::direct_failed` keeps them; the proxy given.
+    let noted: Arc<Mutex<HashSet<(String, u16)>>> = Arc::default();
+    let given = Arc::new(Mutex::new(proxy.url()));
+    let fallback = {
+        let (n1, n2, n3) = (noted.clone(), noted.clone(), noted.clone());
+        let (g1, g2) = (given.clone(), given.clone());
+        Fallback {
+            now: Arc::new(move |h: &str, p: u16| {
+                n1.lock()
+                    .unwrap()
+                    .contains(&(h.to_owned(), p))
+                    .then(|| g1.lock().unwrap().clone())
+            }),
+            failed: Arc::new(move |h: &str, p: u16| {
+                n2.lock().unwrap().insert((h.to_owned(), p));
+                Some(g2.lock().unwrap().clone())
+            }),
+            proxy_failed: Arc::new(move |h: &str, p: u16| {
+                n3.lock().unwrap().remove(&(h.to_owned(), p));
+            }),
+        }
+    };
     let route = Arc::new(Mutex::new(Route::Any));
     let r = route.clone();
     let relay = Relay::start_with(
         Arc::new(move || (r.lock().unwrap().clone(), DnsChoice::default())),
-        Some(Arc::new(move |_: &str, _: u16| Some(proxy_url.clone()))),
+        Some(fallback),
     )
     .unwrap();
     let get = |at: &str, path: &str| {
@@ -188,8 +211,10 @@ fn no_answer_directly_goes_through_the_fallback_proxy() {
     let direct = get(&lab_addr(&lab), "/gen/64K/a.bin?seed=3");
     assert_eq!(body(&direct), &want[..], "direct bytes");
     assert!(proxy.seen().is_empty(), "{:?}", proxy.seen());
+    assert!(noted.lock().unwrap().is_empty());
 
-    // No answer directly: through the proxy.
+    // No answer directly: through the proxy, a plain request as a plain proxied request (a
+    // proxy may tunnel port 443 only), and the server noted.
     let at = format!("mdm-proxied.invalid:{port}");
     let proxied = get(&at, "/gen/64K/b.bin?seed=3");
     let text = String::from_utf8_lossy(&proxied[..proxied.len().min(200)]).to_string();
@@ -204,15 +229,53 @@ fn no_answer_directly_goes_through_the_fallback_proxy() {
             seen[0].port,
             seen[0].ok
         ),
-        ("CONNECT", "mdm-proxied.invalid", port, true)
+        ("GET", "mdm-proxied.invalid", port, true)
     );
+    assert!(
+        noted
+            .lock()
+            .unwrap()
+            .contains(&("mdm-proxied.invalid".into(), port))
+    );
+
+    // Noted: a tunnel to it goes through the proxy at once, with CONNECT.
+    let tunnelled = ask(
+        &relay,
+        &format!(
+            "CONNECT {at} HTTP/1.1\r\n{}\r\nGET /gen/64K/c.bin?seed=3 HTTP/1.1\r\nHost: {at}\r\nConnection: close\r\n\r\n",
+            auth(&relay)
+        ),
+    );
+    let text = String::from_utf8_lossy(&tunnelled[..tunnelled.len().min(200)]).to_string();
+    assert!(text.starts_with("HTTP/1.1 200"), "{text}");
+    // The relay's "200 Connection established", then the server's answer.
+    assert_eq!(
+        body(body(&tunnelled)),
+        &want[..],
+        "bytes through the tunnel"
+    );
+    let seen = proxy.seen();
+    assert_eq!(seen.len(), 2, "{seen:?}");
+    assert_eq!(seen[1].method, "CONNECT");
 
     // With an adapter chosen, never around it: the failure stands.
     *route.lock().unwrap() = bound();
-    let held = get(&at, "/gen/64K/c.bin?seed=3");
+    let held = get(&at, "/gen/64K/d.bin?seed=3");
     let text = String::from_utf8_lossy(&held[..held.len().min(200)]).to_string();
     assert!(text.starts_with("HTTP/1.1 502"), "{text}");
-    assert_eq!(proxy.seen().len(), 1, "{:?}", proxy.seen());
+    assert_eq!(proxy.seen().len(), 2, "{:?}", proxy.seen());
+
+    // A proxy that doesn't answer either (a proxy program that quit): 502, and the server's
+    // note dropped, so its next try is direct.
+    *route.lock().unwrap() = Route::Any;
+    let dead = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let dead_at = dead.local_addr().unwrap();
+    drop(dead);
+    *given.lock().unwrap() = format!("http://{dead_at}");
+    let failed = get(&at, "/gen/64K/e.bin?seed=3");
+    let text = String::from_utf8_lossy(&failed[..failed.len().min(200)]).to_string();
+    assert!(text.starts_with("HTTP/1.1 502"), "{text}");
+    assert!(noted.lock().unwrap().is_empty(), "the note is dropped");
 }
 
 #[test]

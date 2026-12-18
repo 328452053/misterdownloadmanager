@@ -293,11 +293,13 @@ async fn latest(current: &str) -> Result<Found, String> {
     let pages = |url: &str| client_for(url, false);
     let install = mdm_tools::update::Install::detect();
     // "No proxy/socks", direct first (#2730): when the feed's server gives no answer directly,
-    // once more through the system's proxy (its clients take it then, `net::direct_failed`).
+    // once more through "Use system settings"' proxy, its setup script included (its clients
+    // take it then, `net::direct_failed`). Never around a chosen network adapter.
     let feed = url::Url::parse(&sources.feed).map_err(|e| e.to_string())?;
-    let fallback = net.proxy == mdm_engine::Proxy::DirectFirst
-        && mdm_engine::net::direct_first(&net.proxy, &feed) != mdm_engine::Proxy::System
-        && mdm_engine::net::system_proxy(&feed).is_some();
+    let fallback = matches!(net.proxy, mdm_engine::Proxy::DirectFirst { .. })
+        && net.route.is_any()
+        && !mdm_engine::net::noted(&feed)
+        && mdm_engine::net::fallback_proxy(&net.proxy, &feed).is_some();
     let no_answer = std::sync::atomic::AtomicBool::new(false);
     let client = client_for(&sources.feed, true)?;
     let found = fetch_noting(
@@ -307,13 +309,29 @@ async fn latest(current: &str) -> Result<Found, String> {
     if found.is_err()
         && fallback
         && no_answer.load(std::sync::atomic::Ordering::Relaxed)
-        && mdm_engine::net::direct_failed(&feed)
+        && mdm_engine::net::direct_failed(&net.proxy, &feed)
     {
         tracing::info!(
             "the update check got no answer directly; trying through the system's proxy"
         );
         let client = client_for(&sources.feed, true)?;
-        return fetch(&client, &pages, &sources, current, install).await;
+        let again_none = std::sync::atomic::AtomicBool::new(false);
+        let again = fetch_noting(
+            &client,
+            &pages,
+            &sources,
+            current,
+            install,
+            false,
+            &again_none,
+        )
+        .await;
+        // The proxy gave no answer either (a proxy program that quit leaves the setting on):
+        // the next check is direct again.
+        if again_none.load(std::sync::atomic::Ordering::Relaxed) {
+            mdm_engine::net::proxy_failed(&feed);
+        }
+        return again;
     }
     found
 }
@@ -323,6 +341,7 @@ async fn latest(current: &str) -> Result<Found, String> {
 /// `pages`' clients (one for each server, following no redirect), the files this copy updates
 /// from (`install`) as the release has them. When the pages fail too, the check fails as GitHub
 /// refusing too many requests from this network.
+#[cfg(test)]
 async fn fetch(
     client: &reqwest::Client,
     pages: &(dyn Fn(&str) -> Result<reqwest::Client, String> + Sync),
@@ -334,7 +353,7 @@ async fn fetch(
     fetch_noting(client, pages, sources, current, install, false, &no_answer).await
 }
 
-/// [`fetch`], noting in `no_answer` when GitHub's API gave no answer at all (its name not found,
+/// The latest release (as `fetch` gives it), noting in `no_answer` when GitHub's API gave no answer at all (its name not found,
 /// the connection refused, cut or not answered in time: #2730). With `fallback` (a try through
 /// the system's proxy follows such a failure), the network check isn't told of it: only the
 /// try through the proxy failing too says something is wrong.
@@ -1768,6 +1787,56 @@ mod tests {
             web: format!("http://{closed}/web"),
             raw: format!("http://{closed}/raw"),
         }
+    }
+
+    /// #2730: under "No proxy/socks", direct first, the update check's failure that a try
+    /// through the system's proxy follows isn't handed to the network check (it opened "Why
+    /// MDM can't connect" though the proxy then answered); with no try to follow, it is, as
+    /// before. A refused connection counts as no answer.
+    #[test]
+    fn a_failure_a_fallback_follows_is_kept_from_the_network_check() {
+        use mdm_tools::update::Install;
+        use std::sync::atomic::{AtomicBool, Ordering};
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        rt.block_on(async {
+            let client = test_client(true);
+            let (_refusing, closed) = refusing();
+            let feed = format!("http://{closed}/latest.json");
+            let sources = api_only(&feed, closed);
+            let at = url::Url::parse(&feed).unwrap();
+            let told = || crate::netcheck::take_noted().iter().any(|(u, _)| *u == at);
+            let none = AtomicBool::new(false);
+            let found = fetch_noting(
+                &client,
+                &pages,
+                &sources,
+                "0.5.2",
+                Install::TarGz,
+                true,
+                &none,
+            )
+            .await;
+            assert!(found.is_err());
+            assert!(none.load(Ordering::Relaxed), "refused: no answer");
+            assert!(!told(), "held back: a try through the proxy follows");
+            let none = AtomicBool::new(false);
+            let found = fetch_noting(
+                &client,
+                &pages,
+                &sources,
+                "0.5.2",
+                Install::TarGz,
+                false,
+                &none,
+            )
+            .await;
+            assert!(found.is_err());
+            assert!(none.load(Ordering::Relaxed));
+            assert!(told(), "no try to follow: the network check hears of it");
+        });
     }
 
     #[test]

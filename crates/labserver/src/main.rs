@@ -72,6 +72,10 @@ struct Args {
     /// can look up shows the request came through the proxy.
     #[arg(long, requires = "http_proxy")]
     http_proxy_name: Vec<String>,
+    /// A port the HTTP proxy sends to another address, "port=ip:port" (repeatable): a port that
+    /// refuses or never answers directly shows the request came through the proxy.
+    #[arg(long, requires = "http_proxy")]
+    http_proxy_port: Vec<String>,
 }
 
 #[tokio::main]
@@ -207,10 +211,20 @@ async fn main() -> anyhow::Result<()> {
                         .context("--http-proxy-name: name=ip")
                 })
                 .collect::<anyhow::Result<Vec<_>>>()?;
+            let ports = args
+                .http_proxy_port
+                .iter()
+                .map(|n| {
+                    n.split_once('=')
+                        .and_then(|(port, to)| Some((port.parse().ok()?, to.parse().ok()?)))
+                        .context("--http-proxy-port: port=ip:port")
+                })
+                .collect::<anyhow::Result<Vec<_>>>()?;
             let proxy = HttpProxy::start(
                 bind,
                 HttpProxyConfig {
                     names,
+                    ports,
                     on_request: Some(Arc::new(|r| {
                         let line = serde_json::json!({ "http_proxy": r });
                         println!("{line}");

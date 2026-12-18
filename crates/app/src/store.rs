@@ -84,9 +84,11 @@ pub fn settings_only() -> Option<Settings> {
     let read = |p: &Path| {
         let bytes = std::fs::read(p).ok()?;
         let json = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&bytes);
-        serde_json::from_slice::<Only>(json)
-            .ok()
-            .map(|o| o.settings)
+        serde_json::from_slice::<Only>(json).ok().map(|o| {
+            let mut settings = o.settings;
+            settings.settle_proxy();
+            settings
+        })
     };
     read(&p).or_else(|| {
         [
@@ -231,6 +233,8 @@ pub(crate) fn load_from(p: &Path, mut empty: Loaded) -> Loaded {
             }
             let mut settings = f.settings;
             settings.list_known_browsers();
+            // A proxy setting never chosen shows as what it does: "Use system settings" (#2730).
+            settings.settle_proxy();
             // An earlier version's default File types, untouched, become today's (#208); a list
             // the user edited stays as it is.
             if let Some(types) = mdm_ipc::capture::upgraded_types(&settings.auto_types) {

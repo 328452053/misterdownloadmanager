@@ -30,6 +30,9 @@ pub type OnRequest = Arc<dyn Fn(&ProxyRequest) + Send + Sync>;
 pub struct HttpProxyConfig {
     /// Names the proxy knows the address of (`lab.test` → 127.0.0.1).
     pub names: Vec<(String, IpAddr)>,
+    /// Ports the proxy sends to another address (`9` → `127.0.0.1:8080`): a port that refuses or
+    /// never answers directly shows the request came through it.
+    pub ports: Vec<(u16, SocketAddr)>,
     pub on_request: Option<OnRequest>,
 }
 
@@ -150,9 +153,15 @@ async fn serve(
         .iter()
         .find(|(n, _)| n.eq_ignore_ascii_case(&host))
         .map(|(_, ip)| *ip);
-    let server = match ip {
-        Some(ip) => TcpStream::connect(SocketAddr::new(ip, port)).await,
-        None => TcpStream::connect((host.as_str(), port)).await,
+    let moved = config
+        .ports
+        .iter()
+        .find(|(p, _)| *p == port)
+        .map(|(_, to)| *to);
+    let server = match (moved, ip) {
+        (Some(to), _) => TcpStream::connect(to).await,
+        (None, Some(ip)) => TcpStream::connect(SocketAddr::new(ip, port)).await,
+        (None, None) => TcpStream::connect((host.as_str(), port)).await,
     };
     let request = ProxyRequest {
         method: method.clone(),
