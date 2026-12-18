@@ -75,7 +75,7 @@
     "message": "更新 Mister Download Manager，即可使用此扩展的全部功能"
   },
   "popup_take": {
-    "message": "从此浏览器接管下载任务"
+    "message": "接管此浏览器的下载任务"
   },
   "popup_proxy": {
     "message": "通过此浏览器的代理或 VPN 扩展发送下载任务"

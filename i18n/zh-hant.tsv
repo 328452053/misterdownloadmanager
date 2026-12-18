@@ -13473,7 +13473,7 @@ extension	Support MDM	支援 MDM
 #. text in the browser extension
 #. check box in the toolbar button's popup: on, downloads go to the app; off, the browser keeps them
 #, machine
-extension	Take downloads from this browser	從此瀏覽器接管下載
+extension	Take downloads from this browser	接管此瀏覽器的下載
 #. text in the browser extension
 #. said briefly in the Downloads tab of the toolbar button's popup (the list of Mister Download Manager's newest downloads) when a button can't act on the download
 #, machine

@@ -13055,7 +13055,7 @@ extension	Support MDM	赞助 MDM
 #. text in the browser extension
 #. check box in the toolbar button's popup: on, downloads go to the app; off, the browser keeps them
 #, machine
-extension	Take downloads from this browser	从此浏览器接管下载任务
+extension	Take downloads from this browser	接管此浏览器的下载任务
 #. text in the browser extension
 #. said briefly in the Downloads tab of the toolbar button's popup (the list of Mister Download Manager's newest downloads) when a button can't act on the download
 #, machine
