@@ -3763,6 +3763,10 @@ These ship in a later version, when they're ready.
   the server since starts again from the beginning, and a damaged or wrong file is refused with
   the reason
   ([#2698](https://github.com/anefzaoui/misterdownloadmanager/issues/2698))
+- ✅ Video helpers: MDM uses the yt-dlp, ffmpeg and gallery-dl it downloads and keeps up to date
+  wherever it has a copy of its own for the system; one found on the computer is used only when
+  picked in Helpers, or where MDM has none (an old yt-dlp on the `PATH` made every look-up fail)
+  (in [#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
 
 ### Bugs being looked into
 

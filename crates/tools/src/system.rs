@@ -141,6 +141,19 @@ fn pip_user_bins(home: &Path) -> Vec<PathBuf> {
     found.into_iter().map(|(_, bin)| bin).collect()
 }
 
+/// The system's `name`, only where MDM has no copy of its own of it for this system and processor
+/// (`has_own`: none to download here, a Flatpak's ffmpeg). Where it has, a copy found on the
+/// system is never used on its own (#2731): an ancient yt-dlp of a Python 2.7 install refused the
+/// options every look-up passes, and MDM, finding it, never fetched its own. MDM's own is then
+/// offered and kept up to date as on a computer with none; a program the person picks in Helpers
+/// (`chosen`) still comes first.
+pub(crate) fn without_own(name: &str, has_own: bool) -> Option<Installed> {
+    if has_own {
+        return None;
+    }
+    installed(name)
+}
+
 /// PATH first, then [`extra_dirs`]. Discovery only reads metadata, never starts a helper on
 /// the UI thread.
 pub(crate) fn installed(name: &str) -> Option<Installed> {

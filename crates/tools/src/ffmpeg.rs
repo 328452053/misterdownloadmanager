@@ -414,7 +414,8 @@ pub fn installed(dir: &Path) -> Option<Installed> {
     #[cfg(target_os = "android")]
     return own.or_else(crate::android::ffmpeg);
     #[cfg(not(target_os = "android"))]
-    own.or_else(|| crate::system::installed("ffmpeg"))
+    // The system's only where MDM has no build of its own here (#2731).
+    own.or_else(|| crate::system::without_own("ffmpeg", available()))
 }
 
 /// MDM's own install in `dir`.

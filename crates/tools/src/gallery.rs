@@ -140,7 +140,8 @@ pub fn installed(dir: &Path) -> Option<Installed> {
     let own = chosen::chosen(dir, chosen::Helper::GalleryDl)
         .filter(|mine| !too_old(&mine.version))
         .or_else(|| own(dir));
-    own.or_else(|| crate::system::installed("gallery-dl"))
+    // The system's only where MDM has no build of its own here (#2731).
+    own.or_else(|| crate::system::without_own("gallery-dl", asset().is_some()))
 }
 
 /// The person's own gallery-dl when it is too old for MDM, so passed over.
