@@ -1414,6 +1414,8 @@ async fn look_at(
 fn again_through_system(opts: &Options, url: &Url, e: &Error, answered: bool) -> bool {
     opts.proxy == Proxy::DirectFirst
         && !answered
+        // FTP takes no system's proxy.
+        && matches!(url.scheme(), "http" | "https")
         && net::direct_first(&opts.proxy, url) != Proxy::System
         && net::no_answer(e)
         && net::direct_failed(url)
@@ -4040,6 +4042,7 @@ async fn run_fresh_ftp(
         shared,
         cancel,
         &crate::hosts::server_of(&req.url),
+        false,
         || site.start(),
     )
     .await?;
@@ -6453,7 +6456,12 @@ async fn first_get(
     cancel: &CancellationToken,
 ) -> Result<((Response, HeaderMap), Duration), Error> {
     let server = crate::hosts::server_of(url);
-    let ((resp, headers, took), _) = first_try(opts, shared, cancel, &server, || {
+    // "No proxy/socks", direct first (#2730): a server that gives no answer directly is tried
+    // through the system's proxy at once, when there is one for it.
+    let fall_back = opts.proxy == Proxy::DirectFirst
+        && net::direct_first(&opts.proxy, url) != Proxy::System
+        && net::system_proxy(url).is_some();
+    let ((resp, headers, took), _) = first_try(opts, shared, cancel, &server, fall_back, || {
         get(
             client,
             url.clone(),
@@ -6692,6 +6700,7 @@ async fn first_try<T, F, Fut>(
     shared: &Shared,
     cancel: &CancellationToken,
     server: &str,
+    fall_back: bool,
     mut attempt: F,
 ) -> Result<(T, Duration), Error>
 where
@@ -6709,6 +6718,10 @@ where
             // A server that stayed silent for the whole timeout, FIRST_SILENCES times: it fails
             // now, with why, rather than "Connecting..." for minutes (#2546, #2730).
             Err(e) if e.silent() && silences + 1 >= FIRST_SILENCES => return Err(e),
+            // "No proxy/socks", direct first (#2730), with a system's proxy to go through: no
+            // answer directly, and the download goes on through it now (`run_fresh`), not after
+            // every quick try here.
+            Err(e) if fall_back && net::no_answer(&e) => return Err(e),
             Err(e @ Error::Throttled(_, after)) => {
                 let Some(wait) = busy.next(opts, server, after) else {
                     return Err(e);

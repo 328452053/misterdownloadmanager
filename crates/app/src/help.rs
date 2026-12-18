@@ -292,14 +292,20 @@ async fn latest(current: &str) -> Result<Found, String> {
     // MDM is the answer (mdm_tools::github::latest_tag).
     let pages = |url: &str| client_for(url, false);
     let install = mdm_tools::update::Install::detect();
+    // "No proxy/socks", direct first (#2730): when the feed's server gives no answer directly,
+    // once more through the system's proxy (its clients take it then, `net::direct_failed`).
+    let feed = url::Url::parse(&sources.feed).map_err(|e| e.to_string())?;
+    let fallback = net.proxy == mdm_engine::Proxy::DirectFirst
+        && mdm_engine::net::direct_first(&net.proxy, &feed) != mdm_engine::Proxy::System
+        && mdm_engine::net::system_proxy(&feed).is_some();
     let no_answer = std::sync::atomic::AtomicBool::new(false);
     let client = client_for(&sources.feed, true)?;
-    let found = fetch_noting(&client, &pages, &sources, current, install, &no_answer).await;
-    // "No proxy/socks", direct first (#2730): the feed's server gave no answer directly, so once
-    // more through the system's proxy (its clients take it now, `net::direct_failed`).
-    let feed = url::Url::parse(&sources.feed).map_err(|e| e.to_string())?;
+    let found = fetch_noting(
+        &client, &pages, &sources, current, install, fallback, &no_answer,
+    )
+    .await;
     if found.is_err()
-        && net.proxy == mdm_engine::Proxy::DirectFirst
+        && fallback
         && no_answer.load(std::sync::atomic::Ordering::Relaxed)
         && mdm_engine::net::direct_failed(&feed)
     {
@@ -325,17 +331,20 @@ async fn fetch(
     install: mdm_tools::update::Install,
 ) -> Result<Found, String> {
     let no_answer = std::sync::atomic::AtomicBool::new(false);
-    fetch_noting(client, pages, sources, current, install, &no_answer).await
+    fetch_noting(client, pages, sources, current, install, false, &no_answer).await
 }
 
 /// [`fetch`], noting in `no_answer` when GitHub's API gave no answer at all (its name not found,
-/// the connection refused, cut or not answered in time: #2730).
+/// the connection refused, cut or not answered in time: #2730). With `fallback` (a try through
+/// the system's proxy follows such a failure), the network check isn't told of it: only the
+/// try through the proxy failing too says something is wrong.
 async fn fetch_noting(
     client: &reqwest::Client,
     pages: &(dyn Fn(&str) -> Result<reqwest::Client, String> + Sync),
     sources: &Sources,
     current: &str,
     install: mdm_tools::update::Install,
+    fallback: bool,
     no_answer: &std::sync::atomic::AtomicBool,
 ) -> Result<Found, String> {
     use mdm_tools::github::Api;
@@ -359,11 +368,11 @@ async fn fetch_noting(
         Err(mdm_tools::Error::Http(e)) => {
             // A connection MDM makes anyway, to a server that is up: when it fails, the network
             // check works out why (#2545).
-            crate::netcheck::note(&sources.feed, &e);
-            no_answer.store(
-                mdm_engine::net::gives_no_answer(mdm_engine::fault::of_http(&e)),
-                std::sync::atomic::Ordering::Relaxed,
-            );
+            let none = mdm_engine::net::gives_no_answer(mdm_engine::fault::of_http(&e));
+            no_answer.store(none, std::sync::atomic::Ordering::Relaxed);
+            if !(none && fallback) {
+                crate::netcheck::note(&sources.feed, &e);
+            }
             return Err(e.to_string());
         }
         Err(e) => return Err(e.to_string()),
