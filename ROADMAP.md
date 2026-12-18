@@ -3525,6 +3525,10 @@ These ship in a later version, when they're ready.
 
 ### Being built
 
+- ✅ Android: Helpers no longer lists Node.js, which has no build for Android and so could only
+  fail to install; video pages run their JavaScript with the app's own QuickJS
+  ([#3359](https://github.com/anefzaoui/misterdownloadmanager/issues/3359), in
+  [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
 - ✅ YouTube: `"The page needs to be reloaded"` is recognised as an out-of-date yt-dlp failure, and
   a Look up that fails on a system yt-dlp says so, offers **Use MDM's own copy** and looks the page
   up again once it is in; the browser's video menu shows the same note
