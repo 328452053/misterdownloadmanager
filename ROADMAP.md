@@ -3525,6 +3525,10 @@ These ship in a later version, when they're ready.
 
 ### Being built
 
+- ✅ Android 8 and 9: the app starts again; 0.6.0 stopped before its first screen there, while
+  it set up what screen readers read
+  ([discussion #3281](https://github.com/anefzaoui/misterdownloadmanager/discussions/3281), in
+  [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
 - ✅ Android: tapping or typing in a search box (Settings → Language → Find, for one) no longer
   risks closing the app ([#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
 - ✅ Android: Helpers no longer lists Node.js, which has no build for Android and so could only
