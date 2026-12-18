@@ -4083,11 +4083,25 @@ impl App {
         keyed.into_iter().map(|(_, k)| k).collect()
     }
 
+    /// Download `id` waits for Download later's queue to be chosen (its sheet or selection panel
+    /// is open).
+    fn awaiting_queue(&self, id: u64) -> bool {
+        self.queue_pick
+            .as_ref()
+            .is_some_and(|(ids, _)| ids.contains(&id))
+    }
+
     /// Does `view` (a node of the Categories tree) hold this download?
     fn in_view(&self, view: View, i: &Item) -> bool {
         let in_cat = |c: Option<Category>| c.is_none_or(|c| i.category == c);
         // Deleted on the phone a moment ago: hidden while its Undo is offered (phonedl.rs).
         if self.phone_trash.is_some() && self.in_trash(i.id) {
+            return false;
+        }
+        // Asked about in the phone's Download later sheet, whose Back cancels the add: listed
+        // once a queue is chosen. It showed waiting behind the sheet, then left the list at Back
+        // (#2736: a torrent added with Later).
+        if phone::active(&self.ui_ctx) && self.awaiting_queue(i.id) {
             return false;
         }
         match view {
@@ -27625,6 +27639,30 @@ mod start_disk_tests {
         assert_eq!(get(&app, 2).dest, dir.path().join("a (1).bin"));
         assert!(app.quota.held.contains(&2), "its start went on");
         app.stop(3);
+    }
+
+    /// #2736: on a phone, a download asked about in Download later's sheet (whose Back cancels
+    /// the add) isn't listed, nor counted, until its queue is chosen; it showed waiting behind the
+    /// sheet, then left the list at Back. A computer's list keeps showing it (its Cancel keeps
+    /// it). The phone's side runs with `MDM_PHONE=1` (the phone's layout on a computer).
+    #[test]
+    fn a_download_waiting_for_its_queue_is_listed_once_one_is_chosen() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut app = app_with(vec![row(1, dir.path().join("a.bin"), Status::Queued)]);
+        let queues = vec![("Main download queue".to_owned(), false)];
+        app.queue_pick = Some((vec![1], dialogs::QueuePick::new(queues)));
+        let phone = phone::active(&app.ui_ctx);
+        assert!(app.awaiting_queue(1));
+        assert_eq!(
+            app.in_view(View::All, get(&app, 1)),
+            !phone,
+            "phone: {phone}: listed while its queue is asked for"
+        );
+        assert_eq!(app.in_view(View::Unfinished(None), get(&app, 1)), !phone);
+        // A queue chosen: listed.
+        app.queue_pick = None;
+        assert!(!app.awaiting_queue(1));
+        assert!(app.in_view(View::All, get(&app, 1)));
     }
 
     /// A playlist's videos are named without reading their folder on the window's thread: apart
