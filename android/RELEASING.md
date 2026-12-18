@@ -185,7 +185,7 @@ There are two ways, with the same result: GitHub's runners build it and the main
    default.) It checks that the run is this repository's `android-release.yml` on `main` or a
    tag, for the commit checked out, and each file's provenance (`gh attestation verify`); that
    `build-info.json` names this commit and its versionCode, `SHA256SUMS.txt` matches and the
-   files are a release's; then signs the APKs with `apksigner` (v2 and v3) and the AAB with
+   files are a release's; then signs the APKs with `apksigner` (v1, v2 and v3) and the AAB with
    `jarsigner` (SHA-256, SHA384withRSA, as the Gradle build signs it), checks that signing
    changed no entry of any file (the AAB only gains its signature's files), and runs
    `verify-release.mjs --expect-cert` with the certificate above. The key and its passwords
@@ -249,7 +249,7 @@ that all carry one certificate, and writes the release's name, notes and `SHA256
   frozen yt-dlp;
 - the APKs: each ABI's has its own libraries, the universal one all three, none a frozen
   yt-dlp; API 36 and the AAB's version;
-- the signatures: APK Signature Scheme v2 and v3 on every APK, the AAB JAR-signed, one
+- the signatures: v1 (JAR signing), APK Signature Scheme v2 and v3 on every APK, the AAB JAR-signed, one
   certificate for all, and with `--expect-cert` the one above.
 
 To try the Play edition as Play would install it, on an emulator or a phone:
