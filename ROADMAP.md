@@ -3525,6 +3525,8 @@ These ship in a later version, when they're ready.
 
 ### Being built
 
+- ✅ Android: tapping or typing in a search box (Settings → Language → Find, for one) no longer
+  risks closing the app ([#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
 - ✅ Android: Helpers no longer lists Node.js, which has no build for Android and so could only
   fail to install; video pages run their JavaScript with the app's own QuickJS
   ([#3359](https://github.com/anefzaoui/misterdownloadmanager/issues/3359), in
