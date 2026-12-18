@@ -4829,6 +4829,28 @@ impl App {
                 self.metered_gate.forget(&spec.hash);
                 changed = true;
             }
+            // A finished torrent fetching pieces with no Start of the person's (its files changed
+            // under it while it was shared): out of sight, under a row that says Complete, which
+            // Stop found not running (#3308). It is held paused and stopped instead, as after a
+            // Recheck that finds pieces missing (below); Resume fetches them, seen. An action on
+            // it, or a Recheck's or a change of files' outcome still to read, settles it there.
+            let fetching_unseen = i.status == Status::Complete
+                && i.live.is_none()
+                && st.phase == mdm_torrent::Phase::Downloading
+                && !self.torrent_host.busy(&spec.hash)
+                && !self.torrent_resync.contains_key(&spec.hash);
+            if fetching_unseen {
+                i.status = Status::Stopped;
+                i.downloaded = st.done;
+                i.size = Some(st.total);
+                let (t2, hash) = (t.clone(), spec.hash.clone());
+                self.rt.spawn(async move {
+                    let _ = t2.pause(&hash).await;
+                });
+                self.metered_gate.forget(&spec.hash);
+                changed = true;
+                self.dirty = true;
+            }
             // Its row says whether it shares now, and why not when it waits (#2577).
             use crate::torrents::ShareNow;
             let asking = self
@@ -4859,6 +4881,15 @@ impl App {
             if let Some(why) = stopped {
                 tracing::info!("torrents: a seeding limit stopped a torrent's sharing: {why:?}");
                 i.note(sharing_stopped_note(why));
+            }
+            if fetching_unseen {
+                tracing::info!(
+                    "torrents: {hash}, finished, was fetching pieces it no longer had: stopped"
+                );
+                i.note(crate::i18n::t(
+                    // i18n: event log entry: a finished torrent's files changed or were deleted, so it needed to download again; MDM stopped it instead of downloading unseen, and Resume downloads what is missing
+                    "Some of its files are missing or changed: stopped, so nothing downloads without you. Resume downloads them again.",
+                ));
             }
             // After a Recheck or a change of files (`torrent_outcomes`), once the session has
             // checked it: the list's numbers are the session's. One not running in the list

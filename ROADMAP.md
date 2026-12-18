@@ -3546,6 +3546,11 @@ These ship in a later version, when they're ready.
   restarts) instead of the folder's path, which Android refuses; a file already there is never
   overwritten ([#3243](https://github.com/anefzaoui/misterdownloadmanager/issues/3243), in
   [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
+- ✅ Torrents: a finished torrent whose files were deleted no longer downloads them again by itself
+  when it is shared (Recheck, then Resume, does); one that finds pieces missing while shared stops
+  and says so, and Resume downloads them
+  ([#3308](https://github.com/anefzaoui/misterdownloadmanager/issues/3308), in
+  [#2732](https://github.com/anefzaoui/misterdownloadmanager/issues/2732))
 - ✅ Android: the APKs carry a v1 (JAR) signature too, for package installers that read only
   that kind; the release check requires v1, v2 and v3
   (in [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))

@@ -2170,8 +2170,11 @@ async fn prepare_storage_as(
             dest.to_owned(),
         );
         let wanted = spec.files.clone();
+        // Nobody asked (`ask` false: sharing a finished torrent again): a file that is gone is
+        // not made, or the engine would fetch it again unseen, under a row that says Complete
+        // (#3308).
         let result = tokio::task::spawn_blocking(move || {
-            owner2.prepare_for(&data2, &folder2, &dest2, fresh, wanted.as_deref())
+            owner2.prepare_as(&data2, &folder2, &dest2, fresh, wanted.as_deref(), ask)
         })
         .await
         .map_err(|e| e.to_string())?;
@@ -2217,12 +2220,15 @@ async fn prepare_storage_as(
                         // A later init (re-added, restarted after an error) takes new handles:
                         // they are what the engine holds from then on. Files ticked since are
                         // prepared again before (`Act::Choose`), with a grant of their own.
-                        let prepared = owner.prepare_for(
+                        // Shared without asking, it makes no file then either (paused while the
+                        // connection was metered, a file deleted meanwhile).
+                        let prepared = owner.prepare_as(
                             &ledger,
                             &folder,
                             &dest,
                             Vec::new(),
                             wanted.as_deref(),
+                            ask,
                         )?;
                         held().lock().unwrap().insert(
                             hash.clone(),
