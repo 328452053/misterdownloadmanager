@@ -3545,6 +3545,9 @@ These ship in a later version, when they're ready.
   longer start beyond the free space: each one's check counts what the others on the same drive
   still need ([#3228](https://github.com/anefzaoui/misterdownloadmanager/issues/3228), in
   [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
+- ✅ Android: a download added with Later isn't listed (or counted on Home) while the Download later
+  sheet asks for its queue; Back cancels the add, so it no longer shows and then vanishes
+  ([#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
 - ✅ YouTube: `"The page needs to be reloaded"` is recognised as an out-of-date yt-dlp failure, and
   a Look up that fails on a system yt-dlp says so, offers **Use MDM's own copy** and looks the page
   up again once it is in; the browser's video menu shows the same note
