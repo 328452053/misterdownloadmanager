@@ -1135,6 +1135,7 @@ Released on 2026-12-14: everything below is in version 0.6.0.
   or the site's automatic captions), without the video
   ([#2542](https://github.com/anefzaoui/misterdownloadmanager/issues/2542), from
   [discussion #2521](https://github.com/anefzaoui/misterdownloadmanager/discussions/2521), in
+  [#2737](https://github.com/anefzaoui/misterdownloadmanager/issues/2737))
 - ✅ MDM's own ffmpeg on Linux (x64, ARM64, any distribution) and macOS 11 and later (Intel and
   Apple silicon), installed and kept up to date as on Windows, checked against MDM's signed list
   of builds; a system's ffmpeg is still used as it is, and a Flatpak keeps its runtime's (from
@@ -3511,6 +3512,7 @@ Released on 2026-12-14: everything below is in version 0.6.0.
 - ✅ Torrents: web seeds (a `.torrent` file's `url-list`, a magnet link's `ws=`): pieces come from
   the web servers a torrent names too, checked like any peer's, and a web seed that sends bad
   data is dropped ([#2155](https://github.com/anefzaoui/misterdownloadmanager/issues/2155), in
+  [#2738](https://github.com/anefzaoui/misterdownloadmanager/issues/2738))
 - ✅ Torrents: **Stop sharing once other seeds reach** a number, counted from the trackers and the
   peers ([discussion #2746](https://github.com/anefzaoui/misterdownloadmanager/discussions/2746))
 - ✅ **Preview** plays a streamed video (HLS `.m3u8`, DASH) while it downloads: its pieces are
@@ -3528,14 +3530,17 @@ These ship in a later version, when they're ready.
 - ✅ Android: Helpers no longer lists Node.js, which has no build for Android and so could only
   fail to install; video pages run their JavaScript with the app's own QuickJS
   ([#3359](https://github.com/anefzaoui/misterdownloadmanager/issues/3359), in
+  [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
 - ✅ Android and computers: downloads paused by hand stay paused when a playlist, Batch download's
   or Link grabber's links are started in the same queue; only the new ones start
   ([#3241](https://github.com/anefzaoui/misterdownloadmanager/issues/3241), in
+  [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
 - ✅ Android and computers: a TikTok short link (`vm.tiktok.com`, `vt.tiktok.com`, `tiktok.com/t/`)
   or a Facebook reel's or video's share link (`facebook.com/share/r/`, `share/v/`) given to Add a
   link or shared to MDM goes to Download video, not downloaded as a file
   ([discussion #3269](https://github.com/anefzaoui/misterdownloadmanager/discussions/3269),
   [#3277](https://github.com/anefzaoui/misterdownloadmanager/issues/3277), in
+  [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
 - ✅ Android: the APKs carry a v1 (JAR) signature too, for package installers that read only
   that kind; the release check requires v1, v2 and v3
   (in [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))

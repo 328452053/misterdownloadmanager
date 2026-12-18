@@ -1004,6 +1004,19 @@ def check_changelog(tree: Tree) -> Iterator[Finding]:
                       f"and {len(stray) - 3} more lines like these in [Unreleased]")
 
 
+# ---- a ROADMAP entry cut off before its area issue ----------------------------------------------
+
+# Keeping both sides of two entries that end alike (`, in` and the same area issue) once kept the
+# shared last line only once, so the first entry stopped at "in" (12-18: five entries).
+def check_roadmap_cut(tree: Tree) -> Iterator[Finding]:
+    lines = tree.lines("ROADMAP.md")
+    for n, line in enumerate(lines, 1):
+        nxt = lines[n] if n < len(lines) else ""
+        if line.rstrip().endswith(", in") and not nxt.startswith("  "):
+            yield Finding("roadmap-cut", "ROADMAP.md", n,
+                          "an entry ends at \", in\": its area issue's line is missing", line)
+
+
 # ---- the rules --------------------------------------------------------------------------------
 
 
@@ -1072,6 +1085,10 @@ RULES = [
          "fails.",
          "repeat the target activity's <meta-data android:name=\"android.app.lib_name\"> in the "
          "<activity-alias>."),
+    Rule("roadmap-cut", check_roadmap_cut,
+         "a ROADMAP entry that stops at \"in\" has lost the area issue it belongs to (a merge "
+         "kept two entries' identical last line once).",
+         "end the entry with its area issue's link and the closing parenthesis."),
     Rule("conflict-marker", check_conflict_marker,
          "a merge-conflict marker left in a file breaks it, silently in Markdown and catalogs.",
          "resolve the conflict (only ROADMAP.md keeps both sides; changelog entries are files "
