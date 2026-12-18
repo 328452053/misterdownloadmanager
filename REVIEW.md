@@ -31,7 +31,10 @@ fix. Exceptions are a `<rule>-ok: <reason>` comment on the line or the line abov
   or tool server listening beyond 127.0.0.1 (`loopback`); a script or test starting MDM without
   `MDM_DATA_DIR` (`data-dir`); a delete by a relative path or a wildcard (`delete-path`); a
   PowerShell function named after a built-in alias (`ps-alias`); a secret-shaped string
-  (`secret`); an exported Android component not on the list (`android-exported`); a
+  (`secret`); an exported Android component not on the list (`android-exported`); an
+  activity that opens web pages and also takes typed file links, which browsers then never offer
+  as a download app (`android-download-target`); an `<activity-alias>` of a native activity
+  without its `android.app.lib_name`, which then loads no library (`android-alias-lib-name`); a
   merge-conflict marker (`conflict-marker`); a changelog fragment in `changes/` that isn't one
   section's heading and one entry, or an entry written in CHANGELOG.md's `[Unreleased]`
   (`changelog`); a translation whose placeholders differ from its

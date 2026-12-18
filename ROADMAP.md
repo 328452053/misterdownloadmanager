@@ -3548,6 +3548,9 @@ These ship in a later version, when they're ready.
   (in [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
 - ✅ Android browser: with the phone on its side, MDM's pages on a rail and the browser's
   buttons in its address bar, so the page keeps the screen's height (in [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
+- ✅ Android: Firefox for Android offers MDM for its downloads again (its Download Settings →
+  Manage downloads with another app), as it did before MDM had a browser of its own
+  ([#3233](https://github.com/anefzaoui/misterdownloadmanager/issues/3233))
 - ✅ Android: a downloaded .apk installs from MDM: the full edition hands it to Android's installer
   (which asks once to allow MDM under "Install unknown apps"); the Google Play edition, which may
   not install apps, opens its folder in Files instead
