@@ -571,11 +571,21 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
         refresh()
     }
 
-    /** The page scrolled by `dy` to `y`: the bars go on the way down, come back on the way up. */
-    private fun pageScrolled(dy: Int, y: Int) {
-        if (dy > k.dp(6) && !barsHidden && y > k.dp(64)) barsShown(false)
+    /**
+     * The page scrolled by `dy` to `y`: the bars go on the way down, come back on the way up.
+     * They go only while more of the page is left below than they take: gone, they give the
+     * page their height, and a page that then fits (or ends higher) is scrolled back up by
+     * WebView, which brought them back, which took the room again, and so on: the bars and
+     * the page flickered near the bottom of a page a little taller than the screen (Google's
+     * home page with its trends, #3248).
+     */
+    private fun pageScrolled(w: WebView, dy: Int, y: Int) {
+        if (dy > k.dp(6) && !barsHidden && y > k.dp(64) && roomBelow(w) > bars.height) barsShown(false)
         else if ((dy < -k.dp(6) || y <= 0) && barsHidden) barsShown(true)
     }
+
+    /** How much of `w`'s page is left below what it shows (a tab's are PageViews). */
+    private fun roomBelow(w: WebView): Int = (w as? PageView)?.roomBelow() ?: Int.MAX_VALUE
 
     private fun barsShown(on: Boolean, animate: Boolean = true) {
         barsHidden = !on
@@ -695,7 +705,7 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
         val w = t.view(this)
         (w.parent as? ViewGroup)?.removeView(w)
         pageHolder.addView(w, k.frameMatch())
-        w.setOnScrollChangeListener { _, _, y, _, oldY -> pageScrolled(y - oldY, y) }
+        w.setOnScrollChangeListener { _, _, y, _, oldY -> pageScrolled(w, y - oldY, y) }
         w.setOnTouchListener { v, e -> pulled(v as WebView, e); false }
         if (barsHidden) barsShown(true, animate = false)
         w.onResume()

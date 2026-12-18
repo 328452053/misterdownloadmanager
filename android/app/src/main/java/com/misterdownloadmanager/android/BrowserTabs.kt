@@ -99,6 +99,13 @@ object BrowserTabs {
     }
 }
 
+/** A tab's WebView, which also says how much of its page is left below what it shows. */
+class PageView(context: Context) : WebView(context) {
+    /** The page's height left below the view's bottom, in the view's pixels (0 at its end). */
+    fun roomBelow(): Int =
+        (computeVerticalScrollRange() - computeVerticalScrollExtent() - computeVerticalScrollOffset()).coerceAtLeast(0)
+}
+
 /** One tab: its page (a WebView, while it is kept loaded), its counts and what it found. */
 class BrowserTab(val private: Boolean, var url: String, var title: String = "") {
     var web: WebView? = null
@@ -148,7 +155,7 @@ class BrowserTab(val private: Boolean, var url: String, var title: String = "") 
             (it.context as? MutableContextWrapper)?.baseContext = context
             return it
         }
-        val w = WebView(MutableContextWrapper(context))
+        val w = PageView(MutableContextWrapper(context))
         if (private && WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
             try {
                 ProfileStore.getInstance().getOrCreateProfile(Browser.PRIVATE_PROFILE)
