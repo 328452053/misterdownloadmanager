@@ -146,6 +146,75 @@ fn plain_and_tunnelled_requests_leave_from_the_adapter() {
     assert!(log.iter().all(|e| e.authorization.is_none()));
 }
 
+/// #2730: with a fallback ("No proxy/socks", direct first), a server that answers directly is
+/// reached directly, and one that gives no answer (a name nothing can look up but the test proxy)
+/// through the fallback HTTP proxy, by CONNECT, for a tunnel and a plain request alike. Never
+/// around an adapter.
+#[test]
+fn no_answer_directly_goes_through_the_fallback_proxy() {
+    use mdm_labserver::httpproxy::{HttpProxy, HttpProxyConfig};
+    let (rt, lab) = lab();
+    let port = lab_port(&lab);
+    let proxy = rt
+        .block_on(HttpProxy::start(
+            "127.0.0.1:0".parse().unwrap(),
+            HttpProxyConfig {
+                names: vec![("mdm-proxied.invalid".into(), "127.0.0.1".parse().unwrap())],
+                on_request: None,
+            },
+        ))
+        .unwrap();
+    let proxy_url = proxy.url();
+    let route = Arc::new(Mutex::new(Route::Any));
+    let r = route.clone();
+    let relay = Relay::start_with(
+        Arc::new(move || (r.lock().unwrap().clone(), DnsChoice::default())),
+        Some(Arc::new(move |_: &str, _: u16| Some(proxy_url.clone()))),
+    )
+    .unwrap();
+    let get = |at: &str, path: &str| {
+        ask(
+            &relay,
+            &format!(
+                "GET http://{at}{path} HTTP/1.1\r\nHost: {at}\r\n{}\r\n",
+                auth(&relay)
+            ),
+        )
+    };
+    let mut want = vec![0; 64 * 1024];
+    mdm_labserver::content::fill(3, 0, &mut want);
+
+    // Answers directly: the proxy isn't asked.
+    let direct = get(&lab_addr(&lab), "/gen/64K/a.bin?seed=3");
+    assert_eq!(body(&direct), &want[..], "direct bytes");
+    assert!(proxy.seen().is_empty(), "{:?}", proxy.seen());
+
+    // No answer directly: through the proxy.
+    let at = format!("mdm-proxied.invalid:{port}");
+    let proxied = get(&at, "/gen/64K/b.bin?seed=3");
+    let text = String::from_utf8_lossy(&proxied[..proxied.len().min(200)]).to_string();
+    assert!(text.starts_with("HTTP/1.1 200"), "{text}");
+    assert_eq!(body(&proxied), &want[..], "bytes through the proxy");
+    let seen = proxy.seen();
+    assert_eq!(seen.len(), 1, "{seen:?}");
+    assert_eq!(
+        (
+            seen[0].method.as_str(),
+            seen[0].target.as_str(),
+            seen[0].port,
+            seen[0].ok
+        ),
+        ("CONNECT", "mdm-proxied.invalid", port, true)
+    );
+
+    // With an adapter chosen, never around it: the failure stands.
+    *route.lock().unwrap() = bound();
+    let held = get(&at, "/gen/64K/c.bin?seed=3");
+    let text = String::from_utf8_lossy(&held[..held.len().min(200)]).to_string();
+    assert!(text.starts_with("HTTP/1.1 502"), "{text}");
+    assert_eq!(proxy.seen().len(), 1, "{:?}", proxy.seen());
+}
+
 #[test]
 fn nothing_goes_without_the_password_or_the_adapter() {
     let (_rt, lab) = lab();

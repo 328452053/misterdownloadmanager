@@ -1561,9 +1561,11 @@ impl Settings {
                     https: kind.is_socks() || self.proxy_https,
                 }
             }
-            // "Use proxy/socks from a browser's request": browsers use Windows' proxy settings,
-            // so with no proxy of our own so do we (none set there: direct, as before).
-            _ if self.proxy_from_browser => system(),
+            // "Use proxy/socks from a browser's request if there are download errors" (#2730): no
+            // proxy of our own is direct, always first; the system's proxy (the one browsers
+            // use) only once a server gave no answer directly. A download the browser handed
+            // over through a proxy of its own takes that one (`proxy_for`, #42).
+            _ if self.proxy_from_browser => Proxy::DirectFirst,
             // #1616: chosen on purpose, the helpers go direct too; the untouched default leaves
             // them on the system's proxy.
             0 if self.proxy_none_chosen => Proxy::Direct,
@@ -2080,7 +2082,8 @@ pub fn own_net() -> mdm_engine::Options {
         .read()
         .unwrap()
         .clone()
-        .unwrap_or(mdm_engine::Proxy::System);
+        // Before the settings are read: their default, no proxy, direct first (#2730).
+        .unwrap_or(mdm_engine::Proxy::DirectFirst);
     mdm_engine::Options {
         dns: OWN_DNS.read().unwrap().clone().unwrap_or_default(),
         route: own_route(),
@@ -2658,8 +2661,9 @@ mod tests {
     fn no_proxy_chosen_is_told_apart_from_the_default() {
         use mdm_engine::Proxy;
         let read = |json: serde_json::Value| serde_json::from_value::<Settings>(json).unwrap();
-        // The untouched default: the browser box ticked, so the system's settings, as before.
-        assert_eq!(Settings::default().proxy(), Proxy::System);
+        // The untouched default: no proxy, with the browser box ticked: direct first, the
+        // system's proxy only after a server gave no answer directly (#2730).
+        assert_eq!(Settings::default().proxy(), Proxy::DirectFirst);
         // A list saved before #1616 with the box unticked: no proxy, the helpers as before.
         let old = read(serde_json::json!({"proxy_mode": 0, "proxy_from_browser": false}));
         assert!(!old.proxy_none_chosen);
@@ -2674,10 +2678,11 @@ mod tests {
         let saved = serde_json::to_value(&chosen).unwrap();
         assert_eq!(saved["proxy_none_chosen"], true);
         assert_eq!(read(saved).proxy(), Proxy::Direct);
-        // The browser box ticked: the browser's (Windows') proxy, as before, chosen or not.
+        // The browser box ticked, chosen or not: direct first, never the system's proxy before
+        // a direct try (#2730: it went through Windows' proxy at once).
         let mut s = chosen.clone();
         s.proxy_from_browser = true;
-        assert_eq!(s.proxy(), Proxy::System);
+        assert_eq!(s.proxy(), Proxy::DirectFirst);
         // Another mode: that mode's proxy; a manual one with no address typed: none, as before.
         s.proxy_from_browser = false;
         s.proxy_mode = 1;
@@ -2920,10 +2925,10 @@ mod tests {
         );
         s.proxy_host = "http://127.0.0.1".into();
         assert_eq!(s.cli_net().torrent_proxy, mdm_cli::TorrentProxy::Missing);
-        // No settings yet: the system's proxy, as the app has it.
+        // No settings yet: no proxy, direct first (#2730), as the app has it.
         assert_eq!(
             Settings::default().cli_net().proxy,
-            mdm_engine::Proxy::System
+            mdm_engine::Proxy::DirectFirst
         );
     }
 
@@ -3190,9 +3195,9 @@ mod tests {
         assert_eq!(old.video_cookies(), None);
         assert_eq!(Settings::default().video_cookies(), None);
         assert_eq!(old.connections_for(&url("https://fast.org/a")), 32);
-        // IDM's default: no proxy, but "use the browser's proxy" ticked — the browser's is
-        // Windows' (none set there: direct).
-        assert_eq!(s.proxy(), mdm_engine::Proxy::System);
+        // IDM's default: no proxy, with "use the browser's proxy if there are download errors"
+        // ticked: direct first, Windows' proxy only after no answer directly (#2730).
+        assert_eq!(s.proxy(), mdm_engine::Proxy::DirectFirst);
         // #1448: the system's settings are followed, its automatic configuration script too.
         assert!(s.follows_system());
         s.proxy_from_browser = false;

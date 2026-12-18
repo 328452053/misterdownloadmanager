@@ -64,6 +64,14 @@ struct Args {
     /// else can look up shows a socks5h client handed it over.
     #[arg(long, requires = "socks")]
     socks_name: Vec<String>,
+    /// Also be an HTTP proxy on this address (CONNECT and plain requests, as a system's proxy
+    /// setting names one), printing where each request asked to go as a JSON line.
+    #[arg(long)]
+    http_proxy: Option<SocketAddr>,
+    /// A name the HTTP proxy knows the address of, "name=ip" (repeatable): a name nothing else
+    /// can look up shows the request came through the proxy.
+    #[arg(long, requires = "http_proxy")]
+    http_proxy_name: Vec<String>,
 }
 
 #[tokio::main]
@@ -184,6 +192,34 @@ async fn main() -> anyhow::Result<()> {
             .await?;
             eprintln!("labserver SOCKS proxy on {}", socks.addr());
             Some(socks)
+        }
+        None => None,
+    };
+    let _http_proxy = match args.http_proxy {
+        Some(bind) => {
+            use mdm_labserver::httpproxy::{HttpProxy, HttpProxyConfig};
+            let names = args
+                .http_proxy_name
+                .iter()
+                .map(|n| {
+                    n.split_once('=')
+                        .and_then(|(name, ip)| Some((name.to_owned(), ip.parse().ok()?)))
+                        .context("--http-proxy-name: name=ip")
+                })
+                .collect::<anyhow::Result<Vec<_>>>()?;
+            let proxy = HttpProxy::start(
+                bind,
+                HttpProxyConfig {
+                    names,
+                    on_request: Some(Arc::new(|r| {
+                        let line = serde_json::json!({ "http_proxy": r });
+                        println!("{line}");
+                    })),
+                },
+            )
+            .await?;
+            eprintln!("labserver HTTP proxy on {}", proxy.addr());
+            Some(proxy)
         }
         None => None,
     };

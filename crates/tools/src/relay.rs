@@ -39,6 +39,11 @@ const USER: &str = "mdm";
 /// Where a relay's connections go, read for each one: the network adapter's route and the DNS.
 pub type Net = Arc<dyn Fn() -> (Route, DnsChoice) + Send + Sync>;
 
+/// The HTTP proxy (`http://host:port`) a connection to `host:port` is tried through when it got
+/// no answer directly, read for each one (#2730: "No proxy/socks", direct first, the system's
+/// proxy after); None: the failure stands. Only while no adapter holds the connections.
+pub type Fallback = Arc<dyn Fn(&str, u16) -> Option<String> + Send + Sync>;
+
 /// A running relay; it stops when dropped.
 pub struct Relay {
     addr: SocketAddr,
@@ -50,6 +55,7 @@ pub struct Relay {
 struct Inner {
     secret: String,
     net: Net,
+    fallback: Option<Fallback>,
     changed: watch::Receiver<u64>,
 }
 
@@ -57,6 +63,12 @@ impl Relay {
     /// A relay on 127.0.0.1 whose connections go through `net`, on a runtime of its own (the
     /// helpers are started from threads without one).
     pub fn start(net: Net) -> io::Result<Relay> {
+        Relay::start_with(net, None)
+    }
+
+    /// [`Relay::start`], with a proxy that a connection getting no answer directly is tried
+    /// through ([`Fallback`]).
+    pub fn start_with(net: Net, fallback: Option<Fallback>) -> io::Result<Relay> {
         let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
         listener.set_nonblocking(true)?;
         let addr = listener.local_addr()?;
@@ -76,6 +88,7 @@ impl Relay {
         let inner = Arc::new(Inner {
             secret: secret.clone(),
             net,
+            fallback,
             changed: rx,
         });
         rt.spawn(accept(listener, inner));
@@ -147,7 +160,20 @@ async fn serve(mut client: TcpStream, inner: Arc<Inner>) -> io::Result<()> {
     let (route, dns) = (inner.net)();
     let mut server = match open(&route, &dns, &target.host, target.port).await {
         Ok(s) => s,
-        Err(why) => return reply(&mut client, 502, &why).await,
+        // No answer directly (#2730): through the fallback proxy, when there is one. Never
+        // around a chosen adapter.
+        Err(why) => match inner
+            .fallback
+            .as_ref()
+            .filter(|_| route.is_any())
+            .and_then(|f| f(&target.host, target.port))
+        {
+            Some(proxy) => match tunnel(&proxy, &target.host, target.port).await {
+                Ok(s) => s,
+                Err(also) => return reply(&mut client, 502, &format!("{why}; {also}")).await,
+            },
+            None => return reply(&mut client, 502, &why).await,
+        },
     };
     let _ = server.set_nodelay(true);
     let forward = match &target.forward {
@@ -204,6 +230,43 @@ async fn open(route: &Route, dns: &DnsChoice, host: &str, port: u16) -> Result<T
         }
     }
     Err(why)
+}
+
+/// A tunnel to `host:port` through the HTTP proxy `proxy` (`http://host:port`): its `CONNECT`
+/// answered with 200; else why not.
+async fn tunnel(proxy: &str, host: &str, port: u16) -> Result<TcpStream, String> {
+    let at = url::Url::parse(proxy)
+        .ok()
+        .filter(|u| u.scheme() == "http")
+        .and_then(|u| Some((u.host_str()?.trim_matches(['[', ']']).to_owned(), u.port()?)))
+        .ok_or_else(|| format!("the system's proxy {proxy} isn't an HTTP proxy"))?;
+    let mut s = tokio::time::timeout(CONNECT_TIME, TcpStream::connect((at.0.as_str(), at.1)))
+        .await
+        .map_err(|_| format!("the system's proxy {proxy} didn't answer"))?
+        .map_err(|e| format!("the system's proxy {proxy}: {e}"))?;
+    let authority = if host.contains(':') {
+        format!("[{host}]:{port}")
+    } else {
+        format!("{host}:{port}")
+    };
+    s.write_all(format!("CONNECT {authority} HTTP/1.1\r\nHost: {authority}\r\n\r\n").as_bytes())
+        .await
+        .map_err(|e| e.to_string())?;
+    let mut buf = Vec::new();
+    let head = tokio::time::timeout(HEAD_TIME, read_head(&mut s, &mut buf))
+        .await
+        .map_err(|_| format!("the system's proxy {proxy} didn't answer"))?
+        .map_err(|e| e.to_string())?
+        .ok_or_else(|| format!("the system's proxy {proxy} closed the connection"))?;
+    let status = std::str::from_utf8(&head)
+        .ok()
+        .and_then(|h| h.split(' ').nth(1))
+        .unwrap_or_default()
+        .to_owned();
+    if status != "200" || !buf.is_empty() {
+        return Err(format!("the system's proxy {proxy} answered {status}"));
+    }
+    Ok(s)
 }
 
 /// An answer of the relay's own, then the connection closes. `why` becomes the reason phrase,

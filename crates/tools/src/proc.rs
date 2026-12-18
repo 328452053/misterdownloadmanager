@@ -534,6 +534,10 @@ enum ProxyGiven {
     /// proxy", #1960; "No proxy/socks" chosen on purpose, #1616): yt-dlp's `--proxy ""`,
     /// gallery-dl's `proxy-env` off, and no proxy in the environment for anything.
     Direct,
+    /// Through the helpers' relay (`crate::relay`), which connects directly first and through
+    /// the system's proxy only when a server gives no answer directly ("No proxy/socks" with the
+    /// browser's box ticked, #2730).
+    Relayed,
 }
 
 /// The proxy for `url` under `proxy`, as a helper takes it. `None` proxy and an address the
@@ -552,6 +556,7 @@ fn proxy_given(proxy: &mdm_engine::Proxy, url: Option<&url::Url>) -> ProxyGiven 
     match proxy {
         Proxy::None => ProxyGiven::Nothing,
         Proxy::Direct => ProxyGiven::Direct,
+        Proxy::DirectFirst => ProxyGiven::Relayed,
         // On Windows, Windows' settings alone (#2228): with no proxy there, the helper goes
         // straight to the site too, whatever HTTP_PROXY and the like say.
         Proxy::System if cfg!(windows) => {
@@ -658,6 +663,21 @@ const PROXY_VARS: [&str; 6] = [
 /// `given` on `cmd`: the arguments to pass (before `--`), the environment set.
 fn give_proxy(cmd: &mut Command, helper: Helper, given: ProxyGiven) -> Vec<String> {
     match given {
+        ProxyGiven::Relayed => match relay() {
+            Ok(relay) => {
+                let url = relay.url();
+                for var in PROXY_VARS {
+                    cmd.env(var, &url);
+                }
+                cmd.env_remove("NO_PROXY").env_remove("no_proxy");
+                vec!["--proxy".into(), url]
+            }
+            // No relay (no socket for it): straight to the site, never the proxy first.
+            Err(e) => {
+                tracing::warn!("{e}: yt-dlp and gallery-dl go straight to the sites");
+                give_proxy(cmd, helper, ProxyGiven::Direct)
+            }
+        },
         ProxyGiven::Nothing => Vec::new(),
         ProxyGiven::Argument(p) => vec!["--proxy".into(), p],
         ProxyGiven::Environment(p) => {
@@ -693,7 +713,22 @@ fn relay() -> Result<Arc<crate::relay::Relay>, ProcError> {
     if let Some(r) = slot.as_ref() {
         return Ok(r.clone());
     }
-    let relay = crate::relay::Relay::start(Arc::new(|| (route(), dns())))
+    // "No proxy/socks", direct first (#2730): a server that gives no answer directly is tried
+    // through the system's (HTTP) proxy.
+    let fallback: crate::relay::Fallback = Arc::new(|host: &str, port: u16| {
+        if *PROXY.read().unwrap() != mdm_engine::Proxy::DirectFirst {
+            return None;
+        }
+        let scheme = if port == 80 { "http" } else { "https" };
+        let host = if host.contains(':') {
+            format!("[{host}]")
+        } else {
+            host.to_owned()
+        };
+        let url = url::Url::parse(&format!("{scheme}://{host}:{port}/")).ok()?;
+        mdm_engine::net::system_proxy(&url)
+    });
+    let relay = crate::relay::Relay::start_with(Arc::new(|| (route(), dns())), Some(fallback))
         .map(Arc::new)
         .map_err(|e| ProcError::Start("the network adapter's relay".into(), e))?;
     *slot = Some(relay.clone());

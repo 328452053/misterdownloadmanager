@@ -306,6 +306,13 @@ pub enum Proxy {
     /// "No proxy/socks" chosen on purpose (#1616): direct connections as [`Proxy::None`], and
     /// yt-dlp and gallery-dl are kept off the system's and the environment's proxy too.
     Direct,
+    /// "No proxy/socks" with "Use proxy/socks from a browser's request if there are download
+    /// errors" ticked (#2730): direct connections first, always. When a server gets no answer
+    /// directly (its name not found, the connection refused, cut, unreachable or not answered in
+    /// time), the download (or MDM's own request) is tried once more through the system's proxy,
+    /// and that server's next connections go through it for a while ([`net::direct_failed`]).
+    /// yt-dlp and gallery-dl go through the helpers' relay, which does the same per connection.
+    DirectFirst,
     /// "Use system settings": Windows' proxy (and the environment's).
     System,
     /// "Manual proxy/socks configuration": `http://host:port` (or `socks5://…`), with an
@@ -1387,8 +1394,29 @@ async fn look_at(
     opts: &Options,
 ) -> Result<(ProbeInfo, Option<KeptAnswer>), Error> {
     let cancel = CancellationToken::new();
-    let (info, kept, _) = probe_kept_with(url, headers, opts, false, &cancel).await?;
+    let looked = probe_kept_with(url.clone(), headers.clone(), opts, false, &cancel).await;
+    // "No proxy/socks", direct first (#2730): no answer directly, once more through the
+    // system's proxy.
+    let (info, kept, _) = match looked {
+        Err(e) if again_through_system(opts, &url, &e, false) => {
+            probe_kept_with(url, headers, opts, false, &cancel).await?
+        }
+        looked => looked?,
+    };
     Ok((info, kept))
+}
+
+/// Whether a run under `opts` that ended with `e` is tried once more, now through the system's
+/// proxy (#2730): "No proxy/socks" with the browser's box ticked ([`Proxy::DirectFirst`]), the
+/// direct try got no answer from `url`'s server (`answered`: no answer of the server reached
+/// this download either) and the system has a proxy for it. Its server is then noted
+/// ([`net::direct_failed`]), so the next try's clients go through that proxy.
+fn again_through_system(opts: &Options, url: &Url, e: &Error, answered: bool) -> bool {
+    opts.proxy == Proxy::DirectFirst
+        && !answered
+        && net::direct_first(&opts.proxy, url) != Proxy::System
+        && net::no_answer(e)
+        && net::direct_failed(url)
 }
 
 /// What a waiting download expects when checking a candidate fresh address
@@ -2364,6 +2392,11 @@ impl Shared {
         self.event("Stopped");
     }
 
+    /// Whether an answer of the server's reached this download (#2730).
+    fn answered(&self) -> bool {
+        self.seen.get().is_some_and(|seen| seen.has_answer())
+    }
+
     fn snapshot(&self) -> Snapshot {
         let mut s = self.view.lock().unwrap().clone();
         s.server = self.seen.get().and_then(|seen| seen.get());
@@ -3011,6 +3044,13 @@ fn client_with(
     // can't reach (#35): check it here.
     net::check_url(route, url)?;
     let builder = Client::builder();
+    // "No proxy/socks", direct first (#2730): through the system's proxy only for a server that
+    // got no answer directly a moment ago.
+    let proxy = net::direct_first(&opts.proxy, url);
+    let opts = &Options {
+        proxy,
+        ..opts.clone()
+    };
     // With an adapter chosen, the system's proxy is looked up now, so that it can be checked
     // (and a proxy on this computer recognised) like the others.
     let system = match (&opts.proxy, route.is_any()) {
@@ -3036,7 +3076,7 @@ fn client_with(
     // proxy's): known here for each kind of setting.
     let mut proxied = false;
     let builder = match (&opts.proxy, system) {
-        (Proxy::None | Proxy::Direct, _) => builder.no_proxy(),
+        (Proxy::None | Proxy::Direct | Proxy::DirectFirst, _) => builder.no_proxy(),
         (Proxy::System, Some(Some(proxy))) => {
             check_proxy(&proxy, true)?;
             proxied = true;
@@ -3279,6 +3319,34 @@ async fn after_clearing(dir: &Path, cancel: &CancellationToken) -> Result<(), Er
 }
 
 async fn run_fresh(
+    req: Request,
+    opts: Options,
+    shared: Arc<Shared>,
+    cancel: CancellationToken,
+    kept: Option<KeptAnswer>,
+) -> Result<Outcome, Error> {
+    let url = req.url.clone();
+    let first = run_fresh_once(
+        req.clone(),
+        opts.clone(),
+        shared.clone(),
+        cancel.clone(),
+        kept,
+    )
+    .await;
+    match first {
+        Err(e) if again_through_system(&opts, &url, &e, shared.answered()) => {
+            shared.event(format!(
+                "No answer directly ({e}): trying through the system's proxy"
+            ));
+            run_fresh_once(req, opts, shared, cancel, None).await
+        }
+        first => first,
+    }
+}
+
+/// [`run_fresh`]'s one try.
+async fn run_fresh_once(
     req: Request,
     opts: Options,
     shared: Arc<Shared>,
@@ -4074,6 +4142,37 @@ async fn run_fresh_ftp(
 }
 
 async fn run_resume(
+    saved: ResumeState,
+    state_file: PathBuf,
+    headers: HeaderMap,
+    opts: Options,
+    shared: Arc<Shared>,
+    cancel: CancellationToken,
+) -> Result<Outcome, Error> {
+    let url = saved.url.clone();
+    let first = run_resume_once(
+        saved.clone(),
+        state_file.clone(),
+        headers.clone(),
+        opts.clone(),
+        shared.clone(),
+        cancel.clone(),
+    )
+    .await;
+    // Nothing of the server's came, so nothing was written: the same state is resumed again.
+    match first {
+        Err(e) if again_through_system(&opts, &url, &e, shared.answered()) => {
+            shared.event(format!(
+                "No answer directly ({e}): trying through the system's proxy"
+            ));
+            run_resume_once(saved, state_file, headers, opts, shared, cancel).await
+        }
+        first => first,
+    }
+}
+
+/// [`run_resume`]'s one try.
+async fn run_resume_once(
     saved: ResumeState,
     state_file: PathBuf,
     mut headers: HeaderMap,

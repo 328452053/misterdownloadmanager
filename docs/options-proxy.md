@@ -9,7 +9,11 @@ The **Proxy / Socks** page of **Options** says which way MDM's connections leave
 
 ## Connect without a proxy {#no-proxy}
 
-**No proxy/socks** connects directly. This is the default. Chosen here (clicked, or with **Use proxy/socks from a browser's request…** unticked while it's on), video pages and image galleries connect directly too: yt-dlp and gallery-dl are kept off Windows' proxy and the `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY` variables. Left at the default, they follow the system's settings, as downloads do (below). When the browser used no proxy for a download, and **No proxy/socks** is chosen, MDM uses Windows' proxy settings, as browsers do.
+**No proxy/socks** connects directly. This is the default.
+
+With **Use proxy/socks from a browser's request if there are download errors…** ticked (also the default), the direct connection always comes first. Only when a server gives no answer directly (its name isn't found, or the connection is refused, cut or not answered in time) is the download tried once more through the system's proxy (on Windows, Windows' own settings), and that server's next connections go through it for ten minutes. The same goes for MDM's own downloads and its update check, and for video pages and image galleries (yt-dlp and gallery-dl, through MDM's relay on `127.0.0.1`, which tries each of their connections directly first). If you reach some sites only through a proxy program's system proxy (Clash, v2rayN and similar), a download from such a site first tries directly, then goes through it: choose **Use system settings** to go through it at once.
+
+With that box unticked, nothing goes through a proxy. **No proxy/socks** chosen (clicked, or with the box unticked while it's on) also keeps yt-dlp and gallery-dl off Windows' proxy and the `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY` variables; left at the default with the box unticked, they follow the system's settings.
 
 ## Use the system's proxy {#system-proxy}
 
@@ -61,7 +65,7 @@ The passwords are kept in the system's keychain, as [Sites Logins](options-sites
 
 ## Use the browser's VPN extension for its downloads {#browser-proxy}
 
-**Use proxy/socks from a browser's request…** is on by default. A download MDM takes from the browser goes through the proxy the browser used for it: the one a VPN or proxy extension set, the browser's own manual proxy, or its proxy auto-config script. Without it, the download would leave from your own address, and content limited to the VPN's country, or to its address, would fail.
+**Use proxy/socks from a browser's request…** is on by default. A download MDM takes from the browser goes through the proxy the browser used for it: the one a VPN or proxy extension set, the browser's own manual proxy, or its proxy auto-config script. Without it, the download would leave from your own address, and content limited to the VPN's country, or to its address, would fail. When the browser reported no proxy of its own, a download that gets no answer directly is tried through the system's proxy, as [No proxy/socks](#no-proxy) says.
 
 The browser extension reads that proxy and hands it to MDM with each download, once you switch on **Send downloads through this browser's proxy or VPN extension** in the extension's toolbar popup (Firefox asks you once; Chrome, Edge, Brave, Opera and Vivaldi ask nothing more: see [A VPN or proxy extension](browser-integration.md#a-vpn-or-proxy-extension)).
 

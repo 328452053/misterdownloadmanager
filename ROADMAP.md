@@ -3527,6 +3527,12 @@ These ship in a later version, when they're ready.
 
 ### Being built
 
+- ✅ "No proxy/socks" connects directly first, always: with "Use proxy/socks from a browser's
+  request if there are download errors" ticked, only a server that gives no answer directly is
+  tried again through the system's proxy, for downloads, MDM's own downloads and update check,
+  and video pages and galleries
+  ([discussion #3214](https://github.com/anefzaoui/misterdownloadmanager/discussions/3214), in
+  [#2730](https://github.com/anefzaoui/misterdownloadmanager/issues/2730))
 - ✅ Android: Helpers no longer lists Node.js, which has no build for Android and so could only
   fail to install; video pages run their JavaScript with the app's own QuickJS
   ([#3359](https://github.com/anefzaoui/misterdownloadmanager/issues/3359), in

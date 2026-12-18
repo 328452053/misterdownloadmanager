@@ -288,12 +288,28 @@ async fn latest(current: &str) -> Result<Found, String> {
         }
         .map_err(|e| e.to_string())
     };
-    let client = client_for(&sources.feed, true)?;
     // GitHub's pages are read without following their redirects: where `releases/latest` sends
     // MDM is the answer (mdm_tools::github::latest_tag).
     let pages = |url: &str| client_for(url, false);
     let install = mdm_tools::update::Install::detect();
-    fetch(&client, &pages, &sources, current, install).await
+    let no_answer = std::sync::atomic::AtomicBool::new(false);
+    let client = client_for(&sources.feed, true)?;
+    let found = fetch_noting(&client, &pages, &sources, current, install, &no_answer).await;
+    // "No proxy/socks", direct first (#2730): the feed's server gave no answer directly, so once
+    // more through the system's proxy (its clients take it now, `net::direct_failed`).
+    let feed = url::Url::parse(&sources.feed).map_err(|e| e.to_string())?;
+    if found.is_err()
+        && net.proxy == mdm_engine::Proxy::DirectFirst
+        && no_answer.load(std::sync::atomic::Ordering::Relaxed)
+        && mdm_engine::net::direct_failed(&feed)
+    {
+        tracing::info!(
+            "the update check got no answer directly; trying through the system's proxy"
+        );
+        let client = client_for(&sources.feed, true)?;
+        return fetch(&client, &pages, &sources, current, install).await;
+    }
+    found
 }
 
 /// The latest release against the running `current` version: from GitHub's API at
@@ -307,6 +323,20 @@ async fn fetch(
     sources: &Sources,
     current: &str,
     install: mdm_tools::update::Install,
+) -> Result<Found, String> {
+    let no_answer = std::sync::atomic::AtomicBool::new(false);
+    fetch_noting(client, pages, sources, current, install, &no_answer).await
+}
+
+/// [`fetch`], noting in `no_answer` when GitHub's API gave no answer at all (its name not found,
+/// the connection refused, cut or not answered in time: #2730).
+async fn fetch_noting(
+    client: &reqwest::Client,
+    pages: &(dyn Fn(&str) -> Result<reqwest::Client, String> + Sync),
+    sources: &Sources,
+    current: &str,
+    install: mdm_tools::update::Install,
+    no_answer: &std::sync::atomic::AtomicBool,
 ) -> Result<Found, String> {
     use mdm_tools::github::Api;
     let body = match mdm_tools::github::api_get(client, &sources.feed).await {
@@ -330,6 +360,10 @@ async fn fetch(
             // A connection MDM makes anyway, to a server that is up: when it fails, the network
             // check works out why (#2545).
             crate::netcheck::note(&sources.feed, &e);
+            no_answer.store(
+                mdm_engine::net::gives_no_answer(mdm_engine::fault::of_http(&e)),
+                std::sync::atomic::Ordering::Relaxed,
+            );
             return Err(e.to_string());
         }
         Err(e) => return Err(e.to_string()),

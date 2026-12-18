@@ -86,6 +86,12 @@ impl ServerSeen {
         self.inner.lock().unwrap().answer(head);
     }
 
+    /// Whether any answer of the server's came (#2730: a download that got one isn't tried
+    /// again another way).
+    pub(crate) fn has_answer(&self) -> bool {
+        self.inner.lock().unwrap().answered
+    }
+
     /// A connection's answer (`download::request`): told when none was yet, as with a resumed
     /// download, whose connections ask first (#954). Once one is, it stands.
     pub(crate) fn connection_answered(&self, head: &Head) {

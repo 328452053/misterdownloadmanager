@@ -205,9 +205,114 @@ pub fn check_url(route: &Route, url: &url::Url) -> Result<(), NetError> {
 /// (#2228). On Linux and macOS, those variables and macOS' settings, as reqwest reads them.
 pub fn system_proxy(url: &url::Url) -> Option<String> {
     let uri: http::Uri = url.as_str().parse().ok()?;
-    system_matcher()
-        .intercept(&uri)
-        .map(|i| i.uri().to_string())
+    let matcher = match test_system_proxy() {
+        TestProxy::Set(Some(server)) => hyper_util::client::proxy::matcher::Matcher::builder()
+            .http(server.clone())
+            .https(server)
+            .build(),
+        TestProxy::Set(None) => return None,
+        TestProxy::Unread | TestProxy::Systems => system_matcher(),
+    };
+    matcher.intercept(&uri).map(|i| i.uri().to_string())
+}
+
+/// The system's proxy as a test sets it instead of the system's own settings, so a test never
+/// changes the computer's settings: [`set_test_system_proxy`] in a test, or
+/// `MDM_TEST_SYSTEM_PROXY=http://127.0.0.1:PORT` (read once) for a test copy of MDM.
+#[derive(Clone)]
+enum TestProxy {
+    Unread,
+    /// The system's own settings.
+    Systems,
+    /// This proxy (None: none at all).
+    Set(Option<String>),
+}
+
+static TEST_SYSTEM_PROXY: std::sync::RwLock<TestProxy> = std::sync::RwLock::new(TestProxy::Unread);
+
+fn test_system_proxy() -> TestProxy {
+    let now = TEST_SYSTEM_PROXY.read().unwrap().clone();
+    if !matches!(now, TestProxy::Unread) {
+        return now;
+    }
+    let read = match std::env::var("MDM_TEST_SYSTEM_PROXY") {
+        Ok(s) if !s.trim().is_empty() => TestProxy::Set(Some(s.trim().to_owned())),
+        _ => TestProxy::Systems,
+    };
+    *TEST_SYSTEM_PROXY.write().unwrap() = read.clone();
+    read
+}
+
+/// Tests: the system's proxy is `server` (None: none at all), whatever the computer's settings.
+#[doc(hidden)]
+pub fn set_test_system_proxy(server: Option<&str>) {
+    *TEST_SYSTEM_PROXY.write().unwrap() = TestProxy::Set(server.map(str::to_owned));
+}
+
+/// How long a server that got no answer directly goes through the system's proxy at once,
+/// under "No proxy/socks", direct first ([`Proxy::DirectFirst`](crate::Proxy::DirectFirst)).
+const DIRECT_FAILED_FOR: std::time::Duration = std::time::Duration::from_secs(10 * 60);
+
+/// The servers (`host:port`) that got no answer directly, and when (#2730).
+static DIRECT_FAILED: std::sync::Mutex<Vec<(String, std::time::Instant)>> =
+    std::sync::Mutex::new(Vec::new());
+
+fn server_key(url: &url::Url) -> Option<String> {
+    Some(format!(
+        "{}:{}",
+        url.host_str()?.to_ascii_lowercase(),
+        url.port_or_known_default()?
+    ))
+}
+
+/// `url`'s server got no answer directly under [`Proxy::DirectFirst`](crate::Proxy::DirectFirst)
+/// (#2730): its connections go through the system's proxy for a while
+/// ([`DIRECT_FAILED_FOR`]). Whether there is a system's proxy to go through (else nothing is
+/// noted, and the failure stands).
+pub fn direct_failed(url: &url::Url) -> bool {
+    let (Some(key), Some(_)) = (server_key(url), system_proxy(url)) else {
+        return false;
+    };
+    let mut failed = DIRECT_FAILED.lock().unwrap();
+    failed.retain(|(k, at)| *k != key && at.elapsed() < DIRECT_FAILED_FOR);
+    failed.push((key, std::time::Instant::now()));
+    true
+}
+
+/// The proxy a client for `url` uses under `proxy`: [`Proxy::DirectFirst`](crate::Proxy) is
+/// the system's for a server that got no answer directly a moment ago ([`direct_failed`]),
+/// else no proxy; any other setting is itself.
+pub fn direct_first(proxy: &crate::Proxy, url: &url::Url) -> crate::Proxy {
+    if *proxy != crate::Proxy::DirectFirst {
+        return proxy.clone();
+    }
+    let failed = server_key(url).is_some_and(|key| {
+        DIRECT_FAILED
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|(k, at)| *k == key && at.elapsed() < DIRECT_FAILED_FOR)
+    });
+    if failed {
+        crate::Proxy::System
+    } else {
+        crate::Proxy::None
+    }
+}
+
+/// Whether `e` says the server gave no answer at all: its name not found, the connection
+/// refused, cut, unreachable or not answered in time (what a proxy may get around, #2730).
+pub fn no_answer(e: &crate::Error) -> bool {
+    crate::fault::of_engine(e).is_some_and(gives_no_answer)
+}
+
+/// Whether a failure of kind `f` is a server that gave no answer at all ([`no_answer`]).
+pub fn gives_no_answer(f: crate::fault::Fault) -> bool {
+    use crate::fault::Fault as F;
+    matches!(
+        f,
+        F::NoSuchHost | F::Refused | F::Reset | F::Unreachable | F::TimedOut
+    )
 }
 
 #[cfg(not(windows))]
@@ -286,9 +391,16 @@ pub fn with_system_proxy(builder: reqwest::ClientBuilder) -> reqwest::ClientBuil
             .no_proxy()
             .proxy(reqwest::Proxy::custom(system_proxy))
     }
+    // A test's system proxy (`set_test_system_proxy`) is the one there too.
     #[cfg(not(windows))]
     {
-        builder
+        if matches!(test_system_proxy(), TestProxy::Set(_)) {
+            builder
+                .no_proxy()
+                .proxy(reqwest::Proxy::custom(system_proxy))
+        } else {
+            builder
+        }
     }
 }
 

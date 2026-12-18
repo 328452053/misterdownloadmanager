@@ -523,7 +523,9 @@ pub fn gather(url: &url::Url, symptom: Symptom) -> Facts {
         return facts;
     }
     let net = crate::settings::own_net();
-    let proxy = match &net.proxy {
+    // "No proxy/socks" with the browser's box (DirectFirst) is the system's proxy only for a
+    // server that gave no answer directly.
+    let proxy = match &mdm_engine::net::direct_first(&net.proxy, url) {
         mdm_engine::Proxy::Manual { url: p, .. } => host_port(p).map(|a| (a, false)),
         // "No proxy/socks" (None, Direct) connects directly; a script decides per address.
         mdm_engine::Proxy::System => {
