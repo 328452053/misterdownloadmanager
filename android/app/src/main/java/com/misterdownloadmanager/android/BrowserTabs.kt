@@ -41,8 +41,8 @@ interface TabScreen {
     fun linkMenu(tab: BrowserTab, link: String?, image: String?)
     fun fullScreen(view: View?, done: WebChromeClient.CustomViewCallback?)
     fun pickFiles(callback: ValueCallback<Array<Uri>>, params: WebChromeClient.FileChooserParams): Boolean
-    /** A link to another app opened there: whether an app took it. */
-    fun openOutside(url: String): Boolean
+    /** A link to another app, tapped in `tab`, opened there (or in `tab`, an address MDM itself would take): whether it went. */
+    fun openOutside(tab: BrowserTab, url: String): Boolean
     fun closeTab(tab: BrowserTab)
 }
 
@@ -441,7 +441,7 @@ class BrowserTab(val private: Boolean, var url: String, var title: String = "") 
                 // a page a redirect just brought the tab to goes back (#2621).
                 else -> {
                     val gesture = request.hasGesture()
-                    val opened = gesture && tab.screen?.openOutside(u.toString()) == true
+                    val opened = gesture && tab.screen?.openOutside(tab, u.toString()) == true
                     if (!opened && request.isForMainFrame && !tab.intentFallback(view, u.toString()) && !gesture) {
                         tab.backFromAppLink(view)
                     }

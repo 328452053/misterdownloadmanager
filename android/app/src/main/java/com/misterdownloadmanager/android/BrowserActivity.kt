@@ -7,6 +7,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -1580,15 +1581,23 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
     }
 
     /**
-     * A page's link to another app (intent:, mailto:, tel:, market:…), never into MDM itself;
-     * false when no app took it (the tab then goes to an intent: link's web fallback).
+     * A page's link to another app (intent:, mailto:, tel:, market:…), never into MDM itself: a
+     * web address one of MDM's own entries would take opens in `tab` ([OwnLinks]); false when
+     * no app took it (the tab then goes to an intent: link's web fallback).
      */
-    override fun openOutside(url: String): Boolean {
+    override fun openOutside(tab: BrowserTab, url: String): Boolean {
         try {
             val i = if (url.startsWith("intent:")) Intent.parseUri(url, Intent.URI_INTENT_SCHEME) else Intent(Intent.ACTION_VIEW, Uri.parse(url))
             i.addCategory(Intent.CATEGORY_BROWSABLE)
             i.component = null
             i.selector = null
+            val resolvers = packageManager.queryIntentActivities(i, PackageManager.MATCH_DEFAULT_ONLY).map { it.activityInfo.packageName }
+            val address = i.data
+            if (address != null && OwnLinks.inTab(i.action, address.scheme, resolvers, packageName)) {
+                Log.i(Browser.TAG, "a link to an app MDM itself would take: opened in the tab")
+                load(tab, address.toString())
+                return true
+            }
             startActivity(i)
             return true
         } catch (e: ActivityNotFoundException) {
