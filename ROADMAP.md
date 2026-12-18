@@ -3525,6 +3525,10 @@ These ship in a later version, when they're ready.
 
 ### Being built
 
+- ✅ Android 8 and 9: the app starts again; 0.6.0 stopped before its first screen there, while
+  it set up what screen readers read
+  ([discussion #3281](https://github.com/anefzaoui/misterdownloadmanager/discussions/3281), in
+  [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
 - ✅ YouTube: `"The page needs to be reloaded"` is recognised as an out-of-date yt-dlp failure, and
   a Look up that fails on a system yt-dlp says so, offers **Use MDM's own copy** and looks the page
   up again once it is in; the browser's video menu shows the same note
