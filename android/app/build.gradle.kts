@@ -153,9 +153,9 @@ android {
                 storePassword = props.getProperty("storePassword")
                 keyAlias = props.getProperty("keyAlias")
                 keyPassword = props.getProperty("keyPassword")
-                // APK Signature Scheme v2 and v3; v1 (JAR signing) only matters before Android 7,
-                // and minSdk is 26.
-                enableV1Signing = false
+                // APK Signature Scheme v2 and v3, and v1 (JAR signing) too: Android 7 and later
+                // need only v2, but some package installers still read only v1.
+                enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = true
             }

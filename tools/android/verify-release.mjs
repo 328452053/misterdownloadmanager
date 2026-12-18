@@ -125,10 +125,16 @@ for (const name of apks) {
   const vname = badging.match(/versionName='([^']+)'/)?.[1];
   check(!version || (code === version.code && vname === version.name), `version ${vname} (${code})`);
   if (!unsigned) {
-    const s = run(apksigner[0], [...apksigner[1], "verify", "--print-certs", "-v", apk], { maxBuffer: 1 << 26 });
+    // --min-sdk-version 23: apksigner checks v1 only for an Android older than 7 (minSdk is 26).
+    const s = run(apksigner[0], [...apksigner[1], "verify", "--print-certs", "-v", "--min-sdk-version", "23", apk], { maxBuffer: 1 << 26 });
     const cert = s.out.match(/certificate SHA-256 digest: ([0-9a-f]+)/)?.[1];
-    const schemes = ["v2", "v3"].filter((v) => new RegExp(`Verified using ${v} scheme \\(APK Signature Scheme ${v}\\): true`).test(s.out));
-    check(s.ok && cert && schemes.length === 2, `apksigner: verified (${schemes.join(", ")}), certificate SHA-256 ${cert}`);
+    // v1 (JAR signing) as well: some phone makers' install checks refuse an APK without it.
+    const schemes = [
+      ["v1", /Verified using v1 scheme \(JAR signing\): true/],
+      ["v2", /Verified using v2 scheme \(APK Signature Scheme v2\): true/],
+      ["v3", /Verified using v3 scheme \(APK Signature Scheme v3\): true/],
+    ].filter(([, re]) => re.test(s.out)).map(([v]) => v);
+    check(s.ok && cert && schemes.length === 3, `apksigner: verified (${schemes.join(", ")}), certificate SHA-256 ${cert}`);
     if (cert) certs.add(cert);
   }
 }

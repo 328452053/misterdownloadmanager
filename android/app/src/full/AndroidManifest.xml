@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The full edition's additions to the app's manifest (src/main/AndroidManifest.xml). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- A downloaded .apk opened from MDM (Open, Open with): Android's installer takes a package
+         only from an app that declares this, and then asks the person to allow MDM under
+         "Install unknown apps" (#3248). Not in the Google Play edition, whose policy keeps it to
+         some kinds of apps (tools/android/verify-release.mjs checks its bundle): there an .apk
+         opens in its folder, and the Files app installs it (Platform.kt, Opener). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+</manifest>

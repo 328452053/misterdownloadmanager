@@ -4083,11 +4083,25 @@ impl App {
         keyed.into_iter().map(|(_, k)| k).collect()
     }
 
+    /// Download `id` waits for Download later's queue to be chosen (its sheet or selection panel
+    /// is open).
+    fn awaiting_queue(&self, id: u64) -> bool {
+        self.queue_pick
+            .as_ref()
+            .is_some_and(|(ids, _)| ids.contains(&id))
+    }
+
     /// Does `view` (a node of the Categories tree) hold this download?
     fn in_view(&self, view: View, i: &Item) -> bool {
         let in_cat = |c: Option<Category>| c.is_none_or(|c| i.category == c);
         // Deleted on the phone a moment ago: hidden while its Undo is offered (phonedl.rs).
         if self.phone_trash.is_some() && self.in_trash(i.id) {
+            return false;
+        }
+        // Asked about in the phone's Download later sheet, whose Back cancels the add: listed
+        // once a queue is chosen. It showed waiting behind the sheet, then left the list at Back
+        // (#2736: a torrent added with Later).
+        if phone::active(&self.ui_ctx) && self.awaiting_queue(i.id) {
             return false;
         }
         match view {
@@ -10537,7 +10551,7 @@ impl App {
         self.selection.set(first);
         if add.start_now {
             self.queues[0].items.extend(ids.iter().copied());
-            self.start_queue(0);
+            self.run_queue_for(0, &ids);
         } else {
             self.queue_later(ids.clone(), self.settings.queue_panel_later);
         }
@@ -13355,12 +13369,23 @@ impl App {
         }
     }
 
+    /// The queue's own Start (Queues, its menu, the Scheduler, the automation API, Download
+    /// later's "Start the queue now"): every download in it may start, those stopped by hand too.
     fn start_queue(&mut self, q: usize) {
+        let all = self.queues[q].items.clone();
+        self.run_queue_for(q, &all);
+    }
+
+    /// Queue `q` runs for `fresh`, downloads just added to it to start now (a playlist's videos,
+    /// Batch download's or Link grabber's links): they start as it allows, and so do its other
+    /// downloads waiting. One the user paused stays paused until they start it (#3241: a
+    /// playlist added after Pause all started the paused videos first, the new ones behind them).
+    fn run_queue_for(&mut self, q: usize, fresh: &[u64]) {
         if !self.queues[q].running {
             self.sound(2);
         }
         self.queues[q].running = true;
-        for id in &self.queues[q].items {
+        for id in fresh {
             self.stopped_by_hand.remove(id);
         }
         self.tick_queues();
@@ -19735,14 +19760,14 @@ impl App {
         // The Batch download tab's addresses (#2676), as its OK added them, into that queue.
         if let Some(added) = series {
             let ids = self.push_batch(added);
-            for id in ids {
-                if !self.queues[q].items.contains(&id) {
-                    self.queues[q].items.push(id);
+            for id in &ids {
+                if !self.queues[q].items.contains(id) {
+                    self.queues[q].items.push(*id);
                 }
             }
             self.dirty = true;
             if start {
-                self.start_queue(q);
+                self.run_queue_for(q, &ids);
             }
             return;
         }
@@ -19866,9 +19891,10 @@ impl App {
             if start { ", started" } else { "" }
         );
         self.dirty = true;
-        // Start runs the queue chosen (its files at once, as Options → Queue sets).
+        // Start runs the queue chosen (its files at once, as Options → Queue sets); what was
+        // paused by hand in it stays paused.
         if start && !added.is_empty() {
-            self.start_queue(q);
+            self.run_queue_for(q, &added);
         }
     }
 
@@ -27615,6 +27641,30 @@ mod start_disk_tests {
         app.stop(3);
     }
 
+    /// #2736: on a phone, a download asked about in Download later's sheet (whose Back cancels
+    /// the add) isn't listed, nor counted, until its queue is chosen; it showed waiting behind the
+    /// sheet, then left the list at Back. A computer's list keeps showing it (its Cancel keeps
+    /// it). The phone's side runs with `MDM_PHONE=1` (the phone's layout on a computer).
+    #[test]
+    fn a_download_waiting_for_its_queue_is_listed_once_one_is_chosen() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut app = app_with(vec![row(1, dir.path().join("a.bin"), Status::Queued)]);
+        let queues = vec![("Main download queue".to_owned(), false)];
+        app.queue_pick = Some((vec![1], dialogs::QueuePick::new(queues)));
+        let phone = phone::active(&app.ui_ctx);
+        assert!(app.awaiting_queue(1));
+        assert_eq!(
+            app.in_view(View::All, get(&app, 1)),
+            !phone,
+            "phone: {phone}: listed while its queue is asked for"
+        );
+        assert_eq!(app.in_view(View::Unfinished(None), get(&app, 1)), !phone);
+        // A queue chosen: listed.
+        app.queue_pick = None;
+        assert!(!app.awaiting_queue(1));
+        assert!(app.in_view(View::All, get(&app, 1)));
+    }
+
     /// A playlist's videos are named without reading their folder on the window's thread: apart
     /// from one another and from the other downloads there at once, and numbered on past the
     /// folder's files as each starts (beside the window).
@@ -27647,6 +27697,44 @@ mod start_disk_tests {
             Some(dir.path().join("Talk (1).mp4")),
             "numbered past the folder's file as it starts"
         );
+    }
+
+    /// #3241: a playlist started at once runs the main queue for its own videos; a download the
+    /// user paused in that queue stays paused (it was resumed first, the new videos behind it),
+    /// until the user starts it or the queue's own Start does.
+    #[test]
+    fn a_playlist_started_leaves_downloads_paused_by_hand_paused() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut app = app_with(vec![row(1, dir.path().join("paused.mp4"), Status::Stopped)]);
+        app.queues[0].items.push(1);
+        app.stop_by_hand(1);
+        app.add_playlist(crate::playlistdlg::PlaylistAdd {
+            entries: vec![(address("watch?v=new"), "New".into())],
+            selector: "b".into(),
+            ext: "mp4",
+            folder: dir.path().to_owned(),
+            category: Category::Video,
+            start_now: true,
+            context: Default::default(),
+            subs: Default::default(),
+            remember: None,
+            container: Default::default(),
+        });
+        let new = app.items.iter().find(|i| i.id != 1).unwrap().id;
+        assert!(app.queues[0].running && app.queues[0].items.contains(&new));
+        let now = Instant::now();
+        assert_eq!(
+            app.member_of(get(&app, 1), now),
+            Member::Held,
+            "paused by hand: not started by the playlist's start"
+        );
+        assert_eq!(get(&app, 1).status, Status::Stopped);
+        assert_ne!(app.member_of(get(&app, new), now), Member::Held);
+        // The queue's own Start starts every download in it.
+        app.start_queue(0);
+        assert!(!app.stopped_by_hand.contains(&1));
+        app.stop(1);
+        app.stop(new);
     }
 
     /// #2670: a playlist's Subtitles choice goes with every one of its videos, and is offered

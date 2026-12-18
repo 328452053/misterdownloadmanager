@@ -2,7 +2,8 @@
 //! lessons from AB Download Manager, Motrix, JDownloader, aria2.)
 
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, OnceLock};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 /// Room kept free beyond the file itself (the OS, our list file, other programs).
@@ -65,6 +66,113 @@ pub async fn probe(path: PathBuf) -> Option<Volume> {
         .flatten()
 }
 
+/// The space promised to the files being written with a known size (#3228). A new download's
+/// part file takes its full size at once, but sparse: the drive's free space shrinks only as its
+/// data arrives. Downloads that started together (a playlist's videos, a queue's files) each saw
+/// the whole free space, and together needed more than there was. Each such file is listed here
+/// for as long as it is written ([`Promise`]), and a new file's check counts what the others on
+/// its volume still need as taken ([`promise`]).
+static PROMISED: Mutex<Vec<Promised>> = Mutex::new(Vec::new());
+static NEXT_PROMISE: AtomicU64 = AtomicU64::new(1);
+
+struct Promised {
+    id: u64,
+    /// Its volume, as [`imp::volume_key`] tells it.
+    volume: u64,
+    size: u64,
+    /// The part file, once it is made: what it already takes on the disk is no longer owed.
+    part: Option<PathBuf>,
+}
+
+/// A file's share of the free space, while it is written: dropped (the download done, stopped or
+/// failed), the space goes back.
+#[derive(Debug)]
+pub struct Promise {
+    id: u64,
+}
+
+impl Promise {
+    /// The part file the promised bytes go to: from now on only what it doesn't take on the disk
+    /// yet is counted.
+    pub fn part(&self, path: &Path) {
+        let mut list = PROMISED.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(p) = list.iter_mut().find(|p| p.id == self.id) {
+            p.part = Some(path.to_owned());
+        }
+    }
+}
+
+impl Drop for Promise {
+    fn drop(&mut self) {
+        PROMISED
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .retain(|p| p.id != self.id);
+    }
+}
+
+/// [`check`] for a new file of `size` bytes in `folder` (a folder that exists), with what the
+/// files already being written on its volume still need counted as taken; Ok: its [`Promise`],
+/// to keep for as long as it is written. None: the volume couldn't be told, nothing is checked.
+/// It reads the disk: on a blocking thread ([`promise`]).
+pub fn check_and_promise(
+    folder: &Path,
+    volume: &Volume,
+    size: u64,
+) -> Option<Result<Promise, Refusal>> {
+    Some(promise_on(imp::volume_key(folder)?, volume, size))
+}
+
+/// [`check_and_promise`] on the volume `key` names.
+fn promise_on(key: u64, volume: &Volume, size: u64) -> Result<Promise, Refusal> {
+    let id = NEXT_PROMISE.fetch_add(1, Ordering::Relaxed);
+    // The others' list and this file's place in it in one step: of two files checked at the same
+    // time, the second counts the first.
+    let others: Vec<(u64, Option<PathBuf>)> = {
+        let mut list = PROMISED.lock().unwrap_or_else(|e| e.into_inner());
+        let others = list
+            .iter()
+            .filter(|p| p.volume == key)
+            .map(|p| (p.size, p.part.clone()))
+            .collect();
+        list.push(Promised {
+            id,
+            volume: key,
+            size,
+            part: None,
+        });
+        others
+    };
+    // Dropped on a refusal: its place goes.
+    let promise = Promise { id };
+    let owed = others
+        .iter()
+        .map(|(size, part)| still_owed(*size, part.as_deref().and_then(imp::allocated)))
+        .fold(0u64, u64::saturating_add);
+    check_beside(volume, size, owed).map(|()| promise)
+}
+
+/// What a file of `size` bytes still needs of its drive when `allocated` bytes of it are there
+/// already (None: its part file isn't made, or its size on the disk can't be told: all of it).
+fn still_owed(size: u64, allocated: Option<u64>) -> u64 {
+    allocated.map_or(size, |a| size.saturating_sub(a))
+}
+
+/// [`check_and_promise`] off the async threads, for `folder` (created already), skipped (None)
+/// if the volume probe runs for [`PROBE_TIMEOUT`], as [`probe`] is.
+pub async fn promise(folder: PathBuf, size: u64) -> Result<Option<Promise>, Refusal> {
+    bounded(
+        move || {
+            let volume = volume_of(&folder)?;
+            check_and_promise(&folder, &volume, size)
+        },
+        PROBE_TIMEOUT,
+    )
+    .await
+    .flatten()
+    .transpose()
+}
+
 /// `f` on a blocking thread, given up (None) once it has run for `limit`.
 async fn bounded<T: Send + 'static>(
     f: impl FnOnce() -> T + Send + 'static,
@@ -100,7 +208,8 @@ mod imp {
     use std::path::Path;
 
     use windows_sys::Win32::Storage::FileSystem::{
-        FILE_FLAG_BACKUP_SEMANTICS, GetDiskFreeSpaceExW, GetVolumeInformationByHandleW,
+        FILE_FLAG_BACKUP_SEMANTICS, GetCompressedFileSizeW, GetDiskFreeSpaceExW,
+        GetVolumeInformationByHandleW, INVALID_FILE_SIZE,
     };
 
     pub fn volume_of(dir: &Path) -> Option<super::Volume> {
@@ -129,6 +238,48 @@ mod imp {
             free,
             file_system: file_system(dir).unwrap_or_default(),
         })
+    }
+
+    /// The volume the folder really is on (through junctions and mounted folders): its serial
+    /// number.
+    pub fn volume_key(dir: &Path) -> Option<u64> {
+        let dir = std::fs::OpenOptions::new()
+            .access_mode(0)
+            .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+            .open(dir)
+            .ok()?;
+        let mut serial = 0u32;
+        // SAFETY: `dir` owns the handle and outlives the call; `serial` is a valid u32; every
+        // other output is optional and left null (with size 0).
+        let ok = unsafe {
+            GetVolumeInformationByHandleW(
+                dir.as_raw_handle(),
+                std::ptr::null_mut(),
+                0,
+                &mut serial,
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+                0,
+            )
+        };
+        (ok != 0).then_some(u64::from(serial))
+    }
+
+    /// The bytes a file takes on its drive: a sparse file's written parts only (a file that
+    /// isn't sparse has its whole length allocated as it is set).
+    pub fn allocated(file: &Path) -> Option<u64> {
+        let mut wide: Vec<u16> = file.as_os_str().encode_wide().collect();
+        wide.push(0);
+        let mut high = 0u32;
+        // SAFETY: `wide` is a NUL-terminated UTF-16 path that outlives the call; `high` is a
+        // valid u32 for the size's upper half.
+        let low = unsafe { GetCompressedFileSizeW(wide.as_ptr(), &mut high) };
+        // INVALID_FILE_SIZE is also a size's valid lower half: only an error with it is one.
+        if low == INVALID_FILE_SIZE && std::io::Error::last_os_error().raw_os_error() != Some(0) {
+            return None;
+        }
+        Some((u64::from(high) << 32) | u64::from(low))
     }
 
     /// The file system of the volume the folder really is on (through junctions and mounted
@@ -165,7 +316,21 @@ mod imp {
 
 #[cfg(unix)]
 mod imp {
+    use std::os::unix::fs::MetadataExt;
     use std::path::Path;
+
+    /// The device the folder is on.
+    pub fn volume_key(dir: &Path) -> Option<u64> {
+        std::fs::metadata(dir).ok().map(|m| m.dev())
+    }
+
+    /// The bytes a file takes on its drive (its blocks, of 512 bytes each): a sparse file's
+    /// written parts only.
+    pub fn allocated(file: &Path) -> Option<u64> {
+        std::fs::metadata(file)
+            .ok()
+            .map(|m| m.blocks().saturating_mul(512))
+    }
 
     pub fn volume_of(dir: &Path) -> Option<super::Volume> {
         let st = rustix::fs::statvfs(dir).ok()?;
@@ -323,10 +488,24 @@ mod imp {
     pub fn volume_of(_: &std::path::Path) -> Option<super::Volume> {
         None
     }
+
+    pub fn volume_key(_: &std::path::Path) -> Option<u64> {
+        None
+    }
+
+    pub fn allocated(_: &std::path::Path) -> Option<u64> {
+        None
+    }
 }
 
 /// Why a file of `size` bytes can't go on `volume`, if it can't.
 pub fn check(volume: &Volume, size: u64) -> Result<(), Refusal> {
+    check_beside(volume, size, 0)
+}
+
+/// [`check`], where the files already being written on the volume still need `owed` bytes of
+/// its free space ([`check_and_promise`]). A refusal's "needed" counts them too.
+fn check_beside(volume: &Volume, size: u64, owed: u64) -> Result<(), Refusal> {
     let fs = volume.file_system.to_ascii_uppercase();
     // Windows names it FAT32 (or FAT), Linux vfat, macOS msdos.
     if size > FAT32_MAX && matches!(fs.as_str(), "FAT32" | "FAT" | "VFAT" | "MSDOS") {
@@ -335,7 +514,7 @@ pub fn check(volume: &Volume, size: u64) -> Result<(), Refusal> {
             file_system: volume.file_system.clone(),
         });
     }
-    let needed = size.saturating_add(MARGIN);
+    let needed = size.saturating_add(MARGIN).saturating_add(owed);
     if needed > volume.free {
         return Err(Refusal::NoSpace {
             // What the check compares, and the space the volume really has: a disk with 100 MB
@@ -408,6 +587,75 @@ mod tests {
             },
             "the file plus the margin, against what the volume has"
         );
+    }
+
+    /// A key no real volume has: the promises these tests make are counted by no other test's
+    /// download (the list is the process's).
+    const TEST_VOLUME: u64 = u64::MAX - 3228;
+    const MIB: u64 = 1 << 20;
+
+    /// #3228: files started together on one volume (a playlist's videos) each count what the
+    /// others still need; each used to see the whole free space, and together they didn't fit.
+    #[test]
+    fn a_file_counts_the_space_promised_to_the_others_on_its_volume() {
+        let v = vol(MARGIN + 100 * MIB, "ext4");
+        let first = promise_on(TEST_VOLUME, &v, 60 * MIB).expect("alone, it fits");
+        assert_eq!(
+            promise_on(TEST_VOLUME, &v, 60 * MIB).unwrap_err(),
+            Refusal::NoSpace {
+                needed: 60 * MIB + MARGIN + 60 * MIB,
+                free: v.free,
+            },
+            "the second counts the first's 60 MiB as taken"
+        );
+        // Another volume's promises aren't counted.
+        let elsewhere = promise_on(TEST_VOLUME - 1, &v, 60 * MIB).expect("another volume");
+        // The first done (or stopped): its space is free again.
+        drop(first);
+        let second = promise_on(TEST_VOLUME, &v, 60 * MIB).expect("the first gone");
+        drop((second, elsewhere));
+    }
+
+    /// What a file's data already takes on the disk is out of the free space already: only the
+    /// rest of it is owed.
+    #[test]
+    fn a_promise_owes_only_what_its_part_file_doesnt_take_yet() {
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("written.part");
+        std::fs::write(&part, vec![7u8; (8 * MIB) as usize]).unwrap();
+        let v = vol(MARGIN + 10 * MIB, "ext4");
+        let first = promise_on(TEST_VOLUME - 2, &v, 8 * MIB).unwrap();
+        assert!(
+            promise_on(TEST_VOLUME - 2, &v, 8 * MIB).is_err(),
+            "8 + 8 MiB owed, 10 free"
+        );
+        // Its 8 MiB are on the disk now: nothing more is owed for it.
+        first.part(&part);
+        let second = promise_on(TEST_VOLUME - 2, &v, 8 * MIB).expect("the first's data is there");
+        drop((first, second));
+    }
+
+    /// A sparse part file (as a download's is, set to its full size at once) takes only what was
+    /// written to it.
+    #[test]
+    fn a_sparse_part_files_size_on_the_disk_is_what_was_written() {
+        use std::io::Write;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("sparse.part");
+        let mut file = std::fs::File::create(&path).unwrap();
+        let sparse = crate::sparse::set(&file, true);
+        file.set_len(64 * MIB).unwrap();
+        file.write_all(&vec![1u8; MIB as usize]).unwrap();
+        file.sync_all().unwrap();
+        let on_disk = imp::allocated(&path).expect("its size on the disk");
+        if sparse || cfg!(unix) {
+            assert!(
+                (MIB..8 * MIB).contains(&on_disk),
+                "1 MiB written of 64: {on_disk} bytes on the disk"
+            );
+        }
+        assert_eq!(still_owed(64 * MIB, Some(on_disk)), 64 * MIB - on_disk);
+        assert_eq!(still_owed(64 * MIB, None), 64 * MIB, "no part file yet");
     }
 
     #[test]
