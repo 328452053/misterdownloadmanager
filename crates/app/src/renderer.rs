@@ -1910,6 +1910,71 @@ pub fn frame_begin(ctx: &egui::Context) {
     crash_test();
 }
 
+/// The longest a new window waits for the graphics card to finish MDM's earlier work, from the
+/// first pass it waited in: a card that stays busy longer (one whose work never seems to end,
+/// a frame always in flight) gets the window all the same, as before #3345.
+const NEW_WINDOW_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// Since when a new window has been waiting for the graphics card ([`window_may_open`]).
+static NEW_WINDOW_SINCE: Mutex<Option<std::time::Instant>> = Mutex::new(None);
+
+/// Whether window `vid` may be shown in this pass (#3345). A window that is open already always
+/// may. A new one is made inside the pass that first shows it, and wgpu makes its surface only
+/// once the graphics card has finished all of MDM's work sent to it, waiting without a time
+/// limit: a card held up by its driver or by another program (#3345: 8 s and more on a GTX 1650)
+/// froze the window thread meanwhile. So a new window waits, pass after pass, until the card has
+/// finished the work sent to it before (asked without waiting, `gpu::earlier_work_busy`), and
+/// opens then; the passes meanwhile stay short. At most [`NEW_WINDOW_WAIT`] from the first pass
+/// it waited in.
+pub fn window_may_open(ctx: &egui::Context, vid: egui::ViewportId) -> bool {
+    let open = ctx.input_for(egui::ViewportId::ROOT, |i| {
+        i.raw.viewports.contains_key(&vid)
+    });
+    #[cfg(gpu)]
+    let busy = !open && !ctx.embed_viewports() && gpu::earlier_work_busy();
+    #[cfg(not(gpu))]
+    let busy = false;
+    let mut since = NEW_WINDOW_SINCE.lock().unwrap_or_else(|e| e.into_inner());
+    let waited = since.map(|s| s.elapsed());
+    let may = may_open(busy, waited);
+    match (may, waited) {
+        (false, None) => {
+            tracing::info!("a new window waits for the graphics card to finish MDM's work");
+            *since = Some(std::time::Instant::now());
+        }
+        (true, Some(w)) if !open => {
+            if busy {
+                tracing::warn!(
+                    "a new window opens though the graphics card is still busy after {} ms",
+                    w.as_millis()
+                );
+            } else {
+                tracing::info!(
+                    "a new window opens: the graphics card finished after {} ms",
+                    w.as_millis()
+                );
+            }
+            *since = None;
+        }
+        _ => {}
+    }
+    #[cfg(gpu)]
+    if may && !open {
+        gpu::end_wait();
+    }
+    if !may {
+        // Looked at again soon; each pass meanwhile is short.
+        ctx.request_repaint_after(std::time::Duration::from_millis(50));
+    }
+    may
+}
+
+/// [`window_may_open`]'s rule: a new window opens unless the card is `busy` and it hasn't
+/// `waited` [`NEW_WINDOW_WAIT`] yet.
+fn may_open(busy: bool, waited: Option<std::time::Duration>) -> bool {
+    !busy || waited.is_some_and(|w| w >= NEW_WINDOW_WAIT)
+}
+
 /// wgpu presents without waiting for the refresh, and MDM paces its frames (see [`Swaps`]).
 static PACED: AtomicBool = AtomicBool::new(false);
 
@@ -2777,6 +2842,7 @@ fn started(cc: &eframe::CreationContext<'_>, attempt: Attempt, why: String, gl_c
     #[cfg(gpu)]
     if let Some(rs) = &cc.wgpu_render_state {
         gpu::watch_device(&rs.device);
+        gpu::keep_queue(&rs.queue);
     }
     let _ = ACTIVE.set(attempt.api());
 }
@@ -2786,6 +2852,15 @@ fn started(cc: &eframe::CreationContext<'_>, attempt: Attempt, why: String, gl_c
 #[cfg(gpu)]
 pub fn test_device_lost() {
     gpu::lose_device();
+}
+
+/// `/show gpu-busy:<ms>` (off-screen test copies): about `ms` of work queued on the graphics
+/// card (or its software renderer, `MDM_RENDERER=warp`), as a card held up by its driver or by
+/// another program keeps MDM's work waiting (#3345). On a thread of its own; it logs `gpu busy:`
+/// once the work is queued.
+#[cfg(gpu)]
+pub fn test_gpu_busy(ms: u64) {
+    gpu::busy_for_test(ms);
 }
 
 /// Is a panic (`message` at `location`) wgpu's own on a lost device? wgpu-core unwraps some of
@@ -2838,7 +2913,7 @@ mod gpu {
     use eframe::egui_wgpu::{WgpuConfiguration, WgpuSetup, WgpuSetupCreateNew};
     use eframe::wgpu;
     use std::sync::Arc;
-    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+    use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
     use std::time::{Duration, SystemTime};
 
     /// The API's name in the log and the crash reports.
@@ -2963,6 +3038,172 @@ mod gpu {
             let _ = d.poll(wgpu::PollType::Poll);
         }
     }
+    static QUEUE: std::sync::OnceLock<wgpu::Queue> = std::sync::OnceLock::new();
+
+    /// The queue MDM draws with, for [`busy_for_test`].
+    pub fn keep_queue(queue: &wgpu::Queue) {
+        let _ = QUEUE.set(queue.clone());
+    }
+
+    /// `/show gpu-busy:<ms>` ([`super::test_gpu_busy`]): about `ms` of a compute shader's work
+    /// queued, in batches of about 100 ms each (a card's driver resets one that runs for
+    /// seconds). The batch is timed first, then the rest is queued without waiting.
+    pub fn busy_for_test(ms: u64) {
+        let (Some(device), Some(queue)) = (DEVICE.get().cloned(), QUEUE.get().cloned()) else {
+            tracing::warn!("gpu busy: no graphics device (OpenGL or none draws)");
+            return;
+        };
+        let _ = std::thread::Builder::new()
+            .name("gpu busy (test)".into())
+            .spawn(move || {
+                const SHADER: &str = "
+                    struct Params { iters: u32 }
+                    @group(0) @binding(0) var<storage, read_write> out: array<u32>;
+                    @group(0) @binding(1) var<uniform> params: Params;
+                    @compute @workgroup_size(64)
+                    fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+                        var x: u32 = id.x;
+                        for (var i: u32 = 0u; i < params.iters; i = i + 1u) {
+                            // A read that depends on the last: no compiler shortens the loop.
+                            x = x * 1664525u + 1013904223u + out[(x ^ i) & 4095u];
+                        }
+                        out[id.x] = x;
+                    }";
+                const GROUPS: u32 = 64;
+                let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+                    label: Some("gpu busy (test)"),
+                    source: wgpu::ShaderSource::Wgsl(SHADER.into()),
+                });
+                let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+                    label: Some("gpu busy (test)"),
+                    layout: None,
+                    module: &module,
+                    entry_point: Some("main"),
+                    compilation_options: Default::default(),
+                    cache: None,
+                });
+                let out = device.create_buffer(&wgpu::BufferDescriptor {
+                    label: Some("gpu busy (test) out"),
+                    size: u64::from(GROUPS * 64 * 4),
+                    usage: wgpu::BufferUsages::STORAGE,
+                    mapped_at_creation: false,
+                });
+                let params = device.create_buffer(&wgpu::BufferDescriptor {
+                    label: Some("gpu busy (test) params"),
+                    size: 16,
+                    usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+                    mapped_at_creation: false,
+                });
+                let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+                    label: Some("gpu busy (test)"),
+                    layout: &pipeline.get_bind_group_layout(0),
+                    entries: &[
+                        wgpu::BindGroupEntry {
+                            binding: 0,
+                            resource: out.as_entire_binding(),
+                        },
+                        wgpu::BindGroupEntry {
+                            binding: 1,
+                            resource: params.as_entire_binding(),
+                        },
+                    ],
+                });
+                let batch = |iters: u32| {
+                    let mut p = [0u8; 16];
+                    p[..4].copy_from_slice(&iters.to_le_bytes());
+                    queue.write_buffer(&params, 0, &p);
+                    let mut enc = device.create_command_encoder(&Default::default());
+                    {
+                        let mut pass = enc.begin_compute_pass(&Default::default());
+                        pass.set_pipeline(&pipeline);
+                        pass.set_bind_group(0, &group, &[]);
+                        pass.dispatch_workgroups(GROUPS, 1, 1);
+                    }
+                    queue.submit([enc.finish()]);
+                };
+                let timed = |iters: u32| {
+                    let began = std::time::Instant::now();
+                    batch(iters);
+                    let _ = device.poll(wgpu::PollType::wait_indefinitely());
+                    began.elapsed()
+                };
+                // One batch first, not counted: its first run includes making the pipeline.
+                timed(1);
+                // What a batch costs besides its loop (submitting it, waiting for it).
+                let base = timed(1);
+                // The loop made longer until it takes most of a batch's time.
+                let mut iters: u32 = 1 << 10;
+                let per = loop {
+                    let took = timed(iters);
+                    if (took >= base * 4 && took >= Duration::from_millis(30)) || iters >= 1 << 28 {
+                        break took;
+                    }
+                    iters = iters.saturating_mul(4);
+                };
+                // Batches of about 100 ms of the loop's work each, as many as `ms` takes.
+                let loop_s = (per.saturating_sub(base)).as_secs_f64().max(1e-6);
+                let scaled =
+                    (f64::from(iters) * 0.1 / loop_s).clamp(1.0, f64::from(u32::MAX)) as u32;
+                let n = ms.div_ceil(100).max(1);
+                let queued = std::time::Instant::now();
+                for _ in 0..n {
+                    batch(scaled);
+                }
+                tracing::info!(
+                    "gpu busy: {n} batches of about 100 ms queued ({} ms measured at {iters} \
+                     iterations, {} ms of it besides the loop; {scaled} iterations each)",
+                    per.as_millis(),
+                    base.as_millis()
+                );
+                let _ = device.poll(wgpu::PollType::wait_indefinitely());
+                tracing::info!(
+                    "gpu busy: the work was done {} ms after it was queued",
+                    queued.elapsed().as_millis()
+                );
+            });
+    }
+
+    /// A new window is waiting for the card ([`earlier_work_busy`]).
+    static WAITING: AtomicBool = AtomicBool::new(false);
+    /// The wait under way's number, and the last one whose work the card finished.
+    static ASKED: AtomicU64 = AtomicU64::new(0);
+    static DONE: AtomicU64 = AtomicU64::new(0);
+
+    /// Whether the graphics card still has work of MDM's to finish that was sent to it before a
+    /// new window first waited (#3345: wgpu makes a new window's surface only once the card has
+    /// finished all of it, and waits for that without a limit). Asked without waiting: the
+    /// card's own word that the work is done comes through wgpu's poll. Only that earlier work
+    /// counts: the frames drawn while the window waits are a healthy card's few milliseconds,
+    /// and with them counted the queue is never found empty while windows are drawn.
+    pub fn earlier_work_busy() -> bool {
+        let (Some(device), Some(queue)) = (DEVICE.get(), QUEUE.get()) else {
+            return false;
+        };
+        // Nothing in flight at all (the usual case): no wait.
+        if device
+            .poll(wgpu::PollType::Poll)
+            .is_ok_and(|status| status.is_queue_empty())
+        {
+            WAITING.store(false, Ordering::Relaxed);
+            return false;
+        }
+        if !WAITING.swap(true, Ordering::Relaxed) {
+            let asked = ASKED.fetch_add(1, Ordering::Relaxed) + 1;
+            queue.on_submitted_work_done(move || DONE.store(asked, Ordering::Relaxed));
+            return true;
+        }
+        let done = DONE.load(Ordering::Relaxed) >= ASKED.load(Ordering::Relaxed);
+        if done {
+            WAITING.store(false, Ordering::Relaxed);
+        }
+        !done
+    }
+
+    /// The new window opened (or stopped waiting): the next one waits for the work sent then.
+    pub fn end_wait() {
+        WAITING.store(false, Ordering::Relaxed);
+    }
+
     static TEST_LOSS: AtomicBool = AtomicBool::new(false);
 
     /// `/show renderer-lost` (off-screen test copies): lose the device on purpose.
@@ -3161,6 +3402,26 @@ fn choose(
 mod tests {
     use super::*;
     use std::time::Duration;
+
+    /// #3345: a new window waits while the graphics card is busy, at most `NEW_WINDOW_WAIT`
+    /// counted from the first pass it waited in; never while the card has nothing to do.
+    #[test]
+    fn a_new_window_waits_for_a_busy_card_for_a_while_only() {
+        assert!(may_open(false, None), "an idle card: at once");
+        assert!(
+            may_open(false, Some(Duration::from_secs(3))),
+            "the card done: at once"
+        );
+        assert!(!may_open(true, None), "a busy card: the window waits");
+        assert!(!may_open(
+            true,
+            Some(NEW_WINDOW_WAIT - Duration::from_millis(1))
+        ));
+        assert!(
+            may_open(true, Some(NEW_WINDOW_WAIT)),
+            "then it opens all the same"
+        );
+    }
 
     /// X11: only the main window waits for the refresh, and only while it's shown; XWayland:
     /// none (#347, #1025); elsewhere every window keeps what eframe gave it.

@@ -3532,6 +3532,11 @@ These ship in a later version, when they're ready.
   one of your downloads can't connect
   ([#3335](https://github.com/anefzaoui/misterdownloadmanager/issues/3335), in
   [#2730](https://github.com/anefzaoui/misterdownloadmanager/issues/2730))
+- ✅ Windows, Linux and macOS: a new window (Download complete, a progress window, a dialog)
+  opens once the graphics card has finished MDM's earlier work, instead of holding MDM's window
+  until then: a busy or held-up card no longer freezes MDM as a download finishes
+  ([#3345](https://github.com/anefzaoui/misterdownloadmanager/issues/3345), in
+  [#2729](https://github.com/anefzaoui/misterdownloadmanager/issues/2729))
 - ✅ "No proxy/socks", when chosen, connects directly first, always: with "Use proxy/socks from
   a browser's request if there are download errors" ticked, only a server that gives no answer
   directly is tried again as "Use system settings" goes (its setup script included), for
