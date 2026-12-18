@@ -20,6 +20,7 @@ data-dir | tools/lab/update/upd-win.ps1 | | each copy is portable, with its own 
 
 # android-exported
 android-exported | android/app/src/main/AndroidManifest.xml | .MainActivity | the launcher activity: Android starts it, and it takes shared links and files (SEND, VIEW)
+android-exported | android/app/src/main/AndroidManifest.xml | .DownloadLink | MainActivity's alias for a file's link handed over with its type (a browser's "open the download with another app")
 
 # debug-code: messages meant for the terminal MDM was started from.
 debug-code | crates/app/src/headless.rs | | the headless mode's (--headless, the command line's server) own messages to its terminal

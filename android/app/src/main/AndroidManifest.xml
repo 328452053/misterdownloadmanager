@@ -77,18 +77,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
-            <!-- A file's link handed to MDM with its type, of any type: a browser's "open the
-                 download with another app" (Firefox for Android's) asks for one. A filter that
-                 names a type matches only an intent that carries one, so a plain link tapped in
-                 another app (no type) never offers MDM, and web pages stay the browser's. -->
-            <intent-filter android:label="@string/app_name">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="http" />
-                <data android:scheme="https" />
-                <data android:mimeType="*/*" />
-            </intent-filter>
+            <!-- A file's link handed over with its type: .DownloadLink, below. -->
             <!-- A web page's link (no type), with MDM picked as the browser or set as the default
                  one: it opens in MDM's own browser (BrowserActivity, through MainActivity, so the
                  app runs first). -->
@@ -121,6 +110,32 @@
                 <data android:scheme="magnet" />
             </intent-filter>
         </activity>
+        <!-- A file's link handed to MDM with its type, of any type: a browser's "open the
+             download with another app" (Firefox for Android's) asks for one. A filter that names
+             a type matches only an intent that carries one, so a plain link tapped in another app
+             (no type) never offers MDM, and web pages stay the browser's. An alias of
+             MainActivity, not one of its filters: Firefox leaves out of its list of download apps
+             every activity that also opens web pages (a browser, by package and activity name),
+             and MainActivity does, as MDM's browser. The alias's own name keeps it apart. Its
+             lib_name too: GameActivity reads it from the component it was started as, so without
+             it libmdm.so isn't loaded and the launch fails. -->
+        <activity-alias
+            android:name=".DownloadLink"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="mdm" />
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity-alias>
         <!-- The phone's browser (BrowserActivity.kt): WebView, over the app's screen, in its task.
              Opened by the app only. It takes the configuration changes itself, so its pages are
              not loaded again when the phone turns or goes dark. -->
