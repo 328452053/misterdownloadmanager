@@ -6,7 +6,8 @@
 use reqwest::Url;
 
 /// Whether `url` is a video's page on a site yt-dlp reads (YouTube, Vimeo, Dailymotion, Twitch,
-/// TikTok, X, Instagram, Facebook, Reddit, SoundCloud, Bilibili, Rumble).
+/// TikTok, X, Instagram, Facebook, Reddit, SoundCloud, Bilibili, Rumble), and the share links
+/// that lead to one video there (TikTok's short links, Facebook's `share/r/`, `share/v/`).
 pub fn is_video_page(url: &Url) -> bool {
     if !matches!(url.scheme(), "http" | "https") {
         return false;
@@ -44,12 +45,23 @@ pub fn is_video_page(url: &Url) -> bool {
         "dai.ly" => segs.len() == 1,
         "twitch.tv" => matches!(segs.as_slice(), ["videos", _] | [_, "clip", _]),
         "clips.twitch.tv" => segs.len() == 1,
-        "tiktok.com" => matches!(segs.as_slice(), [_, "video", _]),
+        // A video's page, or the short link TikTok's Share gives (`tiktok.com/t/<code>`,
+        // `vm.`/`vt.tiktok.com/<code>`), which yt-dlp follows to the video. Taken as a file, the
+        // short link downloaded TikTok's small page instead of the video (#3269).
+        "tiktok.com" => matches!(segs.as_slice(), [_, "video", _] | ["t", _]),
+        "vm.tiktok.com" | "vt.tiktok.com" => segs.len() == 1,
         "x.com" | "twitter.com" => matches!(segs.as_slice(), [_, "status", _, ..]),
         "instagram.com" => matches!(segs.as_slice(), ["reel" | "reels" | "p" | "tv", _, ..]),
-        "facebook.com" => {
+        // `web.facebook.com` is the address Facebook gives in some countries. A reel's or a
+        // video's share link (`share/r/<code>`, `share/v/<code>`, what the app's Share copies)
+        // leads to the reel or video: yt-dlp follows it there. Taken as a file, Facebook answered
+        // 400 (#3277).
+        "facebook.com" | "web.facebook.com" => {
             (path == "/watch" || path == "/watch/") && query("v")
-                || matches!(segs.as_slice(), [_, "videos", ..] | ["reel", _, ..])
+                || matches!(
+                    segs.as_slice(),
+                    [_, "videos", ..] | ["reel", _, ..] | ["share", "r" | "v", _, ..]
+                )
         }
         "fb.watch" => segs.len() == 1,
         "reddit.com" | "old.reddit.com" => matches!(segs.as_slice(), ["r", _, "comments", _, ..]),
@@ -216,6 +228,40 @@ mod tests {
             "https://www.reddit.com/r/videos/comments/abc123/title/"
         ));
         assert!(page("https://soundcloud.com/artist/track"));
+    }
+
+    /// What a phone's Share gives for a TikTok video (#3269) or a Facebook reel (#3277): a short
+    /// link to the video, which goes to the video look-up as the video's own page does.
+    #[test]
+    fn share_links_to_one_video_are_video_pages() {
+        for share in [
+            "https://vm.tiktok.com/ZMabc123/",
+            "https://vt.tiktok.com/ZSxyz789/",
+            "https://www.tiktok.com/t/ZTRC5xgJp/",
+            "https://m.tiktok.com/t/ZTRC5xgJp",
+            "https://www.facebook.com/share/r/1AbCdEfGhI/",
+            "https://www.facebook.com/share/v/1AbCdEfGhI/?mibextid=abc",
+            "https://m.facebook.com/share/r/1AbCdEfGhI/",
+            "https://web.facebook.com/share/r/1AbCdEfGhI/",
+            "https://web.facebook.com/reel/1234567890",
+            "https://facebook.com/reel/1234567890/",
+        ] {
+            assert!(page(share), "{share} should be a video page");
+        }
+        // A share link that isn't one video (a post, a profile), a short link with no code,
+        // TikTok's and Facebook's home pages and a profile.
+        for not in [
+            "https://www.facebook.com/share/p/1AbCdEfGhI/",
+            "https://www.facebook.com/share/",
+            "https://vm.tiktok.com/",
+            "https://www.tiktok.com/t/",
+            "https://www.tiktok.com/",
+            "https://www.tiktok.com/@someone",
+            "https://www.facebook.com/",
+            "https://web.facebook.com/someone",
+        ] {
+            assert!(!page(not), "{not} should not be a video page");
+        }
     }
 
     #[test]
