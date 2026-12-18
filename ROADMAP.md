@@ -3525,8 +3525,9 @@ These ship in a later version, when they're ready.
 
 ### Being built
 
-- ✅ Android browser: the shield counts each page of an app-like site from zero and the
-  address bar follows it; Close private tabs leaves the shown page's address in the bar
+- ✅ Android browser: the shield counts each page from its first request, an app-like site's
+  pages too, and the address bar follows them; Close private tabs leaves the shown page's
+  address in the bar
   (in [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
 - ✅ YouTube: `"The page needs to be reloaded"` is recognised as an out-of-date yt-dlp failure, and
   a Look up that fails on a system yt-dlp says so, offers **Use MDM's own copy** and looks the page
