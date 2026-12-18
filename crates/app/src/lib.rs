@@ -177,8 +177,20 @@ pub const APP_ID: &str = "misterdownloadmanager";
 /// app_id on Wayland and X11's default WM_CLASS, the program's file name (an AppImage's own name),
 /// so the dock showed it apart from the launcher and the main window (#940). Windows and macOS
 /// have no such id: nothing changes there.
+///
+/// macOS: opaque, so AppKit draws the title bar on the window's own background (#3390). The
+/// main window is made transparent (below, for a theme's drawn title bar), and eframe's OpenGL
+/// gives a window whose builder says nothing about it the main window's transparency: from
+/// macOS 26, which draws the bar from the window's background, every dialog's title and buttons
+/// then floated over what was behind, and clicks there went through. The main window says
+/// transparent after this, and so do the borderless ones (`chrome::borderless`).
 pub fn window_builder() -> egui::ViewportBuilder {
-    egui::ViewportBuilder::default().with_app_id(APP_ID)
+    let builder = egui::ViewportBuilder::default().with_app_id(APP_ID);
+    if cfg!(target_os = "macos") {
+        builder.with_transparent(false)
+    } else {
+        builder
+    }
 }
 
 /// The main window's title (dialogs find their owner by it).

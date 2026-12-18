@@ -176,7 +176,7 @@ impl Mini {
         };
         // The drop target's and the tray icon's panel's window (chrome::popup_viewport), on top
         // only while "Stay on top" is ticked.
-        let builder = crate::window_builder()
+        let builder = crate::chrome::borderless(crate::window_builder())
             .with_title(crate::i18n::os_text(name))
             .with_decorations(false)
             .with_resizable(false)

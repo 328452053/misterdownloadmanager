@@ -3527,6 +3527,10 @@ These ship in a later version, when they're ready.
 
 ### Being built
 
+- ✅ macOS: Download status, Check for updates and the other dialogs have macOS's own title bar
+  again; on macOS 26 and later their title and buttons floated over what was behind them and
+  the bar didn't respond properly (in
+  [#2735](https://github.com/anefzaoui/misterdownloadmanager/issues/2735))
 - ✅ "Why MDM can't connect" no longer opens at start when nothing is downloading: an update
   check that fails before the internet is up stays in MDM's log, and the notice opens only when
   one of your downloads can't connect
