@@ -11,7 +11,7 @@ publish.workspace = true
 [dependencies]
 # Brave's filter engine (MPL-2.0, GPL-compatible: ATTRIBUTION.md). Without its `single-thread`
 # default: WebView asks from several threads at once, so the engine must be Sync.
-adblock = { version = "=0.13.6", default-features = false, features = ["embedded-domain-resolver", "full-regex-handling"] }
+adblock = { version = "=0.13.7", default-features = false, features = ["embedded-domain-resolver", "full-regex-handling"] }
 serde_json.workspace = true
 
 [lints]
