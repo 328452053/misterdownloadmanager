@@ -109,8 +109,9 @@ fi
 # ---- Every window with macOS's own title bar is opaque, as MDM's log says AppKit has it (the
 # last state of each: the main window is made opaque at its first frame). A titled window that
 # isn't, with AppKit's bar, shows what is behind through that bar on macOS 26 and later, and
-# clicks there fall through (#3390): the progress window and About above.
-states=$(grep -rh 'macOS window "' "$DATA" 2>/dev/null | sed 's/.*macOS window //' \
+# clicks there fall through (#3390): the progress window and About above. A progress window's
+# title starts with its percentage, which changes: left out, it is one window.
+states=$(grep -rh 'macOS window "' "$DATA" 2>/dev/null | sed -e 's/.*macOS window //' -e 's/^"[0-9]*% /"/' \
   | awk -F'": ' '{last[$1] = $2} END {for (t in last) print t "\": " last[t]}')
 echo "$states" >"$OUT/window-states.txt"
 titled=$(echo "$states" | grep 'titled yes' | grep 'title bar transparent no')
