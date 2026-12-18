@@ -386,6 +386,16 @@ egui_glow = { git = "https://github.com/anefzaoui/egui.git", rev = "719d7c0cdcc5
 egui-wgpu = { git = "https://github.com/anefzaoui/egui.git", rev = "719d7c0cdcc5f48b8526aa2302d19bd5cb186f53" }
 egui_extras = { git = "https://github.com/anefzaoui/egui.git", rev = "719d7c0cdcc5f48b8526aa2302d19bd5cb186f53" }
 eframe = { git = "https://github.com/anefzaoui/egui.git", rev = "719d7c0cdcc5f48b8526aa2302d19bd5cb186f53" }
+# AccessKit's Android adapter 0.9.1 (the accesskit_android-v0.9.1 release commit) with one change,
+# from the owner's fork (branch mdm-android8-classloader): the class it adds to the app's views
+# for screen readers is loaded with the system class loader as its parent instead of none, which
+# Android 8 and 9 need to find the framework class it extends; without it the app stopped as it
+# started there (#2736, discussion #3281; AccessKit/accesskit#880). The adapter's own crates come
+# from the same commit (accesskit 0.25.2, accesskit_consumer 0.39.2, unchanged), so there is one
+# copy of each. Back to crates.io once a release loads it so.
+accesskit = { git = "https://github.com/anefzaoui/accesskit.git", rev = "5845050dc32367d57f2dc26e8c48e82323bfc818" }
+accesskit_consumer = { git = "https://github.com/anefzaoui/accesskit.git", rev = "5845050dc32367d57f2dc26e8c48e82323bfc818" }
+accesskit_android = { git = "https://github.com/anefzaoui/accesskit.git", rev = "5845050dc32367d57f2dc26e8c48e82323bfc818" }
 # winit: storytold's craft fork at a517b38 with one change, from the owner's fork (branch
 # fix/windows-taskbar-created-reentrancy, proposed to storytold/winit's craft/0.30.13): on
 # Windows, `TaskbarCreated` no longer holds the window-state lock across Explorer's COM call,
