@@ -158,8 +158,8 @@ export function zipEntries(file) {
 
 /**
  * What signing changed in an archive: entries whose contents differ, entries it removed, and
- * entries it added (a JAR signature's META-INF files, for an AAB). Signing must change nothing
- * else: APK Signature Scheme v2/v3 leaves every entry as it was.
+ * entries it added (a JAR signature's META-INF files: jarsigner's on an AAB, v1's on an APK).
+ * Signing must change nothing else: APK Signature Scheme v2/v3 leaves every entry as it was.
  */
 export function signingChanges(unsigned, signed) {
   const a = zipEntries(unsigned);
@@ -175,7 +175,7 @@ export function signingChanges(unsigned, signed) {
   return { count: a.size, changed, removed, added };
 }
 
-/** A JAR signature's own files (what jarsigner adds to an AAB). */
+/** A JAR signature's own files (what jarsigner adds to an AAB, and v1 signing to an APK). */
 export function isJarSignatureEntry(name) {
   return name === "META-INF/MANIFEST.MF" || /^META-INF\/[^/]+\.(SF|RSA|DSA|EC)$/.test(name);
 }

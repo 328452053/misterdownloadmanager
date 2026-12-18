@@ -3536,6 +3536,9 @@ These ship in a later version, when they're ready.
   link or shared to MDM goes to Download video, not downloaded as a file
   ([discussion #3269](https://github.com/anefzaoui/misterdownloadmanager/discussions/3269),
   [#3277](https://github.com/anefzaoui/misterdownloadmanager/issues/3277), in
+- ✅ Android: the APKs carry a v1 (JAR) signature too, for package installers that read only
+  that kind; the release check requires v1, v2 and v3
+  (in [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
 - ✅ Android: a downloaded .apk installs from MDM: the full edition hands it to Android's installer
   (which asks once to allow MDM under "Install unknown apps"); the Google Play edition, which may
   not install apps, opens its folder in Files instead
