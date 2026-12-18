@@ -1038,6 +1038,11 @@ fn dialog_window<T>(
         }
         return out;
     }
+    // A new window waits while the graphics card finishes MDM's earlier work: making it would
+    // hold the window thread until then (#3345). It opens in a later pass, as it is.
+    if !crate::renderer::window_may_open(ctx, vid) {
+        return Outcome::Open;
+    }
     // As large as the screen allows at the interface size (#262): the rest scrolls. A window the
     // user resizes keeps asking for the size it opened with: the builder asking for another one
     // would size it again.
