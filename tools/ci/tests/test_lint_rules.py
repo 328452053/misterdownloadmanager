@@ -276,6 +276,16 @@ class AndroidAliasLibName(unittest.TestCase):
         self.assertEqual([f.text for f in got], [".DownloadLink"])
 
 
+class RoadmapCut(unittest.TestCase):
+    def test_entry_stopping_at_in(self):
+        text = "- \u2705 A thing ([#1](u), in\n- \u2705 Another ([#2](u), in\n  [#9](u))\n"
+        self.assertEqual([f.line for f in find("roadmap-cut", {"ROADMAP.md": text})], [1])
+
+    def test_last_line_and_plain_in(self):
+        self.assertTrue(find("roadmap-cut", {"ROADMAP.md": "- A ([#1](u), in\n"}))
+        self.assertEqual(find("roadmap-cut", {"ROADMAP.md": "- what they pull in\n- B\n"}), [])
+
+
 class ConflictMarker(unittest.TestCase):
     def test_fires(self):
         text = f"a\n{OURS}\nb\n{'=' * 7}\nc\n{THEIRS}\n"
