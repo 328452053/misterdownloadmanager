@@ -3525,6 +3525,9 @@ These ship in a later version, when they're ready.
 
 ### Being built
 
+- ✅ Android: the APKs carry a v1 (JAR) signature too, for phones whose install check refused
+  them with "there is no signature files"; the release check requires v1, v2 and v3
+  (in [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
 - ✅ Android: a downloaded .apk installs from MDM: the full edition hands it to Android's installer
   (which asks once to allow MDM under "Install unknown apps"); the Google Play edition, which may
   not install apps, opens its folder in Files instead

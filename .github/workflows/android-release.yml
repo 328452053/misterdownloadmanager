@@ -352,6 +352,7 @@ jobs:
             full=$RUNNER_TEMP/full-aligned.apk
           fi
           "$tools/apksigner" sign --ks "$ks" --ks-pass pass:android --ks-key-alias throwaway \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
             --out "$apks/full.apk" "$full"
           # The Play edition: the universal APK bundletool makes from the AAB, signed by it.
           jar=$(node --input-type=module -e "import { resolveBundletool } from './tools/android/toolchain.mjs'; console.log('JAR=' + await resolveBundletool());" | sed -n 's/^JAR=//p')
@@ -362,6 +363,10 @@ jobs:
             "$tools/apksigner" verify "$apk"
             ls -l "$apk"
           done
+          # The full edition carries a v1 (JAR) signature too, as the release's does: some phone
+          # makers' install checks refuse an APK without one. (apksigner checks v1 only for an
+          # Android older than 7, hence --min-sdk-version 23.)
+          "$tools/apksigner" verify -v --min-sdk-version 23 "$apks/full.apk" | grep -F "Verified using v1 scheme (JAR signing): true"
           rm -f "$ks" "$RUNNER_TEMP/play.apks" "$RUNNER_TEMP/full-aligned.apk"
 
       - name: Lab server
