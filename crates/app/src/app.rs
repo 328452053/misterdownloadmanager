@@ -22753,12 +22753,7 @@ impl App {
     /// abrupt process kill from Recents does not restore deleted items, and save if dirty.
     #[cfg(target_os = "android")]
     pub(crate) fn flush_background(&mut self) {
-        if self.phone_trash.is_some() {
-            self.phone_empty_trash();
-            if self.phone_snack_undo == phonedl::Undo::Restore {
-                self.phone_snack = None;
-            }
-        }
+        self.phone_leave();
         if self.dirty {
             let _ = self.save_now();
         }
@@ -22870,7 +22865,7 @@ impl App {
             ),
         }
         // Any phone soft-delete still waiting for its Undo snackbar goes for good before the
-        // deleter finishes and the list is written (#2481 / Android).
+        // deleter finishes and the list is written.
         self.phone_empty_trash();
         // The files of downloads deleted just before (#1170), a little while: a disk that holds
         // them doesn't hold the end (they stay then).

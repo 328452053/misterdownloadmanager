@@ -3525,6 +3525,8 @@ These ship in a later version, when they're ready.
 
 ### Being built
 
+- ✅ Android: a download deleted just before leaving MDM stays deleted, instead of coming back
+  when MDM is closed from the recent apps while its Undo is still offered
 - ✅ YouTube: `"The page needs to be reloaded"` is recognised as an out-of-date yt-dlp failure, and
   a Look up that fails on a system yt-dlp says so, offers **Use MDM's own copy** and looks the page
   up again once it is in; the browser's video menu shows the same note
