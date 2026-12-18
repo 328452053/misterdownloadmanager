@@ -9,6 +9,18 @@ use super::*;
 use crate::app::phone::Ico;
 use crate::phonekit::{self as kit, Dialog, DialogOut, Row, Trailing, Type};
 
+/// The helpers the phone's page lists, in order: yt-dlp, ffmpeg, gallery-dl, and Node.js only
+/// where MDM has a Node.js to install (`node`: `mdm_tools::jsruntime::available`). Android has
+/// none (nodejs.org builds no Android program, and Android runs no program an app downloads):
+/// yt-dlp runs its JavaScript with the QuickJS the APK carries. Listed there, its Install could
+/// only fail (#3359).
+pub(super) fn phone_rows(node: bool) -> Vec<Tool> {
+    Tool::ALL
+        .into_iter()
+        .filter(|t| *t != Tool::Node || node)
+        .collect()
+}
+
 /// What a row's dialog offers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Act {
@@ -84,7 +96,7 @@ impl Programs {
             kit::paragraph(ui, e, Type::BodyMedium.font(), t.error, 12.0, 4.0);
         }
         let mut tapped = None;
-        for tool in Tool::ALL {
+        for tool in phone_rows(mdm_tools::jsruntime::available()) {
             let own = &self.own[tool as usize];
             let found = match tool {
                 Tool::YtDlp => self.found[0].as_ref(),
