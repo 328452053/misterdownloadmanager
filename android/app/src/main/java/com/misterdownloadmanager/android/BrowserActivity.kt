@@ -683,7 +683,10 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
     fun show(t: BrowserTab) {
         // Another tab: an address being typed for the one before is left (the bar shows only
         // the tab's own while it isn't edited; Close private tabs left it empty over a page).
-        if (BrowserTabs.current !== t && address.hasFocus()) {
+        // Which tab is on screen is the page in the holder: a closed tab's successor is
+        // already BrowserTabs.current by the time it is shown.
+        val onScreen = pageHolder.getChildAt(0)
+        if (address.hasFocus() && (onScreen == null || onScreen !== t.web)) {
             address.clearFocus()
             hideKeyboard()
         }
