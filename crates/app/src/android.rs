@@ -252,6 +252,17 @@ pub fn visible_changed(on: bool) {
         for cmd in take_quiet() {
             hand(cmd);
         }
+    } else if let Some(app) = RUNNING
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .as_ref()
+        .and_then(std::sync::Weak::upgrade)
+    {
+        let _ = std::thread::Builder::new()
+            .name("activity-stop".into())
+            .spawn(move || {
+                lock(&app).flush_background();
+            });
     }
 }
 
