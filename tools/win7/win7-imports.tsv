@@ -138,6 +138,7 @@ kernel32.dll	FreeLibrary	5.1	docs: sdk-api-src/content/libloaderapi/nf-libloader
 kernel32.dll	GetACP	5.0	docs: sdk-api-src/content/winnls/nf-winnls-getacp.md (Windows 2000 Professional [desktop apps | UWP apps])
 kernel32.dll	GetCommandLineA	5.1	docs: sdk-api-src/content/processenv/nf-processenv-getcommandlinea.md (Windows XP [desktop apps | UWP apps])
 kernel32.dll	GetCommandLineW	5.1	docs: sdk-api-src/content/processenv/nf-processenv-getcommandlinea.md (Windows XP [desktop apps | UWP apps])
+kernel32.dll	GetCompressedFileSizeW	5.1	docs: sdk-api-src/content/fileapi/nf-fileapi-getcompressedfilesizew.md (Windows XP [desktop apps only])
 kernel32.dll	GetConsoleMode	5.0	the Console docs (learn.microsoft.com/windows/console/getconsolemode): Windows 2000 Professional
 kernel32.dll	GetConsoleOutputCP	5.0	the Console docs (learn.microsoft.com/windows/console/getconsoleoutputcp): Windows 2000 Professional
 kernel32.dll	GetConsoleScreenBufferInfo	5.0	the Console docs (learn.microsoft.com/windows/console/getconsolescreenbufferinfo): Windows 2000 Professional
