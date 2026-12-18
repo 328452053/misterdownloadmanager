@@ -42,6 +42,13 @@ else is the same. How the computer treats the two editions when you send a downl
 - **Send to**: send a download to a paired computer, or receive one from it
   ([Send downloads to a phone or another computer](remote-control.md#send-downloads-to-a-phone-or-another-computer)).
 
+Downloads can go to a folder on an SD card or a USB drive: choose it with the folder button and
+allow MDM to use it when Android asks. MDM keeps that permission after a restart; a folder on such
+a drive that was chosen before MDM could do this needs to be chosen again once. Not yet in such a
+folder: video downloads (they need yt-dlp and ffmpeg), torrents, moving or renaming a finished
+download, and **Repair**; and **Replace existing** saves a numbered copy there instead of replacing
+the file.
+
 Downloads go on in the background. The notification says how they are going ("2 downloading,
 1.25 MB/sec") and has **Stop All**; each finished or failed download gets one that says what
 happened. **Back** on the list sends MDM to the background, as Android's apps do. TalkBack reads

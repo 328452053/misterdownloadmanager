@@ -1091,9 +1091,10 @@ pub fn part_path(dest: &Path) -> PathBuf {
 pub fn unique_path(dir: &Path, name: &str) -> PathBuf {
     // A resume state beside the name is data too: another row's unfinished download, or one a
     // plain Delete kept. Starting there would resume that link instead of this one (#597).
+    // Through a folder's granted access where it has one (`docs`, #3243).
     let taken = |p: &Path| {
-        p.exists()
-            || part_path(p).exists()
+        crate::docs::exists(p)
+            || crate::docs::exists(&part_path(p))
             || crate::state::state_path(p).exists()
             || is_reserved(p)
     };
@@ -1117,8 +1118,8 @@ pub fn unique_path(dir: &Path, name: &str) -> PathBuf {
 /// free numbered name, as [`unique_path`] gives it.
 pub fn replacing_path(dir: &Path, name: &str) -> PathBuf {
     let first = dir.join(name);
-    if first.is_dir()
-        || part_path(&first).exists()
+    if crate::docs::is_dir(&first)
+        || crate::docs::exists(&part_path(&first))
         || crate::state::state_path(&first).exists()
         || is_reserved(&first)
     {

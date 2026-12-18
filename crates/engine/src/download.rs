@@ -3850,7 +3850,9 @@ async fn open_destination(
 ) -> Result<(PathBuf, Held, File), Error> {
     // The folder must exist: we create it, but a removed drive or offline share can't be.
     let folder = dest.folder().to_owned();
-    std::fs::create_dir_all(&folder).map_err(|_| Error::DestinationUnavailable(folder.clone()))?;
+    // A folder picked on a removable drive is made through its granted access (`docs`, #3243).
+    crate::docs::create_dir_all(&folder)
+        .map_err(|_| Error::DestinationUnavailable(folder.clone()))?;
     if let Destination::File(p) | Destination::Free(p) = dest
         && !naming::path_fits(p)
     {
@@ -3866,12 +3868,7 @@ async fn open_destination(
     let (dest, reservation, file) = match dest {
         Destination::File(p) => {
             let r = naming::reserve(p).ok_or_else(|| Error::InUse(p.clone()))?;
-            let file = std::fs::OpenOptions::new()
-                .read(true)
-                .write(true)
-                .create(true)
-                .truncate(true)
-                .open(naming::part_path(p))?;
+            let file = crate::docs::create_truncate(&naming::part_path(p))?;
             (p.clone(), r, file)
         }
         Destination::Dir(dir) => {
@@ -3936,12 +3933,7 @@ fn claim_free(
         };
         if let Some(r) = naming::reserve(&dest) {
             // Read too: reconnecting connections re-read their last bytes (overlap check).
-            match std::fs::OpenOptions::new()
-                .read(true)
-                .write(true)
-                .create_new(true)
-                .open(naming::part_path(&dest))
-            {
+            match crate::docs::create_new(&naming::part_path(&dest)) {
                 Ok(file) => return Ok((dest, r, file)),
                 Err(e) if e.kind() == io::ErrorKind::AlreadyExists && attempt < 100 => {}
                 Err(e) => return Err(e.into()),
@@ -4143,7 +4135,7 @@ async fn run_resume(
         naming::reserve(&saved.dest).ok_or_else(|| Error::InUse(saved.dest.clone()))?;
     let part = naming::part_path(&saved.dest);
     // A crash between the final rename and removing the state file: the download is complete.
-    if !part.exists() && std::fs::metadata(&saved.dest).is_ok_and(|m| m.len() == saved.size) {
+    if !crate::docs::exists(&part) && crate::docs::len(&saved.dest).is_ok_and(|n| n == saved.size) {
         let _ = std::fs::remove_file(&state_file);
         shared.set_state(State::Completing);
         return Ok(Outcome {
@@ -4216,11 +4208,7 @@ async fn run_resume(
     // them as it went).
     headers = refreshed_headers.unwrap_or_else(|| scoped_headers(&headers, &saved.url, &url));
     let post = post_for(&opts, final_get, &mut headers);
-    let file = std::fs::OpenOptions::new()
-        .read(true)
-        .write(true)
-        .open(&part)
-        .map_err(|e| bad(&format!("part file: {e}")))?;
+    let file = crate::docs::open_rw(&part).map_err(|e| bad(&format!("part file: {e}")))?;
     if file.metadata()?.len() != saved.size {
         return Err(bad("part file has the wrong size"));
     }
@@ -4566,7 +4554,7 @@ async fn decode_part(
     let decoded = match decoded {
         Ok(d) => d,
         Err(e) => {
-            let _ = std::fs::remove_file(&temp);
+            let _ = crate::docs::remove_file(&temp);
             return Err(match e {
                 crate::coding::DecodeError::Io(e) => e.into(),
                 crate::coding::DecodeError::Data(coding, detail) => {
@@ -4575,18 +4563,22 @@ async fn decode_part(
             });
         }
     };
-    // The file itself in the part's place (a rename replaces a file on every system).
+    // The file itself in the part's place (a rename replaces a file on every system; through a
+    // folder's granted access the part file goes first, `docs::replace_own`).
     let renamed = craft_atomic::retry_rename(craft_atomic::RenameRetry::platform(), || {
-        std::fs::rename(&temp, &part)
+        crate::docs::replace_own(&temp, &part)
     });
     if let Err(e) = renamed {
-        let _ = std::fs::remove_file(&temp);
+        // Through a folder's granted access the part file went first: the uncompressed file is
+        // then all there is of the download, kept (#3243).
+        if crate::docs::exists(&part) {
+            let _ = crate::docs::remove_file(&temp);
+        } else {
+            shared.event(format!("Kept the uncompressed file at {}", temp.display()));
+        }
         return Err(e.into());
     }
-    let file = std::fs::OpenOptions::new()
-        .read(true)
-        .write(true)
-        .open(&part)?;
+    let file = crate::docs::open_rw(&part)?;
     shared.event(format!(
         "Uncompressed ({}): {} from the {} that arrived",
         coding_names(&codings),
@@ -4660,6 +4652,7 @@ fn finish(
     let rename = |to: &Path| -> io::Result<PathBuf> {
         match finish_part(&part, to)? {
             Finished::Renamed => Ok(to.to_owned()),
+            Finished::Elsewhere(at) => Ok(at),
             Finished::Copied(at, part_left) => {
                 shared.event(format!(
                     "The system refused to rename the finished part file (it belongs to an \
@@ -4676,7 +4669,14 @@ fn finish(
         }
     };
     let dest = match final_place(dest, replace) {
-        Final::Free => rename(dest)?,
+        // Through a folder's granted access a file that took the name meanwhile isn't replaced
+        // (`docs::rename_new`): the next free numbered name instead.
+        Final::Free => match rename(dest) {
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists && crate::docs::covered(dest) => {
+                rename(&numbered())?
+            }
+            done => done?,
+        },
         // The user chose to replace it (`Options::replace_existing`): renamed over it (on every
         // system `rename` replaces a file). One that can't be (open in another program,
         // read-only) is kept: the download is saved beside it, numbered.
@@ -4735,6 +4735,9 @@ enum Finished {
     /// bytes were copied to a new file of MDM's own there, under the name asked for or a free
     /// variant of it; `true` when the part file couldn't be deleted after.
     Copied(PathBuf, bool),
+    /// Renamed through a folder's granted access to a free variant of the name asked for, which
+    /// the provider chose as another file took that name meanwhile (#3243).
+    Elsewhere(PathBuf),
 }
 
 /// `part` renamed to `to`, tried again while an antivirus scanner or an indexer briefly holds it
@@ -4745,6 +4748,16 @@ enum Finished {
 /// the part file isn't MDM's any more (Android's shared storage after a reinstall, #2638)
 /// doesn't either: its bytes are copied to a file MDM makes ([`copy_to_own`]).
 fn finish_part(part: &Path, to: &Path) -> io::Result<Finished> {
+    // Through a folder's granted access (#3243): renamed by the provider, which never replaces a
+    // file (`AlreadyExists` then), possibly to a free variant of the name it chose.
+    if let Some(renamed) = crate::docs::rename_new(part, to) {
+        let at = renamed?;
+        return Ok(if at == to {
+            Finished::Renamed
+        } else {
+            Finished::Elsewhere(at)
+        });
+    }
     finish_part_with(part, to, owner_refused, |part, to| {
         craft_atomic::retry_rename(craft_atomic::RenameRetry::platform(), || {
             std::fs::rename(part, to)
@@ -4888,9 +4901,9 @@ enum Final {
 /// Where a download finishing at `dest` goes, `replace` being `Options::replace_existing`. A
 /// folder at that name is never replaced.
 fn final_place(dest: &Path, replace: bool) -> Final {
-    if !dest.exists() {
+    if !crate::docs::exists(dest) {
         Final::Free
-    } else if replace && !dest.is_dir() {
+    } else if replace && !crate::docs::is_dir(dest) && !crate::docs::covered(dest) {
         Final::Replace
     } else {
         Final::Numbered

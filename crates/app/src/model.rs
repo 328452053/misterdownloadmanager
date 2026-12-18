@@ -4169,7 +4169,10 @@ mod address_tests {
 /// A finished download whose file was moved or deleted (#342). Not when its folder is gone too:
 /// that is more likely a drive that is unplugged, and the file may come back.
 pub fn finished_file_gone(status: Status, dest: &std::path::Path) -> bool {
-    status == Status::Complete && !dest.exists() && dest.parent().is_some_and(|d| d.is_dir())
+    // Through a folder's grant on a removable drive (#3243), else by path.
+    status == Status::Complete
+        && !mdm_engine::docs::exists(dest)
+        && dest.parent().is_some_and(mdm_engine::docs::is_dir)
 }
 
 #[cfg(test)]

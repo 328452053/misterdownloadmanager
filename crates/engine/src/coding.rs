@@ -158,7 +158,7 @@ pub fn decode_file(
     codings: &[Coding],
     read: &AtomicU64,
 ) -> Result<Decoded, DecodeError> {
-    let file = std::fs::File::open(from).map_err(DecodeError::Io)?;
+    let file = crate::docs::open_read(from).map_err(DecodeError::Io)?;
     let disk_failed = Arc::new(AtomicBool::new(false));
     let trailing = Arc::new(AtomicU64::new(0));
     let counted = Counted {
@@ -175,7 +175,7 @@ pub fn decode_file(
             &trailing,
         )?;
     }
-    let out = std::fs::File::create(to).map_err(DecodeError::Io)?;
+    let out = crate::docs::create_truncate(to).map_err(DecodeError::Io)?;
     let mut out = io::BufWriter::with_capacity(1 << 20, out);
     let outer = codings.first().map_or("", |c| c.name());
     let mut buf = vec![0u8; 1 << 16];

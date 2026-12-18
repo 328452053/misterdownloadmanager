@@ -12468,7 +12468,7 @@ impl App {
         // As last seen (the popup asked a moment ago); looked at now if never.
         let missing = || match self.on_disk.last(&dest) {
             Some(there) => !there,
-            None => !dest.exists(),
+            None => !mdm_engine::docs::exists(&dest),
         };
         let handed = |done: Result<(), Refused>| match done {
             Ok(()) => Answer::done(),

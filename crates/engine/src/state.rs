@@ -158,11 +158,7 @@ impl ResumeState {
 /// none is (never over another's), sparse first as the engine makes its own, so writing far into
 /// it doesn't make NTFS fill everything before with zeros.
 pub fn create_part(dest: &Path, size: u64) -> io::Result<File> {
-    let file = std::fs::OpenOptions::new()
-        .read(true)
-        .write(true)
-        .create_new(true)
-        .open(crate::naming::part_path(dest))?;
+    let file = crate::docs::create_new(&crate::naming::part_path(dest))?;
     if size >= crate::sparse::MIN_SIZE {
         crate::sparse::set(&file, true);
     }

@@ -6,6 +6,7 @@ pub mod coding;
 pub mod cookies;
 pub mod disk;
 pub mod dns;
+pub mod docs;
 pub mod download;
 pub mod fault;
 pub mod folder;
