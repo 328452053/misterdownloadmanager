@@ -566,6 +566,7 @@ impl Ownership {
     /// is never made, nor one at its path opened unless it is ours (made for this torrent
     /// before, or agreed to): it goes in `parted`, and the engine keeps the pieces it shares
     /// with ticked files in a parts file of MDM's own instead (`authorized_storage`).
+    #[cfg(test)]
     pub fn prepare_for(
         &self,
         data: &Path,
@@ -573,6 +574,21 @@ impl Ownership {
         dest: &Path,
         fresh: Vec<mdm_torrent::authorized_storage::PreparedFile>,
         wanted: Option<&[usize]>,
+    ) -> io::Result<mdm_torrent::authorized_storage::Prepared> {
+        self.prepare_as(data, folder, dest, fresh, wanted, true)
+    }
+
+    /// [`Self::prepare_for`]; `make` false (a finished torrent shared again, nobody asked: #3308)
+    /// makes no file: a ticked file that is gone (deleted or moved away since) is an error
+    /// ([`FilesGone`]), so the engine never fetches it again out of sight.
+    pub fn prepare_as(
+        &self,
+        data: &Path,
+        folder: &Path,
+        dest: &Path,
+        fresh: Vec<mdm_torrent::authorized_storage::PreparedFile>,
+        wanted: Option<&[usize]>,
+        make: bool,
     ) -> io::Result<mdm_torrent::authorized_storage::Prepared> {
         let ticked = |index: usize| wanted.is_none_or(|w| w.contains(&index));
         let mut parted = Vec::new();
@@ -716,6 +732,14 @@ impl Ownership {
             }
             if !unknown.is_empty() {
                 return Err(consent_error(unknown));
+            }
+            if !make && !missing.is_empty() {
+                return Err(io::Error::new(
+                    io::ErrorKind::NotFound,
+                    FilesGone {
+                        paths: missing.into_iter().map(|(_, path)| path).collect(),
+                    },
+                ));
             }
             // No foreign file remains unchecked. Allocate only with create_new; an object
             // winning this race needs its own consent, never a silent overwrite.
@@ -1159,6 +1183,27 @@ impl std::fmt::Display for ConsentRequired {
     }
 }
 impl std::error::Error for ConsentRequired {}
+
+/// Ticked files of a torrent that are gone (deleted, or moved away by something other than
+/// MDM), found where nobody is there to start it ([`Ownership::prepare_as`], `make` false).
+#[derive(Debug)]
+pub struct FilesGone {
+    pub paths: Vec<PathBuf>,
+}
+impl std::fmt::Display for FilesGone {
+    // Only for the log (the share at start says nothing on screen): a Recheck shows what is
+    // missing, and Resume downloads it.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let path = self.paths.first().map(|p| p.display().to_string());
+        write!(
+            f,
+            "{} of its files gone (first: {})",
+            self.paths.len(),
+            path.unwrap_or_default()
+        )
+    }
+}
+impl std::error::Error for FilesGone {}
 fn consent_error(files: Vec<mdm_torrent::authorized_storage::PreparedFile>) -> io::Error {
     io::Error::new(io::ErrorKind::PermissionDenied, ConsentRequired { files })
 }
@@ -1330,6 +1375,47 @@ mod tests {
         assert!(
             own.renamed(&data, Path::new("subs"), Path::new("../x"))
                 .is_err()
+        );
+    }
+
+    /// #3308: a finished torrent shared again with nobody asked (`make` false) makes no file that
+    /// is gone: it is an error naming it, and nothing is made. Started by the person, it is made.
+    #[test]
+    fn sharing_again_never_makes_a_deleted_file() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().join("output");
+        let data = tmp.path().join("data");
+        std::fs::create_dir_all(&root).unwrap();
+        let own = owner(&["big.bin", "small.bin"]);
+        own.initialize(&data, &root, &root, &[]).unwrap();
+        drop(
+            own.prepare_as(&data, &root, &root, Vec::new(), None, true)
+                .unwrap(),
+        );
+        std::fs::remove_file(root.join("big.bin")).unwrap();
+
+        let e = own
+            .prepare_as(&data, &root, &root, Vec::new(), None, false)
+            .unwrap_err();
+        let gone = e.get_ref().and_then(|e| e.downcast_ref::<FilesGone>());
+        assert_eq!(
+            gone.map(|g| g.paths.clone()),
+            Some(vec![root.join("big.bin")])
+        );
+        assert!(!root.join("big.bin").exists(), "not made again");
+        // Its other file, still there, is untouched.
+        assert!(root.join("small.bin").is_file());
+
+        // A Start (or a Recheck) of the person's makes it.
+        drop(
+            own.prepare_as(&data, &root, &root, Vec::new(), None, true)
+                .unwrap(),
+        );
+        assert!(root.join("big.bin").is_file());
+        // Nothing gone: shared again as before.
+        drop(
+            own.prepare_as(&data, &root, &root, Vec::new(), None, false)
+                .unwrap(),
         );
     }
 

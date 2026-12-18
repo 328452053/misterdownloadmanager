@@ -44,7 +44,7 @@ pub mod roots;
 pub mod servers;
 pub mod streams;
 // System helper discovery, on every system (#452): a copy found on the PATH (a package manager's,
-// Homebrew's, pip's or an installer's), used when MDM has none of its own.
+// Homebrew's, pip's or an installer's), used only where MDM has no build of its own (#2731).
 mod system;
 pub mod update;
 pub mod video;
@@ -431,7 +431,8 @@ pub fn sum_for(sums: &str, name: &str) -> Option<[u8; 32]> {
 }
 
 /// The yt-dlp to use: the person's own (`chosen`), else MDM's install in `dir`
-/// (`dir/yt-dlp/current.json`), if any and still there; else the system's.
+/// (`dir/yt-dlp/current.json`), if any and still there; else the system's, only where MDM has
+/// no build of its own for this system and processor (#2731, `system::without_own`).
 pub fn installed(dir: &Path) -> Option<Installed> {
     // Android: the yt-dlp the APK carries, when it carries one (the Google Play edition's,
     // updated only with the app), before any other.
@@ -443,7 +444,7 @@ pub fn installed(dir: &Path) -> Option<Installed> {
         });
     }
     let own = chosen::chosen(dir, chosen::Helper::YtDlp).or_else(|| own_ytdlp(dir));
-    own.or_else(|| system::installed("yt-dlp"))
+    own.or_else(|| system::without_own("yt-dlp", ytdlp_asset().is_some()))
 }
 
 fn own_ytdlp(dir: &Path) -> Option<Installed> {

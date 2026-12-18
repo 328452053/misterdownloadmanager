@@ -11118,6 +11118,11 @@ msgstr "सोमालिया"
 msgid "Some"
 msgstr "कुछ"
 
+#. message or event log entry in the main window
+#. event log entry: a finished torrent's files changed or were deleted, so it needed to download again; MDM stopped it instead of downloading unseen, and Resume downloads what is missing
+msgid "Some of its files are missing or changed: stopped, so nothing downloads without you. Resume downloads them again."
+msgstr ""
+
 #. text in archtest.rs
 #. why a split archive (in several files, its volumes) isn't tested yet, in "{name} isn't complete ({why})": some of its files are still downloading or waiting in the list
 msgid "some of its volumes are still downloading"
