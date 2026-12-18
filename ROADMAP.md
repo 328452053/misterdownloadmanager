@@ -3525,6 +3525,8 @@ These ship in a later version, when they're ready.
 
 ### Being built
 
+- ✅ Android: tapping or typing in a search box (Settings → Language → Find, for one) no longer
+  risks closing the app ([#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
 - ✅ YouTube: `"The page needs to be reloaded"` is recognised as an out-of-date yt-dlp failure, and
   a Look up that fails on a system yt-dlp says so, offers **Use MDM's own copy** and looks the page
   up again once it is in; the browser's video menu shows the same note

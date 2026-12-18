@@ -29,6 +29,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.google.androidgamesdk.GameActivity
+import com.google.androidgamesdk.gametextinput.State
 import java.io.File
 
 /**
@@ -81,6 +82,13 @@ class MainActivity : GameActivity() {
             Startup.fromActivityFailure(t)
             return
         }
+        // The keyboard's text, empty, before the app reads it: GameActivity's text input holds
+        // no text at all (a null pointer, not an empty one) until the keyboard first sends one,
+        // and the app reads it every frame a text box has the keys. android-activity makes a
+        // slice of that pointer, which debug builds stop on (Rust's precondition check) and
+        // release builds read as undefined behaviour; a hardware keyboard, which sends no text
+        // state, left it so for good (#2736).
+        stateChanged(State("", 0, 0, -1, -1), false)
         Startup.reached(StartupMachine.State.ENGINE_STARTING)
         keepLaunchScreen()
         // The keystore, alarms, locks and the downloads' service, for the app (libmdm.so).
