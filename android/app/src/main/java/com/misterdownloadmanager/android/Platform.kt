@@ -337,7 +337,15 @@ object Opener {
         null
     }
 
-    fun open(context: Context, kind: String, target: String) {
+    fun open(context: Context, asked: String, path: String) {
+        // A downloaded .apk in the Google Play edition: Android's installer refuses a package from
+        // an app that may not ask to install apps, which this edition may not (Play's policy; the
+        // full edition does, src/full/AndroidManifest.xml). Its folder opens in Files instead,
+        // whose tap on it installs it (#3248).
+        val playApk = BuildConfig.FLAVOR == "play" && (asked == "view" || asked == "chooser") &&
+            File(path).extension.equals("apk", ignoreCase = true)
+        val kind = if (playApk) "folder" else asked
+        val target = if (playApk) File(path).parent.orEmpty() else path
         val intent = when (kind) {
             // A web page only: never another app's address (an intent: one, a file:) handed on.
             "url" -> Uri.parse(target).takeIf { it.scheme == "http" || it.scheme == "https" }
