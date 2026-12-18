@@ -1075,6 +1075,9 @@ impl eframe::App for Shared {
             unix::exit_now(0);
         }
         eframe::App::logic(&mut *self.0.borrow_mut(), ctx, frame);
+        // macOS: the windows' AppKit state in the log when it changes (#3390).
+        #[cfg(target_os = "macos")]
+        unix::macos_log_windows();
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
@@ -1414,6 +1417,28 @@ mod tests {
     /// Every window carries the application's id (#940): the main window, the dialogs, the
     /// menus, the crash report. A builder made another way would leave its window apart from the
     /// launcher in the dock.
+    /// macOS: every window with AppKit's title bar is opaque (#3390). The main window is made
+    /// transparent (a theme's drawn title bar, unix::frame_apply), and eframe's OpenGL gives a
+    /// window whose builder says nothing about it the main window's transparency: on macOS 26
+    /// and later the dialogs' title bars then showed what was behind them, and took no clicks.
+    /// Every window starts from window_builder (the test below), opaque there on macOS; the
+    /// borderless ones (menus, the drop target, the tray panel, mini mode) keep the main
+    /// window's transparency for their rounded corners. Elsewhere nothing is said, as before.
+    #[test]
+    fn macos_titled_windows_are_opaque() {
+        let mac = cfg!(target_os = "macos");
+        assert_eq!(
+            super::window_builder().transparent,
+            mac.then_some(false),
+            "a dialog's builder, transparent"
+        );
+        assert_eq!(
+            crate::chrome::popup_viewport("menu").transparent,
+            mac.then_some(true),
+            "a menu's builder, transparent"
+        );
+    }
+
     #[test]
     fn every_window_has_the_app_id() {
         assert_eq!(

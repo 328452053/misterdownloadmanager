@@ -10038,6 +10038,80 @@ fn macos_drawn_chrome(id: isize, drawn: bool) -> bool {
     true
 }
 
+/// macOS: each visible window's AppKit state, logged when it first shows and again whenever it
+/// changes: whether it has a title bar (titled), is opaque, its background colour's alpha, and
+/// whether its title bar is transparent (a theme's drawn one, [`macos_drawn_chrome`]). A titled
+/// window that isn't opaque, with AppKit's own bar, lets what is behind show through that bar
+/// on macOS 26 and later, which draw it from the window's background, and clicks there fall
+/// through (#3390). Each frame (lib.rs); tools/lab/macos/verify.sh reads it.
+#[cfg(target_os = "macos")]
+#[allow(unsafe_code)]
+pub fn macos_log_windows() {
+    use objc2::msg_send;
+    use objc2::runtime::{AnyObject, Bool};
+    use objc2_foundation::NSString;
+    use std::collections::HashMap;
+    use std::sync::Mutex;
+    /// NSWindowStyleMaskTitled.
+    const TITLED: usize = 1;
+    /// What was last logged for each window (by its NSWindow).
+    static LOGGED: Mutex<Option<HashMap<isize, String>>> = Mutex::new(None);
+    let Some(app) = ns_app() else {
+        return;
+    };
+    let mut seen = Vec::new();
+    // SAFETY: on the main thread (`ns_app`); NSApp's window list and NSWindow's documented
+    // getters with their own types (the style mask an NSUInteger, BOOLs, the background an
+    // NSColor or nil whose alpha is a CGFloat, any colour space, the title an NSString).
+    unsafe {
+        let windows: *mut AnyObject = msg_send![app, windows];
+        if windows.is_null() {
+            return;
+        }
+        let count: usize = msg_send![windows, count];
+        for i in 0..count {
+            let w: *mut AnyObject = msg_send![windows, objectAtIndex: i];
+            if w.is_null() {
+                continue;
+            }
+            let visible: Bool = msg_send![w, isVisible];
+            if !visible.as_bool() {
+                continue;
+            }
+            let style: usize = msg_send![w, styleMask];
+            let opaque: Bool = msg_send![w, isOpaque];
+            let bar_clear: Bool = msg_send![w, titlebarAppearsTransparent];
+            let colour: *mut AnyObject = msg_send![w, backgroundColor];
+            let alpha: f64 = if colour.is_null() {
+                0.0
+            } else {
+                msg_send![colour, alphaComponent]
+            };
+            let title: *const NSString = msg_send![w, title];
+            let title = title.as_ref().map(|t| t.to_string()).unwrap_or_default();
+            let yes = |b: bool| if b { "yes" } else { "no" };
+            seen.push((
+                w as isize,
+                format!(
+                    "macOS window {title:?}: titled {}, opaque {}, background alpha {alpha:.2}, \
+                     title bar transparent {}",
+                    yes(style & TITLED != 0),
+                    yes(opaque.as_bool()),
+                    yes(bar_clear.as_bool()),
+                ),
+            ));
+        }
+    }
+    let mut logged = LOGGED.lock().unwrap_or_else(|e| e.into_inner());
+    let logged = logged.get_or_insert_with(HashMap::new);
+    for (id, state) in seen {
+        if logged.get(&id) != Some(&state) {
+            tracing::info!("{state}");
+            logged.insert(id, state);
+        }
+    }
+}
+
 /// What a double-click on a title bar does, as the user set it on macOS (System Settings →
 /// Desktop & Dock → "Double-click a window's title bar to"): the global default
 /// `AppleActionOnDoubleClick`, read each time (it can change while MDM runs; NSUserDefaults
