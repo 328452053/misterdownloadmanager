@@ -3539,6 +3539,9 @@ These ship in a later version, when they're ready.
 - ✅ Android: the APKs carry a v1 (JAR) signature too, for package installers that read only
   that kind; the release check requires v1, v2 and v3
   (in [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
+- ✅ Android browser: a page's "open in app" link that MDM itself would take opens in the
+  tab, its file downloaded with the page's cookies and back to the page, instead of reaching
+  MDM as if another app had shared it (in [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
 - ✅ Android: a downloaded .apk installs from MDM: the full edition hands it to Android's installer
   (which asks once to allow MDM under "Install unknown apps"); the Google Play edition, which may
   not install apps, opens its folder in Files instead
