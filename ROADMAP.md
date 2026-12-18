@@ -3528,6 +3528,9 @@ These ship in a later version, when they're ready.
 - ✅ Android: Helpers no longer lists Node.js, which has no build for Android and so could only
   fail to install; video pages run their JavaScript with the app's own QuickJS
   ([#3359](https://github.com/anefzaoui/misterdownloadmanager/issues/3359), in
+- ✅ Android and computers: downloads paused by hand stay paused when a playlist, Batch download's
+  or Link grabber's links are started in the same queue; only the new ones start
+  ([#3241](https://github.com/anefzaoui/misterdownloadmanager/issues/3241), in
 - ✅ Android and computers: a TikTok short link (`vm.tiktok.com`, `vt.tiktok.com`, `tiktok.com/t/`)
   or a Facebook reel's or video's share link (`facebook.com/share/r/`, `share/v/`) given to Add a
   link or shared to MDM goes to Download video, not downloaded as a file
