@@ -1,24 +1,41 @@
 {
   "version": 1,
-  "updated": "2026-12-05",
+  "updated": "2026-12-18",
   "tested": {
-    "day": "2026-12-05",
+    "day": "2026-12-18",
     "yt_dlp": "2026.11.23",
     "environments": [
       "windows",
+      "macos",
+      "linux",
       "android"
     ]
   },
   "agents": [
     {
-      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
-      "browser": "Chrome 159",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36",
+      "browser": "Chrome 160",
       "os": "Windows",
-      "since": "2026-12-02",
+      "since": "2026-12-16",
       "tested": {
-        "day": "2026-12-05",
+        "day": "2026-12-18",
         "passed": {
           "windows": [
+            "tiktok:6584979523391982853",
+            "instagram:BQ0eAlwhDrw",
+            "tiktok:7195323866963578154",
+            "youtube:dQw4w9WgXcQ",
+            "instagram:Chunk8-jurw"
+          ],
+          "macos": [
+            "tiktok:6584979523391982853",
+            "youtube:jNQXAC9IVRw",
+            "instagram:BQ0eAlwhDrw",
+            "tiktok:7195323866963578154",
+            "youtube:dQw4w9WgXcQ",
+            "instagram:Chunk8-jurw"
+          ],
+          "linux": [
             "tiktok:6584979523391982853",
             "youtube:jNQXAC9IVRw",
             "instagram:BQ0eAlwhDrw",
@@ -38,14 +55,29 @@
       }
     },
     {
-      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
-      "browser": "Chrome 159",
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36",
+      "browser": "Chrome 160",
       "os": "macOS",
-      "since": "2026-12-02",
+      "since": "2026-12-16",
       "tested": {
-        "day": "2026-12-05",
+        "day": "2026-12-18",
         "passed": {
           "windows": [
+            "tiktok:6584979523391982853",
+            "instagram:BQ0eAlwhDrw",
+            "tiktok:7195323866963578154",
+            "youtube:dQw4w9WgXcQ",
+            "instagram:Chunk8-jurw"
+          ],
+          "macos": [
+            "tiktok:6584979523391982853",
+            "youtube:jNQXAC9IVRw",
+            "instagram:BQ0eAlwhDrw",
+            "tiktok:7195323866963578154",
+            "youtube:dQw4w9WgXcQ",
+            "instagram:Chunk8-jurw"
+          ],
+          "linux": [
             "tiktok:6584979523391982853",
             "youtube:jNQXAC9IVRw",
             "instagram:BQ0eAlwhDrw",
@@ -65,14 +97,29 @@
       }
     },
     {
-      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0",
-      "browser": "Firefox 161",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0",
+      "browser": "Firefox 162",
       "os": "Windows",
-      "since": "2026-11-24",
+      "since": "2026-12-08",
       "tested": {
-        "day": "2026-12-05",
+        "day": "2026-12-18",
         "passed": {
           "windows": [
+            "tiktok:6584979523391982853",
+            "instagram:BQ0eAlwhDrw",
+            "tiktok:7195323866963578154",
+            "youtube:dQw4w9WgXcQ",
+            "instagram:Chunk8-jurw"
+          ],
+          "macos": [
+            "tiktok:6584979523391982853",
+            "youtube:jNQXAC9IVRw",
+            "instagram:BQ0eAlwhDrw",
+            "tiktok:7195323866963578154",
+            "youtube:dQw4w9WgXcQ",
+            "instagram:Chunk8-jurw"
+          ],
+          "linux": [
             "tiktok:6584979523391982853",
             "youtube:jNQXAC9IVRw",
             "instagram:BQ0eAlwhDrw",
@@ -92,14 +139,29 @@
       }
     },
     {
-      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:161.0) Gecko/20100101 Firefox/161.0",
-      "browser": "Firefox 161",
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:162.0) Gecko/20100101 Firefox/162.0",
+      "browser": "Firefox 162",
       "os": "macOS",
-      "since": "2026-11-24",
+      "since": "2026-12-08",
       "tested": {
-        "day": "2026-12-05",
+        "day": "2026-12-18",
         "passed": {
           "windows": [
+            "tiktok:6584979523391982853",
+            "instagram:BQ0eAlwhDrw",
+            "tiktok:7195323866963578154",
+            "youtube:dQw4w9WgXcQ",
+            "instagram:Chunk8-jurw"
+          ],
+          "macos": [
+            "tiktok:6584979523391982853",
+            "youtube:jNQXAC9IVRw",
+            "instagram:BQ0eAlwhDrw",
+            "tiktok:7195323866963578154",
+            "youtube:dQw4w9WgXcQ",
+            "instagram:Chunk8-jurw"
+          ],
+          "linux": [
             "tiktok:6584979523391982853",
             "youtube:jNQXAC9IVRw",
             "instagram:BQ0eAlwhDrw",
