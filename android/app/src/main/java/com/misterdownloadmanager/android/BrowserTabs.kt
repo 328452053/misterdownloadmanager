@@ -234,6 +234,24 @@ class BrowserTab(val private: Boolean, var url: String, var title: String = "") 
     }
 
     /**
+     * The page moved to another of its own addresses without loading one (`history.pushState`:
+     * an app-like site's next page, which gets no onPageStarted): the bar takes its address and
+     * the shield counts from zero for it, as for a page loaded (#2481: the count went on from the
+     * page before until a reload). Another part of the same page (`#…`) is the same page.
+     */
+    fun addressChanged(address: String) {
+        if (address.substringBefore('#') == page.substringBefore('#')) return
+        page = address
+        url = address
+        requests.set(0)
+        blocked.set(0)
+        blockNanos.set(0)
+        blockMax.set(0)
+        checks.set(0)
+        screen?.tabChanged(this)
+    }
+
+    /**
      * The navigation going on started with a tap on an app-redirect service's own link: its
      * server redirects (one such service to another) may go on. Until the next page starts.
      */
@@ -455,6 +473,10 @@ class BrowserTab(val private: Boolean, var url: String, var title: String = "") 
             tab.url = url
             tab.loading = true
             tab.screen?.tabChanged(tab)
+        }
+
+        override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+            if (!isReload) tab.addressChanged(url)
         }
 
         override fun onPageFinished(view: WebView, url: String) {

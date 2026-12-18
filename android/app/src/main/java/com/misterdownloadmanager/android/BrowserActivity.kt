@@ -681,6 +681,12 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
     /** `t` shown: its page in the holder (loaded again if it was let go), the bars for it. */
     @SuppressLint("ClickableViewAccessibility")
     fun show(t: BrowserTab) {
+        // Another tab: an address being typed for the one before is left (the bar shows only
+        // the tab's own while it isn't edited; Close private tabs left it empty over a page).
+        if (BrowserTabs.current !== t && address.hasFocus()) {
+            address.clearFocus()
+            hideKeyboard()
+        }
         BrowserTabs.current?.let { old ->
             if (old !== t) {
                 // Its picture from when it was last shown (the screen's own, withPicture); drawn
