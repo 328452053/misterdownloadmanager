@@ -3546,6 +3546,8 @@ These ship in a later version, when they're ready.
   pages too, and the address bar follows them; Close private tabs leaves the shown page's
   address in the bar
   (in [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
+- ✅ Android browser: with the phone on its side, MDM's pages on a rail and the browser's
+  buttons in its address bar, so the page keeps the screen's height (in [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
 - ✅ Android: a downloaded .apk installs from MDM: the full edition hands it to Android's installer
   (which asks once to allow MDM under "Install unknown apps"); the Google Play edition, which may
   not install apps, opens its folder in Files instead
