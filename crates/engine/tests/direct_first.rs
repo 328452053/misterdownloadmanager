@@ -158,8 +158,8 @@ async fn direct_first_then_the_systems_proxy() {
     mdm_engine::net::set_test_system_proxy(None);
 }
 
-/// A refused connection, and a server that takes the connection and never answers (timed out),
-/// are no answer: through the proxy. The first request's quick retries (1 s, 2 s, 4 s, 8 s
+/// A name not found, a refused connection, and a server that takes the connection and never
+/// answers (timed out) are no answer: through the proxy. The first request's quick retries (1 s, 2 s, 4 s, 8 s
 /// apart here) aren't waited out first: the proxy is tried at the first no-answer.
 #[tokio::test]
 async fn refused_and_silent_servers_go_through_the_proxy_at_once() {
@@ -178,6 +178,7 @@ async fn refused_and_silent_servers_go_through_the_proxy_at_once() {
     });
     let proxy = proxy(HttpProxyConfig {
         ports: vec![(refused, lab.addr()), (quiet, lab.addr())],
+        names: vec![(PROXIED.into(), "127.0.0.1".parse().unwrap())],
         ..Default::default()
     })
     .await;
@@ -189,6 +190,22 @@ async fn refused_and_silent_servers_go_through_the_proxy_at_once() {
         connect_timeout: Duration::from_secs(2),
         ..opts(first())
     };
+
+    // A name not found is one the quick retries would try again (about 15 s with these delays):
+    // it goes through the proxy at its first failure.
+    let began = Instant::now();
+    let got = get_with(
+        &format!("http://{PROXIED}:{}/gen/1M/n.bin?seed=7", lab.addr().port()),
+        slow_retries.clone(),
+        dir.path(),
+    )
+    .await;
+    assert_eq!(got, Ok(1 << 20), "not found, then the proxy: {got:?}");
+    assert!(
+        began.elapsed() < Duration::from_secs(5),
+        "the quick retries were waited out first: {:?}",
+        began.elapsed()
+    );
 
     let began = Instant::now();
     let got = get_with(
