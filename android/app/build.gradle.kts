@@ -154,8 +154,7 @@ android {
                 keyAlias = props.getProperty("keyAlias")
                 keyPassword = props.getProperty("keyPassword")
                 // APK Signature Scheme v2 and v3, and v1 (JAR signing) too: Android 7 and later
-                // need only v2, but some phone makers' install checks still look for v1 and
-                // refuse the APK without it ("no signature files").
+                // need only v2, but some package installers still read only v1.
                 enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = true
