@@ -3527,6 +3527,11 @@ These ship in a later version, when they're ready.
 
 ### Being built
 
+- ✅ "Why MDM can't connect" no longer opens at start when nothing is downloading: an update
+  check that fails before the internet is up stays in MDM's log, and the notice opens only when
+  one of your downloads can't connect
+  ([#3335](https://github.com/anefzaoui/misterdownloadmanager/issues/3335), in
+  [#2730](https://github.com/anefzaoui/misterdownloadmanager/issues/2730))
 - ✅ Android: Helpers no longer lists Node.js, which has no build for Android and so could only
   fail to install; video pages run their JavaScript with the app's own QuickJS
   ([#3359](https://github.com/anefzaoui/misterdownloadmanager/issues/3359), in

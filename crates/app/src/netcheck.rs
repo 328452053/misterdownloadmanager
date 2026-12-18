@@ -1026,6 +1026,13 @@ impl Watch {
         if let Some(h) = url.host_str() {
             self.hosts.insert(h.to_owned());
         }
+        if id.is_none() {
+            // #3335: said in the log, and kept for the next download that fails (no notice).
+            tracing::info!(
+                "network check: MDM's own request to {} failed ({symptom:?}); kept for the next download that fails",
+                url.host_str().unwrap_or_default()
+            );
+        }
         self.own_failed |= id.is_none();
         self.waiting.push((id, symptom, url.clone()));
         if self.waiting.len() > MOST_WAITING {
@@ -1079,12 +1086,17 @@ impl Watch {
             }
         }
         self.waiting = keep;
+        // #3335: a notice is for the user's downloads. MDM's own request failing alone (the
+        // update check at start, before the network is up) opens none: its cause stays for the
+        // first download of the user's that fails, whose notice then shows.
         for f in &mut out {
-            f.show = self.shown.insert(f.cause.key());
+            f.show = !f.ids.is_empty() && self.shown.insert(f.cause.key());
         }
+        // A check runs for a download's failure only (MDM's own makes one worth it sooner).
         if self.job.is_none()
-            && let Some((_, symptom, url)) = self.waiting.iter().find(|(_, s, _)| {
-                self.worth(*s)
+            && let Some((_, symptom, url)) = self.waiting.iter().find(|(id, s, _)| {
+                id.is_some()
+                    && self.worth(*s)
                     && self
                         .answers
                         .get(s)
@@ -1848,6 +1860,41 @@ mod tests {
         let mut w = Watch::default();
         w.failed(Some(9), &a, Symptom::Blocked);
         assert!(w.worth(Symptom::Blocked) && !w.worth(Symptom::Refused));
+    }
+
+    /// #3335: MDM's own request failing at start (the update check with no internet yet) and no
+    /// download of the user's: no notice opens, and no check runs for it alone. The cause waits
+    /// for the user's first download that fails, whose notice then shows.
+    #[test]
+    fn own_request_failing_alone_opens_no_notice() {
+        let ctx = egui::Context::default();
+        let feed = url::Url::parse("https://api.github.com/repos/x/y/releases/latest").unwrap();
+        // A check's answer for that kind of failure, as if one had run.
+        let answer = || (Instant::now(), Some(Cause::NoName));
+        // Nothing but the update check failed: no notice, and no check started for it.
+        let mut w = Watch::default();
+        w.failed(None, &feed, Symptom::NoName);
+        w.answers.insert(Symptom::NoName, answer());
+        let found = w.poll(&ctx);
+        assert!(
+            found.iter().all(|f| !f.show),
+            "a notice for MDM's own request alone: {found:?}"
+        );
+        // The user's download fails the same way: its notice shows, once.
+        let file = url::Url::parse("https://files.example/a.bin").unwrap();
+        w.failed(Some(7), &file, Symptom::NoName);
+        let found = w.poll(&ctx);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert_eq!(found[0].ids, vec![7]);
+        assert!(found[0].show, "the download's failure opens the notice");
+        // With no answer yet, the update check's failure alone starts no check.
+        let mut w = Watch::default();
+        w.failed(None, &feed, Symptom::NoName);
+        w.poll(&ctx);
+        assert!(
+            w.job.is_none(),
+            "a check started for the update check alone"
+        );
     }
 
     /// The real queries, read-only, on this computer: `cargo test -p mdm-app --lib
