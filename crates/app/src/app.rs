@@ -22775,6 +22775,16 @@ impl App {
         self.finish(Some(Instant::now() + within));
     }
 
+    /// The activity went to the background (`onStop`): commit any pending soft-delete so an
+    /// abrupt process kill from Recents does not restore deleted items, and save if dirty.
+    #[cfg(target_os = "android")]
+    pub(crate) fn flush_background(&mut self) {
+        self.phone_leave();
+        if self.dirty {
+            let _ = self.save_now();
+        }
+    }
+
     /// The tray icon goes, as at an Exit: when only MDM is closed (the Restart Manager) and the
     /// session goes on, it would stay in the notification area until the pointer passed over it.
     /// Last, once all is saved: the shell may be slow to answer (#747).
@@ -22880,6 +22890,9 @@ impl App {
                 began.elapsed().as_millis()
             ),
         }
+        // Any phone soft-delete still waiting for its Undo snackbar goes for good before the
+        // deleter finishes and the list is written.
+        self.phone_empty_trash();
         // The files of downloads deleted just before (#1170), a little while: a disk that holds
         // them doesn't hold the end (they stay then).
         if !self.deleter.finish(left(Duration::from_secs(3))) {

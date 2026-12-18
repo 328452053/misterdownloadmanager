@@ -3542,6 +3542,8 @@ These ship in a later version, when they're ready.
 - ✅ Android: Firefox for Android offers MDM for its downloads again (its Download Settings →
   Manage downloads with another app), as it did before MDM had a browser of its own
   ([#3233](https://github.com/anefzaoui/misterdownloadmanager/issues/3233))
+- ✅ Android: a download deleted just before leaving MDM stays deleted, instead of coming back
+  when MDM is closed from the recent apps while its Undo is still offered
 - ✅ Android: a downloaded .apk installs from MDM: the full edition hands it to Android's installer
   (which asks once to allow MDM under "Install unknown apps"); the Google Play edition, which may
   not install apps, opens its folder in Files instead
