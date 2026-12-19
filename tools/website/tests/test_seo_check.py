@@ -154,6 +154,30 @@ class SeoCheckTest(unittest.TestCase):
         self.site.pages["/help/"] = page("/help/", body='<a href="/nowhere.html">x</a>')
         self.assertIn("internal links: the page exists", self.failed())
 
+    def test_links_relative_to_the_current_page(self) -> None:
+        self.site.pages["/help/"] = page("/help/", body=(
+            '<h2 id="x">X</h2><a href="../">Home</a><a href="./?lang=en#%78">X</a>'
+            f'<a href="{SITE}.example.org/elsewhere/">External</a>'))
+        report = seo_check.audit(self.site.write(), SITE)
+        self.assertEqual(report.failed(), [])
+        self.assertNotIn("internal links: the #anchor exists", report.failures)
+
+    def test_same_host_links_without_a_scheme(self) -> None:
+        self.site.pages["/help/"] = page("/help/", body=(
+            '<a href="//misterdownloadmanager.com/missing/">Broken</a>'
+            '<a href="//example.org/missing/">External</a>'))
+        report = seo_check.audit(self.site.write(), SITE)
+        errors = report.failures["internal links: the page exists"]
+        self.assertEqual(len(errors), 1)
+        self.assertIn("//misterdownloadmanager.com/missing/", errors[0])
+        self.assertNotIn("example.org", errors[0])
+
+    def test_anchor_after_a_relative_path(self) -> None:
+        self.site.pages["/help/"] = page("/help/", body='<a href="../help/#missing">X</a>')
+        report = seo_check.audit(self.site.write(), SITE)
+        self.assertEqual(report.failed(), [])
+        self.assertIn("internal links: the #anchor exists", report.failures)
+
     def test_image_without_alt(self) -> None:
         self.site.pages["/help/"] = page("/help/", body='<img src="/social.png">')
         self.assertIn("images: alt attribute", self.failed())

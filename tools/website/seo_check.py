@@ -33,7 +33,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sitei18n  # noqa: E402  (the site's languages)
@@ -209,17 +209,11 @@ def read_pages(out: Path) -> dict[str, Page]:
 
 def target_of(href: str, base: str, site: str) -> tuple[str, str] | None:
     """A link to a page of this site -> (address, fragment); None for anything else."""
-    if href.startswith(site):
-        href = href[len(site):] or "/"
-    if href.startswith(("http:", "https:", "mailto:", "tel:", "javascript:", "data:", "//")):
+    origin = urlsplit(site)
+    u = urlsplit(urljoin(site + base, href))
+    if u.scheme != origin.scheme or u.netloc.lower() != origin.netloc.lower():
         return None
-    u = urlsplit(href)
-    path = u.path
-    if not path:
-        return base, unquote(u.fragment)
-    if not path.startswith("/"):
-        path = base.rsplit("/", 1)[0] + "/" + path
-    return path, unquote(u.fragment)
+    return u.path or "/", unquote(u.fragment)
 
 
 _FILES: dict[Path, set[str]] = {}

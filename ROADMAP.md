@@ -3689,6 +3689,7 @@ These ship in a later version, when they're ready.
 - 🔄 Windows builds signed through SignPath when its token is set: the programs, the installers
   and their uninstallers, in two signing requests per release, each in a job of its own before
   anything is published; in review
+- ✅ Website: the build follows relative links from each page and checks links to the site that omit the scheme
 - 🔄 Linux, what's left ([#164](https://github.com/anefzaoui/misterdownloadmanager/issues/164)):
   screen readers (Orca) reading MDM's windows; browsers installed as a Flatpak (Firefox from
   Flathub may reach MDM through the desktop, as the Snap does: to check); Vulkan as the
