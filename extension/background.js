@@ -3830,8 +3830,11 @@ function answerFile(d) {
     }
   }
   name = name.split(/[\\/]/).pop() || "";
-  // The size the file will have: the length of an answer that isn't compressed on the way.
-  const size = get("content-encoding") ? 0 : Number(get("content-length")) || 0;
+  // As in the engine's coding::codings, identity leaves the length unchanged. A coding in
+  // any Content-Encoding field makes the wire length unreliable for Options' minimum size.
+  const coded = headers.some((h) => h.name.toLowerCase() === "content-encoding"
+    && (h.value || "").split(",").some((part) => part.trim() && part.trim().toLowerCase() !== "identity"));
+  const size = coded ? 0 : Number(get("content-length")) || 0;
   return { name, size, mime, opened };
 }
 

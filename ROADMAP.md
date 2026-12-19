@@ -3673,6 +3673,7 @@ These ship in a later version, when they're ready.
   File Info**'s Save As go red and hold the download, the progress window's Rename too; and a
   download that failed so takes its Rename as it is resumed
   ([#1102](https://github.com/anefzaoui/misterdownloadmanager/issues/1102)): in review
+- ✅ Firefox and Waterfox leave small downloads to the browser at the chosen minimum size even when the server explicitly says the file is uncompressed
 - 🔄 A site whose bot check refused a download rests, not just that file: no other download of
   that site starts, and none is retried, for 2 minutes, then 5, 15 and 30 after each refusal in a
   row; a queue no longer runs through a site's files as fast as they are refused

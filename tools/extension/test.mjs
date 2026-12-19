@@ -5702,6 +5702,28 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
   assert.deepEqual(natives(calls), []);
   ok("#208 Firefox: Alt, excluded sites, small files, file uploads and pause stay the browser's");
 }
+// Firefox: identity leaves the size known. A real coding anywhere in the list means the
+// Content-Length is the size on the wire, so it can't decide Options' minimum.
+{
+  const { api, calls, listeners } = fakeApi({ firefox: true, rules: { minKb: 100 } });
+  load(api, true);
+  await settle();
+  const zip = (name, size, encoding) => answer(`https://dl.test/${name}.zip`, {
+    "Content-Type": "application/zip",
+    "Content-Length": String(size),
+    "Content-Encoding": encoding,
+  });
+  assert.deepEqual(await held(listeners, zip("small", 2048, "identity")), {});
+  assert.deepEqual(natives(calls), []);
+  assert.deepEqual(await held(listeners, zip("limit", 102400, "Identity, identity")), { cancel: true });
+  assert.equal(natives(calls)[0].size, 102400);
+  const coded = zip("coded", 2048, "identity");
+  coded.responseHeaders.push({ name: "content-encoding", value: "gzip" });
+  assert.deepEqual(await held(listeners, coded), { cancel: true });
+  assert.deepEqual(await held(listeners, zip("mixed", 2048, "identity, br")), { cancel: true });
+  assert.deepEqual(natives(calls).map((m) => m.size), [102400, undefined, undefined]);
+  ok("#208 Firefox: identity keeps the file size for Options' minimum and the handoff");
+}
 // #2741: "Pause on this site", the popup's switch. Its downloads (from the site, a subdomain, or
 // a page of it on another host) stay with the browser at once; other sites' don't. It lasts the
 // browser's session (storage.session: kept while the browser stops and starts the script, gone
