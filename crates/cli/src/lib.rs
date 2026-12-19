@@ -1632,7 +1632,7 @@ async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::R
                     let capped = if p.capped { " (the most kept)" } else { "" };
                     if json {
                         emit(
-                            json!({ "title": p.title, "listed": p.listed, "total": p.total, "capped": p.capped }),
+                            json!({ "title": p.title, "listed": p.listed, "total": p.total, "capped": p.capped, "warning": p.warning }),
                         );
                     } else {
                         eprintln!(
@@ -1640,6 +1640,10 @@ async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::R
                             p.title.as_deref().unwrap_or("the list"),
                             p.listed
                         );
+                        // #2731: why a list came short, when yt-dlp only warned.
+                        if let Some(w) = &p.warning {
+                            eprintln!("yt-dlp warned: {w}");
+                        }
                     }
                     return Ok(());
                 }

@@ -3527,6 +3527,10 @@ These ship in a later version, when they're ready.
 
 ### Being built
 
+- ✅ Download video: a playlist that lists only part of its videos (yt-dlp gave up on the site's
+  next page without an error) says after how many it stopped and shows yt-dlp's warning, and
+  **List the rest** stays offered; before, it stopped short with nothing said (in
+  [#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
 - ✅ Videos: an encrypted HLS stream whose server sends its key compressed (gzip or deflate) no
   longer stops with "the key is 36 bytes, not 16"; a playlist or pieces sent compressed are
   uncompressed too, as browsers and yt-dlp do

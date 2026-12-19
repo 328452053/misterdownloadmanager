@@ -1768,6 +1768,23 @@ impl Spawned {
         self.warnings.lock().unwrap().clone()
     }
 
+    /// Once it has ended: its last `WARNING:` line, without the word (its last lines waited for,
+    /// as [`Self::failure`] does). From the tail first: [`Self::warnings`] keeps only the first
+    /// [`WARNINGS_KEPT`], and the last one says how a run ended ("Giving up after 3 retries").
+    pub fn last_warning(&self) -> Option<String> {
+        self.settle();
+        let from_tail = self
+            .tail
+            .lock()
+            .unwrap()
+            .iter()
+            .rev()
+            .find_map(|l| l.strip_prefix("WARNING:").map(|w| w.trim().to_owned()));
+        from_tail
+            .or_else(|| self.warnings.lock().unwrap().last().cloned())
+            .filter(|w| !w.is_empty())
+    }
+
     /// Once it has ended: wait for its last stderr lines (the reader is another thread, and on
     /// a busy machine it comes after the exit was seen), up to two seconds, as something it
     /// started may keep stderr open.

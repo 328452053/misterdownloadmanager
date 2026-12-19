@@ -154,7 +154,12 @@ fn fake_ytdlp() -> ExitCode {
         .last()
         .and_then(|u| u.strip_prefix("https://list.example/"))
     {
-        return fake_list(list, has("-J"), after("--playlist-items"));
+        return fake_list(
+            list,
+            has("-J"),
+            after("--playlist-items"),
+            has("--no-warnings"),
+        );
     }
     // #352: yt-dlp's answer when the cookies leave it nothing to offer.
     if args
@@ -1246,13 +1251,20 @@ fn choice(info: &serde_json::Value, selector: &str, template: &str) -> serde_jso
 
 /// A list of `n` videos as yt-dlp lists them: `-J` (flat, one entry) says what it is; flat
 /// `-j` prints the entries in `--playlist-items`' range, a line each, a little at a time (as
-/// YouTube's pages of 100 come). Every 7th is private.
-fn fake_list(list: &str, whole: bool, items: Option<String>) -> ExitCode {
+/// YouTube's pages of 100 come). Every 7th is private. `quiet`: `--no-warnings`, which silences
+/// yt-dlp's warnings as it does.
+fn fake_list(list: &str, whole: bool, items: Option<String>, quiet: bool) -> ExitCode {
     let (kind, n) = list.split_once('/').unwrap_or((list, "0"));
     // `?fail=<i>`: the site stops answering at entry i (on a listing from the start only: listed
     // again from there, as after a pause, it goes on).
     let (n, fail) = match n.split_once("?fail=") {
         Some((n, f)) => (n, f.parse::<u64>().ok()),
+        None => (n, None),
+    };
+    // `?stop=<i>` (#2731): the next page after entry i - 1 never comes, from any start: yt-dlp
+    // retries, warns that it gives up, and ends as if the list ended there (no error).
+    let (n, stop) = match n.split_once("?stop=") {
+        Some((n, s)) => (n, s.parse::<u64>().ok()),
         None => (n, None),
     };
     let n: u64 = n.parse().unwrap_or(0);
@@ -1271,6 +1283,19 @@ fn fake_list(list: &str, whole: bool, items: Option<String>) -> ExitCode {
         .map(|(a, b)| (a.parse().unwrap_or(1), b.parse().unwrap_or(n)))
         .unwrap_or((1, n));
     for i in from..=to.min(n) {
+        if stop.is_some_and(|s| i >= s) {
+            if !quiet {
+                for r in 1..=3 {
+                    eprintln!(
+                        "WARNING: [youtube:tab] Incomplete data received. Retrying ({r}/3)..."
+                    );
+                }
+                eprintln!(
+                    "WARNING: [youtube:tab] Incomplete data received. Giving up after 3 retries"
+                );
+            }
+            return ExitCode::SUCCESS;
+        }
         if fail == Some(i) && from == 1 {
             eprintln!(
                 "ERROR: [youtube:tab] Unable to download API page: HTTP Error 429: Too Many Requests"
@@ -2287,6 +2312,32 @@ fn list_checks(me: &Path) {
     let p = wait(&l);
     let rest = l.entries_from(0);
     assert_eq!((rest.len(), rest[0].index, p.error), (180, 121, None));
+
+    // #2731: yt-dlp gives up on the next page and only warns, ending as if the list were whole:
+    // what was listed stays, and its warning is what says why it came short; listed again from
+    // the next one, the same (the window says so again, and List the rest stays).
+    let url = "https://list.example/playlist/250?stop=101";
+    for from in [1, 101] {
+        let l = Listing::start(&exe, url, &none, from, None).unwrap();
+        let p = wait(&l);
+        let warning = p.warning.clone().unwrap_or_default();
+        assert!(
+            warning.contains("Giving up after 3 retries"),
+            "from {from}: yt-dlp's warning reaches the window, got {p:?}"
+        );
+        let listed = l.entries_from(0).len();
+        assert_eq!(
+            (listed, p.error, p.total),
+            (
+                if from == 1 { 100 } else { 0 },
+                None,
+                if from == 1 { Some(250) } else { None }
+            )
+        );
+    }
+    // A whole list warns of nothing.
+    let l = Listing::start(&exe, "https://list.example/playlist/120", &none, 1, None).unwrap();
+    assert_eq!(wait(&l).warning, None);
 
     // Stopped part-way: what was listed stays, and it's done at once.
     let l = Listing::start(&exe, "https://list.example/playlist/20000", &none, 1, None).unwrap();

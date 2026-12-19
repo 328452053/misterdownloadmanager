@@ -1150,9 +1150,15 @@ pub const FROM_HOST: &str = "/fromhost";
 
 /// `/show`'s window name, lowercased (names are case-insensitive), except a file's path after
 /// `import:` or `export:` (Export / Import settings, #1891), kept as typed: a Linux or macOS
-/// file system tells `Settings.json` from `settings.json`.
+/// file system tells `Settings.json` from `settings.json`; nor a page's address after
+/// `video-page:`.
 fn show_name(w: &str) -> String {
     let lower = w.to_ascii_lowercase();
+    // A page's address (`video-page:<address>`): a YouTube list's id is case-sensitive (#2731).
+    if lower.starts_with("video-page:") {
+        let at = "video-page:".len();
+        return format!("{}{}", &lower[..at], &w[at..]);
+    }
     // A path, or a new name (`torrent-files:rename:<name>`), keeps its case.
     for mark in [":import:", ":export:", ":rename:"] {
         if let Some(at) = lower.find(mark).map(|i| i + mark.len()) {
@@ -1253,6 +1259,16 @@ mod tests {
         assert_eq!(
             c.show.as_deref(),
             Some("torrent-files:rename:Bonus Material")
+        );
+        // #2731: a page's address keeps its case (a YouTube list's id is case-sensitive).
+        let c = parse_args(&[
+            "/show".into(),
+            "Video-Page:https://www.youtube.com/playlist?list=PLaBc-9".into(),
+        ])
+        .unwrap();
+        assert_eq!(
+            c.show.as_deref(),
+            Some("video-page:https://www.youtube.com/playlist?list=PLaBc-9")
         );
     }
 

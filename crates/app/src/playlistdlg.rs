@@ -411,39 +411,58 @@ impl PlaylistView {
             self.total = p.total;
         }
         if self.title.trim().is_empty()
-            && let Some(t) = p.title
+            && let Some(t) = &p.title
         {
-            self.title = t;
+            self.title = t.clone();
         }
         if p.done {
-            let n = self.entries.len();
-            self.capped |= p.capped;
-            // More to list: a channel's page that came full (or broke off), a list short of the
-            // size the site says (yt-dlp failed part-way). Never past MDM's most.
-            let page_full = self.taken as u64 >= PAGE && self.total.is_none_or(|t| (n as u64) < t);
-            self.more = n < mdm_tools::playlist::MAX_ENTRIES
-                && if self.paged {
-                    page_full || p.error.is_some()
-                } else {
-                    self.short()
-                };
-            self.error = match p.error {
-                // What was listed stays; where it stopped and why is said, never silently.
-                Some(e) if n > 0 => Some(crate::i18n::fmt(
-                    // i18n: in Download video, yt-dlp stopped part-way through a playlist; {n} = how many were listed, {error} = why
-                    crate::i18n::t("Listing stopped after {n} videos: {error}"),
-                    &[("n", &crate::i18n::integer(n as u64)), ("error", &e)],
-                )),
-                Some(e) => Some(e),
-                // i18n: in Download video, a playlist or channel that lists no video
-                None if n == 0 => Some(crate::i18n::t("This list has no videos").into()),
-                None => None,
-            };
-            self.listing = None;
+            self.ended(p);
         } else {
             // Entries keep coming: draw again soon, not on the next mouse move.
             ctx.request_repaint_after(std::time::Duration::from_millis(250));
         }
+    }
+
+    /// The listing has ended (`p`, its last word): whether there is more to list, and why it
+    /// stopped where it did.
+    fn ended(&mut self, p: mdm_tools::playlist::Progress) {
+        let n = self.entries.len();
+        self.capped |= p.capped;
+        // More to list: a channel's page that came full (or broke off), a list short of the
+        // size the site says (yt-dlp failed part-way). Never past MDM's most.
+        let page_full = self.taken as u64 >= PAGE && self.total.is_none_or(|t| (n as u64) < t);
+        // yt-dlp ended by itself short of what was asked (a playlist short of the size the site
+        // says, a channel's page that came short): its last warning says why, as an error would
+        // (#2731: "Giving up after 3 retries" on YouTube's next page, else never told). A page
+        // that brought nothing ends the channel, whatever yt-dlp warned: Load more would bring
+        // the same empty page again.
+        let came_short = if self.paged {
+            0 < self.taken
+                && (self.taken as u64) < PAGE
+                && self.total.is_none_or(|t| (n as u64) < t)
+        } else {
+            self.short()
+        };
+        let why = p.error.or(p.warning.filter(|_| came_short));
+        self.more = n < mdm_tools::playlist::MAX_ENTRIES
+            && if self.paged {
+                page_full || why.is_some()
+            } else {
+                self.short()
+            };
+        self.error = match why {
+            // What was listed stays; where it stopped and why is said, never silently.
+            Some(e) if n > 0 => Some(crate::i18n::fmt(
+                // i18n: in Download video, yt-dlp stopped part-way through a playlist; {n} = how many were listed, {error} = why
+                crate::i18n::t("Listing stopped after {n} videos: {error}"),
+                &[("n", &crate::i18n::integer(n as u64)), ("error", &e)],
+            )),
+            Some(e) => Some(e),
+            // i18n: in Download video, a playlist or channel that lists no video
+            None if n == 0 => Some(crate::i18n::t("This list has no videos").into()),
+            None => None,
+        };
+        self.listing = None;
     }
 
     pub fn chosen(&self) -> usize {
@@ -978,5 +997,81 @@ mod tests {
             let audio = p.selector == "ba" || p.ext != "mp4";
             assert_eq!(p.sound_only(), audio, "{}", p.selector);
         }
+    }
+
+    /// #2731: yt-dlp that gives up on a list's next page only warns and ends as if the list were
+    /// whole. A list short of the size the site says tells that warning and offers List the rest
+    /// (Load more for a channel's page that came short); a whole list says nothing of it.
+    #[test]
+    fn a_list_that_came_short_says_why() {
+        use mdm_tools::playlist::Progress;
+        const GAVE_UP: &str = "[youtube:tab] Incomplete data received. Giving up after 3 retries";
+        let videos = |n: u64| -> Vec<Entry> {
+            (1..=n)
+                .map(|i| Entry {
+                    index: i,
+                    url: format!("https://video.example/v{i}"),
+                    title: format!("Video {i}"),
+                    ..Default::default()
+                })
+                .collect()
+        };
+        let ended = |warning: Option<&str>| Progress {
+            done: true,
+            warning: warning.map(String::from),
+            ..Default::default()
+        };
+        let list = |n: u64, total: Option<u64>| {
+            let mut v = PlaylistView::sample("").with_entries(videos(n));
+            (v.total, v.paged, v.taken) = (total, total.is_none(), n as usize);
+            v
+        };
+
+        // A playlist of 250 that stopped at 100.
+        let mut v = list(100, Some(250));
+        v.ended(ended(Some(GAVE_UP)));
+        let said = v.error.clone().unwrap_or_default();
+        assert!(
+            said.contains("100") && said.contains("Giving up after 3 retries"),
+            "the warning, after how many: {said:?}"
+        );
+        assert!(v.more, "List the rest carries on");
+        // Whole: a warning is no reason to say anything.
+        let mut v = list(250, Some(250));
+        v.ended(ended(Some(GAVE_UP)));
+        assert_eq!((v.error.as_deref(), v.more), (None, false));
+        // yt-dlp's own failure still comes first.
+        let mut v = list(100, Some(250));
+        v.ended(Progress {
+            error: Some("HTTP Error 429: Too Many Requests".into()),
+            ..ended(Some(GAVE_UP))
+        });
+        assert!(
+            v.error.as_deref().unwrap_or("").contains("429"),
+            "{:?}",
+            v.error
+        );
+
+        // A channel's page (50) that came short: why, and Load more; at its end, nothing.
+        let mut v = list(20, None);
+        v.ended(ended(Some(GAVE_UP)));
+        assert!(
+            v.error.as_deref().unwrap_or("").contains("Giving up") && v.more,
+            "{:?}",
+            v.error
+        );
+        let mut v = list(20, None);
+        v.ended(ended(None));
+        assert_eq!((v.error.as_deref(), v.more), (None, false));
+        // Load more that brought nothing, with a warning (a harmless one on a channel that has
+        // ended): no note and no Load more, or it would offer the same empty page forever.
+        let mut v = list(20, None);
+        v.taken = 0;
+        v.ended(ended(Some(GAVE_UP)));
+        assert_eq!(
+            (v.error.as_deref(), v.more),
+            (None, false),
+            "an empty page ends the channel"
+        );
     }
 }
