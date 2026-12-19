@@ -914,3 +914,31 @@ fn spread_leaves_a_split_or_small_download_alone() {
     assert_eq!(p.segments().len(), 3);
     assert!(p.segments().iter().all(|s| s.start % ALIGN == 0));
 }
+
+/// share that lets both finish together.
+#[test]
+fn a_free_connection_helps_the_slowest_part_by_its_speed() {
+    let mut p = Planner::new(80 * MB, 16 * 1024);
+    p.assign(0, None).unwrap();
+    p.assign(1, None).unwrap();
+    // Over the last second: worker 0 brought 10 MB (30 left, 3 s), worker 1 1 MB (39 left,
+    // then 19 once shortened to 60 MB, 19 s).
+    let ago = std::time::Instant::now() - std::time::Duration::from_secs(1);
+    for (w, got) in [(0, 10 * MB), (1, MB)] {
+        let from = p.segs[w].start;
+        assert_eq!(p.claim(w as WorkerId, from, got), Claim::Granted(got));
+        p.segs[w].since = Some(ago);
+    }
+    p.segs[1].end = 60 * MB;
+    p.size = 60 * MB;
+    p.speeds.insert(2, 9.0 * MB as f64);
+    let a = p.assign(2, None).unwrap();
+    assert_eq!(
+        a.to,
+        60 * MB,
+        "the slow one's part, though worker 0 has more left"
+    );
+    let share = (a.to - a.from) as f64 / (19 * MB) as f64;
+    assert!((0.85..0.95).contains(&share), "nine times as fast: {share}");
+    check_invariants(&p);
+}

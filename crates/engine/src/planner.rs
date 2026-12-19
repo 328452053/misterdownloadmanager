@@ -5,8 +5,10 @@
 //! 2. else takes over the segment right after the one it just finished, if that segment's
 //!    connection has not started receiving yet and has waited at least `preempt_after` (ours:
 //!    a request still on its way would be sent twice) — that connection is preempted;
-//! 3. else splits the largest remaining segment in half and takes the upper half,
-//!    unless each half would be smaller than `min_split`.
+//! 3. else (ours) splits the segment that would finish last (most left for its speed) so that
+//!    both connections finish together: the faster one takes the bigger share, the upper one.
+//!    With no speed known yet that is the largest segment, halved. Never a share under
+//!    `min_split`.
 //!
 //! A fresh download is first [`spread`](Planner::spread) over its first connections in equal
 //! segments, so their first requests ask for no more than they will keep.
@@ -122,6 +124,9 @@ pub struct Planner {
     /// The speed one connection of this download keeps, bytes/s: a running average of the
     /// assignments finished so far. What a piece that hasn't shown its own speed is judged by.
     pace: Option<f64>,
+    /// The speed each connection had on the last assignment it finished, bytes/s: its share of
+    /// a split.
+    speeds: std::collections::HashMap<WorkerId, f64>,
     /// Download from the start onward (Preview): a free connection takes the next `SEQ_CHUNK`
     /// after the first segment that has room, not the upper half of the largest.
     sequential: bool,
@@ -149,6 +154,7 @@ impl Planner {
             last_claim: None,
             reconnected_at: None,
             pace: None,
+            speeds: Default::default(),
             sequential: false,
             segs,
         }
@@ -237,6 +243,7 @@ impl Planner {
             last_claim: None,
             reconnected_at: None,
             pace: None,
+            speeds: Default::default(),
             sequential: false,
             segs,
         })
@@ -346,20 +353,26 @@ impl Planner {
             return Some(self.give(i, w, pre));
         }
 
-        // 3. Split the largest remaining segment in half, unless its connection will be done
-        //    with it before a new request could help.
+        // 3. Split the segment that would finish last, unless its connection will be done with
+        //    it before a new request could help. A speed not known counts as the usual one.
         let now = std::time::Instant::now();
+        let speed_of = |s: &Segment| shown_speed(s, now).or(self.pace).filter(|v| *v > 0.0);
+        let time_left = |s: &Segment| s.unclaimed() as f64 / speed_of(s).unwrap_or(1.0);
         let (i, seg) = self
             .segs
             .iter()
             .enumerate()
-            .filter(|(_, s)| self.worth_splitting(s, now))
-            .max_by_key(|(i, s)| (s.unclaimed(), std::cmp::Reverse(*i)))?;
-        let half = seg.unclaimed() / 2;
-        if half < self.min_split {
-            return None;
-        }
-        let mut mid = seg.reserved + half;
+            .filter(|(_, s)| s.unclaimed() / 2 >= self.min_split && self.worth_splitting(s, now))
+            .max_by(|(i, a), (j, b)| time_left(a).total_cmp(&time_left(b)).then(j.cmp(i)))?;
+        let left = seg.unclaimed();
+        let mine = self.speeds.get(&w).copied().or(self.pace);
+        let keep = match (speed_of(seg), mine) {
+            // Both done at once.
+            (Some(theirs), Some(mine)) => (left as f64 * theirs / (theirs + mine)) as u64,
+            _ => left / 2,
+        };
+        let keep = keep.clamp(self.min_split, left - self.min_split);
+        let mut mid = seg.reserved + keep;
         let aligned = mid - mid % ALIGN;
         if aligned >= seg.reserved + self.min_split {
             mid = aligned;
@@ -608,6 +621,7 @@ impl Planner {
         let end = s.end;
         if let Some(v) = speed {
             self.pace = Some(self.pace.map_or(v, |p| p * 0.7 + v * 0.3));
+            self.speeds.insert(w, v);
         }
         Some(end)
     }

@@ -38,8 +38,9 @@ Download
  ├─ probe()              size, resumable?, validators (ETag / Last-Modified), file name
  ├─ Planner (pure)       segment table: equal parts for the first connections (a resume on
  │                       more connections cuts what is left into equal parts too), then, when
- │                       a connection is free, the largest remaining part is split in half
- │                       (unless its connection finishes it within ~4 first-byte times), or,
+ │                       a connection is free, the part that would finish last is split by
+ │                       speed so both end together (unless its connection finishes it within
+ │                       ~4 first-byte times), or,
  │                       with nothing to split, a quiet connection's last part is taken over
  │                       (planner.rs, tested by random simulation)
  ├─ Worker × N           one HTTP/1.1 connection each, reused across segments; ones far
