@@ -944,6 +944,20 @@ ok("a pre-release add-on nudges only an app older than the latest release");
   ok("opened types: the session rule follows the app's list");
 }
 
+// File types uses the same wildcards for a file opened in a tab as for an attachment.
+{
+  const chromium = fakeApi({ firefox: false, types: "pD* MP* TIF*" });
+  load(chromium.api, false);
+  await settle();
+  const rule = chromium.calls.filter((c) => c[0] === "dnr").at(-1)[1].addRules.find((r) => r.action.type === "modifyHeaders");
+  assert.ok(rule, "wildcards matching browser-opened files need a session rule");
+  const values = rule.condition.responseHeaders[0].values;
+  assert.ok(values.includes("application/pdf*") && values.includes("audio/mpeg*") && values.includes("video/mp4*"));
+  assert.equal(values.filter((v) => v === "image/tiff*").length, 1, "TIF and TIFF share one MIME type");
+  assert.ok(!values.includes("audio/ogg*"), "OGG not listed");
+  ok("Chromium: wildcards select only matching browser-opened file types");
+}
+
 // #2619: Chromium 123 to 127 (and the browsers built on them) accept a session rule's
 // response header conditions and drop them unread, so the opened-types rule ("Content-Disposition:
 // attachment" for a PDF's answer) matched every page load and each page opened became a download
@@ -5687,6 +5701,17 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
   assert.deepEqual(await held(refused.listeners, answer("https://x.test/a.zip", { "Content-Type": "application/zip" })), {});
   assert.equal(natives(refused.calls).length, 1);
   ok("#208 Firefox: a PDF taken when Options say so; the app's no lets the browser go on");
+}
+{
+  for (const opened of [true, false]) {
+    const { api, listeners } = fakeApi({ firefox: true, types: "*", rules: { opened } });
+    load(api, true);
+    await settle();
+    const pdf = answer("https://x.test/report.pdf", { "Content-Type": "application/pdf" });
+    assert.deepEqual(await held(listeners, pdf), opened ? { cancel: true } : {});
+    assert.deepEqual(await held(listeners, answer("https://x.test/page.html", { "Content-Type": "text/html" })), {});
+  }
+  ok("Firefox: * takes an inline PDF only when enabled and leaves ordinary pages alone");
 }
 // #1087: a PDF a page shows in a frame, an <embed> or an <object> (a course's, from a CDN, at a
 // signed address) is taken as one the tab goes to is, with the page as its referrer; the page,

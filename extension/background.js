@@ -3622,8 +3622,8 @@ const HEADER_CONDITIONS = 128;
 function openedMimes(r) {
   if (!r || !r.capture || !r.opened) return [];
   if (!FIREFOX && !SAFARI && chromiumMajor() < HEADER_CONDITIONS) return [];
-  const listed = new Set(r.types.split(/\s+/).map((s) => s.toUpperCase()));
-  return [...new Set(Object.entries(OPENED).flatMap(([k, m]) => (listed.has(k) ? m : [])))];
+  const patterns = typePatterns(r.types);
+  return [...new Set(Object.entries(OPENED).flatMap(([type, mimes]) => (patterns.some((p) => p.test(type)) ? mimes : [])))];
 }
 
 async function syncOpenedRule() {
