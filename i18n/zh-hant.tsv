@@ -32,6 +32,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	Are you sure you want to delete {n} download from Mister Download Manager list of downloads?|Are you sure you want to delete these {n} downloads from Mister Download Manager list of downloads?	您確定要從 Mister Download Manager 的下載清單中刪除這 {n} 個下載項目嗎？
+#. count in a download's progress window
+#. a connection closed because the user lowered the download's number of connections while it ran (what it received is kept)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	Closed: {n} connection wanted|Closed: {n} connections wanted	已關閉：{n} 個不需要的連線
 #. count in the Add torrent window
 #. while a magnet link's file list is fetched; {n} = peers that answered
 #. {n} = a number (keep the braces as they are)
@@ -59,11 +64,21 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 @plural	Found {n} peer, connecting...|Found {n} peers, connecting...	已找到 {n} 個點對點，正在連線...
+#. count in listbackup.rs
+#. Import download list: how many downloads Import adds to the list
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	Import adds {n} download to the list.|Import adds {n} downloads to the list.	匯入會將 {n} 個下載項目新增至清單。
 #. count in rssdlg.rs
 #. RSS feeds window, Download rules: how many articles the feeds hold now that the rule matches (it adds only new ones)
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	Matches {n} article now (it adds new ones only):|Matches {n} articles now (it adds new ones only):	目前符合 {n} 篇文章 (僅新增文章)：
+#. count in the main window
+#. tip beside the pointer while downloads are dragged onto a queue in the Categories pane: what letting go does; {queue} is the queue's name
+#. {n} = a number; {queue} = a queue name such as "Main queue" (keep the braces as they are)
+#, machine
+@plural	Move {n} download to {queue}|Move {n} downloads to {queue}	將 {n} 個下載項目移至 {queue}
 #. count in a dialog box
 #. confirmation dialog for Delete Missing; {n} = number of missing completed list entries
 #. {n} = a number (keep the braces as they are)
@@ -80,10 +95,35 @@
 #, machine
 @plural	There is {n} more download waiting. Cancel it too?|There are {n} more downloads waiting. Cancel them too?	還有 {n} 個下載項目正在等候。也要取消嗎？
 #. count in a dialog box
-#. under "Also delete the files from disk", while it is ticked: how many of the downloads being deleted are finished, whose complete files are deleted from the disk too
+#. under "Also delete the files from disk", while it is ticked: how many finished files are deleted for good, with no way to restore them (Options → General → "Delete files for good" is ticked)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also deletes {n} finished file for good.|This also deletes {n} finished files for good.	這也會永久刪除 {n} 個已完成的檔案。
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked (Windows): how many finished files are deleted for good, with no way to restore them, because the Recycle Bin can't take them (their drive has none, such as a network share or a USB stick, or the bin is turned off or too small for them)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also deletes {n} finished file for good: the Recycle Bin can't take it.|This also deletes {n} finished files for good: the Recycle Bin can't take them.	這也會永久刪除 {n} 個已完成的檔案：資源回收筒無法容納這些檔案。
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked (macOS, Linux): how many finished files are deleted for good, with no way to restore them, because the Trash can't take them (their drive has none, such as a network drive or one other than the home folder's)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also deletes {n} finished file for good: the Trash can't take it.|This also deletes {n} finished files for good: the Trash can't take them.	這也會永久刪除 {n} 個已完成的檔案：垃圾桶無法容納這些檔案。
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked: how many of the downloads being deleted are finished, whose complete files are deleted from the disk too (for good: their drive has no Recycle Bin or Trash)
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	This also deletes {n} finished file.|This also deletes {n} finished files.	這也會刪除 {n} 個已完成的檔案。
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked (Windows): how many finished files go to the Recycle Bin, where they can be restored from
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also moves {n} finished file to the Recycle Bin.|This also moves {n} finished files to the Recycle Bin.	這也會將 {n} 個已完成的檔案移至資源回收筒。
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked (macOS, Linux): how many finished files go to the Trash, where they can be restored from
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also moves {n} finished file to the Trash.|This also moves {n} finished files to the Trash.	這也會將 {n} 個已完成的檔案移至垃圾桶。
 #. count in the Options window; count in phonesettings.rs
 #. Import settings: above the list of changes; {n} is how many settings Apply changes
 #. {n} = a number (keep the braces as they are)
@@ -109,6 +149,11 @@
 #. {n} = a number; {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
 @plural	{chosen} of {n} file · {size}|{chosen} of {n} files · {size}	已選取 {chosen} / {n} 個檔案 · {size}
+#. count in listbackup.rs
+#. Import download list: what the file holds; {file} = its name; {version} = the MDM that saved it (like 0.6.0); {n} = how many downloads
+#. {version} = a version number; {n} = a number (keep the braces as they are)
+#, machine
+@plural	{file} was saved by Mister Download Manager {version} and holds {n} download.|{file} was saved by Mister Download Manager {version} and holds {n} downloads.	{file} 是由 Mister Download Manager {version} 儲存，內含 {n} 個下載項目。
 #. count in a download's progress window
 #. a connection closed because the server allows only that many
 #. {host} = a server name such as "example.com"; {n} = a number (keep the braces as they are)
@@ -147,6 +192,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} download|{n} downloads	{n} 個下載
+#. count in listbackup.rs
+#. Import download list is done: how many downloads were added to the list
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download added to the list.|{n} downloads added to the list.	已將 {n} 個下載項目新增至清單。
 #. count in android.rs
 #. a notification's title over several downloads that completed at once; {n} = how many
 #. {n} = a number (keep the braces as they are)
@@ -157,14 +207,34 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} download finished|{n} downloads finished	{n} 個下載已完成
+#. count in listbackup.rs
+#. Import download list: downloads of the file that are already in the list (same address, same file): not added again
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download is in the list already and stays as it is.|{n} downloads are in the list already and stay as they are.	清單中已有 {n} 個下載項目，並將保留原狀。
 #. count in phonekit.rs
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} download paused|{n} downloads paused	已暫停 {n} 個下載項目
+#. count in listbackup.rs
+#. Export download list saved the file; {n} = how many downloads; {file} = the file's name
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download saved to {file}, with the queues, categories and settings (no passwords or sign-ins).|{n} downloads saved to {file}, with the queues, categories and settings (no passwords or sign-ins).	已將 {n} 個下載項目儲存至 {file}，包含佇列、類別與設定 (不含密碼或登入資訊)。
 #. count in preview.rs
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} download selected|{n} downloads selected	{n} 個下載項目已選取
+#. count in listbackup.rs
+#. Import download list: rows of a newer MDM's list this version can't read: left out
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download was saved by a newer MDM in a way this version can't read: it is left out.|{n} downloads were saved by a newer MDM in a way this version can't read: they are left out.	有 {n} 個下載項目由較新版本的 MDM 儲存，且無法以此版本讀取：已予以略過。
+#. count in listbackup.rs
+#. Import download list: downloads whose folder in the file isn't on this computer or is a system folder or a startup folder: they save to their category's folder on this computer instead
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download will save to its category's folder on this computer instead: its folder in the file isn't here or isn't one downloads may go to.|{n} downloads will save to their category's folder on this computer instead: their folders in the file aren't here or aren't ones downloads may go to.	有 {n} 個下載項目將改為儲存至此電腦上的類別資料夾：檔案中的資料夾不存在或非允許下載的目的地。
 #. count in android/notices.rs; count in the main window; count in phone.rs; count in phonesystem.rs
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -180,9 +250,10 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} failed|{n} failed	{n} 個失敗
-#. count in the main window; count in the Batch download window; count in batchphone.rs; count in a dialog box; count in the Link grabber window; count in the Add torrent window; count in torrentfiles.rs; count in torrentphone.rs; count in zipphone.rs; count in zippreview.rs
+#. count in the main window; count in the Batch download window; count in batchphone.rs; count in a dialog box; count in the Link grabber window; count in statswin.rs; count in the Add torrent window; count in torrentfiles.rs; count in torrentphone.rs; count in zipphone.rs; count in zippreview.rs
 #. how many files the pattern gives in all
 #. Link grabber: a package's row: {n} is its number of links
+#. Statistics window: how many downloads finished, in a list's row
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} file|{n} files	{n} 個檔案
@@ -243,6 +314,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} peer|{n} peers	{n} 個點對點
+#. count in the main window
+#. event log entry: Add peers: the torrent connects to the peers typed
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} peer added|{n} peers added	已新增 {n} 個對等端
 #. count in phoneoptions.rs
 #. the phone's Settings → Connection: how many site rules there are
 #. {n} = a number (keep the braces as they are)
@@ -306,6 +382,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} waiting in a queue|{n} waiting in a queue	{n} 個正在佇列中等待
+#. count in listbackup.rs
+#. Import download list is done: how many of the file's downloads were in the list already (not added twice)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} was in the list already.|{n} were in the list already.	清單中已有 {n} 個。
 #. count in the main window
 #. the tip of MDM's notification area (tray) icon: {n} windows of MDM (Download complete...) wait while a full-screen game, app or presentation is on, and show when the user is back
 #. {n} = a number (keep the braces as they are)
@@ -348,11 +429,22 @@
 #. Options → DNS: a server address typed isn't an IP address; {what} is what was typed
 #, machine
 	"{what}" isn't an IP address.	"{what}" 不是 IP 位址。
+#. text in a download's progress window
+#. a torrent's Trackers tab, right-click menu: opens the Add trackers window
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it is still going on: keep it
+#, machine
+	&Add trackers...	新增追蹤器(&A)...
 #. text in the Scheduler window
 #. verb: save the changes
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	&Apply	套&用
+#. text in a download's progress window
+#. a torrent's Peers tab, right-click menu: never connect to this peer's address again (any torrent)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Ban this peer	封鎖此對等端(&B)
 #. text in the Link grabber window
 #. Link grabber, right-click menu of the highlighted rows: tick them (their links will be downloaded)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -368,19 +460,56 @@
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	&Delete	刪&除
+#. text in a download's progress window
+#. a torrent's Trackers tab, right-click menu: change this tracker's address
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it is still going on: keep it
+#, machine
+	&Edit tracker...	編輯追蹤器(&E)...
 #. text in the Scheduler window
 #. noun: button that opens the help
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	&Help	說&明
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: give the highlighted files (and folders) a high download priority
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&High	高(&H)
+#. message or event log entry in the main window
+#. View menu: a check item; mini mode, a small window of the running downloads that can stay while the main window is hidden
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Mini mode	精簡模式(&M)
 #. button in the Scheduler window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	&New queue	新增佇&列
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: give the highlighted files (and folders) the usual download priority
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Normal	標準(&N)
+#. text in a download's progress window
+#. a torrent's Trackers tab, right-click menu: take this tracker away from the torrent
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Remove tracker	移除追蹤器(&R)
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: rename the highlighted file or folder (on the disk too); F2
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it is still going on: keep it
+#, machine
+	&Rename...	重新命名(&R)...
 #. text in phonesystem.rs
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	&Scheduler and queues	排程器與佇列(&S)
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: don't download the highlighted files (untick them)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Skip	略過(&S)
 #. text in the Scheduler window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -473,9 +602,17 @@
 #, machine
 	<< Hide details	<< 隱藏詳細資料
 #. text in the Options window
+#. Options → Sites Logins → Cookies for video sites → From a file: the tooltip of the choice and of its box
+#, machine
+	A cookie file you exported from your browser (cookies.txt, or a JSON export). MDM only reads it, again each time, and gives each video's site only that site's cookies. Used when the browser's extension didn't pass the page's own.	從瀏覽器匯出的 Cookie 檔案 (cookies.txt 或 JSON 匯出檔案)。MDM 僅會讀取該檔案 (每次重新讀取)，且僅將各網站專屬的 Cookie 提供給對應的影片網站。當瀏覽器擴充功能未傳遞頁面本身的 Cookie 時使用。
+#. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
 	A debrid service downloads a file host's link with your own paid account and gives MDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	解鎖服務會使用您自己的付費帳戶下載檔案主機的連結，並提供 MDM 直接連結。請僅使用您自己的帳戶：共用帳戶或其連結會違反服務條款，並可能導致帳戶遭到停用。瀏覽器已開始的下載會維持原狀。
+#. text in the Options window
+#. tooltip of Options → Connection's "Retries when a download fails:" (#2694)
+#, machine
+	A download that fails because of the network, a busy or unreachable server or a timeout starts again by itself this many times, a short wait apart, and goes on from where it stopped. It keeps its place in its queue meanwhile. Never for a missing file, a refused password or a full disk. 0: off	若下載因網路問題、伺服器忙碌或無法連線或逾時而失敗，會自動重試此指定次數 (每次間隔較短時間)，並從中斷處繼續。在此期間仍會保留在佇列中的順序。檔案遺失、密碼錯誤或磁碟已滿時則不會重試。0：關閉
 #. message or event log entry in the main window
 #. the phone's empty Failed filter: under its title
 #, machine
@@ -536,6 +673,10 @@
 #. message or event log entry in the main window
 #, machine
 	A private torrent: your own trackers aren't added	私人 torrent：未新增您自己的追蹤器
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the disk (full, gone, a path too long, the file in use)
+#, machine
+	A problem with the disk	磁碟發生問題
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the tooltip of the profile box
 #, machine
@@ -585,7 +726,7 @@
 #. Import settings: why the settings that run a program (the 7-Zip program, yt-dlp's own config) are not ticked when the review opens
 #, machine
 	A setting that runs a program is not ticked: tick it only if you trust where the file comes from.	會執行程式的設定未勾選：只有在您信任檔案來源時才予以勾選。
-#. message or event log entry in the main window
+#. message or event log entry in the main window; text in torrent downloads
 #. tooltip on the disabled Rename box for a single-file torrent
 #, machine
 	A single-file torrent keeps its name	單一檔案種子需保留原檔名
@@ -689,6 +830,12 @@
 #. remote control page (on a phone): button: add the download
 #, machine
 	Add	新增
+#. text in phonetorrent.rs; text in a download's progress window
+#. a torrent's Peers tab, right-click menu: opens a window to type peers' addresses to connect to
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Add &peers...	新增對等端(&P)...
 #. text in phonedl.rs
 #. the phone's ⋮ menu
 #, machine
@@ -696,6 +843,10 @@
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Add a download (Add URL)	新增下載 (新增 URL)
+#. text in playlistdlg.rs
+#. a menu button beside the file name template of a playlist's videos: it adds a field (the number, the title...) to the template
+#, machine
+	Add a field	新增欄位
 #. text in a download's Properties window
 #. a download's Connection settings on a phone: the row that adds a request header
 #, machine
@@ -791,6 +942,14 @@
 #. Options → Accounts: in the empty list of accounts, under its title
 #, machine
 	Add one to download file-host links through it.	新增帳戶以透過該帳戶下載檔案託管網站的連結。
+#. text in the Add torrent window
+#. Add peers window title
+#, machine
+	Add peers	新增對等端
+#. text in the Add torrent window
+#. Torrent settings: a folder MDM watches; each .torrent file saved in it is added (empty: none)
+#, machine
+	Add the .torrent files saved in this folder:	新增儲存在此資料夾的 .torrent 檔案：
 #. text in the Options window
 #, machine
 	Add the duplicate and overwrite the existing file	新增重複項目並覆寫現有檔案
@@ -813,6 +972,10 @@
 #. text in extension.rs
 #, machine
 	Add the free extension: files you download in your browser come here, and videos get a Download button.	新增免費擴充功能：在瀏覽器中下載的檔案會傳送到這裡，影片也會顯示「下載」按鈕。
+#. text in pagefiles.rs
+#. Add URL window: the check box under the address; when ticked, OK reads the web page at the address and lists the files linked from it to pick from, instead of downloading the page itself
+#, machine
+	Add the page's files instead of the page	新增頁面中的檔案而非頁面本身
 #. text in settingsnames.rs; text in the Add torrent window
 #. Torrent settings: add the trackers of a public tracker list (its address in the box below) to torrents that aren't private, so they find more peers
 #, machine
@@ -821,10 +984,21 @@
 #. button of the question before a playlist adds many downloads: add them
 #, machine
 	Add them	新增它們
+#. text in settingsnames.rs
+#, machine
+	Add them without asking	不詢問直接新增
+#. text in the Add torrent window
+#. Torrent settings, under the watched folder: add its .torrent files straight away (every file, to the Torrents folder, started) instead of opening Add torrent for each
+#, machine
+	Add them without asking (every file, to the Torrents folder)	不詢問直接新增 (所有檔案，存至 Torrents 資料夾)
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: add the torrents to the list without starting them
 #, machine
 	Add them without starting them	新增但不啟動
+#. text in the Batch download window
+#. Link grabber's Batch download tab, a button: the addresses the pattern makes go to the Links tab's list (a package of their own), to be looked up and ticked there before they are added
+#, machine
+	Add to list	新增至清單
 #. text in phonebrowser.rs
 #. the phone's browser's menu: hand the page's address to MDM's Add link
 #, machine
@@ -849,7 +1023,7 @@
 #. Add torrent: under "Already in the download list"; "Add trackers" is the button: use its translation
 #, machine
 	Add trackers gives the torrent in the list the new trackers.	「新增 Tracker」會將新的 Tracker 加入清單中的 Torrent。
-#. text in the Add torrent window
+#. text in phonetorrent.rs; text in the Add torrent window
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Add trackers...	新增追蹤器...
@@ -867,6 +1041,10 @@
 #. event log entry: an RSS download rule added this torrent; {rule} is the rule's name, {feed} the feed's
 #, machine
 	Added by the RSS rule {rule} from {feed}	由 {feed} 的 RSS 規則 {rule} 新增
+#. message or event log entry in the main window
+#. event log entry: added from Torrent settings' watched folder; {file} is the .torrent's name
+#, machine
+	Added from the watched folder ({file})	已從監控資料夾新增 ({file})
 #. text in phonedl.rs
 #. the phone's message after downloads were put in a new queue; {queue} = its name
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
@@ -927,6 +1105,10 @@
 #. hint under the category window's Sites box; keep a.com *.a.com as they are
 #, machine
 	Addresses separated by spaces, for example a.com *.a.com; empty takes files from every site	地址以空格分隔，例如 a.com *.a.com；留空則從所有網站取得檔案
+#. text in the Add torrent window
+#. Banned peers: above the multi-line box
+#, machine
+	Addresses torrents never connect to, one a line:	Torrent 一律不連線的位址，每行一個：
 #. text in phonebrowser.rs
 #. the phone's browser: the shield's sheet: the counts; {ads} = ads and trackers blocked on this page
 #, machine
@@ -989,7 +1171,7 @@
 #. the phone's Settings → Link grabber → "Only these file types": none chosen, every type is kept
 #, machine
 	All file types	所有檔案類型
-#. message or event log entry in the main window; text in settingsio.rs; text in standard windows
+#. message or event log entry in the main window; text in the Options window; text in settingsio.rs; text in standard windows
 #, machine
 	All files	所有檔案
 #. text in galleryphone.rs
@@ -1014,11 +1196,20 @@
 #. text in helpers.rs
 #, machine
 	All three are open source. MDM gets them from their official releases with its own downloader and checks each file's signature before it runs. About 140 MB, once.	這三個都是開放原始碼。MDM 會從其官方版本下載，並在執行前檢查每個檔案的簽章。大約 140 MB，一次性。
-#. text in cnl.rs; text in phonesystem.rs
+#. text in stats.rs
+#. Statistics window: period picker: everything recorded
+#, machine
+	All time	所有時間
+#. message or event log entry in the main window; text in cnl.rs; text in phonesystem.rs
+#. the Windows Firewall question: the button that adds the rule (asks Windows for an administrator's permission)
 #. button in the Click'n'Load window: let this site send links (remembered)
 #. the phone's notice's button: turn MDM's notifications on in Android's settings
 #, machine
 	Allow	允許
+#. message or event log entry in the main window
+#. the Windows Firewall question, a point: what Allow does
+#, machine
+	Allow adds a rule to Windows Firewall for this program only, for incoming connections. Windows asks for an administrator's permission once.	「允許」只會針對此程式在 Windows 防火牆中新增傳入連線規則。Windows 會要求提供一次系統管理員權限。
 #. text in phonesystem.rs
 #. the phone's queue page: a row under the start time when Android's "Alarms & reminders" doesn't allow MDM's alarms; a tap opens that setting
 #, machine
@@ -1044,6 +1235,11 @@
 #. Click'n'Load window, under the question: nothing happens to the links before the user adds them in Link grabber
 #, machine
 	Allow only sites you use. Nothing is looked up or downloaded before you add it in Link grabber.	只允許您使用的網站。在您將項目新增至連結擷取器之前，不會查詢或下載任何內容。
+#. text in the Add torrent window
+#. Torrent settings: button that adds MDM's Windows Firewall rule (asks Windows for an administrator's permission)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Allow...	允許...
 #. text in settingsnames.rs
 #. Import settings: a site Click'n'Load may send links from
 #, machine
@@ -1082,6 +1278,10 @@
 #. Options → Remote → aria2 RPC check box: also take calls from other devices, on the addresses chosen in Remote's "Listen on"
 #, machine
 	Also from the local network (Remote's Listen on)	也來自區域網路 (遠端設定的「監聽」)
+#. text in listbackup.rs
+#. Import download list: tick to bring the file's settings too; Options' import review then shows each change before it is made
+#, machine
+	Also import the settings (you see each change before it is made)	同時匯入設定 (套用前可檢視每項變更)
 #. checkbox in helpers.rs
 #. Helpers: checkbox under "Keep MDM's helpers up to date automatically": also check and update on a connection the system marks as metered (a phone's hotspot, a capped data plan)
 #, machine
@@ -1159,6 +1359,11 @@
 #. said when a torrent would write a file another download in the list already uses; {file} is its path
 #, machine
 	Another download already claims {file}. Choose a different destination.	另一個下載項目已佔用 {file}。請選擇不同的目的地。
+#. text in torrent downloads
+#. Rename inside a torrent refused: another of its files or folders has this name already; {name} its path in the torrent
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	Another file or folder of this torrent is already named {name}	此 torrent 的另一個檔案或資料夾已命名為 {name}
 #. text in batchphone.rs; text in videophone.rs
 #. the phone's Download video page, Save to: another folder, chosen in Android's folder picker
 #. the trailing ... means it is still going on: keep it
@@ -1303,6 +1508,10 @@
 #. text in the Options window
 #, machine
 	Ask it with:	使用以下方式詢問:
+#. text in the Add torrent window
+#. Add peers: under the box
+#, machine
+	Asked at once; forgotten once the torrent engine stops.	立即要求；torrent 引擎停止後即清除。
 #. message or event log entry in the main window
 #. event log entry: the torrent's trackers were asked for peers again (Reannounce)
 #, machine
@@ -1373,6 +1582,19 @@
 #. Import settings: the local automation API (status queries over MDM's command channel)
 #, machine
 	Automation API	自動化 API
+#. text in a download's Properties window; text in statswin.rs
+#. Statistics window, Where from: the column of a site's average speed
+#, machine
+	Average speed	平均速度
+#. text in a download's Properties window
+#. Properties of a finished download, under "Time taken": its average speed over the time it took. {rate} like "11.300 MB/sec"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	Average speed  {rate}	平均速度  {rate}
+#. text in statswin.rs
+#. Statistics window, Summary: the data over the time spent downloading
+#, machine
+	Average speed:	平均速度：
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1390,15 +1612,38 @@
 #. a country's name (where a download's server is)
 #, machine
 	Bahrain	巴林
+#. text in the Add torrent window
+#. Banned peers: under the box; a peer banned from a torrent's Peers tab lands in this list
+#, machine
+	Ban this peer in a torrent's Peers tab adds one. A line taken away is lifted when no torrent is running.	在 torrent 的 [對等節點] 索引標籤中選擇封鎖此對等節點即可新增。移除的項目會在沒有 torrent 執行時解除封鎖。
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
 	Bangladesh	孟加拉
+#. text in settingsnames.rs; text in the Add torrent window
+#. Import settings: Torrent settings: the peers' addresses torrents never connect to
+#. Banned peers window title
+#, machine
+	Banned peers	已封鎖的對等節點
+#. button in the Add torrent window; text in the Add torrent window
+#. Torrent settings: button opening the Banned peers window (the addresses torrents never connect to)
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Banned peers...	已封鎖的對等節點...
+#. message or event log entry in the main window
+#. event log entry: Ban this peer; {address} is the peer's IP address
+#, machine
+	Banned {address}: torrents never connect to it again	已封鎖 {address}：torrent 將不再與其連線
+#. message or event log entry in the main window
+#. event log entry: Ban this peer: the address is banned, but a torrent talking to it couldn't let it go, with the reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	Banned, but a torrent couldn't let the peer go: {error}	已封鎖，但 torrent 無法中斷與對等節點的連線：{error}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
 	Barbados	巴貝多
-#. window title in the Batch download window; text in batchphone.rs
+#. message or event log entry in the main window; window title in the Batch download window; text in batchphone.rs; text in the Link grabber window
 #, machine
 	Batch download	批次下載
 #. text in countries.rs
@@ -1503,7 +1748,7 @@
 #. the phone's first start: a way to download
 #, machine
 	Browse with the built-in browser	使用內建瀏覽器瀏覽
-#. button in categories.rs; button in the Options window
+#. button in categories.rs; button in the Options window; button in partpack.rs
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Browse...	瀏覽...
@@ -1554,6 +1799,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Burundi	蒲隆地
+#. text in statswin.rs
+#. Statistics window, Reliability → Records: the day with the most data finished
+#, machine
+	Busiest day:	下載量最多的一天：
 #. text in the Link grabber window
 #. Link grabber, a link's status: the server asked to try later (429, 503)
 #, machine
@@ -1565,6 +1814,14 @@
 #. message or event log entry in the main window
 #, machine
 	by batch download	透過批次下載
+#. text in statswin.rs
+#. Statistics window, Where from: the list of categories (Video, Music...) with their data and files
+#, machine
+	By category	依類別
+#. text in statswin.rs
+#. Statistics window, Where from: the list of kinds of download (files, videos, torrents...) with their data and files
+#, machine
+	By kind	依類型
 #. message or event log entry in the main window
 #, machine
 	by Link grabber	由連結擷取器
@@ -1596,17 +1853,26 @@
 #. a country's name (where a download's server is)
 #, machine
 	Canada	加拿大
-#. text in android/notices.rs; button in the Batch download window; text in batchphone.rs; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; button in extracting archives (a download's log, the Archive password window); text in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Options window; text in phonebrowser.rs; text in phonedl.rs; text in phonekit.rs; text in phonesettings.rs; text in a download's progress window; button in the Refresh download address window; text in remote.rs; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Add torrent window; text in torrentphone.rs; button in traypanel.rs; text in the Download video window; text in zipphone.rs; text in zippreview.rs
+#. text in android/notices.rs; button in the Batch download window; text in batchphone.rs; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; button in extracting archives (a download's log, the Archive password window); text in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Options window; text in phonebrowser.rs; text in phonedl.rs; text in phonekit.rs; text in phonesettings.rs; text in a download's progress window; button in the Refresh download address window; text in remote.rs; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Add torrent window; button in torrentfiles.rs; text in torrentphone.rs; button in traypanel.rs; text in the Download video window; text in zipphone.rs; text in zippreview.rs
 #. button: stop downloading the update
 #. the phone's browser: a button, cancel
 #, machine
 	Cancel	取消
+#. text in partpack.rs
+#. Export or Import unfinished download was stopped with Cancel while it copied
+#, machine
+	Cancelled	已取消
 #. text in errors.rs
 #, machine
 	cancelled	已取消
 #. text in errors.rs
 #, machine
 	cannot connect to the server	無法連線到伺服器
+#. text in errors.rs
+#. a download failed: MDM couldn't open a connection to its server ({host})
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	cannot connect to {host}	無法連線至 {host}
 #. message or event log entry in the main window
 #. {text} = text the user searched for (keep the braces as they are)
 #, machine
@@ -1717,6 +1983,10 @@
 #. Import settings: what a screen reader calls the list of the changes to check first (programs, folders, connections)
 #, machine
 	Changes to check first	優先檢查的變更
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the video's channel or uploader
+#, machine
+	Channel	頻道
 #. text in startcheck.rs
 #. button in the window that says what MDM found missing at its start: look again (after fixing it)
 #, machine
@@ -1766,6 +2036,14 @@
 #, machine
 	Checked, a crash, freeze or internal error is reported to MDM's developers by itself: where in MDM's code it happened, and which MDM and system it ran on. Nothing personal. Unchecked, the crash report window offers to send each report from your browser	勾選時，當發生當機、凍結或內部錯誤，系統會自動向 MDM 開發人員回報：問題發生於 MDM 程式碼中的位置，以及執行的 MDM 與系統版本。不含個人資料。取消勾選時，當機報告視窗可讓您從瀏覽器手動傳送各個報告。
 #. text in the Options window
+#. tooltip of "Delete files for good, without the Recycle Bin" (Windows)
+#, machine
+	Checked, a finished file deleted with its download is deleted for good and can't be restored; unchecked, it goes to the Recycle Bin where its drive has one. The question before deleting says which	若勾選，隨下載項目刪除的已完成檔案將會永久刪除且無法復原；若取消勾選，則會移至資源回收筒（若該磁碟機支援）。刪除前的確認提示會註明處理方式
+#. text in the Options window
+#. tooltip of "Delete files for good, without the Trash" (macOS, Linux)
+#, machine
+	Checked, a finished file deleted with its download is deleted for good and can't be restored; unchecked, it goes to the Trash where its drive has one. The question before deleting says which	若勾選，隨下載項目刪除的已完成檔案將會永久刪除且無法復原；若取消勾選，則會移至垃圾桶（若該磁碟機支援）。刪除前的確認提示會註明處理方式
+#. text in the Options window
 #. tooltip of the close-setting: checked keeps MDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 #, machine
 	Checked, closing the window keeps MDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits MDM	勾選此項，關閉視窗後 MDM 會繼續執行：若有通知區域，則會隱藏在通知區域中，否則會最小化至工作列，且下載會繼續；若未勾選，關閉視窗即會結束 MDM。
@@ -1773,6 +2051,10 @@
 #. tooltip of "Keep private-window downloads in the list": checked, downloads from a browser's private (incognito) window are saved in the list and survive MDM closing or restarting; unchecked, they are kept in memory only and are gone when MDM closes. Their cookies are never saved.
 #, machine
 	Checked, downloads from a browser's private window are saved in the list and are still there when MDM restarts; unchecked, they are kept in memory only and are gone when MDM closes. Their cookies are never saved	勾選後，從瀏覽器私密視窗下載的項目會儲存到清單中，並在 MDM 重新啟動後仍然存在；未勾選時，它們只會儲存在記憶體中，MDM 關閉後就會消失。其 Cookie 永遠不會儲存。
+#. text in the Options window
+#. tooltip of "Keep download statistics": what the statistics record keeps and what happens when it is unticked
+#, machine
+	Checked, each download that finishes, fails or is removed before finishing is counted in Downloads → Statistics: its size, time, site name and outcome, kept on this computer only. Unchecked, nothing is counted	若勾選，每個完成、失敗或未完成即移除的下載項目都會計入 [下載] → [統計資料]：包含大小、時間、網站名稱和結果，且僅儲存在此電腦上。若取消勾選，則不記錄任何資料
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 #, machine
@@ -1791,6 +2073,11 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Checking for updates...	正在檢查更新...
+#. text in gallerydlg.rs; text in galleryphone.rs; text in the Download video window
+#. Download video: MDM is still looking for its helper programs (yt-dlp, ffmpeg) on this computer; shown for a moment where a missing helper would be offered
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Checking helpers...	正在檢查協助程式...
 #. text in gallerydlg.rs; text in galleryphone.rs
 #. in Download a gallery, while gallery-dl checks the address (offline)
 #. the trailing ... means it is still going on: keep it
@@ -1866,6 +2153,14 @@
 #. the phone's Add torrent: the row that opens the torrent's files, to choose which to download
 #, machine
 	Choose files	選擇檔案
+#. text in the Options window
+#. Options → Sites Logins → Cookies for video sites → From a file: the title of the window, and the tooltip of the button, that pick the cookie file
+#, machine
+	Choose the cookie file	選擇 Cookie 檔案
+#. text in the Options window
+#. Options → Sites Logins → Cookies for video sites: From a file chosen, no file named yet
+#, machine
+	Choose the cookie file: until then, no cookies are used.	選擇 Cookie 檔案：在此之前將不使用任何 Cookie。
 #. text in langpick.rs
 #, machine
 	Choose the language Mister Download Manager shows its windows in:	選擇 Mister Download Manager 顯示視窗的語言：
@@ -1873,6 +2168,10 @@
 #. Options → Sites Logins → Cookies for video sites: the title of the window, and the tooltip of the button, that pick a browser profile's folder
 #, machine
 	Choose the profile's folder	選擇設定檔資料夾
+#. text in the Download video window
+#. why Download Now is greyed in Download video: "Subtitles only" is chosen, and no subtitles are chosen in the Subtitles list
+#, machine
+	Choose the subtitles to save	選擇要儲存的字幕
 #. text in netcheck.rs
 #. the network notice's steps (#2545) for the DNS chosen in MDM's Options that doesn't answer; Connection and DNS are names in MDM's Options
 #, machine
@@ -1944,7 +2243,7 @@
 #. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 #, machine
 	Clock:	時鐘：
-#. text in archtest.rs; text in the Checksum window; text in the main window (menus, toolbar, Categories pane); text in crashui.rs; button in a dialog box; text in a dialog box; button in extension.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in helpers.rs; button in the download list; button in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonekit.rs; button in rssdlg.rs; button in setup.rs; button in torrentfiles.rs; text in traypanel.rs; text in standard windows
+#. text in archtest.rs; text in the Checksum window; text in the main window (menus, toolbar, Categories pane); text in crashui.rs; button in a dialog box; text in a dialog box; button in extension.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in helpers.rs; button in the download list; text in minimode.rs; button in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonekit.rs; button in rssdlg.rs; button in setup.rs; button in statswin.rs; button in torrentfiles.rs; text in traypanel.rs; text in standard windows
 #. both verbs: Verify = check the file now; Close = close the window
 #. tooltip of the × that closes the Categories pane
 #. verb: closes this window
@@ -2134,6 +2433,14 @@
 #. a country's name (where a download's server is)
 #, machine
 	Cook Islands	庫克群島
+#. text in settingsnames.rs
+#. Import settings: Options → Sites Logins → Cookies for video sites: the cookie file chosen
+#, machine
+	Cookie file for video sites	影片網站的 Cookie 檔案
+#. text in the Options window
+#. Options → Sites Logins → Cookies for video sites → From a file: the file type in its window
+#, machine
+	Cookie files	Cookie 檔案
 #. group box title in the Options window; text in settingsnames.rs
 #. Options → Sites Logins: group box title: yt-dlp signs in to video sites with a browser's cookies
 #, machine
@@ -2219,6 +2526,11 @@
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
 	could not reach {host} ({cause})	無法連線至 {host}（{cause}）
+#. text in the Refresh download address window
+#. in the Refresh download address window, when MDM couldn't read the video's page to look for its new address; {error} = the reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	Could not read its page: {error}	無法讀取其頁面：{error}
 #. text in helpers.rs
 #. Helpers: the last update check failed (no network...); MDM checks again later by itself
 #, machine
@@ -2245,6 +2557,10 @@
 #. text in a dialog box
 #, machine
 	Create	建立
+#. text in settingsnames.rs
+#. Import settings: Add torrent: whether a torrent of several files gets a folder of its own in Save to
+#, machine
+	Create a folder for each torrent	為每個 torrent 建立資料夾
 #. checkbox in the Add torrent window; text in torrentphone.rs
 #. Add torrent: keep a multi-file torrent inside its own outer folder; untick to use Save to directly
 #, machine
@@ -2319,6 +2635,18 @@
 #. text in settingsnames.rs
 #, machine
 	Dark Mode support	深色模式支援
+#. text in statswin.rs
+#. Statistics window, Summary: the data in the downloads finished in the period
+#, machine
+	Data downloaded:	已下載資料量：
+#. text in statswin.rs
+#. Statistics window, Summary: the chart's title: data finished each day
+#, machine
+	Data per day	每日資料量
+#. text in statswin.rs
+#. Statistics window, Summary: the chart's title: data finished each month
+#, machine
+	Data per month	每月資料量
 #. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 #, machine
 	Date order:	日期順序：
@@ -2370,6 +2698,18 @@
 #. text in a dialog box; window title in a dialog box
 #, machine
 	Delete category	刪除類別
+#. text in statswin.rs
+#. Statistics → Reset statistics...: the question before the statistics record is deleted
+#, machine
+	Delete every download counted in the statistics, for all periods? This can't be undone. The downloads in the list and their files stay as they are.	確定要刪除所有期間統計資料中記錄的所有下載項目嗎？此動作無法復原。清單中的下載項目及其檔案將保持不變。
+#. text in the Options window; text in settingsnames.rs
+#. checkbox, Options → General (Windows): a finished file deleted with its download is deleted for good, not moved to the Recycle Bin (unticked: it goes to the Recycle Bin where its drive has one)
+#, machine
+	Delete files for good, without the Recycle Bin	永久刪除檔案，不移至資源回收筒
+#. text in the Options window
+#. checkbox, Options → General (macOS, Linux): a finished file deleted with its download is deleted for good, not moved to the Trash (unticked: it goes to the Trash where its drive has one)
+#, machine
+	Delete files for good, without the Trash	永久刪除檔案，不移至垃圾桶
 #. message or event log entry in the main window
 #. title of the notice when Delete Missing finds no finished download whose file is gone
 #, machine
@@ -2551,7 +2891,7 @@
 #. text in the Options window
 #, machine
 	Don't take files smaller than (KB, 0 = any size):	不擷取小於 (KB，0 = 任何大小) 的檔案：
-#. text in the Options window; text in phonesystem.rs; text in a download's progress window; text in torrentfiles.rs
+#. text in the Options window; text in phonesystem.rs; text in torrentfiles.rs
 #. button: close the window (the device is paired)
 #. the phone's queue page: a download of the queue that is done
 #. column title in a torrent's files: how much of each file is downloaded
@@ -2678,6 +3018,14 @@
 #, machine
 	Download progress dialog	下載進度對話方塊
 #. text in settingsnames.rs
+#. Import settings: a download's progress window opens with its details (connections, segments) shown, as Show details / Hide details last left it
+#, machine
+	Download progress: show details	下載進度：顯示詳細資料
+#. text in settingsnames.rs
+#. Import settings: download windows (progress, Download complete) open stacked in a corner of the screen
+#, machine
+	Download progress: stack in a corner	下載進度：堆疊於螢幕角落
+#. text in settingsnames.rs
 #. Import settings: a download's progress window opens minimized, on the taskbar
 #, machine
 	Download progress: start minimized	下載進度：啟動時最小化
@@ -2685,6 +3033,10 @@
 #. RSS feeds window: the tab of the rules that add articles by themselves
 #, machine
 	Download rules	下載規則
+#. text in the Options window
+#. the title of the question that comes when "Keep download statistics" is unticked in Options → General
+#, machine
+	Download statistics	下載統計資料
 #. text in a download's progress window
 #. tab title: how the download is going
 #, machine
@@ -2925,6 +3277,10 @@
 #. window title: changing one site rule
 #, machine
 	Edit site rule	編輯網站規則
+#. text in the Add torrent window
+#. Edit tracker window title
+#, machine
+	Edit tracker	編輯追蹤器
 #. button in the Options window
 #. verb: edit the item
 #. the trailing ... means it opens a window: keep it
@@ -2958,6 +3314,15 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	empty: {n}, as in Options	空白：{n} (如選項中設定)
+#. text in a download's progress window; text in torrent downloads
+#. column title (narrow): whether the connection to the peer is encrypted (#2654); its cells say Yes or nothing
+#. a torrent's Peers tab: the connection to this peer is encrypted (its program unknown)
+#, machine
+	Encrypted	已加密
+#. text in phonesettings.rs; text in settingsnames.rs; text in the Add torrent window
+#. Torrent settings: the caption before the encryption choice (connections to peers encrypted or not)
+#, machine
+	Encryption:	加密：
 #. text in crashui.rs
 #. crash report window button: end the frozen MDM and start it again
 #, machine
@@ -2972,6 +3337,10 @@
 #. Share limits: a minutes box holds no whole number above 0
 #, machine
 	Enter a number of minutes above 0	請輸入大於 0 的分鐘整數
+#. text in the Add torrent window
+#. Add peers: OK with an empty box
+#, machine
+	Enter a peer's address and port, one a line	輸入對等端的位址與連接埠，每行一個
 #. text in sharelimits.rs
 #. Share limits: the share ratio box holds no number above 0
 #, machine
@@ -3040,6 +3409,10 @@
 #. the phone's queue: the schedule runs on all seven days
 #, machine
 	Every day	每天
+#. text in listbackup.rs
+#. Import download list: every download of the file is in the list already (same address, same file), so there is nothing to add
+#, machine
+	Every download in this file is in your list already.	此檔案中的所有下載項目均已在您的清單中。
 #. text in the Options window; text in settingsnames.rs
 #. Options → Remote → Listen on: the default: each of the computer's private local network addresses (never one the internet reaches)
 #, machine
@@ -3066,13 +3439,30 @@
 #. text in the Options window; text in phoneoptions.rs
 #, machine
 	Exceptions:	例外狀況:
+#. text in settingsnames.rs; text in the Add torrent window; text in torrentphone.rs
+#. Import settings: Add torrent: the file names whose files start unticked (*.lnk, *.exe)
+#. Excluded names window title (Add torrent → Excluded names...)
+#, machine
+	Excluded file names	排除的檔案名稱
+#. button in the Add torrent window
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Excluded names...	排除的名稱...
 #. text in the tray icon's menu
 #. verb: quit the app
 #, machine
 	Exit	結束
+#. text in the Options window; text in settingsnames.rs
+#. checkbox, Options → Downloads (#2487): MDM exits once every download is finished
+#, machine
+	Exit MDM when all downloads finish	所有下載完成時結束 MDM
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 #, machine
 	Exit Mister Download Manager when done	完成後結束 Mister Download Manager
+#. text in a dialog box
+#. button, the Exit when done window's countdown (#2487): MDM exits at once
+#, machine
+	Exit now	立即結束
 #. text in the Checksum window
 #, machine
 	Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):	預期檢查碼 (MD5、SHA-1、SHA-256、SHA-512 或 CRC32):
@@ -3105,6 +3495,10 @@
 #. the phone's Settings: the page that exports the settings to a file or as text, and imports them
 #, machine
 	Export and import	匯出與匯入
+#. message or event log entry in the main window
+#. title of the Save dialog of Tasks → Export → Download list backup...
+#, machine
+	Export download list	匯出下載清單
 #. text in settingsio.rs
 #, machine
 	Export settings	匯出設定
@@ -3113,7 +3507,13 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Export to a file...	匯出至檔案...
-#. button in the Options window
+#. message or event log entry in the main window; text in partpack.rs
+#. title of the Save dialog of Export unfinished download
+#. title of the window that exports a stopped download (its data so far) to one file, to go on with it on another computer
+#, machine
+	Export unfinished download	匯出未完成的下載項目
+#. button in the Options window; text in partpack.rs
+#. button of the Export unfinished download window: asks where to save the file
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Export...	匯出...
@@ -3157,8 +3557,9 @@
 #. the phone's filter chip: the downloads that failed
 #, machine
 	Failed	失敗
-#. text in a dialog box
+#. text in a dialog box; text in statswin.rs
 #. label over the list of the downloads of the group that failed
+#. Statistics window, Reliability: downloads that failed in the period (each failure counts)
 #, machine
 	Failed:	失敗：
 #. text in countries.rs
@@ -3181,6 +3582,10 @@
 #. tooltip of "Quick cut, at keyframes" in Download video: what it does
 #, machine
 	Fast: the streams are copied as they are, so the part may start a little before From	快速：串流會依原樣複製，因此部分內容可能會在「從」時間之前一點點開始
+#. text in statswin.rs
+#. Statistics window, Reliability → Records: the highest average speed of one download
+#, machine
+	Fastest download:	最快下載速度：
 #. text in phonedl.rs
 #. the phone's sort dialog: the fastest downloads at the top
 #, machine
@@ -3212,11 +3617,15 @@
 #. helper name and what it does (ffmpeg is a program's name)
 #, machine
 	ffmpeg: joins picture and sound	ffmpeg：合併影像和音訊
+#. text in playlistdlg.rs
+#. hover text over the file name template of a playlist's videos; keep the fields in braces as they are
+#, machine
+	Fields: {number} {title} {channel} {date} {id}, with any text between them	欄位：{number} {title} {channel} {date} {id}，中間可加入任意文字
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
 	Fiji	斐濟
-#. text in a download's progress window; text in a download's Properties window
+#. text in a download's Properties window
 #. noun: a file of no known type
 #, machine
 	File	檔案
@@ -3237,18 +3646,27 @@
 #, machine
 	File Name	檔案名稱
 #. text in a dialog box; text in phoneforms.rs; text in the Download video window; text in videophone.rs
+#. Download File Info: label before the file's name (its folder is in Save to, above)
 #. Move/Rename on a phone: the label over the file's new name
 #, machine
 	File name	檔案名稱
 #. checkbox in the Find window
 #, machine
 	File name or part of the name	檔案名稱或名稱的一部分
+#. text in the Download video window
+#. label in Download video before the template a playlist's files are named with ({number} - {title}...)
+#, machine
+	File names	檔案名稱
 #. window title in a download's Properties window
 #, machine
 	File Properties	檔案屬性
 #. text in a download's progress window
 #, machine
 	File size	檔案大小
+#. text in the Download video window
+#. the name screen readers give the drop-down after File name in Download video: the file type the video is saved in (MP4 or MKV)
+#, machine
+	File type	檔案類型
 #. text in the Options window; text in settingsnames.rs
 #. tab title
 #, machine
@@ -3260,9 +3678,10 @@
 #. label in the preview pane: whether the downloaded file is still where it was saved
 #, machine
 	File:	檔案：
-#. text in batchphone.rs; text in filetreeview.rs; text in phonefiletree.rs; text in phonetorrent.rs; text in a download's progress window; text in torrentphone.rs
+#. text in batchphone.rs; text in filetreeview.rs; text in phonefiletree.rs; text in phonetorrent.rs; text in a download's progress window; text in stats.rs; text in torrentphone.rs
 #. the phone's Batch download: the heading over the files the pattern makes
 #. tab title: the torrent's files
+#. Statistics window: a kind of download: an ordinary file from a web address
 #, machine
 	Files	檔案
 #. window title in a dialog box; text in a dialog box
@@ -3272,6 +3691,10 @@
 #. label before the box for how many of a gallery's files to download at most
 #, machine
 	Files at most	最多檔案數
+#. text in statswin.rs
+#. Statistics window, Summary: how many downloads finished in the period
+#, machine
+	Files finished:	已完成的檔案：
 #. text in the Add torrent window; text in torrentphone.rs
 #. {folder} = the folder the torrent's files are saved in
 #, machine
@@ -3279,6 +3702,14 @@
 #. text in the Scheduler window; tab in the Scheduler window
 #, machine
 	Files in the queue	佇列中的檔案
+#. text in the Add torrent window
+#. Excluded names: above the multi-line box; keep *.lnk and *.exe as they are
+#, machine
+	Files named like these start unticked (*.lnk, *.exe), one a line:	名稱符合下列條件的檔案預設不選取（*.lnk, *.exe），每行一個：
+#. message or event log entry in the main window
+#. why a .torrent from the watched folder wasn't added: files of its names are already in the folder (MDM never writes into them unasked)
+#, machine
+	files of its names are already in {folder}	同名檔案已存在於 {folder}
 #. text in the download list (sizes, speeds, status)
 #. why files being taken out of a ZIP on its server (#1775) can't be moved or renamed yet: those already out are in its folder, the others still to come there
 #, machine
@@ -3342,8 +3773,9 @@
 #. the phone's delete sheet, with unfinished downloads among those deleted: under "Remove from the list only"
 #, machine
 	Finished files stay; unfinished parts are deleted	已完成的檔案會保留；未完成的部分會刪除
-#. text in preview.rs
+#. text in preview.rs; text in statswin.rs
 #. label in the preview pane: when the download finished
+#. Statistics window, Reliability: downloads that finished in the period
 #, machine
 	Finished:	已完成：
 #. text in phonekit.rs; text in a download's progress window
@@ -3370,6 +3802,11 @@
 #. text in the Batch download window; text in batchphone.rs
 #, machine
 	First file:	第一個檔案:
+#. text in playlistdlg.rs
+#. under a playlist's file name template: the name the first video will be saved under; {name} is a file name
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	First file: {name}	第一個檔案：{name}
 #. text in the Download video window; text in videophone.rs
 #. a note in Download video while FLAC is chosen: FLAC keeps the site's (already lossy) sound exactly, it can't make it better, the file is only bigger
 #, machine
@@ -3417,6 +3854,10 @@
 #. Snooze menu of the Download complete window: show no Download complete window for this long
 #, machine
 	For 8 hours	8 小時
+#. text in the Add torrent window
+#. Excluded names: under the box; they apply to every torrent added from now on, RSS rules included
+#, machine
+	For every torrent added from now on; RSS rules leave these files out.	適用於今後新增的所有種子；RSS 規則會排除這些檔案。
 #. text in the Batch download window
 #. {address} = an example web address with a * in the file name
 #, machine
@@ -3503,6 +3944,14 @@
 #. the phone's Settings → Torrents → Port's dialog: the ports it takes, and empty for none fixed
 #, machine
 	From 1 to 65535; empty for any free port	從 1 到 65535；空白表示任何可用連接埠
+#. text in settingsnames.rs
+#. Import settings: Cookies for video sites: the cookies come from a file the person chose
+#, machine
+	From a file	從檔案
+#. option (radio button) in the Options window
+#. Options → Sites Logins → Cookies for video sites: read the cookies of the file named in the box after it
+#, machine
+	From a file:	從檔案：
 #. message or event log entry in the main window
 #. where a download came from, in its log: an image gallery, by gallery-dl
 #, machine
@@ -3570,6 +4019,10 @@
 #. text in the Batch download window; text in batchphone.rs
 #, machine
 	From:	從:
+#. text in stats.rs
+#. Statistics window: a kind of download: from an FTP server
+#, machine
+	FTP	FTP
 #. checkbox in the Options window
 #, machine
 	ftp	FTP
@@ -3585,6 +4038,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Gabon	加彭
+#. text in stats.rs
+#. Statistics window: a kind of download: image galleries (gallery-dl)
+#, machine
+	Galleries	圖片庫
 #. text in galleryphone.rs
 #. the phone's Download a gallery: gallery-dl has no copy for Android that MDM can install
 #, machine
@@ -3811,6 +4268,10 @@
 #. Link grabber check box (IDM's "Hide HTML files"): links to web pages are not shown
 #, machine
 	Hide web pages	隱藏網頁
+#. text in phonefiletree.rs
+#. a torrent file's download priority: before the Normal ones
+#, machine
+	High	高
 #. text in phonebrowser.rs
 #. the phone's browser's menu: the pages seen
 #, machine
@@ -3913,9 +4374,15 @@
 #. checkbox in the Options window; text in settingsnames.rs
 #, machine
 	Ignore file modification time changes when resuming a download	繼續下載時忽略檔案修改時間變更
-#. message or event log entry in the main window; text in the Options window
+#. message or event log entry in the main window; text in listbackup.rs; text in the Options window; text in partpack.rs
+#. button of the Import download list window: adds the file's downloads to the list
+#. button of the Import unfinished download window: writes the data into the folder and adds the download to the list
 #, machine
 	Import	匯入
+#. message or event log entry in the main window; text in listbackup.rs
+#. title of the window that shows what a download list file holds before it is imported
+#, machine
+	Import download list	匯入下載清單
 #. text in settingsio.rs
 #. button (and the phone's row): Options → Export / Import settings: reads settings from a file, then shows what they change
 #. the trailing ... means it is still going on: keep it
@@ -3925,6 +4392,10 @@
 #. window title: the settings an import would change, shown before they are applied
 #, machine
 	Import settings	匯入設定
+#. message or event log entry in the main window; text in partpack.rs
+#. title of the window that imports an unfinished download exported on another computer, to go on with it here
+#, machine
+	Import unfinished download	匯入未完成的下載項目
 #. button in the Options window
 #. the trailing ... means it opens a window: keep it
 #, machine
@@ -3980,6 +4451,10 @@
 #. the network notice's steps (#2545) when an antivirus's HTTPS scanning may break MDM's secure connections; {program} = the antivirus
 #, machine
 	In {program}, add MDM ({program_file}) to the exceptions of its web or HTTPS scanning.	在 {program} 中，將 MDM ({program_file}) 新增至其網頁或 HTTPS 掃描的排除清單。
+#. text in partpack.rs
+#. Export unfinished download: tick to put the download's request headers and cookies in the file too
+#, machine
+	Include request headers and cookies	包含要求標頭與 Cookie
 #. text in settingsnames.rs
 #. Import settings: Torrent settings: accept connections from other peers
 #, machine
@@ -4117,6 +4592,10 @@
 #. Certificate warning: the certificate's issuer (CA or signer)
 #, machine
 	Issuer: {issuer}	發行者: {issuer}
+#. text in partpack.rs
+#. Import unfinished download: what happens after Import
+#, machine
+	It comes into the list stopped: Resume goes on from where it stopped. If the file changed on the server since, it starts again from the beginning.	項目會以停止狀態匯入清單：繼續即可從停止處接續下載。若伺服器上的檔案在此期間已變更，則會從頭重新開始。
 #. text in the Options window
 #, machine
 	It could not be paired.	無法配對。
@@ -4125,6 +4604,16 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	It could not start: {error}	無法啟動：{error}
+#. text in torrent downloads
+#. Rename inside a torrent failed on the disk; {error} the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	It couldn't be renamed on the disk: {error}	無法在磁碟上重新命名：{error}
+#. message or event log entry in the main window
+#. event log entry: a file or folder inside a torrent couldn't be renamed, with the reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	It couldn't be renamed: {error}	無法重新命名：{error}
 #. message or event log entry in the main window
 #, machine
 	it does not answer. Check that MDM runs there, on the same network.	沒有回應。請檢查 MDM 是否在同一網路上執行。
@@ -4132,6 +4621,10 @@
 #. "Keep sharing?" window, a point: no limit is set, sharing goes on until the user stops it
 #, machine
 	It goes on until you stop it.	將持續做種，直到您手動停止。
+#. text in partpack.rs
+#. Import unfinished download: the file carries request headers or cookies (sign-ins) from the computer it was exported on
+#, machine
+	It holds request headers or cookies (private data, sign-ins) from the computer it was exported on: they are used for this download only.	其中包含匯出電腦的要求標頭或 Cookie（私密資料、登入資訊）：這些資訊僅用於此下載項目。
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
@@ -4221,6 +4714,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Italy	義大利
+#. text in partpack.rs
+#. Import unfinished download refuses the file: its address isn't http, https or ftp (a file: or javascript: address, for example)
+#, machine
+	Its address isn't a web or FTP address (http, https, ftp), so it isn't imported.	其位址不是網路或 FTP 位址（http、https、ftp），因此未匯入。
 #. text in rssdlg.rs
 #. RSS feeds window: in the empty list of articles of a feed not read yet
 #, machine
@@ -4232,6 +4729,10 @@
 #. Options → Remote → Send to devices: the device's certificate is not the one expected
 #, machine
 	Its certificate is not the one expected. Pair it again from its own code.	其憑證與預期的不同。請從其本身的代碼重新配對。
+#. text in partpack.rs
+#. Import unfinished download: the file's data didn't read back as it was written (damaged on the drive or cut short); nothing of it was kept
+#, machine
+	Its data is damaged (it doesn't read back as it was written), so it isn't imported.	其資料已損毀（讀取的資料與寫入不符），因此未匯入。
 #. text in phonesystem.rs
 #. the phone's first start: under "Browse with the built-in browser"
 #, machine
@@ -4261,6 +4762,10 @@
 #. Share limits: a choice: this torrent's own limits, set below
 #, machine
 	Its own limits:	個別限制：
+#. text in the Refresh download address window
+#. in the Refresh download address window, after MDM looked on the video's page for its new address by itself and found none
+#, machine
+	Its page has no new link for it. Open the page and pick it again, or copy the new link.	其頁面沒有新連結。請開啟該頁面並重新選取，或複製新連結。
 #. text in the download list (sizes, speeds, status)
 #. why a video download failed: ffmpeg couldn't join its picture and sound into one file; {error} = ffmpeg's reason, in English
 #. {error} = an error message (keep the braces as they are)
@@ -4278,6 +4783,10 @@
 #. the phone's Help page: the answer to "Why did a download stop?"
 #, machine
 	Its row says why. Tap Resume to go on from where it stopped. Keep notifications on, so Android lets downloads run when you leave the app.	其列會說明原因。點選「繼續」以從停止處繼續。請保持通知開啟，以便您離開應用程式時 Android 允許下載繼續執行。
+#. text in partpack.rs
+#. Import unfinished download refuses the file: the parts it lists don't match its data (outside the file, overlapping, or more or less data than they say)
+#, machine
+	Its sizes don't add up (the parts it lists don't match the data in it), so it isn't imported.	其大小不符（所列區塊與其中的資料不符），因此未匯入。
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4321,6 +4830,10 @@
 #. text in a dialog box; text in a download's progress window; text in the Add torrent window
 #, machine
 	KBytes/sec	KB/秒
+#. text in the Options window; text in settingsnames.rs
+#. checkbox, Options → General: MDM keeps its statistics record (one line for each download that finishes, fails or is removed before finishing, read by Downloads → Statistics...); unticked, nothing is recorded
+#, machine
+	Keep download statistics	保留下載統計資料
 #. text in helpers.rs
 #. Helpers: checkbox: MDM checks for and installs newer versions of its own yt-dlp, ffmpeg, gallery-dl and Node.js by itself
 #, machine
@@ -4344,10 +4857,18 @@
 #. a country's name (where a download's server is)
 #, machine
 	Kenya	肯亞
+#. text in statswin.rs
+#. Statistics window: a note at its foot: the statistics are kept and shown on this computer only
+#, machine
+	Kept on this computer only.	僅保留於此電腦上。
 #. text in the Add torrent window
 #. Add trackers: under the box
 #, machine
 	Kept with the torrent, after the trackers it has.	與種子一起保留，在它已有的追蹤器之後。
+#. text in the Add torrent window
+#. Edit tracker: under the box
+#, machine
+	Kept with the torrent, in the tracker's place. Empty, it is removed.	與種子一起保留，代替原追蹤器。留空則將其移除。
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Keyboard shortcuts	鍵盤快速鍵
@@ -4395,10 +4916,22 @@
 #. RSS: a feed bigger than MDM reads (5 MB)
 #, machine
 	larger than a feed can be	大於摘要可讀取的大小
+#. text in statswin.rs
+#. Statistics window, Reliability → Records: the largest file finished
+#, machine
+	Largest file:	最大檔案：
 #. text in phonedl.rs
 #. the phone's sort dialog: the biggest files at the top
 #, machine
 	Largest first	最大優先
+#. text in stats.rs
+#. Statistics window: period picker: today and the 29 days before
+#, machine
+	Last 30 days	過去 30 天
+#. text in stats.rs
+#. Statistics window: period picker: today and the 6 days before
+#, machine
+	Last 7 days	過去 7 天
 #. text in the Batch download window; text in batchphone.rs
 #, machine
 	Last file:	最後一個檔案:
@@ -4426,6 +4959,10 @@
 #. text in the Options window; text in settingsnames.rs
 #, machine
 	Launch Mister Download Manager on startup	開機時執行 Mister Download Manager
+#. text in settingsnames.rs; checkbox in the Add torrent window
+#. Torrent settings: MDM doesn't take magnet links (from the browser or the system); another torrent program gets them
+#, machine
+	Leave magnet links to another program	將磁力連結交由其他程式處理
 #. text in filetreeview.rs; text in phonefiletree.rs
 #. a torrent's files: a button that leaves out every file the search shows
 #. the phone's torrent files: a button that leaves out every file the search and the kind filter show
@@ -4439,6 +4976,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Lesotho	賴索托
+#. message or event log entry in the main window
+#. the Windows Firewall question's headline: may other torrent users' computers (peers) connect to MDM?
+#, machine
+	Let other peers connect to Mister Download Manager?	要允許其他對等節點連線至 Mister Download Manager 嗎？
 #. checkbox in the Options window; text in settingsnames.rs
 #. Options → Remote check box (off by default)
 #, machine
@@ -4528,6 +5069,7 @@
 #, machine
 	Link grabber	連結擷取器
 #. text in the Link grabber window
+#. Link grabber's first tab: the list of links to tick
 #. what a screen reader calls Link grabber's list
 #, machine
 	Links	連結
@@ -4660,6 +5202,11 @@
 #. a country's name (where a download's server is)
 #, machine
 	Luxembourg	盧森堡
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: give the highlighted files (and folders) the highest download priority
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	Ma&ximum	最高(&X)
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4684,6 +5231,10 @@
 #. Link grabber, a link's status: a magnet link (a torrent, its files looked up once it is added)
 #, machine
 	Magnet link	磁力連結
+#. text in the Add torrent window
+#. Torrent settings: the hover text of "Leave magnet links to another program"
+#, machine
+	Magnet links from the browser and from other apps go to your other torrent program. .torrent files are not affected.	來自瀏覽器與其他應用程式的磁力連結將會交由您的另一個 Torrent 程式處理。不影響 .torrent 檔案。
 #. message or event log entry in the main window
 #, machine
 	Main download queue	主要下載佇列
@@ -4763,6 +5314,10 @@
 #. a window's title-bar button: makes the window fill the screen
 #, machine
 	Maximize	最大化
+#. text in phonefiletree.rs
+#. a torrent file's download priority: its pieces are downloaded before all others
+#, machine
+	Maximum	最高
 #. text in a dialog box
 #. {kb} is an input box (kilobytes per second), drawn where it stands in the translation
 #, machine
@@ -4824,6 +5379,10 @@
 #. remote control page (on a phone): an action failed
 #, machine
 	MDM could not do it.	MDM 無法執行。
+#. text in videolookup.rs
+#. the browser's video menu, when MDM had just started and couldn't find out in time whether yt-dlp is installed
+#, machine
+	MDM couldn't check its helpers in time. Try again in a moment.	MDM 無法及時檢查輔助程式。請稍後再試。
 #. text in torrent downloads
 #. question before starting/resuming a torrent that would modify files MDM did not create; Yes authorizes writes, No leaves files unchanged
 #, machine
@@ -4972,7 +5531,7 @@
 #. how far a download's server is, by its round trip (60 to 150 ms)
 #, machine
 	medium	中
-#. text in phonebrowser.rs
+#. text in minimode.rs; text in phonebrowser.rs
 #. the phone's browser: a button, its menu
 #, machine
 	Menu	功能表
@@ -5010,6 +5569,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Micronesia	密克羅尼西亞
+#. text in minimode.rs; text in the tray icon's menu
+#. mini mode (#2689): a small window of the running downloads, its title (also the View menu's and the tray menu's item)
+#, machine
+	Mini mode	迷你模式
 #. text in standard windows
 #. a window's title-bar button: minimizes the window
 #, machine
@@ -5061,6 +5624,12 @@
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
 	Mister Download Manager can't open its windows: on Windows 7 it needs a graphics driver with OpenGL 2.1 or later, and this computer's has none. Install your graphics card's driver (from its maker or Windows Update), then start Mister Download Manager again.\n\n{details}	Mister Download Manager 無法開啟視窗：在 Windows 7 上需要支援 OpenGL 2.1 或更新版本的圖形驅動程式，但此電腦並未具備。請安裝您的圖形卡驅動程式 (從製造商網站或 Windows Update)，然後重新啟動 Mister Download Manager。\n\n{details}
+#. text in softgl.rs
+#. 32-bit Windows 10 and 11: a system message box (Yes / No) when Mister Download Manager can't draw its windows: no graphics driver it can draw with (a PC without its graphics card's driver, a virtual machine, Remote Desktop), and on 32-bit Windows, Windows' own software renderer can't draw them either; Mesa's software renderer (llvmpipe, keep the name) can draw them instead; {size} = its download's size (e.g. 66.3 MB); {details} = the system's error, in English
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#. \\n starts a new line: break lines where they fit the translation
+#, machine
+	Mister Download Manager can't open its windows: this computer has no graphics driver it can draw them with, and on 32-bit Windows, Windows' own software renderer can't draw them either.\n\nMesa's software renderer (llvmpipe) can draw them without one. Download it now ({size}, from Mesa's builds on GitHub)? Mister Download Manager then starts again and draws with it.\n\nOr choose No, install your graphics card's driver (from its maker or Windows Update), and start Mister Download Manager again.\n\n{details}	Mister Download Manager 無法開啟視窗：此電腦沒有可用於繪製視窗的圖形驅動程式，且在 32 位元 Windows 上，Windows 內建的軟體轉譯器也無法繪製。\n\nMesa 的軟體轉譯器 (llvmpipe) 可以在沒有驅動程式的情況下繪製。要立即下載嗎 ({size}，來自 GitHub 上的 Mesa 組建)？下載後 Mister Download Manager 將會重新啟動並使用它繪製。\n\n或者選取 [否]，安裝顯示卡的驅動程式 (來自硬體廠商或 Windows Update)，然後再次啟動 Mister Download Manager。\n\n{details}
 #. text in crashui.rs
 #. crash report window heading: MDM crashed and is gone
 #, machine
@@ -5100,6 +5669,11 @@
 #. text in crashui.rs
 #, machine
 	Mister Download Manager stopped responding for a while	Mister Download Manager 停止回應了一段時間
+#. text in a dialog box
+#. the Exit when done window (#2487), once every download has finished: a countdown, Cancel keeps MDM open
+#. {n} = a number (keep the braces as they are)
+#, machine
+	Mister Download Manager will exit in {n} seconds.	Mister Download Manager 將在 {n} 秒後結束。
 #. text in the Options window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
@@ -5117,6 +5691,14 @@
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 #, machine
 	Mister Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	Mister Download Manager 的 X11 視窗需要此系統缺少的 {libraries}：它改為在 Wayland 上開啟，其功能表可能會在標題以外的位置開啟。
+#. text in phonefiletree.rs
+#. a torrent folder's download priority when its files have different ones
+#, machine
+	Mixed	混合
+#. text in the Download video window
+#. tooltip of the file type drop-down in Download video (MP4 or MKV); keep MKV and MP4 as they are
+#, machine
+	MKV keeps every sound and subtitle track as it comes, without converting; MP4 plays on more devices	MKV 會原樣保留每個音訊與字幕播放軌，不進行轉換；MP4 則可在更多裝置上播放
 #. text in the Scheduler window
 #. Monday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -5171,6 +5753,9 @@
 #. a country's name (where a download's server is)
 #, machine
 	Morocco	摩洛哥
+#. text in statswin.rs
+#, machine
+	Most common failure reasons	最常見的失敗原因
 #. text in playlistdlg.rs
 #. a quality in Download video for a whole playlist: each video's best H.264 video with AAC sound, an MP4 that every video editor, TV and phone plays; keep "(H.264 + AAC)" as it is
 #, machine
@@ -5179,6 +5764,11 @@
 #. a choice in the Download video window: the best H.264 video with AAC sound, an MP4 that every video editor, TV and phone plays; keep "(H.264 + AAC)" as it is; {height} is the resolution (1080p)
 #, machine
 	Most compatible (H.264 + AAC) · {height}	最相容 (H.264 + AAC) · {height}
+#. text in statswin.rs
+#. Statistics window, Summary: beside the chart: its tallest bar's data; {size} is e.g. 1.2 GB
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	Most: {size}	最高：{size}
 #. text in phoneforms.rs; button in a download's Properties window
 #. verb: move the file to another folder
 #, machine
@@ -5283,7 +5873,7 @@
 #. text in a download's progress window
 #. column title: connection number (abbreviation of Number)
 	N.	序號
-#. message or event log entry in the main window; text in filetreeview.rs; text in the Link grabber window; text in phonesystem.rs; text in a download's Properties window; text in settingsnames.rs
+#. message or event log entry in the main window; text in filetreeview.rs; text in the Link grabber window; text in phonesystem.rs; text in a download's Properties window; text in settingsnames.rs; text in torrentfiles.rs
 #. the phone's dialog: a queue's name
 #. a request header's name (X-Token), in its form on a phone
 #, machine
@@ -5296,6 +5886,10 @@
 #. the phone's sort dialog: by file name, Z to A
 #, machine
 	Name (Z to A)	名稱 (Z 到 A)
+#. text in filematch.rs
+#. Excluded file names: a line starting with ! or - (which would name every other file); {line} is the line
+#, machine
+	Name the files to leave out, without ! or -: {line}	請指定要排除的檔案名稱，不要加上 ! 或 -：{line}
 #. text in filematch.rs
 #. the hint in the search box over a torrent's files: type part of a name, a pattern such as *.srt, or a regular expression between slashes; keep "*.srt" and "/regex/" as they are
 #, machine
@@ -5380,6 +5974,11 @@
 #, machine
 	New	新增
 #. message or event log entry in the main window
+#. event log: MDM read the page a video was picked on and found its stream's new address there by itself; it goes on from it; {host} = the new address's server
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	New address found on its page ({host}): going on from it	在其頁面上找到新位址 ({host})：正在從該位址繼續
+#. message or event log entry in the main window
 #. event log: the browser's new download of the same file gave a download that waited for a new address (its link had expired) its address, and it goes on from there; {host} = the new address's server
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
@@ -5402,11 +6001,20 @@
 #, machine
 	New downloads of every category go to this one folder; their categories still sort the list. A download's folder can still be changed in the window that starts it, and the downloads already in the list stay where they are.	所有類別的新下載項目都會儲存到此資料夾；其類別仍會用於清單排序。下載項目的資料夾仍可在啟動視窗中變更，且清單中已有的下載項目會保留在原處。
 #. text in the Options window
+#. the question when "Keep download statistics" is unticked: Yes deletes the statistics record now kept (when OK closes Options), No keeps it
+#, machine
+	New downloads won't be counted any more. Delete the statistics kept so far as well? Yes deletes them when you press OK; No keeps them.	將不再記錄新的下載項目。要一併刪除目前保留的統計資料嗎？按 [確定] 時選 [是] 將會刪除；選 [否] 則會保留。
+#. text in the Options window
 #, machine
 	New exception	新增例外
 #. text in the Options window; text in phoneoptions.rs
 #, machine
 	New login	新增登入
+#. text in torrentfiles.rs
+#. Rename inside a torrent: above the box; {name} the file's or folder's name now. On the disk too, while it downloads or shares
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	New name for {name}:	{name} 的新名稱：
 #. text in phonebrowser.rs
 #. the phone's browser: a command, a new private tab (no history, its own cookies)
 #, machine
@@ -5414,6 +6022,10 @@
 #. message or event log entry in the main window; text in phonesystem.rs
 #, machine
 	New queue	新增佇列
+#. text in listbackup.rs
+#. Import download list: the queues and categories Import adds; {queues} and {categories} are counts
+#, machine
+	New queues: {queues}. New categories: {categories}.	新佇列：{queues}。新類別：{categories}。
 #. text in rssdlg.rs
 #. RSS feeds window: the name a new download rule starts with
 #. RSS feeds window, Download rules: make a new rule
@@ -5581,6 +6193,10 @@
 #. the phone's torrent files: the search and the kind filter show no file
 #, machine
 	No files match	沒有相符的檔案
+#. message or event log entry in the main window
+#. message after Add URL was given a web page's address with "Add the page's files instead of the page" ticked, when no file was found (or the address wasn't a web page): the address is then added as a download as usual
+#, machine
+	No files were found on this page, or the address isn't a web page. The address itself is added instead.	在此頁面上找不到檔案，或者該位址不是網頁。改為新增該位址本身。
 #. text in a dialog box
 #, machine
 	No folders yet	尚無資料夾
@@ -5714,9 +6330,11 @@
 #. helper name and what it does (Node.js and YouTube are names)
 #, machine
 	Node.js: unlocks YouTube's qualities	Node.js：解鎖 YouTube 影片畫質
-#. text in the Options window; text in phone.rs; text in the Add torrent window; text in the Download video window
+#. text in the Options window; text in phone.rs; text in settingsnames.rs; text in the Add torrent window; text in torrentphone.rs; text in the Download video window
 #. the phone's Home page: no queue has a start time set
 #. the phone's Home page: nothing is uploading (a speed's place)
+#. Import settings: no watched folder
+#. Torrent settings: the watched folder's box when it is empty
 #. Torrent settings on a phone: no block list's address given
 #. in the Subtitles list of Download video: download no subtitles
 #, machine
@@ -5729,6 +6347,10 @@
 #. RSS feeds window, Download rules: no feed ticked means the rule watches all of them
 #, machine
 	None ticked: every feed.	未勾選：所有 RSS 摘要。
+#. text in statswin.rs
+#. Statistics window: no speed to show (nothing timed in the period)
+#, machine
+	None yet	尚無
 #. text in phonetorrent.rs; text in a download's progress window
 #, machine
 	None: peers come from the DHT and other peers	無：對等節點來自 DHT 和其他對等節點
@@ -5736,6 +6358,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Norfolk Island	諾福克島
+#. text in phonefiletree.rs
+#. a torrent file's download priority: the usual one
+#, machine
+	Normal	一般
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -5755,6 +6381,10 @@
 #. text in the Checksum window
 #, machine
 	Not a checksum this can read	這不是可讀取的總和檢查碼
+#. text in the Add torrent window
+#. Add peers: a line that isn't a peer's address with its port (203.0.113.5:6881)
+#, machine
+	Not a peer's address and port: {line}	不是對等節點的位址與連接埠：{line}
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: a regular expression that can't be read, with why
 #. {error} = an error message (keep the braces as they are)
@@ -5768,6 +6398,10 @@
 #. under the search box over a torrent's files: what was typed between slashes is not a valid regular expression, so the list shows every file
 #, machine
 	Not a valid regular expression: every file is shown	不是有效的規則運算式：顯示所有檔案
+#. text in filematch.rs
+#. Excluded file names: a line between slashes that isn't a valid regular expression; {line} is the line
+#, machine
+	Not a valid regular expression: {line}	不是有效的正規表示式：{line}
 #. text in requestedit.rs
 #. a download's Connection settings: a line of the Mirrors box isn't a web address; {address} is what was typed; keep https:// as it is
 #, machine
@@ -5776,6 +6410,26 @@
 #. why a web page couldn't be opened on the phone: the address isn't a web page
 #, machine
 	not a web page	不是網頁
+#. message or event log entry in the main window
+#. a dropped internet shortcut's address isn't a web address at all; {item} is its file name
+#, machine
+	Not added: the shortcut {item} doesn't point to a web address. MDM downloads only http, https, ftp and magnet links.	未新增：捷徑 {item} 未指向網址。MDM 僅下載 http、https、ftp 與磁力連結。
+#. message or event log entry in the main window
+#. a dropped internet shortcut (.url or .desktop file) has no address in it; {item} is its file name
+#, machine
+	Not added: the shortcut {item} has no address in it.	未新增：捷徑 {item} 內未包含位址。
+#. message or event log entry in the main window
+#. a dropped internet shortcut points to an address MDM won't download; {item} is its file name, {scheme} the address's kind as written ("file:", "javascript:")
+#, machine
+	Not added: the shortcut {item} points to a {scheme} address. MDM downloads only http, https, ftp and magnet links.	未新增：捷徑 {item} 指向 {scheme} 位址。MDM 僅下載 http、https、ftp 與磁力連結。
+#. message or event log entry in the main window
+#. a file dropped on MDM ends in .url or .desktop but is far bigger than a shortcut; {item} is its file name
+#, machine
+	Not added: {item} is too large to be an internet shortcut.	未新增：{item} 檔案過大，不可能是網際網路捷徑。
+#. text in the Add torrent window
+#. Banned peers: a line that isn't an IP address
+#, machine
+	Not an IP address: {line}	不是 IP 位址：{line}
 #. text in playlistphone.rs
 #. the phone's Download video page, a playlist's video that can't be downloaded (private, deleted)
 #, machine
@@ -5821,7 +6475,8 @@
 #. Link grabber, a link's status: a web page sent it (Click'n'Load), so it isn't looked up (name, size, online) before it is added
 #, machine
 	Not looked up	未查詢
-#. text in cnl.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in softgl.rs; text in startcheck.rs
+#. message or event log entry in the main window; text in cnl.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in softgl.rs; text in startcheck.rs
+#. the Windows Firewall question: the button that leaves Windows Firewall as it is (never asked again)
 #. button in the Click'n'Load window: refuse these links, ask again next time
 #. button: keep MDM's Windows 7 copy (the offer to switch isn't made again)
 #, machine
@@ -5892,10 +6547,22 @@
 #. the phone's empty Finished filter: its title
 #, machine
 	Nothing finished yet	尚未完成任何項目
+#. text in listbackup.rs
+#. Import download list: imported downloads come in stopped and imported queues with their schedule off; the user turns a schedule on in Scheduler (the queue's settings)
+#, machine
+	Nothing imported starts by itself: unfinished downloads come in stopped and new queues with their schedule off (turn it on in the queue's settings).	匯入的項目不會自動啟動：未完成的下載會處於停止狀態，新佇列的排程預設為關閉 (可在佇列設定中開啟)。
+#. text in listbackup.rs
+#. Import download list: what an import never does
+#, machine
+	Nothing in your list is changed or removed. Passwords and sign-ins are never in the file.	您清單中的任何內容都不會遭到變更或移除。檔案中絕不會包含密碼與登入資訊。
 #. message or event log entry in the main window
 #. the phone's empty Downloading filter: its title
 #, machine
 	Nothing is downloading	沒有正在下載的項目
+#. text in statswin.rs
+#. Statistics window: nothing recorded in the period
+#, machine
+	Nothing recorded in this period yet. Downloads count here once they finish, fail or are removed before finishing.	此期間內尚無記錄。下載項目完成、失敗或在完成前遭移除時，將會計入此處。
 #. message or event log entry in the main window
 #, machine
 	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).	{item} 中沒有可下載的項目：請拖曳連結、.torrent 檔案或位址清單 (.txt, .ef2)。
@@ -5925,7 +6592,12 @@
 #. text in the Options window; text in phoneoptions.rs
 #, machine
 	Number	數字
-#. text in requestedit.rs
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the video's number in the list (01, 02...)
+#, machine
+	Number in the list	清單中的編號
+#. text in a download's progress window; text in requestedit.rs
+#. a download's progress window, Speed Limiter tab: label above the number box of the download's connections, which applies at once while it downloads
 #. Site rule / a download's Connection settings: check box before the number box; unticked, the number set in Options → Connection applies
 #, machine
 	Number of connections:	連線數：
@@ -5940,9 +6612,14 @@
 #, machine
 	October	十月
 #. option (radio button) in the Options window; text in settingsnames.rs
+#. Options → Sites Logins → Cookies for video sites: don't read any browser's cookies (the default)
 #. Import settings: an on/off setting's value: off
 #, machine
 	Off	關閉
+#. text in the Add torrent window
+#. Torrent settings → Encryption: never encrypt connections to peers
+#, machine
+	Off (plain connections only)	關閉 (僅未加密連線)
 #. tooltip (why a control is greyed) in the Add torrent window
 #. why "Connect over uTP too" is greyed in Torrent settings: the proxy is on
 #, machine
@@ -5981,7 +6658,7 @@
 #. Link grabber, a link's status: the server hasn't the file; {status} is the HTTP code (404)
 #, machine
 	Offline ({status})	離線 ({status})
-#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; text in extracting archives (a download's log, the Archive password window); text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; text in moved.rs; button in the Options window; text in phonebrowser.rs; text in phonekit.rs; button in a download's Properties window; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Add torrent window; text in zipphone.rs; text in zippreview.rs
+#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; text in extracting archives (a download's log, the Archive password window); text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; text in moved.rs; button in the Options window; text in phonebrowser.rs; text in phonekit.rs; button in a download's Properties window; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Add torrent window; button in torrentfiles.rs; text in zipphone.rs; text in zippreview.rs
 #. the phone's browser: OK
 #, machine
 	OK	確定
@@ -6077,6 +6754,10 @@
 #. checkbox in Download video: download only a part of the video or sound; the From and To boxes follow it
 #, machine
 	Only a part	僅下載部分內容
+#. text in the Download video window
+#. why the file type (MP4 or MKV) is greyed in Download video: the choice is a sound alone or the subtitles alone, which keep their own file types
+#, machine
+	Only a video can be saved as MKV: a sound alone and subtitles keep their own files	只有影片可以儲存為 MKV：個別音訊與字幕會保留其原有的檔案格式
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue" (Linux): the computer's wake alarm can be set by an administrator only
 #, machine
@@ -6186,7 +6867,7 @@
 #. the network notice's steps (#2545) for McAfee; Firewall, Settings, Internet Connections for Programs, Add are McAfee's own names; {program} = MDM's program file
 #, machine
 	Open McAfee → Firewall → Settings → Internet Connections for Programs, and give Mister Download Manager full access (or Add {program}).	開啟 McAfee → Firewall → Settings → Internet Connections for Programs，並給予 Mister Download Manager 完整存取權 (或使用 Add 新增 {program})。
-#. text in the tray icon's menu; text in traypanel.rs
+#. text in minimode.rs; text in the tray icon's menu; text in traypanel.rs
 #. the notification-area icon's panel (#1365): its button that opens the main window (also the tray menu's first item)
 #, machine
 	Open Mister Download Manager	開啟 Mister Download Manager
@@ -6307,6 +6988,11 @@
 #. a download's Connection settings on a phone: the label of the box of its mirrors, other addresses of the same file
 #, machine
 	Other addresses of the same file, separated by spaces	同一個檔案的其他位址，以空格分隔
+#. text in phonesettings.rs; text in a download's progress window; text in settingsnames.rs
+#. the phone's Settings → Torrents: a row; the number of other seeds (peers that have the whole torrent) at which sharing stops
+#. a torrent's General tab: how many others have the whole torrent and share it (seeds), as the trackers and peers report
+#, machine
+	Other seeds	其他種子
 #. text in settingsio.rs
 #. Import settings: heading over the rest of the changes
 #, machine
@@ -6496,9 +7182,18 @@
 #, machine
 	Peers	同儕
 #. text in the Add torrent window
+#. Add peers: above the box; {name} is the torrent's name
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	Peers to connect to for {name}, one address and port a line:	{name} 要連線的對等節點，每行一個位址與連接埠：
+#. text in the Add torrent window
 #. a magnet link's lookup, after 30 seconds: peers are known but none answered
 #, machine
 	Peers were found, but none answered yet. A firewall or a VPN may be blocking the connections.	已找到對等節點，但尚未有任何回應。防火牆或 VPN 可能正在封鎖連線。
+#. text in statswin.rs
+#. Statistics window: label before the period picker
+#, machine
+	Period:	期間：
 #. option (radio button) in the Scheduler window
 #, machine
 	Periodic synchronization	定期同步處理
@@ -6542,6 +7237,10 @@
 #. verb: plays the sound
 #, machine
 	Play	播放
+#. text in settingsnames.rs
+#. Import settings: the template a playlist's videos are named with (Download video, File names)
+#, machine
+	Playlist file names	播放清單檔案名稱
 #. text in regional.rs; text in the Scheduler window
 #. after noon, after a time of day (12-hour clock). Its pair is "AM": write both the same way (this language's own short marks, or both kept as AM and PM)
 #, machine
@@ -6570,6 +7269,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Portugal	葡萄牙
+#. text in the Add torrent window
+#. Torrent settings → Encryption: encrypt connections to peers, but connect to peers without encryption too
+#, machine
+	Prefer encrypted connections	優先使用加密連線
 #. text in debrid.rs
 #. Options → Accounts: a debrid account with premium (no end date given)
 #, machine
@@ -6599,6 +7302,14 @@
 #. the phone's browser: a button, the match before
 #, machine
 	Previous	上一個
+#. text in filetreeview.rs
+#. column title in a torrent's files: each file's download priority (Maximum, High, Normal, Skip)
+#, machine
+	Priority	優先順序
+#. text in phonefiletree.rs
+#. the phone's torrent files: what a screen reader says for the button that sets a file's (or folder's) download priority; {file} is the file's or folder's name, {priority} its priority now
+#, machine
+	Priority of {file}: {priority}	{file} 的優先順序：{priority}
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneoptions.rs
 #, machine
 	Privacy policy	隱私權政策
@@ -6759,6 +7470,10 @@
 #. text in the Options window
 #, machine
 	Queue processing stopped/finished	佇列處理已停止/完成
+#. text in the Link grabber window
+#. Link grabber: label before the list of queues the downloads go to
+#, machine
+	Queue:	佇列：
 #. text in remote.rs
 #. remote control page (on a phone): a download's state: added, waiting to start
 #, machine
@@ -6791,6 +7506,11 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Reading the file list...	正在讀取檔案清單...
+#. text in statswin.rs
+#. Statistics window: while the record is being read
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Reading the statistics...	正在讀取統計資料...
 #. text in the Add torrent window; text in torrentphone.rs
 #. the trailing ... means it is still going on: keep it
 #, machine
@@ -6850,6 +7570,10 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Recording...	正在錄製...
+#. text in statswin.rs
+#. Statistics window, Reliability: the period's records (largest file, fastest download, busiest day)
+#, machine
+	Records	記錄
 #. message or event log entry in the main window; text in archtest.rs
 #. window title, verb: download the file again from the start
 #, machine
@@ -6885,6 +7609,10 @@
 #. RSS feeds window, Download rules: the two boxes above hold regular expressions
 #, machine
 	Regular expressions	正規表示式
+#. text in statswin.rs
+#. Statistics window: the tab with finished, failed and cancelled downloads, failure reasons and records
+#, machine
+	Reliability	可靠性
 #. text in phonebrowser.rs
 #. the phone's browser: a button, load the page again
 #, machine
@@ -6950,6 +7678,18 @@
 #. choice in Delete category: its downloads leave the list (not their files; running ones move to General)
 #, machine
 	Remove its downloads from the list (running ones move to General)	將其下載從清單中移除 (執行中的下載會移至「一般」)
+#. text in the Add torrent window
+#. Torrent settings: button that takes MDM's Windows Firewall rule away (asks Windows for an administrator's permission)
+#, machine
+	Remove rule	移除規則
+#. message or event log entry in the main window
+#. the question before a torrent's tracker is removed (Trackers tab → Remove tracker); {tracker} is its address
+#, machine
+	Remove the tracker {tracker} from this torrent? Add trackers can put it back.	要從此 Torrent 移除 Tracker {tracker} 嗎？稍後可透過「新增 Tracker」加回。
+#. message or event log entry in the main window
+#. the title of the question before a torrent's tracker is removed
+#, machine
+	Remove tracker	移除 Tracker
 #. text in remote.rs
 #. remote control page (on a phone): question before removing a download; {name} its file name
 #. {name} = a file name (keep the braces as they are)
@@ -6960,20 +7700,34 @@
 #. {name} = a file name (keep the braces as they are)
 #, machine
 	Removed "{name}"	已移除「{name}」
+#. text in statswin.rs
+#. Statistics window, Reliability: downloads removed from the list before they finished, in the period
+#, machine
+	Removed before finishing:	完成前已移除：
 #. text in phonesystem.rs
 #. the phone's message after a download left a queue
 #, machine
 	Removed from the queue	已從佇列中移除
-#. text in phonesystem.rs; text in a download's progress window; text in torrent_rename.rs
+#. message or event log entry in the main window; text in phonefiletree.rs; text in phonesystem.rs; text in a download's progress window; text in torrent_rename.rs; window title in torrentfiles.rs; text in torrentfiles.rs
 #. the phone's queue page: the top bar's button that renames the queue
 #. noun: label before the deferred new file or folder name in the progress window
 #. noun: label before the new file or folder name in Add torrent
+#. title of the box that renames a file or folder inside a torrent (Torrent → Files..., right-click → Rename...)
 #, machine
 	Rename	重新命名
 #. text in a dialog box
 #. a button on the phone's Add a link sheet: renames the file to download
 #, machine
 	Rename the file	重新命名檔案
+#. text in torrentfiles.rs
+#. Rename inside a torrent: under the box
+#, machine
+	Renamed on the disk too; the torrent goes on sharing it under the new name.	磁碟上的檔案也會一併重新命名；Torrent 會繼續以新名稱做種共用。
+#. message or event log entry in the main window
+#. event log entry: a file or folder inside a torrent was renamed (Torrent → Files..., Rename); {name} its new name
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	Renamed to {name}	已重新命名為 {name}
 #. text in the Batch download window
 #. group box title: what the * in the address is replaced with (numbers or letters)
 #, machine
@@ -7003,10 +7757,23 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Requests on this page: {n}	此頁面上的請求：{n}
+#. text in the Add torrent window
+#. Torrent settings → Encryption: connect only to peers that encrypt (fewer peers)
+#, machine
+	Require encrypted connections	強制使用加密連線
 #. text in a dialog box
 #. button in the Columns dialog: put the columns back as they first were (order, widths, all shown)
 #, machine
 	Reset	重設
+#. text in statswin.rs
+#. the title of the question Statistics → Reset statistics... asks
+#, machine
+	Reset statistics	重設統計資料
+#. text in statswin.rs; button in statswin.rs
+#. Statistics window: a button: deletes the statistics record, after a question
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Reset statistics...	重設統計資料...
 #. text in crashui.rs
 #. crash report window button: start MDM again
 #, machine
@@ -7051,6 +7818,10 @@
 #. event log entry, past tense: the download resumed (just now)
 #, machine
 	Resumed	已繼續
+#. text in the Options window; text in settingsnames.rs
+#. Options → Connection (#2694): label before a number box: how many times a download that failed for a reason that may pass (the network, a busy server) starts again by itself; 0 = never
+#, machine
+	Retries when a download fails:	下載失敗時的重試次數：
 #. button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonedl.rs; text in phonesystem.rs
 #. button: check for updates again
 #, machine
@@ -7060,6 +7831,11 @@
 #. {name} = a file name (keep the braces as they are)
 #, machine
 	Retry {name}	重試 {name}
+#. text in the download list (sizes, speeds, status)
+#. a download's status (#2694): it failed for a reason that may pass (the network, a busy server) and starts again by itself in {n} seconds; this is try {try} of the {of} set in Options → Connection
+#. {n} = a number (keep the braces as they are)
+#, machine
+	Retrying in {n} s ({try} of {of})	將在 {n} 秒後重試 (第 {try} 次，共 {of} 次)
 #. text in a download's progress window
 #. a connection's state: it failed and tries again, with the reason
 #. {error} = an error message (keep the braces as they are)
@@ -7188,7 +7964,12 @@
 #. the phone's selection menu: save a copy of the torrent's .torrent file in a folder
 #, machine
 	Save the .torrent file	儲存 .torrent 檔案
+#. text in partpack.rs
+#. title of the folder picker of Import unfinished download
+#, machine
+	Save the unfinished download to	將未完成的下載儲存至
 #. text in batchphone.rs; text in a dialog box; text in gallerydlg.rs; text in galleryphone.rs; text in grabberphone.rs; text in the Options window; text in phonesettings.rs; text in a download's Properties window; text in the Add torrent window; text in torrentphone.rs; text in the Download video window; text in videophone.rs
+#. Download File Info: label before the folder the file is saved in (its name has a box of its own under it)
 #. the phone's Add a link sheet: where the file is saved
 #. tab title: where downloads are saved
 #. the phone's Properties: the folder the file is saved in
@@ -7201,9 +7982,10 @@
 #. text in preview.rs; text in a download's progress window; text in a download's Properties window
 #, machine
 	Save To:	儲存至:
-#. text in the Batch download window; text in the Link grabber window; text in rssdlg.rs
+#. text in the Batch download window; text in the Link grabber window; text in partpack.rs; text in rssdlg.rs
 #. Batch download: the folder every file goes to (a label before its box)
 #. Link grabber: the folder the package's files go to (a label before its box)
+#. Import unfinished download: the label of the folder the file is saved to
 #. RSS feeds window, Download rules: the folder the rule's torrents go to
 #, machine
 	Save to:	儲存到：
@@ -7220,6 +8002,11 @@
 #. title of the window that says a download went to another folder than its own
 #, machine
 	Saved to another folder	已儲存至另一個資料夾
+#. text in partpack.rs
+#. Export unfinished download is done; {file} = the package's name; {so_far} = like "1.20 GB of 2.00 GB (60%)"
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Saved to {file}, with {so_far} downloaded. Import it on the other computer with Tasks → Import → Unfinished download...	已儲存至 {file}，已下載 {so_far}。在另一台電腦上透過「工作」→「匯入」→「未完成的下載...」來匯入...
 #. text in settingsio.rs
 #. Options → Export / Import settings: Export to a file saved them; {file} is the file's name
 #, machine
@@ -7287,6 +8074,10 @@
 #. crash report window link: shows exactly the data an automatic crash report sends
 #, machine
 	See what's sent	檢視傳送的內容
+#. text in the Add torrent window
+#. Torrent settings: the hover text of "Stop sharing once other seeds reach"
+#, machine
+	Seeds are peers that have the whole torrent. MDM counts them from what the trackers report and from the peers it meets.	種子是指擁有完整 Torrent 檔案的對等節點。MDM 會根據 Tracker 回報的資訊以及連線到的對等節點來計算數量。
 #. text in preview.rs
 #. the preview pane when no download is selected, under its title
 #, machine
@@ -7555,6 +8346,11 @@
 #, machine
 	Sharing stopped: the share ratio reached {ratio}	分享停止：分享率達到 {ratio}
 #. message or event log entry in the main window
+#. event log entry, past tense: a finished torrent stopped being shared because enough other people now have the whole torrent (seeds), the number set in Torrent settings; {count} = e.g. 2
+#. {count} = a number (keep the braces as they are)
+#, machine
+	Sharing stopped: {count} other seeds have the whole torrent	已停止共用：已有 {count} 個其他種子擁有完整檔案
+#. message or event log entry in the main window
 #. event log entry on a finished torrent when re-attaching it to keep sharing failed; {error} = why
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -7619,6 +8415,10 @@
 #. text in the Options window
 #, machine
 	Show download progress dialog when a download starts	下載開始時顯示下載進度對話方塊
+#. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
+#. checkbox, Options → Regional: every download speed shown (the list, the progress window, the tray) in Kbit/s, Mbit/s or Gbit/s instead of KB/sec and MB/sec; sizes and speed limits stay in bytes
+#, machine
+	Show download speeds in bits per second (Mbit/s)	以每秒位元數 (Mbit/s) 顯示下載速度
 #. text in the Options window; text in settingsnames.rs
 #. checkbox: a click on MDM's icon in the notification area (system tray) shows a small panel over it with the downloads now running, their progress, Pause and Cancel; unticked, the click shows or hides the main window
 #, machine
@@ -7846,8 +8646,11 @@
 #. text in preview.rs; text in a download's Properties window
 #, machine
 	Size:	大小:
-#. text in a download's progress window; text in torrentfiles.rs
-#. a torrent file the user chose not to download
+#. text in phonefiletree.rs
+#. a torrent file's download priority: not downloaded at all (as its checkbox unticked)
+#, machine
+	Skip	略過
+#. text in torrentfiles.rs
 #. status of a torrent file the user chose not to download
 #, machine
 	Skipped	已跳過
@@ -7902,6 +8705,15 @@
 #. text in a dialog box
 #, machine
 	Some of the torrent's files are already in this folder:	此 torrent 的部分檔案已在此資料夾中：
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason none of the others
+#, machine
+	Something else	其他原因
+#. text in torrent downloads
+#. Rename inside a torrent refused: something with the new name is already in its folder on the disk; {name} the new name
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	Something named {name} is already in the torrent's folder	Torrent 資料夾中已有同名為 {name} 的項目
 #. text in phonedl.rs
 #, machine
 	Sort	排序
@@ -8002,6 +8814,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Sri Lanka	斯里蘭卡
+#. checkbox in the Options window
+#. Options → Downloads → Edit...: progress and Download complete windows open one beside the other in the bottom corner of the screen, not over the main window
+#, machine
+	Stack download windows in a corner of the screen	在螢幕角落堆疊下載視窗
 #. text in the Link grabber window; text in grabberphone.rs; text in phonesystem.rs; text in remote.rs
 #. Link grabber button: download the ticked links now
 #. the phone's queue card: start the queue now
@@ -8127,6 +8943,14 @@
 #. column title: the account's state (premium, days left)
 #, machine
 	State	狀態
+#. text in statswin.rs
+#. the Statistics window's title (Downloads → Statistics...)
+#, machine
+	Statistics	統計資料
+#. text in statswin.rs
+#. Statistics window, at the right of the period: the statistics record is turned off (Options → General → Keep download statistics), so downloads that end now aren't counted
+#, machine
+	Statistics are off: new downloads aren't counted.	統計功能已關閉：不會計算新的下載項目。
 #. text in the Link grabber window; group box title in the Options window; text in phonedl.rs; text in a download's progress window; text in the Scheduler window; text in torrentfiles.rs
 #. the phone's sort dialog: grouped by status (downloading, paused, finished...)
 #. noun: label before the download's state
@@ -8197,6 +9021,10 @@
 #. text in the tray icon's menu
 #, machine
 	Stop main download queue	停止主要下載佇列
+#. text in phonesettings.rs; text in settingsnames.rs
+#. the phone's Settings → Torrents: a switch; the number of other seeds (peers with the whole torrent) is under it
+#, machine
+	Stop once enough other seeds share it	當有足夠的其他種子共用時停止
 #. text in phonetorrent.rs; text in sharelimits.rs
 #. the phone's torrent page: a button: stop sharing a finished torrent with other people
 #. Share limits, what happens once a limit is reached: the torrent stops being shared and stays in the list
@@ -8210,6 +9038,10 @@
 #. Torrent settings, under "Keep sharing": stop sharing a finished torrent once its share ratio (sent ÷ received) reaches the number in the box after it
 #, machine
 	Stop sharing at a share ratio of	分享率達到以下數值時停止分享
+#. text in the Add torrent window
+#. Torrent settings, under "Keep sharing": or stop sharing a finished torrent once the number of other seeds (peers that have the whole torrent) reaches the number in the box after it
+#, machine
+	Stop sharing once other seeds reach	當其他種子數量達到此數值時停止共用
 #. text in phonesettings.rs; text in settingsnames.rs; checkbox in the Add torrent window
 #. Torrent settings: stop listening when nothing needs the torrent engine
 #, machine
@@ -8285,10 +9117,26 @@
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 	Subtitles in {language} couldn't be downloaded: {site} refused (too many requests).	{language} 字幕無法下載：{site} 拒絕 (要求過多)。
+#. text in the Download video window
+#. a choice in the Download video window, after the "Audio only" ones: only the subtitles chosen in the Subtitles list, saved as files (.srt), without the video
+#, machine
+	Subtitles only	僅字幕
+#. text in the Download video window
+#. why Part (and the chapters) are greyed in Download video: "Subtitles only" is chosen, which downloads no video
+#, machine
+	Subtitles only downloads no video	「僅字幕」模式不會下載影片
+#. text in the Download video window
+#. why "Put them into the video" is greyed in Download video: "Subtitles only" is chosen, which saves them as files without the video
+#, machine
+	Subtitles only saves them as files, without the video	「僅字幕」模式會將字幕另存為檔案，而不包含影片
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
 	Sudan	蘇丹
+#. text in statswin.rs
+#. Statistics window: the tab with the totals and the chart of data per day
+#, machine
+	Summary	摘要
 #. text in the Options window; text in phoneoptions.rs; text in the Scheduler window; text in settingsnames.rs
 #, machine
 	Sunday	星期日
@@ -8456,6 +9304,10 @@
 #. Options → Archives, in red: the program chosen with "Use another program..." isn't 7-Zip's command line program (an archiver's window was picked instead); 7z.exe is that program's file name
 #, machine
 	That isn't 7-Zip's command line program (7z.exe).	這不是 7-Zip 的命令列程式 (7z.exe)。
+#. message or event log entry in the main window
+#. error in the Refresh download address window when a video download gets a link that is neither its stream's new address nor its page
+#, machine
+	That link is not this video's stream or page.	該連結不是此影片的串流或頁面網址。
 #. text in the Refresh download address window
 #. error in the Refresh download address window when the new link leads to an HTML page
 #, machine
@@ -8637,15 +9489,34 @@
 #. text in errors.rs
 #, machine
 	the connection closed before the part was complete	連線在部分內容完成前已中斷
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the connection failed (no network, a timeout, a refused connection)
+#, machine
+	The connection failed	連線失敗
 #. text in the Download video window
 #. the phone's Download video page: the connection to the site broke off while the page was read (a network filter, a weak connection)
 #, machine
 	The connection to the site broke off. Check the phone's internet connection, then look it up again.	與網站的連線已中斷。請檢查手機的網際網路連線，然後再重新查詢。
 #. text in errors.rs
+#. a download failed: the connection to its server ({host}) failed, for the reason in brackets after it
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	the connection to {host} failed	與 {host} 的連線失敗
+#. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: the connection to its server ({host}) was cut as it opened
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
 	the connection to {host} was cut: a firewall, or a network that blocks it	已中斷與 {host} 的連線：防火牆或網路封鎖
+#. text in errors.rs
+#. a download failed: the connection to its server ({host}) broke while the file was arriving
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	the connection to {host} was lost while receiving data	接收資料時與 {host} 的連線中斷
+#. text in errors.rs
+#. a download failed: the connection to its server ({host}) was reset (cut by the server or something on the way) before the answer came
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	the connection to {host} was reset	與 {host} 的連線已重設
 #. text in phonesystem.rs
 #. why a download failed (phone): the connection broke during the download
 #, machine
@@ -8744,6 +9615,10 @@
 #. error in the Refresh download address window when the file on the server changed (different ETag, date, or digest)
 #, machine
 	The file at that address has changed on the server.	伺服器上該位址的檔案已變更。
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the file on the server changed, or the server couldn't resume it
+#, machine
+	The file changed on the server	伺服器上的檔案已變更
 #. text in errors.rs
 #, machine
 	the file changed on the server	伺服器上的檔案已變更
@@ -8754,7 +9629,13 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	The file could not be moved: {error}	檔案無法移動：{error}
-#. message or event log entry in the main window; text in the Options window; text in settingsio.rs
+#. text in partpack.rs
+#. Export or Import unfinished download couldn't read or write a file; {error} is the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The file could not be read or written: {error}	無法讀取或寫入檔案：{error}
+#. message or event log entry in the main window; text in listbackup.rs; text in the Options window; text in settingsio.rs
+#. Import download list couldn't open or read the file picked; {error} is the system's reason
 #. Options → Export / Import settings: Import from a file couldn't open or read the file picked; {error} is the system's reason
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -8763,10 +9644,18 @@
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 #, machine
 	The file does NOT match ({algorithm})	檔案不符 ({algorithm})
+#. text in partpack.rs
+#. Export unfinished download: what the file holds and how it is used on the other computer (Tasks → Import → Unfinished download...)
+#, machine
+	The file holds the data downloaded so far, its address, referrer and file name. On another computer, Tasks → Import → Unfinished download... goes on from where it stopped.	此檔案包含目前已下載的資料、網址、參照位址及檔案名稱。在另一部電腦上，使用 [工作] → [匯入] → [未完成的下載...] 即可從中斷處繼續下載。
 #. text in errors.rs
 #. why a file taken out of a ZIP on its server failed (#1775): its bytes aren't what the ZIP's list of files says (its size or its CRC-32 checksum)
 #, machine
 	the file in the ZIP doesn't match the ZIP's list of files (its size or checksum): download the whole archive	ZIP 中的檔案與 ZIP 的檔案清單不符 (大小或檢查碼)：請下載整個封存檔
+#. text in partpack.rs
+#. Import unfinished download: another download of MDM is saving to the same place right now
+#, machine
+	The file is in use	檔案正在使用中
 #. text in phonesystem.rs
 #. why a download failed (phone): the server says the file doesn't exist (404)
 #, machine
@@ -8775,6 +9664,10 @@
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 #, machine
 	The file matches ({algorithm})	檔案相符 ({algorithm})
+#. text in partpack.rs
+#. Import unfinished download refuses the file: the file name in it has a folder, .. or a device name in it
+#, machine
+	The file name in it isn't a plain file name (it has a folder or .. in it), so it isn't imported.	其中的檔案名稱不是純檔案名稱 (包含資料夾或 ..)，因此未匯入。
 #. text in a dialog box
 #. why Start Download is greyed in Download File Info (and Save As is red): the name typed, with the temporary files saved beside it while it downloads, is longer than the system allows in that folder
 #, machine
@@ -8826,6 +9719,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	The folder could not be created: {error}	無法建立資料夾: {error}
+#. text in partpack.rs
+#. Import unfinished download: the folder typed or picked isn't there
+#, machine
+	The folder isn't there.	該資料夾不存在。
 #. text in errors.rs
 #, machine
 	the folder {path} is not available (drive removed or network share offline?)	資料夾 {path} 無法使用 (磁碟機已移除或網路共用離線？)
@@ -8888,6 +9785,11 @@
 #. why a download failed (#1102): the folder and file name together are longer than Windows allows ({limit} characters, 259), counting the temporary files saved beside the file while it downloads (their names are longer). {path} = the path
 #, machine
 	the path is too long for Windows: at most {limit} characters with the files saved while it downloads. Choose a shorter file name or folder ({path})	路徑對於 Windows 來說太長：下載時儲存的檔案最多 {limit} 個字元。請選擇較短的檔案名稱或資料夾 ({path})
+#. message or event log entry in the main window
+#. event log entry: Add peers failed, with the reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The peers could not be added: {error}	無法新增 Peer：{error}
 #. text in netcheck.rs
 #. added to a download's error (#2545): {proxy} = the proxy's address (host:port)
 #, machine
@@ -8901,6 +9803,14 @@
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 #, machine
 	The queue "{queue}" is due to start	佇列「{queue}」預定開始
+#. text in trash.rs
+#. after "{file} could not be deleted from the disk: ": the Recycle Bin wouldn't take the file, so it stayed (Windows would have deleted it for good)
+#, machine
+	the Recycle Bin can't take it (it is turned off for that drive, or the file is too big for it)	資源回收筒無法接收 (該磁碟機已停用資源回收筒，或檔案過大)
+#. text in win32.rs
+#. after "{file} could not be deleted from the disk: ": the Recycle Bin didn't take the file, which is still in its folder
+#, machine
+	the Recycle Bin didn't take it	資源回收筒無法接收
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. why updates could not be checked: the newest release on the site has no number
 #, machine
@@ -8953,6 +9863,11 @@
 #, machine
 	the secure connection failed	安全連線失敗
 #. text in errors.rs
+#. a download failed: the secure (HTTPS) connection to its server ({host}) failed
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	the secure connection to {host} failed	與 {host} 的安全連線失敗
+#. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: the secure connection to its server ({host}) failed, usually because an antivirus or a proxy reads secure (HTTPS) connections with a certificate of its own
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
@@ -8991,6 +9906,10 @@
 #. text in errors.rs
 #, machine
 	the server is busy ({status}); try again later	伺服器忙碌（{status}）；請稍後再試
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the server answered with an error code; {code} is its number (404, 503)
+#, machine
+	The server refused (HTTP {code})	伺服器拒絕 (HTTP {code})
 #. text in phonesystem.rs
 #. why a download failed (phone): the server refused access (403); the link may have expired
 #, machine
@@ -9032,6 +9951,10 @@
 #. why Part is greyed in Download video: the site doesn't say how long the video is (a live stream, for one)
 #, machine
 	The site doesn't say how long this video is	網站未提供此影片的長度
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the site sent a web page, a bot check or asked to wait
+#, machine
+	The site held it back	網站延遲處理了要求
 #. text in errors.rs
 #. why a download failed (#701): a file host answered with its own web page (a countdown before the link, a captcha, a sign-in) where the file was expected. The browser gets past it; MDM's browser extension then hands the real file back to MDM
 #, machine
@@ -9040,6 +9963,10 @@
 #. the Download video window: the site's page came cut short or the connection dropped while yt-dlp read it (asked twice already)
 #, machine
 	The site stopped sending the page partway through. Check the connection and look the page up again in a moment.	網站中途停止傳送頁面。請檢查連線並稍後再重新查詢頁面。
+#. text in the Download video window
+#. the Download video window: the site asked for a sign-in; Options → Sites Logins → Cookies for video sites is From a file, and that file gave no working sign-in for the site
+#, machine
+	The site wants you signed in, and your cookie file has no working sign-in for it. Sign in to the site in your browser, export its cookies to that file again, then try again.	該網站要求您登入，但您的 Cookie 檔案中沒有適用於該網站的有效登入資訊。請在瀏覽器中登入該網站，再次將 Cookie 匯出至該檔案，然後重試。
 #. text in the Download video window
 #. the Download video window: the site asked for a sign-in although the browser's extension passed the page's cookies
 #, machine
@@ -9103,6 +10030,20 @@
 #. why a download failed: the issuer of the site's security certificate took it back
 #, machine
 	the site's security certificate was revoked by its issuer, so MDM won't trust it	網站的安全性憑證已由其發行者撤銷，因此 MDM 不會信任它
+#. text in statswin.rs
+#. Statistics window: the record couldn't be read; {error} is the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The statistics couldn't be read: {error}	無法讀取統計資料：{error}
+#. text in statswin.rs
+#. Statistics window: a note at its foot: Reset statistics... failed; {error} is the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The statistics couldn't be reset: {error}	無法重設統計資料：{error}
+#. text in statswin.rs
+#. Statistics window: a note at its foot after Reset statistics...: the record was emptied
+#, machine
+	The statistics were reset.	統計資料已重設。
 #. text in crashui.rs
 #. crash report window: the symbols couldn't be downloaded; the report still works
 #, machine
@@ -9136,9 +10077,17 @@
 #, machine
 	The torrent could not be saved: {error}	無法儲存 Torrent：{error}
 #. text in torrent downloads
+#. an error: Edit or Remove tracker on a tracker the torrent doesn't have (any more)
+#, machine
+	the torrent doesn't have this tracker	Torrent 中沒有此 Tracker
+#. text in torrent downloads
 #. an error: the torrent is gone from the torrent session
 #, machine
 	the torrent is no longer there	Torrent 已不存在
+#. text in torrent downloads
+#. an error: Add peers on a torrent that isn't running
+#, machine
+	the torrent isn't running	Torrent 未在執行中
 #. text in torrent_ownership.rs
 #. unsafe path found in a saved torrent ownership record
 #. error when the saved record of a torrent's files holds a path that leaves its folder
@@ -9159,7 +10108,19 @@
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
+	The tracker could not be changed: {error}	無法變更 Tracker：{error}
+#. text in the Add torrent window
+#. Edit tracker: above the box with the tracker's address
+#, machine
+	The tracker's address (more lines put more trackers in its place):	Tracker 位址（每行一個 Tracker，取代原有 Tracker）：
+#. message or event log entry in the main window
+#. {error} = an error message (keep the braces as they are)
+#, machine
 	The trackers could not be added: {error}	無法新增追蹤器：{error}
+#. text in trash.rs
+#. after "{file} could not be deleted from the disk: ": the Trash (macOS, Linux) wouldn't take the file, so it stayed
+#, machine
+	the Trash can't take it	垃圾桶無法接收
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -9216,6 +10177,10 @@
 #. Send to device: why it was not sent: not enough free space on the device
 #, machine
 	there is not enough free space on it.	其上沒有足夠的可用空間。
+#. text in listbackup.rs
+#. Import download list: the file picked is empty
+#, machine
+	There is nothing to import: the file is empty.	沒有可匯入的項目：檔案是空的。
 #. text in settingsio.rs
 #. Options → Export / Import settings: Paste text or Import from a file found nothing to read
 #, machine
@@ -9242,6 +10207,10 @@
 #. Import settings: the settings were exported by a newer version of MDM
 #, machine
 	They come from a newer Mister Download Manager: what this version doesn't know is kept for when it is updated.	這些設定來自較新版本的 Mister Download Manager：此版本無法辨識的內容將保留至更新後使用。
+#. text in partpack.rs
+#. Export unfinished download, under "Include request headers and cookies": why they are left out unless ticked
+#, machine
+	They hold private data: whoever has the file can use your sign-ins on that site.	這些標頭與 Cookie 包含私密資料：任何擁有此檔案的人都能使用您在該網站的登入身分。
 #. text in helpers.rs
 #, machine
 	They keep downloading if you close this window.	如果您關閉此視窗，它們會繼續下載。
@@ -9306,10 +10275,23 @@
 #. remote control page (on a phone): label of the box naming this phone (shown in MDM's list of paired devices)
 #, machine
 	This device's name	此裝置的名稱
+#. text in partpack.rs
+#. Export unfinished download: the download has nothing on the disk to go on from (its server can't resume, or its unfinished file was removed)
+#, machine
+	This download can't go on from where it stopped (its unfinished file isn't there), so there is nothing to export.	此下載無法從中斷處繼續 (未完成的檔案不存在)，因此沒有可匯出的項目。
+#. text in partpack.rs
+#. Export unfinished download, under "Include request headers and cookies" when the download has none
+#, machine
+	This download has no request headers or cookies of its own.	此下載項目沒有專屬的要求標頭或 Cookie。
 #. text in phonebrowser.rs
 #. the phone's browser: a page's download MDM can't take (made by the page itself, a blob: or data: address)
 #, machine
 	This download is made by the page itself, and can't be handed to Mister Download Manager.	此下載是由頁面本身建立，無法交給 Mister Download Manager。
+#. text in listbackup.rs
+#. Import download list: the file was saved by a newer version of MDM whose list this one can't read; {version} = that version, like 0.9.0
+#. {version} = a version number (keep the braces as they are)
+#, machine
+	This download list was saved by a newer Mister Download Manager ({version}), and this version can't read its downloads. Update MDM, then import it again.	此下載清單是由較新版本的 Mister Download Manager ({version}) 所儲存，目前的版本無法讀取其中的下載項目。請更新 MDM 後再重新匯入。
 #. text in rssdlg.rs
 #. RSS feeds window: in the empty list of articles of a feed that has none
 #, machine
@@ -9335,10 +10317,30 @@
 #. why a file can't be taken out of a ZIP on its server (#1775): it is compressed with a method MDM doesn't unpack there; {method} is the method's name (BZIP2, LZMA, Deflate64…)
 #, machine
 	this file is packed in a way MDM can't unpack from the server ({method}): download the whole archive	此檔案以 MDM 無法從伺服器解壓縮的方式封裝 ({method})：請下載整個封存檔
+#. text in listbackup.rs
+#, machine
+	This file is too large to be a download list.	此檔案太大，不像是下載清單。
 #. text in remote.rs
 #. remote control page (on a phone): the file chosen is too large for a .torrent file
 #, machine
 	This file is too large to be a torrent.	此檔案太大，無法作為 torrent 檔案。
+#. text in listbackup.rs
+#. Import download list: the file picked is something else than a download list saved with Tasks → Export → Download list backup...
+#, machine
+	This file isn't a Mister Download Manager download list. Save one with Tasks → Export → Download list backup... in the other MDM.	此檔案不是 Mister Download Manager 下載清單。請在另一台電腦的 MDM 中透過 [工作] → [匯出] → [下載清單備份...] 儲存清單。
+#. text in partpack.rs
+#. Import unfinished download: the file picked isn't one (not made by Export unfinished download, or cut short while it was copied)
+#, machine
+	This file isn't an unfinished download exported by Mister Download Manager, or it is cut short.	此檔案不是由 Mister Download Manager 匯出的未完成下載項目，或是檔案內容不完整。
+#. text in torrent downloads
+#. Rename inside a torrent: the file or folder isn't in it (any more)
+#, machine
+	This file isn't in the torrent	此檔案不在 Torrent 中
+#. text in partpack.rs
+#. Import unfinished download: the file was made by a newer MDM; {version} is its version number (like 0.7.0)
+#. {version} = a version number (keep the braces as they are)
+#, machine
+	This file was exported by a newer Mister Download Manager ({version}): update this one to import it.	此檔案是由較新版本的 Mister Download Manager ({version}) 所匯出：請更新此程式以進行匯入。
 #. message or event log entry in the main window
 #. a download's log: its folder can't be written, so it goes on in another folder; {folder} = that folder
 #, machine
@@ -9396,6 +10398,10 @@
 #. a magnet link's lookup, after 30 seconds: it can't find any peer at all
 #, machine
 	This magnet link names no trackers and the DHT is off, so no peer can be found.	此磁力連結未指定任何追蹤器，且 DHT 已關閉，因此找不到任何對等點。
+#. text in torrent downloads
+#. Rename inside a torrent refused: the name typed can't be a file or folder name
+#, machine
+	This name can't be used: it is empty, holds a character such as / \\ : * ? " < > |, or ends with a dot or a space	無法使用此名稱：名稱為空白、包含 / \\ : * ? " < > | 等字元，或是以句點或空格結尾
 #. text in a download's progress window
 #. reason shown on the Rename box when the entered name is a reserved device name on Windows (CON, NUL, COM1…)
 #, machine
@@ -9405,6 +10411,7 @@
 #. why "Split into chapters" is greyed: ffmpeg (a helper program) is not installed
 #. why Part is greyed in Download video: ffmpeg (a helper program) is not installed
 #. why the thumbnail-as-cover checkbox is greyed: ffmpeg (a helper program) is not installed
+#. why the file type (MP4 or MKV) is greyed in Download video: ffmpeg (a helper program) is not installed
 #. why "Put them into the video" is greyed: ffmpeg (a helper program) is not installed
 #, machine
 	This needs ffmpeg	這需要 ffmpeg
@@ -9515,6 +10522,10 @@
 #. the Download video window: the video needs the user to be signed in
 #, machine
 	This video needs you to be signed in. Use the Download video button over it in your browser, which passes your sign-in on, or choose your browser in Options → Sites Logins → Cookies for video sites.	此視訊需要您登入。請使用瀏覽器中視訊上方的「下載視訊」按鈕，該按鈕會傳遞您的登入資訊，或在「選項」→「網站登入」→「視訊網站的 Cookie」中選擇您的瀏覽器。
+#. text in stats.rs
+#. Statistics window: period picker: since January 1
+#, machine
+	This year	今年
 #. text in errors.rs
 #. Zip preview (#1775): a ZIP split over several files (volumes): its files can't be fetched one by one
 #, machine
@@ -9571,6 +10582,27 @@
 #. text in a download's progress window; text in the Scheduler window
 #, machine
 	Time left	剩餘時間
+#. text in statswin.rs
+#. Statistics window, Summary: the time downloads were receiving data (paused, queued or waiting doesn't count)
+#, machine
+	Time spent downloading:	下載耗時：
+#. text in a download's Properties window
+#. the phone's Properties of a finished download: the label before how long it took (only the time it was receiving data)
+#, machine
+	Time taken	耗費時間
+#. text in a download's Properties window
+#. Properties of a finished download, a line in the place of "Last try": how long it took (only the time it was receiving data: pauses, queues and waits to retry don't count). {duration} like "6 min 12 sec"
+#, machine
+	Time taken  {duration}	耗費時間  {duration}
+#. text in a dialog box
+#. Download complete, under the size: how long the download took (only the time it was receiving data), when no average speed can be given. {duration} like "6 min 12 sec"
+#, machine
+	Time taken: {duration}	耗費時間：{duration}
+#. text in a dialog box
+#. Download complete, under the size: how long the download took (only the time it was receiving data: pauses, queues and waits to retry don't count) and its average speed over that time. {duration} like "6 min 12 sec", {rate} like "11.300 MB/sec"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	Time taken: {duration}, average speed: {rate}	耗費時間：{duration}，平均速度：{rate}
 #. text in sharelimits.rs
 #. the phone's Share limits page: how long a finished torrent may share without sending anything to anyone
 #, machine
@@ -9579,6 +10611,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Timor-Leste	東帝汶
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the video's title
+#, machine
+	Title	標題
 #. text in videophone.rs
 #. the phone's Download video page, Only a part: where the part ends
 #, machine
@@ -9602,6 +10638,10 @@
 #. text in the Batch download window; text in batchphone.rs
 #, machine
 	To:	到:
+#. text in stats.rs
+#. Statistics window: period picker: since midnight
+#, machine
+	Today	今天
 #. text in phone.rs
 #. the phone's download row: when it finished, today; {time} = 10:42 or 10:42 AM
 #. {time} = a time of day (keep the braces as they are)
@@ -9631,6 +10671,10 @@
 #. text in errors.rs
 #, machine
 	too many redirects	重新導向次數過多
+#. text in statswin.rs
+#. Statistics window, Where from: the sites MDM downloaded the most data from (host names only)
+#, machine
+	Top sites	熱門網站
 #. text in settingsnames.rs
 #. Import settings: Speed Limiter: the top speed of all downloads together
 #, machine
@@ -9673,15 +10717,24 @@
 #. an error: Torrent settings ask for the proxy, and Options → Proxy / Socks has no SOCKS5 one
 #, machine
 	Torrent settings say to use the proxy, but Proxy / Socks has no SOCKS5 proxy	Torrent 設定指示使用代理，但 Proxy / Socks 沒有 SOCKS5 代理
-#. text in the download list (sizes, speeds, status); text in phonesettings.rs
+#. text in the download list (sizes, speeds, status); text in phonesettings.rs; text in stats.rs
 #. category name: torrent downloads (BitTorrent)
+#. Statistics window: a kind of download: torrents and magnet links
 #, machine
 	Torrents	Torrent
+#. message or event log entry in the main window
+#. the Windows Firewall question's window title (asked once, the first time a torrent starts, Windows)
+#, machine
+	Torrents and Windows Firewall	Torrent 與 Windows 防火牆
 #. text in torrent downloads
 #. an error, with the reason
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	torrents could not start: {error}	無法啟動 torrents: {error}
+#. message or event log entry in the main window
+#. the Windows Firewall question: why it matters, for someone who never used torrents
+#, machine
+	Torrents find more peers, and download faster, when other computers can connect to yours. Windows Firewall blocks them until you allow it.	當其他電腦可以連線到您的電腦時，Torrent 能找到更多 Peer，下載速度也更快。Windows 防火牆會封鎖這些連線，直到您允許為止。
 #. text in settingsnames.rs
 #. Import settings: Torrent settings: torrents' connections through the proxy too
 #, machine
@@ -9697,6 +10750,14 @@
 #. text in the Add torrent window
 #, machine
 	Tracker address	追蹤器位址
+#. message or event log entry in the main window
+#. event log entry: Edit tracker; {from} the tracker's address before, {to} after
+#, machine
+	Tracker {from} changed to {to}	Tracker {from} 已變更為 {to}
+#. message or event log entry in the main window
+#. event log entry: Remove tracker; {tracker} is its address
+#, machine
+	Tracker {tracker} removed	Tracker {tracker} 已移除
 #. text in phonetorrent.rs; text in a download's progress window
 #. tab title: the servers that list the peers
 #, machine
@@ -9774,10 +10835,11 @@
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 #, machine
 	Turn off computer when done	完成時關閉電腦
-#. button in a dialog box
+#. text in a dialog box
 #, machine
 	Turn off now	立即關閉
-#. text in the tray icon's menu
+#. text in statswin.rs; button in statswin.rs; text in the tray icon's menu
+#. Statistics window: a button: turns the statistics record back on (Options → General → Keep download statistics)
 #. verb: turn the Speed Limiter on
 #, machine
 	Turn on	開啟
@@ -9851,14 +10913,11 @@
 #. why OK is greyed in the category dialog
 #, machine
 	Type the category's name	輸入類別名稱
-#. text in phoneforms.rs
+#. text in a dialog box; text in phoneforms.rs
+#. why Start Download is greyed in Download File Info: the File name box is empty, or names a folder
 #. Move/Rename on a phone: the file name field is empty
 #, machine
 	Type the file's name	輸入檔案名稱
-#. text in a dialog box
-#. why Start Download is greyed in Download File Info
-#, machine
-	Type the file's name in Save As	在「另存為」中輸入檔案名稱
 #. text in the settings
 #. Options → DNS over TLS: the server's name (as its certificate shows it) is missing
 #, machine
@@ -9927,6 +10986,10 @@
 #. remote control page (on a phone): tab: downloads not finished yet
 #, machine
 	Unfinished	未完成
+#. message or event log entry in the main window
+#. the file type of an unfinished download's package in the Save and Open dialogs
+#, machine
+	Unfinished download	未完成的下載
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -10033,6 +11096,10 @@
 #. the phone's Home page: the speed the torrents upload at
 #, machine
 	Upload	上傳
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the day the video was uploaded
+#, machine
+	Upload date	上傳日期
 #. text in phonesettings.rs; text in settingsnames.rs
 #. the phone's Settings → Torrents: the speed all torrents upload at, at most
 #, machine
@@ -10278,6 +11345,10 @@
 #. the phone's torrent files: a filter chip that shows only video files
 #, machine
 	Video	視訊
+#. text in settingsnames.rs
+#. Import settings: the file type videos are saved in (Download video: MP4 or MKV)
+#, machine
+	Video file type	影片檔案類型
 #. text in phonebrowser.rs
 #. the phone's browser: a chip over the page: a video was found
 #, machine
@@ -10286,6 +11357,10 @@
 #. a step of the first start's setup window: yt-dlp, ffmpeg and Node.js, the programs that download videos
 #, machine
 	Video helpers	視訊小幫手
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the video's id on its site
+#, machine
+	Video id	影片 ID
 #. text in the Download video window
 #, machine
 	Video lookups use yt-dlp (about 23 MB, checked against its signature).	視訊查詢使用 yt-dlp (約 23 MB，已根據其簽章檢查)。
@@ -10301,8 +11376,9 @@
 #. the phone's Download video page, Save to: the Video category's folder; {folder} where it is
 #, machine
 	Video: {folder}	影片：{folder}
-#. text in phonesettings.rs; text in playlistdlg.rs
+#. text in phonesettings.rs; text in playlistdlg.rs; text in stats.rs
 #. what a screen reader calls the list of a playlist's videos
+#. Statistics window: a kind of download: videos from a page (yt-dlp)
 #, machine
 	Videos	影片
 #. group box title in the Options window; text in settingsnames.rs
@@ -10390,6 +11466,11 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Waiting for Windows' permission...	正在等待 Windows 的權限...
+#. text in the Add torrent window
+#. Torrent settings: waiting for Windows' administrator prompt and the change
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Waiting for Windows...	正在等候 Windows...
 #. text in torrent downloads
 #. a finished torrent's sharing in its progress window: it waits for the answer to "Keep sharing?"
 #, machine
@@ -10410,6 +11491,14 @@
 #. a country's name (where a download's server is)
 #, machine
 	Wallis and Futuna	瓦利斯群島和富圖那群島
+#. message or event log entry in the main window
+#. the title of the message saying a .torrent from the watched folder (Torrent settings) wasn't added
+#, machine
+	Watched folder	監看資料夾
+#. text in settingsnames.rs
+#. Import settings: Torrent settings: the folder MDM watches for .torrent files
+#, machine
+	Watched folder for .torrent files	.torrent 檔案的監看資料夾
 #. text in the Scheduler window
 #. Wednesday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -10422,6 +11511,18 @@
 #. label in the preview pane: the web page the download was found on
 #, machine
 	Web page:	網頁：
+#. text in torrent downloads
+#. a torrent's Peers tab: a web seed (a web server with the torrent's files) the torrent uses
+#, machine
+	Web seed	網頁種子
+#. text in torrent downloads
+#. a torrent's Peers tab: a web seed (a web server with the torrent's files) a piece is being downloaded from now
+#, machine
+	Web seed, downloading	網頁種子，正在下載
+#. text in torrent downloads
+#. a torrent's Peers tab: a web seed (a web server with the torrent's files) MDM stopped using: it sent bad data or kept failing
+#, machine
+	Web seed, dropped	網頁種子，已捨棄
 #. text in the Scheduler window
 #, machine
 	Wednesday	星期三
@@ -10480,6 +11581,10 @@
 #. the phone's Settings → General: why "Add new downloads without starting them" can't be changed now
 #, machine
 	When "Ask before each download" is off	當「每次下載前詢問」關閉時
+#. text in the Options window
+#. tooltip of "Exit MDM when all downloads finish"
+#, machine
+	When a download finishes and nothing else is downloading, waiting in a running queue or waiting for a queue's start time, MDM exits. Torrents that are only sharing don't keep it open, and exiting stops their sharing	當下載完成，且沒有其他項目正在下載、在執行中的佇列中等候或等候佇列啟動時間時，MDM 就會結束。僅在做種的 Torrent 不會使 MDM 保持開啟，結束時也會停止做種
 #. text in sharelimits.rs
 #. Share limits: before the list of what happens once a limit is reached
 #, machine
@@ -10509,6 +11614,10 @@
 #. Import settings: what a changed setting does (the categories' folders)
 #, machine
 	Where downloads are saved	下載儲存位置
+#. text in statswin.rs
+#. Statistics window: the tab with data by category, by kind of download and by site
+#, machine
+	Where from	來源
 #. text in settingsio.rs
 #. Import settings: what a changed setting does (the proxy, DNS, site rules)
 #, machine
@@ -10556,6 +11665,27 @@
 #. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in MDM's settings, encrypted so that only this Windows account can read them
 #, machine
 	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in MDM's settings, encrypted for your Windows account.	Windows 認證管理員沒有回應，因此登入資訊和密碼會保留在 MDM 的設定中，並為您的 Windows 帳戶加密。
+#. text in win32.rs
+#. after "{file} could not be deleted from the disk: ": the file was meant for the Recycle Bin, but Windows erased it instead (it can't be restored)
+#, machine
+	Windows deleted it for good instead of moving it to the Recycle Bin	Windows 已將其永久刪除，而非移至資源回收筒
+#. text in the Add torrent window
+#. Torrent settings: Windows Firewall has MDM's rule, other peers can connect
+#, machine
+	Windows Firewall lets other peers connect.	Windows 防火牆允許其他對等端點連線。
+#. text in the Add torrent window
+#. Torrent settings: Windows Firewall has no rule for MDM, it may block peers that connect
+#, machine
+	Windows Firewall may block peers that connect.	Windows 防火牆可能會封鎖連線的對等端點。
+#. text in the Add torrent window
+#. Torrent settings: Windows Firewall's rules couldn't be read (another firewall, a policy)
+#, machine
+	Windows Firewall's rules couldn't be read.	無法讀取 Windows 防火牆的規則。
+#. text in the Add torrent window
+#. Torrent settings, under "Connect over uTP too": Windows Firewall's rules for MDM are being read
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Windows Firewall: checking...	Windows 防火牆：正在檢查...
 #. text in winupdate.rs
 #. Windows 7: Windows' own installer is installing the update (its window and the administrator prompt are Windows'); {kb} = its number
 #, machine
@@ -10633,7 +11763,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Yemen	葉門
-#. button in a dialog box; text in a dialog box; text in the Options window; text in a download's progress window
+#. button in a dialog box; text in a dialog box; text in the Options window; text in a download's progress window; text in torrent downloads
+#. a torrent's Peers tab, the Encrypted column: the connection to this peer is encrypted
 #, machine
 	Yes	是
 #. button in helpers.rs
@@ -10659,6 +11790,7 @@
 	You can change this any time in Settings → Torrents.	您隨時可以在「設定」→「Torrents」中變更此設定。
 #. message or event log entry in the main window
 #. "Keep sharing?" window, a point: where the answer can be changed later
+#. the Windows Firewall question, a point: where the answer can be changed later
 #, machine
 	You can change this any time in Torrent settings.	您隨時可以在「Torrent 設定」中變更此設定。
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonesystem.rs
@@ -10853,6 +11985,10 @@
 #. the tooltip of where a download's server is: {cdn} is a content delivery network's name (Cloudflare…)
 #, machine
 	{cdn} serves this file: the place is its server's, often near you, not the site owner's.	{cdn} 提供此檔案：位置是其伺服器所在的位置，通常在您附近，而不是網站擁有者所在的位置。
+#. text in torrent downloads
+#. a torrent's Peers tab: {client} = the peer's torrent program (e.g. qBittorrent 5.0), and the connection to it is encrypted
+#, machine
+	{client}, encrypted	{client}，已加密
 #. text in the download list
 #. {column} = a column title (keep the braces as they are)
 #, machine
@@ -10881,6 +12017,11 @@
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
 	{done} of {size}	{done} / {size}
+#. text in partpack.rs
+#. how much of an unfinished download is on the disk; {done} and {size} are sizes like 1.20 GB, {percent} like 60%
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{done} of {size} ({percent})	{done} / {size} ({percent})
 #. text in preview.rs
 #. the preview pane: how much of a download has come; {done} and {total} sizes, e.g. "12.5 MB of 40.0 MB"
 #, machine
@@ -10895,9 +12036,21 @@
 #, machine
 	{ext} File	{ext} 檔案
 #. text in a dialog box
+#. Preview of a video whose pieces are of a kind no player opens before they are made into a file
+#, machine
+	{file} can't be played while it downloads: its pieces are of a kind players don't open before they are made into a file.	{file} 無法在下載時播放：其分段類型在合併成檔案之前無法由播放器開啟。
+#. text in a dialog box
+#. Preview of a video that comes as one file rather than in pieces (HLS, DASH): only a stream in pieces is put together from its start as it downloads
+#, machine
+	{file} can't be played while it downloads: only a video that comes in pieces (HLS or DASH) is put together from its start as it comes.	{file} 無法在下載時播放：只有分段傳輸的影片 (HLS 或 DASH) 才會從開頭一邊下載一邊組合。
+#. text in a dialog box
 #. Preview of an unfinished download on a drive (FAT32, exFAT) where it can't be opened under its own name
 #, machine
 	{file} can't be previewed on this drive.	無法在此磁碟機上預覽 {file}。
+#. text in partpack.rs
+#. an imported unfinished download's file changed on the server since it was exported, so its data can't be used: MDM downloads it again from the start; {file} = its name
+#, machine
+	{file} changed on the server since it was exported, so the data brought with it can't be used: it is downloading again from the beginning.	{file} 自匯出後已在伺服器上變更，因此無法使用隨附的資料：正在從頭開始重新下載。
 #. text in the main window's messages (deleting downloads' files); text in torrent downloads
 #. a message: a deleted download's file stayed on the disk; {file} = its name
 #. error dialog when a torrent's files could not be deleted; {file} is the download's name, {error} why
@@ -10915,10 +12068,26 @@
 #. a message after a download (Redownload) was to replace the file it had: {file} = that file's name, still there; {new} = the name the new copy was saved under, in the same folder
 #, machine
 	{file} could not be replaced: another program may have it open. The new download is saved beside it as {new}, and both files are kept.	無法取代 {file}：可能有其他程式正在開啟該檔案。新的下載項目已儲存於同一資料夾，名稱為 {new}，兩個檔案都已保留。
+#. text in a dialog box
+#. Preview of a live stream being recorded: the video tool records it, and its file can't be opened before the recording ends
+#, machine
+	{file} is a live stream being recorded: it can be played once the recording ends.	{file} 是正在錄製的即時串流：錄製完成後即可播放。
 #. text in relocate.rs
 #. why a download could not be moved (after "The file could not be moved: "): a file of that name came into the new folder meanwhile; {file} is its name
 #, machine
 	{file} is already there	{file} 已存在
+#. text in a dialog box
+#. Preview of a video whose every byte is in, while its file is being made (joined, remade)
+#, machine
+	{file} is being finished: it can be played once it is done.	{file} 正在完成：完成後即可播放。
+#. text in a dialog box
+#. Preview of a video the video tool (yt-dlp) downloads by itself (a protected stream, another protocol): its file can't be opened before it ends
+#, machine
+	{file} is downloaded by the video tool itself: it can be played once it is done.	{file} 由影片工具自行下載：完成後即可播放。
+#. text in partpack.rs
+#. Import unfinished download is done; {file} = the download's name; {percent} = how much of it was downloaded, like 78%
+#, machine
+	{file} is in the list, stopped at {percent}: Resume goes on from there.	{file} 已在清單中，下載進度停在 {percent}：繼續下載時會從該處接續。
 #. text in a dialog box
 #, machine
 	{file} is no longer where it was saved (moved or deleted). Redownload, in its right-click menu, gets it again.	{file} 已不在原本的儲存位置（已移動或刪除）。在右鍵功能表中選取「重新下載」，即可再次下載。
@@ -10938,6 +12107,11 @@
 #. text in a dialog box
 #, machine
 	{file} was moved elsewhere by dragging it out of MDM, and MDM couldn't learn where. Look for it where you dropped it.	{file} 已透過將其拖出 MDM 而移至其他位置，MDM 無法得知移至何處。請在您放置它的位置尋找。
+#. message or event log entry in the main window
+#. a .torrent from the watched folder wasn't added; {file} its name, {error} why
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	{file} was not added: {error}	{file} 未新增：{error}
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 #, machine
@@ -10950,6 +12124,15 @@
 #. said after Delete with files when some files stayed on the disk; {file} is the download's name; the files' paths follow it
 #, machine
 	{file}: these files stayed on the disk, because MDM didn't create them or another download uses them:	{file}：這些檔案保留在磁碟上，因為 MDM 未建立它們或另一個下載項目正在使用它們：
+#. text in partpack.rs
+#. Import unfinished download: what the file holds; {file} = the download's name; {so_far} = like "1.20 GB of 2.00 GB (60%)"; {site} = the site it comes from (like example.com); {version} = the MDM that exported it (like 0.6.0)
+#. {site} = a web site's name such as "example.com"; {version} = a version number (keep the braces as they are)
+#, machine
+	{file}: {so_far} downloaded from {site}, exported by Mister Download Manager {version}.	{file}：已從 {site} 下載 {so_far}，由 Mister Download Manager {version} 匯出。
+#. text in partpack.rs
+#. Export unfinished download: the download and how much of it is on the disk; {file} = its name; {so_far} = like "1.20 GB of 2.00 GB (60%)"
+#, machine
+	{file}: {so_far} downloaded.	{file}：已下載 {so_far}。
 #. text in the Link grabber window
 #. Link grabber's Source line: a Google Drive folder ({folder}: its name) in which a folder showed the most items Drive's page lists ({n}: 50), so it may hold more than are listed; what gets them all (Drive's own Download button, which makes a zip)
 #. {n} = a number (keep the braces as they are)
@@ -10984,10 +12167,20 @@
 #, machine
 	{host} answered {status}	{host} 回應 {status}
 #. text in errors.rs
+#. a download failed: its server's name ({host}, such as cdn.example.com) has no address (not found by the DNS)
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	{host} could not be found	找不到 {host}
+#. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: its server's name ({host}, such as api.github.com) wasn't found
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
 	{host} could not be found: no connection, or a network that blocks it	找不到 {host}：沒有連線，或網路封鎖
+#. text in errors.rs
+#. a download failed: there is no way to its server ({host}); the network may be down
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	{host} could not be reached	無法連線至 {host}
 #. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: there is no way to its server ({host}); the network may be down
 #. {host} = a server name such as "example.com" (keep the braces as they are)
@@ -10995,9 +12188,15 @@
 	{host} could not be reached: check the connection	無法連線至 {host}：請檢查連線
 #. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: its server ({host}) didn't answer in time
+#. a download failed: its server ({host}, such as cdn.example.com or 192.168.1.5:8080) didn't answer in time
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
 	{host} did not answer in time	{host} 未及時回應
+#. text in errors.rs
+#. a download failed: its server ({host}) or something on the way refused the connection
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	{host} refused the connection	{host} 已拒絕連線
 #. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: its server ({host}) or something on the way refused the connection
 #. {host} = a server name such as "example.com" (keep the braces as they are)
@@ -11191,6 +12390,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	{n} download removed	已移除 {n} 個下載項目
+#. text in statswin.rs
+#. Statistics window: lines of the record that couldn't be read (cut short, edited); {n} is how many
+#. {n} = a number (keep the braces as they are)
+#, machine
+	{n} lines of the record couldn't be read and are left out.	有 {n} 行記錄無法讀取，已予以略過。
 #. text in zipphone.rs; text in zippreview.rs
 #. Zip preview, under the list: {n} files of the ZIP aren't listed because MDM can't take them out on their own: encrypted ones, ones packed in a way MDM can't unpack from the server, links, or names that would leave their folder; the whole archive still downloads
 #. {n} = a number (keep the braces as they are)
@@ -11422,6 +12626,10 @@
 #, machine
 	{title}: already in the list	{title}：已在清單中
 #. message or event log entry in the main window
+#. RSS feeds window, under the rules: not added, because every file of it is named in Add torrent → Excluded names
+#, machine
+	{title}: not added: every file of it is an excluded name	{title}：未新增：其中所有檔案名稱皆列於排除名稱中
+#. message or event log entry in the main window
 #. RSS feeds window, under the rules: not added, because files of its names are already in the folder (MDM never writes into them unasked)
 #, machine
 	{title}: not added: files of its names are already in {folder}	{title}：未新增：同名檔案已在 {folder} 中
@@ -11443,6 +12651,10 @@
 #. past participle: when the download was added
 #, machine
 column	Added	新增時間
+#. column title in the download list in the download list
+#. column title: the download's average speed over the time it was active (what came in, divided by its Download duration)
+#, machine
+column	Average speed	平均速度
 #. column title in the download list in the download list
 #. noun: the download's description
 #, machine
@@ -11529,6 +12741,8 @@ extension	All	全部
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	All qualities and subtitles...	所有畫質和字幕...
+#. text in the browser extension
+#. button after popup_access in the toolbar button's popup: the browser then asks the user to let the extension read every web site (its access to their pages, cookies and downloads)
 #, machine
 extension	Allow on all sites	在所有網站上允許
 #. text in the browser extension
@@ -12259,7 +13473,7 @@ extension	Support MDM	支援 MDM
 #. text in the browser extension
 #. check box in the toolbar button's popup: on, downloads go to the app; off, the browser keeps them
 #, machine
-extension	Take downloads from this browser	從此瀏覽器接管下載
+extension	Take downloads from this browser	接管此瀏覽器的下載
 #. text in the browser extension
 #. said briefly in the Downloads tab of the toolbar button's popup (the list of Mister Download Manager's newest downloads) when a button can't act on the download
 #, machine
@@ -12305,6 +13519,8 @@ extension	The {count} finished downloads go off the list. Their files stay where
 #. note at the top of the list in the Downloads tab of the toolbar button's popup (the list of Mister Download Manager's newest downloads) when downloads go to another Mister Download Manager (a server): the buttons that need the file on this computer are not offered; keep the name Mister Download Manager as it is
 #, machine
 extension	These are the downloads of the Mister Download Manager at {server}. Open their files there.	這些是 {server} 上 Mister Download Manager 的下載項目。請在那裡開啟其檔案。
+#. text in the browser extension
+#. one line at the top of the toolbar button's popup when the extension isn't allowed to read all web sites (older Firefox asks for it after the install; or the user limited the extension's site access); followed by the button popup_access_allow; keep the name Mister Download Manager as it is
 #, machine
 extension	This browser doesn't let Mister Download Manager read web sites yet, so their downloads stay with the browser.	此瀏覽器尚未允許 Mister Download Manager 讀取網站，因此這些網站的下載仍留在瀏覽器中。
 #. text in the browser extension
@@ -12574,6 +13790,16 @@ menu	&Automatic	自動(&A)
 #, machine
 menu	&Classic	傳統(&C)
 #. menu command in the main window
+#. the window menu (a right-click on the title bar)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Close	關閉(&C)
+#. menu command in minimode.rs
+#. mini mode's menu (#2689): closes the small window of downloads (MDM keeps running)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Close mini mode	關閉迷你模式(&C)
+#. menu command in the main window
 #. header menu: opens the dialog that chooses the list's columns
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #. the trailing ... means it opens a window: keep it
@@ -12591,6 +13817,13 @@ menu	&Delete	刪除(&D)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Delete All Completed	刪除所有已完成(&E)
+#. menu command in the main window
+#. Tasks → Export submenu: save the whole download list (downloads, queues, categories, settings) to one file, to restore it here or on another computer
+#. Tasks → Import submenu: read a download list backup (saved with Tasks → Export → Download list backup...) and add its downloads to the list
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	&Download list backup...	下載清單備份(&D)...
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -12656,6 +13889,11 @@ menu	&Report a problem	回報問題(&R)
 #, machine
 menu	&Reset columns	重設欄位(&R)
 #. menu command in the main window
+#. the window menu (a right-click on the title bar): the window back to its size before it was maximized
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Restore	還原(&R)
+#. menu command in the main window
 #. Tasks menu: the RSS feeds window (feeds of torrents, and rules that add them)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #. the trailing ... means it opens a window: keep it
@@ -12700,6 +13938,13 @@ menu	&Tutorials	教學課程(&U)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Undo	復原(&U)
+#. menu command in the main window
+#. Tasks → Export submenu: save the selected stopped download's data so far to one file, to go on with it on another computer
+#. Tasks → Import submenu: read an unfinished download exported on another computer (Export unfinished download...) and go on with it here
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	&Unfinished download...	未完成的下載(&U)...
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -12929,6 +14174,11 @@ menu	Edit queue	編輯佇列
 #, machine
 menu	Emerald	Emerald
 #. menu command in the main window
+#. right-click menu: save this stopped download's data so far to one file, to go on with it on another computer (Tasks → Import → Unfinished download... there)
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	Export unfinished download...	匯出未完成的下載...
+#. menu command in the main window
 #. verb: unpack the downloaded archive (zip, 7z, rar) into its folder
 #, machine
 menu	Extract	解壓縮
@@ -13001,6 +14251,11 @@ menu	Its last start ended before its first frame	上次啟動在第一個畫面�
 #, machine
 menu	Luna	Luna
 #. menu command in the main window
+#. the window menu (a right-click on the title bar)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	Ma&ximize	最大化(&X)
+#. menu command in the main window
 #. View → Draw with: a graphics system's name (Apple's), usually kept as is
 #, machine
 menu	Metal	Metal
@@ -13017,6 +14272,11 @@ menu	Metal draws with a software renderer	Metal 使用軟體轉譯器繪圖
 #, machine
 menu	Metro	Metro
 #. menu command in the main window
+#. the window menu (a right-click on the title bar)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	Mi&nimize	最小化(&N)
+#. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	Mister Download Manager &Home Page	Mister Download Manager 首頁(&H)
@@ -13031,6 +14291,10 @@ menu	Native	原生
 #. View → Draw with: a greyed note under "… didn't start here"; why: no graphics card here has a driver for that graphics system ("it")
 #, machine
 menu	No graphics card here has a driver for it	此處沒有顯示卡有其驅動程式
+#. menu command in the main window
+#. View → Draw with: a greyed note under Software; no software renderer could start on this computer, so the graphics card draws MDM's windows (the log says why)
+#, machine
+menu	No software renderer started here: the graphics card draws	此處未啟動軟體轉譯器：由顯示卡繪製
 #. menu command in the main window
 #, machine
 menu	On Double click	按兩下時
@@ -13186,9 +14450,17 @@ menu	Show &drop target	顯示拖放目標(&D)
 #, machine
 menu	Show Mister Download Manager	顯示 Mister Download Manager
 #. menu command in the main window
+#. View → Draw with: a choice; the processor draws MDM's windows (a software renderer) instead of the graphics card, for a graphics driver that draws them wrongly
+#, machine
+menu	Software	軟體
+#. menu command in the main window
 #. View → Draw with: a greyed note; Mesa's software renderer (llvmpipe, keep the name) failed on this computer, so Windows' own software renderer (WARP, keep the name) draws
 #, machine
 menu	Software (llvmpipe) didn't start here: WARP draws	軟體 (llvmpipe) 未在此處啟動：WARP 繪製
+#. menu command in the main window
+#. View → Draw with: a greyed note under Software; Mesa's software renderer, llvmpipe (keep the name), draws MDM's windows now
+#, machine
+menu	Software (llvmpipe) draws	由軟體 (llvmpipe) 繪製
 #. menu command in the main window
 #. View → Draw with: a greyed note; Mesa's software renderer (llvmpipe, keep the name) is downloaded and draws the windows from MDM's next start
 #, machine
@@ -13208,6 +14480,17 @@ menu	Start &queue	啟動佇列(&Q)
 #. menu command in the main window
 #, machine
 menu	Start now	立即開始
+#. menu command in the main window
+#. menu item: opens the Statistics window (how much, how fast and from where MDM downloaded)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	Stat&istics...	統計資料(&I)...
+#. menu command in minimode.rs
+#. mini mode's menu (#2689): a check item; its window stays over other windows
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	Stay on &top	最上層顯示(&T)
 #. menu command in the main window
 #. verb: stops the queue
 #, machine
@@ -13376,6 +14659,10 @@ unit	{n} GB	{n} GB
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 #, machine
+unit	{n} Gbit/s	{n} Gbit/s
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
+#, machine
 unit	{n} KB	{n} KB
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
@@ -13384,8 +14671,16 @@ unit	{n} KB/sec	{n} KB/秒
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 #, machine
+unit	{n} Kbit/s	{n} Kbit/s
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
+#, machine
 unit	{n} MB	{n} MB
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 #, machine
 unit	{n} MB/sec	{n} MB/秒
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
+#, machine
+unit	{n} Mbit/s	{n} Mbit/s

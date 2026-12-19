@@ -1038,6 +1038,11 @@ fn dialog_window<T>(
         }
         return out;
     }
+    // A new window waits while the graphics card finishes MDM's earlier work: making it would
+    // hold the window thread until then (#3345). It opens in a later pass, as it is.
+    if !crate::renderer::window_may_open(ctx, vid) {
+        return Outcome::Open;
+    }
     // As large as the screen allows at the interface size (#262): the rest scrolls. A window the
     // user resizes keeps asking for the size it opened with: the builder asking for another one
     // would size it again.
@@ -8933,7 +8938,7 @@ impl CreateFolder {
                     std::time::Duration::MAX,
                     std::time::Duration::ZERO,
                     Some(ui.ctx()),
-                    |f| std::fs::create_dir_all(f).map_err(|e| e.to_string()),
+                    |f| mdm_engine::docs::create_dir_all(f).map_err(|e| e.to_string()),
                 );
                 self.making = Some(making);
             }
@@ -9224,7 +9229,8 @@ pub fn ensure_folder<T>(
     out: Outcome<T>,
     folder: &Path,
 ) -> Outcome<T> {
-    ensure_folder_with(ctx, gate, out, folder, Nth::FIRST, |f| f.is_dir())
+    // A folder picked on a removable drive is looked at through its grant (#3243).
+    ensure_folder_with(ctx, gate, out, folder, Nth::FIRST, mdm_engine::docs::is_dir)
 }
 
 /// [`ensure_folder`] for window `nth` of its kind (#1741): its question numbered as it is.
@@ -9235,7 +9241,7 @@ pub fn ensure_folder_for<T>(
     folder: &Path,
     nth: Nth,
 ) -> Outcome<T> {
-    ensure_folder_with(ctx, gate, out, folder, nth, |f| f.is_dir())
+    ensure_folder_with(ctx, gate, out, folder, nth, mdm_engine::docs::is_dir)
 }
 
 /// [`ensure_folder`], the folder looked at with `is_dir` (a test's).
@@ -9639,7 +9645,7 @@ impl CreateFolder {
                     std::time::Duration::MAX,
                     std::time::Duration::ZERO,
                     Some(ctx),
-                    |f| std::fs::create_dir_all(f).map_err(|e| e.to_string()),
+                    |f| mdm_engine::docs::create_dir_all(f).map_err(|e| e.to_string()),
                 );
                 self.making = Some(making);
             }

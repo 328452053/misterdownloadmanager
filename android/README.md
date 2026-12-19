@@ -4,20 +4,24 @@ The Android app: MDM's own engine and interface (crates/app) in a GameActivity, 
 phone. `crates/android` is the native library the activity loads (`libmdm.so`); this folder is
 the Gradle project around it: the activity, what keeps downloads going in the background and
 their notifications (`Transfers.kt`), Android's keystore, alarms, clipboard, pickers and intents
-for the app (`Platform.kt`, `Picker.kt`), and the helper programs the APK carries.
+for the app (`Platform.kt`, `Picker.kt`), and the folders picked on a removable drive, which
+Android lets MDM write only through the picker's grant (`Docs.kt`, `crates/engine/src/docs.rs`), and the helper programs the APK carries.
 
 The full edition's APKs are in the releases from version 0.6.0. Its release builds (the Google Play edition's app bundle and
 the full edition's APKs, signed by the maintainer) are made as [RELEASING.md](RELEASING.md) says.
 
 ## Two editions
 
-The Gradle build has two flavors, and they differ in one place each: `editions` in
-`app/build.gradle.kts`, and `crates/app/src/edition.rs` for the app's code.
+The Gradle build has two flavors, and they differ in few places: `editions` in
+`app/build.gradle.kts`, `crates/app/src/edition.rs` for the app's code, the full edition's
+`app/src/full/AndroidManifest.xml` (its install permission) and, for an .apk opened from MDM,
+`Opener` in `Platform.kt`.
 
 | | `full` (GitHub, F-Droid) | `play` (Google Play) |
 |---|---|---|
 | Downloads from YouTube (youtube.com, youtu.be, music.youtube.com, m.youtube.com, youtube-nocookie.com, googlevideo.com) | yes | no: a shared, opened, copied or typed address there is refused with a short message, and a download from there in a list never starts |
 | Video pages (the APK's Python, ffmpeg and QuickJS) | yes, with the yt-dlp MDM installs and keeps up to date | yes, with the yt-dlp the APK carries (2026.11.23, pinned by its SHA-256), updated only with the app |
+| A downloaded .apk opened from MDM | Android's installer (the edition asks for `REQUEST_INSTALL_PACKAGES`; Android asks once to allow MDM under "Install unknown apps") | its folder in Files, which installs it: the edition asks for no install permission |
 | Updating itself or its helpers from outside its store | not yet (part 3 adds the full edition's updater) | never: no helper (yt-dlp, ffmpeg, gallery-dl, Node.js) is downloaded at all (`mdm_tools::freeze_helpers`), and Options has no Helpers |
 
 Everything else is the same: files, torrents, queues, the Scheduler, the phone layout.

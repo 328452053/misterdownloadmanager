@@ -75,7 +75,7 @@
     "message": "更新 Mister Download Manager 以使用此擴充功能提供的所有功能"
   },
   "popup_take": {
-    "message": "從此瀏覽器接管下載"
+    "message": "接管此瀏覽器的下載"
   },
   "popup_proxy": {
     "message": "透過此瀏覽器的 Proxy 或 VPN 擴充功能傳送下載"

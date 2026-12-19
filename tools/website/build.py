@@ -1911,6 +1911,10 @@ def build_news() -> None:
         if ver.lower() == "unreleased" or (re.fullmatch(r"[\d.]+", ver) and vparts(ver) > vparts(VERSION)):
             continue
         body = re.sub(r"\]\((docs/[^)]+)\)", lambda x: "](" + doc_link(x.group(1).split("/", 1)[1], ROOT / "docs" / "x.md") + ")", body)
+        # Every other link to a file of the repository (CONTRIBUTING.md, android/README.md...)
+        # goes to its page here when it has one, else to the file on GitHub: the changelog's
+        # relative links have no page of their own on the site.
+        body = re.sub(r"\]\((?![a-z]+:|#|/)([^)\s]+)\)", lambda x: "](" + doc_link(x.group(1), ROOT / "CHANGELOG.md") + ")", body)
         releases.append((ver, date, body))
     trail = [("Home", "/"), ("News", "/news.html")]
     parts = []

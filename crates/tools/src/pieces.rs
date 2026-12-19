@@ -11,6 +11,13 @@
 //! A piece refused (401, 403, 404, 410: its signed address expired) has the list asked of yt-dlp
 //! again (`relink`), and the pieces go on from the new one.
 //!
+//! A piece gone for good (404, 410 in the new list too, or no new list to be had: a playlist's
+//! one-time token used up) is skipped, as yt-dlp's own downloaders skip a fragment they can't
+//! get (`--skip-unavailable-fragments`, its default, #3285): the stream is joined without it,
+//! the log saying which one. As in yt-dlp, the first piece is never skipped; nor are more than
+//! [`GONE_IN_A_ROW`] one after another (a list that no longer holds, not a piece lost here and
+//! there): those still fail the stream.
+//!
 //! A piece refused as a program's (the site's bot check, Cloudflare's and others', or a 412:
 //! `browserlike::refuses_programs`, #1289) is asked again the way a browser connects, as the
 //! engine asks a download's file (#668), and every piece after it goes that way from the start
@@ -21,13 +28,14 @@
 //! file of its own ([`Target::Files`]), saved where gallery-dl would save it, and one that can't
 //! be had is left for gallery-dl rather than failing the others.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use mdm_engine::browserlike::{self, Connection};
+use mdm_engine::coding::{self, Coding};
 use mdm_engine::download::{ConnStatus, ConnView, SegmentView};
 use mdm_engine::limiter::Limiter;
 use reqwest::header::{HeaderMap, HeaderValue, RANGE};
@@ -294,6 +302,29 @@ pub fn decrypt(data: &[u8], key: &[u8; 16], iv: &[u8; 16]) -> Option<Vec<u8>> {
 /// body still grows to the piece's real size).
 const PIECE_RESERVE: u64 = 1 << 20;
 
+/// The most a piece sent compressed may uncompress to ([`uncoded`]): a piece is seconds of a
+/// video, never this much.
+const PIECE_MOST: usize = 512 << 20;
+
+/// The most a key sent compressed may uncompress to; more is no AES-128 key.
+const KEY_MOST: usize = 1 << 10;
+
+/// `body`, an answer held whole, as it was before the server compressed it for the way with
+/// `codings` (its `Content-Encoding`, #3430). MDM's own connection asks for no coding and leaves
+/// one as it came (a download's file is decoded by the engine, `mdm_engine::coding`), yet some
+/// servers compress a small answer anyway: a key's 16 bytes came as a 36-byte gzip stream. The
+/// browser-like connection undoes its own codings, its answer then without the header. Err:
+/// what's wrong with it, as "came compressed (gzip): <why>".
+pub(crate) fn uncoded(body: Vec<u8>, codings: &[Coding], most: usize) -> Result<Vec<u8>, String> {
+    if codings.is_empty() {
+        return Ok(body);
+    }
+    coding::decode_bytes(&body, codings, most).map_err(|e| match e {
+        coding::DecodeError::Data(c, why) => format!("came compressed ({c}): {why}"),
+        coding::DecodeError::Io(e) => format!("came compressed: {e}"),
+    })
+}
+
 /// The most files of a gallery downloaded at once (#769): Wikimedia's servers answer 429 Too
 /// Many Requests to more (measured: 8 at once, 2 of them refused, again and again).
 pub const GALLERY_AT_ONCE: u32 = 4;
@@ -433,8 +464,17 @@ pub struct Growing {
 }
 
 /// The journal of the pieces joined so far, in the pieces' folder: each joined piece's end in
-/// the part file, one a line.
+/// the part file, one a line; a piece gone for good (#3285) is joined as no bytes, its line
+/// the end before it and [`MISSING`].
 const JOINED: &str = "joined";
+
+/// What a journal's line says after the end of a piece joined as missing (#3285).
+const MISSING: &str = " missing";
+
+/// The most pieces gone for good one after another that are skipped (#3285); one more fails the
+/// stream: pieces gone in a row are a list that no longer holds (its addresses expired, on a
+/// server that answers that with 404), not a piece lost here and there.
+const GONE_IN_A_ROW: usize = 2;
 
 /// How many first bytes tell the [`Container`].
 const SNIFF: usize = 1024;
@@ -451,6 +491,9 @@ struct Joiner {
     out: Option<(std::fs::File, std::fs::File)>,
     /// Each joined piece's end in the part file.
     ends: Vec<u64>,
+    /// The pieces gone for good (#3285): joined as no bytes when their turn comes. Shared with
+    /// the connections, which add to it ([`Run::gone`]).
+    gone: Arc<Mutex<BTreeSet<usize>>>,
     n: usize,
     container: Option<Container>,
     /// Tests: the journal's line is written, then its write fails (a drive that drops off).
@@ -459,27 +502,53 @@ struct Joiner {
 }
 
 /// The journal's ends, as far as they hold: whole lines only (a line cut short by a full disk
-/// is no end), each past the one before (a line written twice is no new piece).
-fn journal_ends(text: &str) -> Vec<u64> {
+/// is no end), each past the one before (a line written twice is no new piece), but a piece
+/// joined as missing (#3285), whose end is the one before; and which pieces those are.
+fn journal_ends(text: &str) -> (Vec<u64>, BTreeSet<usize>) {
     let mut ends: Vec<u64> = Vec::new();
+    let mut missing = BTreeSet::new();
     for line in text.split_inclusive('\n') {
-        let Some(e) = line
-            .strip_suffix('\n')
-            .and_then(|l| l.trim().parse::<u64>().ok())
-        else {
+        let Some(line) = line.strip_suffix('\n').map(str::trim) else {
             break;
         };
-        if ends.last().is_some_and(|l| *l >= e) {
+        let (number, gone) = match line.strip_suffix(MISSING) {
+            Some(n) => (n.trim(), true),
+            None => (line, false),
+        };
+        let Ok(e) = number.parse::<u64>() else {
             break;
+        };
+        let last = ends.last().copied();
+        let follows = match gone {
+            true => e == last.unwrap_or(0),
+            false => last.is_none_or(|l| l < e),
+        };
+        if !follows {
+            break;
+        }
+        if gone {
+            missing.insert(ends.len());
         }
         ends.push(e);
     }
-    ends
+    (ends, missing)
 }
 
-/// The journal in `dir` written anew as `ends` say, and opened to add to.
-fn write_journal(dir: &Path, ends: &[u64]) -> std::io::Result<std::fs::File> {
-    let lines: String = ends.iter().map(|e| format!("{e}\n")).collect();
+/// The journal in `dir` written anew as `ends` say (the pieces of `gone` among them joined as
+/// missing), and opened to add to.
+fn write_journal(
+    dir: &Path,
+    ends: &[u64],
+    gone: &BTreeSet<usize>,
+) -> std::io::Result<std::fs::File> {
+    let lines: String = ends
+        .iter()
+        .enumerate()
+        .map(|(i, e)| match gone.contains(&i) {
+            true => format!("{e}{MISSING}\n"),
+            false => format!("{e}\n"),
+        })
+        .collect();
     std::fs::write(dir.join(JOINED), lines)?;
     std::fs::OpenOptions::new()
         .append(true)
@@ -494,10 +563,10 @@ impl Joiner {
     fn open(dir: &Path, path: &Path, n: usize, keep: usize) -> std::io::Result<Joiner> {
         use std::io::{Read, Seek, SeekFrom};
         let part = mdm_engine::naming::part_path(path);
-        let mut ends: Vec<u64> = Vec::new();
-        if let Ok(text) = std::fs::read_to_string(dir.join(JOINED)) {
-            ends = journal_ends(&text);
-        }
+        let (mut ends, mut gone) = match std::fs::read_to_string(dir.join(JOINED)) {
+            Ok(text) => journal_ends(&text),
+            Err(_) => Default::default(),
+        };
         ends.truncate(keep.min(n));
         let mut out = std::fs::OpenOptions::new()
             .read(true)
@@ -510,6 +579,7 @@ impl Joiner {
         while ends.last().is_some_and(|e| *e > len) {
             ends.pop();
         }
+        gone.retain(|i| *i < ends.len());
         let at = ends.last().copied().unwrap_or(0);
         out.set_len(at)?;
         let mut container = None;
@@ -520,12 +590,13 @@ impl Joiner {
             container = Container::sniff(&head);
         }
         out.seek(SeekFrom::Start(at))?;
-        let journal = write_journal(dir, &ends)?;
+        let journal = write_journal(dir, &ends, &gone)?;
         Ok(Joiner {
             dir: dir.to_owned(),
             part,
             out: Some((out, journal)),
             ends,
+            gone: Arc::new(Mutex::new(gone)),
             n,
             container,
             #[cfg(test)]
@@ -549,22 +620,43 @@ impl Joiner {
         }
     }
 
-    /// Every whole piece next in order joined; how many. A piece that can't be written leaves
-    /// the part file as it was before it (its file stays, joined again later).
+    /// Every whole piece next in order joined (a piece gone for good as no bytes, #3285); how
+    /// many. A piece that can't be written leaves the part file as it was before it (its file
+    /// stays, joined again later).
     fn catch_up(&mut self) -> std::io::Result<usize> {
         use std::io::{Seek, SeekFrom, Write};
         let mut joined = 0;
         while self.ends.len() < self.n {
+            let i = self.ends.len();
+            let start = self.ends.last().copied().unwrap_or(0);
+            let file = piece_file(&self.dir, i);
+            let data = match std::fs::read(&file) {
+                Ok(d) => Some(d),
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+                Err(e) => return Err(e),
+            };
+            let gone = self.gone.lock().unwrap().clone();
             let Some((out, journal)) = self.out.as_mut() else {
                 return Err(std::io::Error::other("the stream's file is closed"));
             };
-            let file = piece_file(&self.dir, self.ends.len());
-            let data = match std::fs::read(&file) {
-                Ok(d) => d,
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => break,
-                Err(e) => return Err(e),
+            let Some(data) = data else {
+                if !gone.contains(&i) {
+                    break;
+                }
+                // Gone for good: no bytes, its line says so.
+                let written =
+                    writeln!(journal, "{start}{MISSING}").and_then(|()| journal.sync_data());
+                if let Err(e) = written {
+                    match write_journal(&self.dir, &self.ends, &gone) {
+                        Ok(j) => *journal = j,
+                        Err(_) => self.out = None,
+                    }
+                    return Err(e);
+                }
+                self.ends.push(start);
+                joined += 1;
+                continue;
             };
-            let start = self.ends.last().copied().unwrap_or(0);
             let end = start + data.len() as u64;
             #[cfg(test)]
             let fail = self.fail_journal;
@@ -585,7 +677,7 @@ impl Joiner {
                 let back = out
                     .set_len(start)
                     .and_then(|()| out.seek(SeekFrom::Start(start)).map(drop))
-                    .and_then(|()| write_journal(&self.dir, &self.ends));
+                    .and_then(|()| write_journal(&self.dir, &self.ends, &gone));
                 match back {
                     Ok(j) => *journal = j,
                     Err(_) => self.out = None,
@@ -675,6 +767,8 @@ pub struct Shared {
     growing: Mutex<Option<Growing>>,
     /// The part file a program held at the end, copied rather than renamed ([`Joiner::finish`]).
     kept: Mutex<Option<PathBuf>>,
+    /// The pieces gone for good and skipped (#3285), from 0, as the stream ended.
+    missing: Mutex<Vec<usize>>,
 }
 
 impl Shared {
@@ -687,6 +781,11 @@ impl Shared {
     /// copied to the stream's file, and it is left to remove once the program lets go.
     pub fn kept(&self) -> Option<PathBuf> {
         self.kept.lock().unwrap().clone()
+    }
+
+    /// The pieces gone for good that the stream was joined without (#3285), from 0.
+    pub fn missing(&self) -> Vec<usize> {
+        self.missing.lock().unwrap().clone()
     }
 
     fn note(&self, s: String) {
@@ -757,9 +856,11 @@ pub enum Ended {
 /// Asks yt-dlp again for the stream's pieces (a refused piece: their addresses expired).
 pub type Relist = Arc<dyn Fn() -> Result<Vec<Piece>, String> + Send + Sync>;
 
-/// A refused piece: its address is dead (401, 403, 404, 410), as against one to try again.
+/// A refused piece: its address is dead (401, 403), as against one to try again.
 enum PieceError {
     Dead(String),
+    /// 404 or 410: the address is dead, or the piece gone for good from the server (#3285).
+    Gone(String),
     Again(String),
     /// 429 or 503: the server wants fewer requests (for this long, when it says).
     Busy(String, Option<Duration>),
@@ -797,6 +898,8 @@ struct Run {
     dir: PathBuf,
     /// Each piece a file of its own (`Target::Files`): one that fails is left out, not fatal.
     files: Option<Vec<PathBuf>>,
+    /// A stream's pieces gone for good and skipped (#3285), an earlier run's too: the joiner's.
+    gone: Arc<Mutex<BTreeSet<usize>>>,
     /// A stream's pieces joined into its file as they come (#2541); none for a gallery's.
     joiner: Option<Arc<Mutex<Joiner>>>,
     /// The pieces an earlier run joined already: none of them is downloaded again.
@@ -875,6 +978,9 @@ pub async fn download(
         }
     }
     let joined_before = joiner.as_ref().map_or(0, Joiner::joined);
+    let gone = joiner
+        .as_ref()
+        .map_or_else(Default::default, |j| j.gone.clone());
     // The pieces already whole (an earlier run's), joined or not.
     {
         let mut each = shared.each.lock().unwrap();
@@ -946,6 +1052,7 @@ pub async fn download(
         keys: Default::default(),
         dir: dir.clone(),
         files,
+        gone,
         joiner: joiner.map(|j| Arc::new(Mutex::new(j))),
         joined_before,
         join_failed: AtomicBool::new(false),
@@ -980,6 +1087,7 @@ pub async fn download(
         Some(PieceError::Stopped) => return Ended::Stopped,
         Some(
             PieceError::Dead(e)
+            | PieceError::Gone(e)
             | PieceError::Again(e)
             | PieceError::Down(e)
             | PieceError::Busy(e, _)
@@ -1005,6 +1113,15 @@ pub async fn download(
     *shared.growing.lock().unwrap() = None;
     match joined {
         Ok(Ok((size, kept))) => {
+            let missing: Vec<usize> = run.gone.lock().unwrap().iter().copied().collect();
+            if !missing.is_empty() {
+                shared.note(format!(
+                    "Joined without {} of {n} pieces, gone for good: {}",
+                    missing.len(),
+                    numbers(&missing)
+                ));
+            }
+            *shared.missing.lock().unwrap() = missing;
             if kept.is_some() {
                 shared.note(
                     "A program (a player Preview opened) holds the joined pieces: they were copied to the stream's file, and are removed once it lets go".into(),
@@ -1061,6 +1178,8 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
         }
         let mut failures = 0u32;
         let mut down_since = None;
+        // The list in which the piece was first gone (404, 410).
+        let mut gone_in = None;
         loop {
             if run.cancel.is_cancelled() {
                 return Err(PieceError::Stopped);
@@ -1094,7 +1213,9 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
                 }
                 Err(PieceError::Stopped) => return Err(PieceError::Stopped),
                 // A gallery's file that can't be had is left for gallery-dl.
-                Err(PieceError::Dead(e) | PieceError::Refused(e)) if run.files.is_some() => {
+                Err(PieceError::Dead(e) | PieceError::Gone(e) | PieceError::Refused(e))
+                    if run.files.is_some() =>
+                {
                     run.shared
                         .note(format!("File {}: {e}; left for gallery-dl", i + 1));
                     break;
@@ -1161,6 +1282,22 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
                         return Err(PieceError::Dead(e));
                     }
                 }
+                // Gone: its address expired, or the piece is gone for good (#3285). A new list
+                // is asked for, as for an expired one; still gone in it, or none to be had, the
+                // piece is skipped as yt-dlp skips it.
+                Err(PieceError::Gone(e)) => {
+                    let listed_again = gone_in.is_some_and(|g| generation > g);
+                    if !listed_again {
+                        gone_in.get_or_insert(generation);
+                        run.shared.note(format!("Piece {}: {e}", i + 1));
+                        if relist(&run, generation).await {
+                            continue;
+                        }
+                    }
+                    skip_gone(&run, i, &e, listed_again)?;
+                    join_whole(&run).await;
+                    break;
+                }
                 Err(PieceError::Again(e) | PieceError::Down(e)) => {
                     failures += 1;
                     if failures > run.max_retries {
@@ -1177,6 +1314,51 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
             }
         }
     }
+}
+
+/// Piece `i`, gone for good (`e`: in a new list too when `listed_again`, else no new list came),
+/// skipped as yt-dlp's downloaders skip a fragment they can't get (#3285): the stream is joined
+/// without it, and the log says so. Not the first piece (yt-dlp fails the stream there: nothing
+/// to start the file with), nor one that with the pieces gone beside it makes more than
+/// [`GONE_IN_A_ROW`] one after another: those fail the stream (`PieceError::Gone`).
+fn skip_gone(run: &Run, i: usize, e: &str, listed_again: bool) -> Result<(), PieceError> {
+    let n = run.pieces.lock().unwrap().len();
+    if i == 0 {
+        return Err(PieceError::Gone(format!("piece 1: {e}")));
+    }
+    {
+        let mut gone = run.gone.lock().unwrap();
+        gone.insert(i);
+        let first = (0..=i).rev().take_while(|k| gone.contains(k)).last();
+        let last = (i..n).take_while(|k| gone.contains(k)).last();
+        if let (Some(first), Some(last)) = (first, last)
+            && last - first + 1 > GONE_IN_A_ROW
+        {
+            gone.remove(&i);
+            return Err(PieceError::Gone(format!(
+                "pieces {} to {}: {e}: so many gone one after another are a list that no longer holds",
+                first + 1,
+                last + 1
+            )));
+        }
+    }
+    let why = match listed_again {
+        true => "in the new list too",
+        false => "and no new list came",
+    };
+    run.shared.note(format!(
+        "Piece {} of {n}: {e} {why}; skipped, as yt-dlp skips a piece it can't get: the video misses it",
+        i + 1
+    ));
+    run.shared.each.lock().unwrap()[i] = (0, Some(0));
+    run.shared.whole.fetch_add(1, Ordering::Relaxed);
+    Ok(())
+}
+
+/// Pieces' numbers as the log gives them (from 1): "3, 15".
+fn numbers(pieces: &[usize]) -> String {
+    let n: Vec<String> = pieces.iter().map(|i| (i + 1).to_string()).collect();
+    n.join(", ")
 }
 
 /// The list asked of yt-dlp again after a refused piece of list `generation` (once for all
@@ -1242,12 +1424,16 @@ async fn key_of(run: &Run, uri: &Url) -> Result<[u8; 16], PieceError> {
     let mut resp = ask(run, uri, None, "the key").await?;
     let status = resp.status();
     if !(200..300).contains(&status) {
-        return Err(dead_or_again(
-            status,
-            "the key",
-            retry_after(resp.headers()),
-        ));
+        // A key gone is no piece to skip (#3285): the pieces it decrypts can't be had.
+        return Err(
+            match dead_or_again(status, "the key", retry_after(resp.headers())) {
+                PieceError::Gone(e) => PieceError::Dead(e),
+                other => other,
+            },
+        );
     }
+    // A coding MDM doesn't know leaves it as it came: the length below then says what's wrong.
+    let codings = coding::codings(resp.headers()).unwrap_or_default();
     let mut body = Vec::new();
     loop {
         let chunk = tokio::select! {
@@ -1260,6 +1446,8 @@ async fn key_of(run: &Run, uri: &Url) -> Result<[u8; 16], PieceError> {
             Err(e) => return Err(PieceError::Again(format!("the key: {e}"))),
         }
     }
+    let body =
+        uncoded(body, &codings, KEY_MOST).map_err(|e| PieceError::Again(format!("the key {e}")))?;
     let key: [u8; 16] = body
         .as_slice()
         .try_into()
@@ -1271,7 +1459,8 @@ async fn key_of(run: &Run, uri: &Url) -> Result<[u8; 16], PieceError> {
 fn dead_or_again(status: u16, what: &str, retry_after: Option<Duration>) -> PieceError {
     let e = format!("{what}: the server answered {status}");
     match status {
-        401 | 403 | 404 | 410 => PieceError::Dead(e),
+        401 | 403 => PieceError::Dead(e),
+        404 | 410 => PieceError::Gone(e),
         429 | 503 => PieceError::Busy(e, retry_after),
         500 | 502 | 504 | 520..=524 | 530 => PieceError::Down(e),
         _ => PieceError::Again(e),
@@ -1482,6 +1671,20 @@ async fn fetch_piece(
         Some((_, part)) => Some(part),
         None => resp.content_length(),
     };
+    // Its coding, undone once it's all in (#3430); its length and the bytes counted are the
+    // coded ones, as they come. A part asked by its range is a range of the coded bytes: left as
+    // it came. A gallery's file compressed itself (a `.gz`) stays so, as the engine keeps one.
+    let codings = match piece.range {
+        Some(_) => Vec::new(),
+        None => {
+            let name = run.file(i);
+            let name = name.file_name().unwrap_or_default().to_string_lossy();
+            match coding::plan(resp.headers(), &name) {
+                coding::Plan::Decode(list) => list,
+                _ => Vec::new(),
+            }
+        }
+    };
     // The announced length is a hint for the reservation only.
     let mut body = Vec::with_capacity(len.unwrap_or(0).min(PIECE_RESERVE) as usize);
     run.shared.each.lock().unwrap()[i] = (0, len);
@@ -1553,6 +1756,13 @@ async fn fetch_piece(
         undo(got);
         return Err(PieceError::Again(format!("{} came short", run.one())));
     }
+    let body = match uncoded(body, &codings, PIECE_MOST) {
+        Ok(b) => b,
+        Err(e) => {
+            undo(got);
+            return Err(PieceError::Again(format!("{} {e}", run.one())));
+        }
+    };
     // No length said: a connection closed early looks like the end. A gallery's file is
     // gallery-dl's to check.
     if len.is_none()
@@ -1646,6 +1856,10 @@ mod tests {
         }
         assert!(matches!(
             dead_or_again(404, "the piece", None),
+            PieceError::Gone(_)
+        ));
+        assert!(matches!(
+            dead_or_again(403, "the piece", None),
             PieceError::Dead(_)
         ));
         assert!(matches!(
@@ -2245,8 +2459,9 @@ mod tests {
             (hls(&text, &base, None, None).unwrap(), whole)
         };
         let dir = tempfile::tempdir().unwrap();
-        // The first run: three pieces whole, the fourth refused (it stops there).
-        let (first, _) = list("lo", 100, &["rate=4M", "rate=4M", "rate=4M", "refuse=404"]);
+        // The first run: three pieces whole, the fourth refused (its address expired: it stops
+        // there; a piece gone for good, 404, would be skipped, #3285).
+        let (first, _) = list("lo", 100, &["rate=4M", "rate=4M", "rate=4M", "refuse=403"]);
         let (ended, notes, _) = pieces_of(first, dir.path(), 1, None);
         assert!(matches!(ended, Ended::Failed(_)), "{ended:?} {notes:?}");
         // Another quality's pieces: none of the old ones is joined into it.
@@ -2259,7 +2474,7 @@ mod tests {
         );
         std::fs::remove_file(dir.path().join("v.ts")).unwrap();
         // The same list again, signed anew: what is on disk stays, only the rest comes.
-        let (first, _) = list("lo", 100, &["rate=4M", "rate=4M", "rate=4M", "refuse=404"]);
+        let (first, _) = list("lo", 100, &["rate=4M", "rate=4M", "rate=4M", "refuse=403"]);
         let _ = pieces_of(first, dir.path(), 1, None);
         rt.block_on(lab.settled());
         let before = lab.log().len();
@@ -2408,12 +2623,57 @@ mod tests {
     /// one before: a line written twice, or cut short by a full disk, ends it there.
     #[test]
     fn a_journal_counts_whole_increasing_lines_only() {
-        assert_eq!(journal_ends("100\n250\n"), [100, 250]);
-        assert_eq!(journal_ends("100\n100\n250\n"), [100], "a line twice");
-        assert_eq!(journal_ends("100\n250\n3"), [100, 250], "a line cut short");
-        assert_eq!(journal_ends("100\n90\n"), [100]);
-        assert_eq!(journal_ends("100\nx\n250\n"), [100]);
-        assert_eq!(journal_ends(""), Vec::<u64>::new());
+        let ends = |t: &str| journal_ends(t).0;
+        assert_eq!(ends("100\n250\n"), [100, 250]);
+        assert_eq!(ends("100\n100\n250\n"), [100], "a line twice");
+        assert_eq!(ends("100\n250\n3"), [100, 250], "a line cut short");
+        assert_eq!(ends("100\n90\n"), [100]);
+        assert_eq!(ends("100\nx\n250\n"), [100]);
+        assert_eq!(ends(""), Vec::<u64>::new());
+        assert!(journal_ends("100\n250\n").1.is_empty());
+    }
+
+    /// #3285: a piece joined as missing has the end before it and says so; a line that says so
+    /// with another end, or a piece that adds nothing without saying so, ends the journal there.
+    #[test]
+    fn a_journal_says_which_pieces_are_missing() {
+        let (ends, missing) = journal_ends("100\n100 missing\n250\n250 missing\n300\n");
+        assert_eq!(ends, [100, 100, 250, 250, 300]);
+        assert_eq!(missing.into_iter().collect::<Vec<_>>(), [1, 3]);
+        assert_eq!(journal_ends("100\n90 missing\n250\n").0, [100]);
+        assert_eq!(journal_ends("100\n100 missing\n100\n").0, [100, 100]);
+        assert_eq!(journal_ends("100\n100 miss").0, [100]);
+    }
+
+    /// #3285: a piece gone for good is joined as no bytes when its turn comes, the journal
+    /// saying so: a later run takes the pieces joined, the missing one among them, as they are.
+    #[test]
+    fn a_piece_gone_for_good_is_joined_as_missing() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("v.ts");
+        let dir = folder(&path);
+        std::fs::create_dir_all(&dir).unwrap();
+        let pieces: Vec<Vec<u8>> = (0..4).map(|i| ts_piece(i, 188 * 2)).collect();
+        for i in [0, 2] {
+            std::fs::write(piece_file(&dir, i), &pieces[i]).unwrap();
+        }
+        let mut j = Joiner::open(&dir, &path, 4, 4).unwrap();
+        assert_eq!(j.catch_up().unwrap(), 1, "piece 2 isn't there yet");
+        j.gone.lock().unwrap().insert(1);
+        assert_eq!(j.catch_up().unwrap(), 2);
+        drop(j);
+        let again = Joiner::open(&dir, &path, 4, 4).unwrap();
+        assert_eq!(again.joined(), 3);
+        assert_eq!(*again.gone.lock().unwrap(), BTreeSet::from([1]));
+        drop(again);
+        std::fs::write(piece_file(&dir, 3), &pieces[3]).unwrap();
+        let mut last = Joiner::open(&dir, &path, 4, 4).unwrap();
+        assert_eq!(last.catch_up().unwrap(), 1);
+        last.finish(&path).unwrap();
+        assert_eq!(
+            std::fs::read(&path).unwrap(),
+            [&pieces[0][..], &pieces[2], &pieces[3]].concat()
+        );
     }
 
     /// #2541: a stream's pieces as the version before this one left them, stopped part-way:
@@ -2624,5 +2884,132 @@ mod tests {
         assert_eq!(relisted, 1, "{notes:?}");
         rt.block_on(lab.settled());
         assert!(lab.log().iter().all(|e| e.sec_fetch_mode.is_none()));
+    }
+
+    /// `list`'s piece `i` (of [`lab_playlist`]) gone for good: the lab answers it with `status`.
+    fn gone(lab: &mdm_labserver::LabServer, list: &mut [Piece], i: usize, status: u16) {
+        list[i].url = Url::parse(&lab.url(&format!(
+            "/gen/96K/s{i}.ts?seed={}&refuse={status}",
+            100 + i
+        )))
+        .unwrap();
+    }
+
+    /// `whole` (of [`lab_playlist`]) without the pieces `missing`.
+    fn without(whole: &[u8], missing: &[usize]) -> Vec<u8> {
+        whole
+            .chunks(96 * 1024)
+            .enumerate()
+            .filter(|(i, _)| !missing.contains(i))
+            .flat_map(|(_, p)| p.to_vec())
+            .collect()
+    }
+
+    /// #3285: a piece gone for good (404) among pieces that download, and the list's token used
+    /// up, so asking yt-dlp for a new list fails: yt-dlp skips such a piece (`fragment not
+    /// found; Skipping fragment`, its `--skip-unavailable-fragments`), and so do the pieces
+    /// here. The stream ends without it, the pieces after it still come, and the log says
+    /// which one is missing.
+    #[test]
+    fn a_piece_gone_for_good_is_skipped_as_yt_dlp_skips_it() {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let lab = rt
+            .block_on(mdm_labserver::LabServer::start(Default::default()))
+            .unwrap();
+        let (mut list, whole) = lab_playlist(&lab, 8, "rate=4M");
+        gone(&lab, &mut list, 3, 404);
+        let dir = tempfile::tempdir().unwrap();
+        let (ended, notes, relisted) = pieces_of(list, dir.path(), 3, None);
+        assert!(matches!(ended, Ended::Done(_)), "{ended:?} {notes:?}");
+        let got = std::fs::read(dir.path().join("v.ts")).unwrap();
+        assert!(
+            got == without(&whole, &[3]),
+            "{} bytes {notes:?}",
+            got.len()
+        );
+        assert_eq!(relisted, 1, "{notes:?}");
+        assert!(
+            notes
+                .iter()
+                .any(|n| n.starts_with("Piece 4 of 8") && n.contains("skipped")),
+            "{notes:?}"
+        );
+        assert!(!folder(&dir.path().join("v.ts")).exists());
+    }
+
+    /// #3285: a piece still gone (410) in the new list yt-dlp gives is skipped after that one
+    /// list, not after every list yt-dlp can be asked for.
+    #[test]
+    fn a_piece_still_gone_in_a_new_list_is_skipped() {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let lab = rt
+            .block_on(mdm_labserver::LabServer::start(Default::default()))
+            .unwrap();
+        let (mut list, whole) = lab_playlist(&lab, 6, "rate=4M");
+        gone(&lab, &mut list, 2, 410);
+        let dir = tempfile::tempdir().unwrap();
+        let (ended, notes, relisted) = pieces_of(list.clone(), dir.path(), 2, Some(list));
+        assert!(matches!(ended, Ended::Done(_)), "{ended:?} {notes:?}");
+        assert!(std::fs::read(dir.path().join("v.ts")).unwrap() == without(&whole, &[2]));
+        assert_eq!(relisted, 1, "{notes:?}");
+    }
+
+    /// #3285: the first piece gone fails the stream, as yt-dlp fails it ("fragment 1 not
+    /// found, unable to continue"): nothing is there to start a file with.
+    #[test]
+    fn the_first_piece_gone_fails_the_stream() {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let lab = rt
+            .block_on(mdm_labserver::LabServer::start(Default::default()))
+            .unwrap();
+        let (mut list, _) = lab_playlist(&lab, 4, "rate=4M");
+        gone(&lab, &mut list, 0, 404);
+        let dir = tempfile::tempdir().unwrap();
+        let (ended, notes, _) = pieces_of(list, dir.path(), 2, None);
+        assert!(
+            matches!(&ended, Ended::Failed(e) if e.contains("404")),
+            "{ended:?} {notes:?}"
+        );
+        assert!(!dir.path().join("v.ts").exists());
+    }
+
+    /// #3285: pieces gone one after another are no piece missing here and there but a list
+    /// that no longer holds (its addresses expired, a server that answers 404 for that): the
+    /// stream fails as before, rather than ending as a file that misses all of them.
+    #[test]
+    fn pieces_gone_in_a_row_fail_the_stream() {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let lab = rt
+            .block_on(mdm_labserver::LabServer::start(Default::default()))
+            .unwrap();
+        let (mut list, _) = lab_playlist(&lab, 10, "rate=4M");
+        for i in 4..10 {
+            gone(&lab, &mut list, i, 404);
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let (ended, notes, _) = pieces_of(list, dir.path(), 3, None);
+        assert!(
+            matches!(&ended, Ended::Failed(e) if e.contains("404")),
+            "{ended:?} {notes:?}"
+        );
+        assert!(!dir.path().join("v.ts").exists());
+    }
+
+    /// A piece refused (403: its signed address expired) when no new list comes still fails
+    /// the stream: only a piece the server says is gone (404, 410) is skipped.
+    #[test]
+    fn an_expired_piece_without_a_new_list_still_fails() {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let lab = rt
+            .block_on(mdm_labserver::LabServer::start(Default::default()))
+            .unwrap();
+        let (mut list, _) = lab_playlist(&lab, 6, "rate=4M");
+        gone(&lab, &mut list, 3, 403);
+        let dir = tempfile::tempdir().unwrap();
+        let (ended, notes, _) = pieces_of(list, dir.path(), 2, None);
+        assert!(
+            matches!(&ended, Ended::Failed(e) if e.contains("403")),
+            "{ended:?} {notes:?}"
+        );
     }
 }

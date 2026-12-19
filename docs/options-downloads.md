@@ -14,6 +14,8 @@ The **Downloads** page of **Options** says which windows a download opens, when 
 - **Show download progress dialog when a download starts**: **Show normally** (the default) opens a download's progress window when it starts; **Show minimized** starts it minimized on the taskbar, without taking the focus from the program you are in; **Don't show** opens none. With **Don't show**, downloads from the browser, a link you add, a video or a queue go on in the main window's list, where a double-click opens a download's progress window. **Download complete** still shows when one finishes, as [below](#download-complete-dialog) says.
 - **Stack download windows in a corner of the screen** (on by default): when several downloads start together, their progress windows (and later their Download complete windows) line up in the bottom right corner of the screen the main window is on (bottom left in right-to-left languages), above the taskbar, instead of opening over each other. A window you move stays where you put it. Off, they open over the main window. On macOS they open a step apart over the main window.
 
+The progress window's Minimize hides it next to the clock while **Options → General → Minimize to the notification area** is on (the default); untick that to keep it on the taskbar ([more](guide-skip-download-windows.md#progress-on-taskbar)).
+
 ![The Download progress window's settings: Show normally, Show minimized or Don't show, and Stack download windows in a corner of the screen](images/help/options-progress-dialog.webp)
 *Customize "Download progress" dialog: show it, start it minimized or not at all.*
 
@@ -28,7 +30,7 @@ Untick it and downloads start at once, into their category's folder. Tick **Do n
 
 ## Turn off the Download complete window {#download-complete-dialog}
 
-**Show download complete dialog** shows **Download complete** when a file finishes, with **Open**, **Open with...** and **Open folder**. On by default. Untick it and finished downloads only change their status in the list.
+**Show download complete dialog** shows **Download complete** when a file finishes, with **Open**, **Open with...** and **Open folder**. On by default. Untick it and finished downloads only change their status in the list. Downloads added together (a playlist, a batch, Link grabber's links) show one **Downloads complete** window when all are done instead of one each ([more](guide-skip-download-windows.md#download-complete)).
 
 To keep it away for a while instead, use **Snooze** in the Download complete window: **For 30 minutes**, **For 1 hour**, **For 8 hours** or **Until MDM restarts**. While it is snoozed, the line under this box says until when, and **Resume now** brings it back.
 
@@ -40,7 +42,7 @@ The windows you open yourself, links you click in the browser and the **Turn off
 
 ## Start downloading while Download File Info is open {#start-immediately}
 
-**Start downloading immediately while displaying "Download File Info" dialog** starts the download while the window is still open, so it is already under way while you choose a folder. On by default. Untick it if a slow or metered connection should download nothing until you confirm.
+**Start downloading immediately while displaying "Download File Info" dialog** starts the download while the window is still open, so it is already under way while you choose a folder. On by default. That is why a download can seem to start before you click **Start Download**: **Cancel** stops it and deletes what it fetched. Untick it if a slow or metered connection should download nothing until you confirm. See [Why does a download start before I click Start Download?](guide-skip-download-windows.md#starts-before-start)
 
 ## Choose a queue for Download Later {#queue-panel}
 

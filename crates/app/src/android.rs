@@ -252,6 +252,17 @@ pub fn visible_changed(on: bool) {
         for cmd in take_quiet() {
             hand(cmd);
         }
+    } else if let Some(app) = RUNNING
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .as_ref()
+        .and_then(std::sync::Weak::upgrade)
+    {
+        let _ = std::thread::Builder::new()
+            .name("activity-stop".into())
+            .spawn(move || {
+                lock(&app).flush_background();
+            });
     }
 }
 
@@ -334,6 +345,137 @@ pub trait Host: Send + Sync + 'static {
     /// End the app's process: it has no screen and nothing runs any more (`background`); the
     /// running downloads' notifications go with it.
     fn exit(&self) {}
+    /// A file or folder in a folder picked on a removable drive, through the grant the picker
+    /// gave (`Docs.kt`, [`DocFolders`]): `op` is `covers` (`1` or `0`), `stat` (`d` a folder,
+    /// `f<size>` a file), `mkdirs`, `rename` (to the name `arg`: the name it has now) or `delete`.
+    /// `Ok(None)`: nothing is there; `Err("exists")`: the name is taken.
+    fn doc(&self, _op: &str, _path: &str, _arg: Option<&str>) -> Result<Option<String>, String> {
+        Err("no documents here".into())
+    }
+    /// The file at `path` in such a folder, open: `op` `create` (a new one, to read and write) or
+    /// `open` (to read, and to write with `write`). `Ok(None)`: nothing is there.
+    fn doc_file(
+        &self,
+        _op: &str,
+        _path: &str,
+        _write: bool,
+    ) -> Result<Option<std::fs::File>, String> {
+        Err("no documents here".into())
+    }
+}
+
+/// The engine's way to a folder picked on a removable drive (#3243, [`mdm_engine::docs`]):
+/// Android 11 and later refuse writing there by path whatever the picker granted, so its files
+/// are made, written, renamed and deleted through the grant ([`Host::doc`], `Docs.kt`). Only a
+/// path on a removable volume (`/storage/<volume>/...`, not the phone's own `/storage/emulated`)
+/// with a kept grant is; the phone's own storage keeps its path.
+pub struct DocFolders;
+
+impl DocFolders {
+    fn ask(op: &str, path: &std::path::Path, arg: Option<&str>) -> std::io::Result<Option<String>> {
+        let host = host().ok_or_else(|| std::io::Error::other("no Android host"))?;
+        host.doc(op, &path.to_string_lossy(), arg)
+            .map_err(doc_error)
+    }
+
+    fn file(op: &str, path: &std::path::Path, write: bool) -> std::io::Result<std::fs::File> {
+        let host = host().ok_or_else(|| std::io::Error::other("no Android host"))?;
+        host.doc_file(op, &path.to_string_lossy(), write)
+            .map_err(doc_error)?
+            .ok_or_else(|| std::io::ErrorKind::NotFound.into())
+    }
+}
+
+/// Whether `path` is on a removable volume: `/storage/<volume>/...`, not the phone's own storage.
+pub fn removable(path: &std::path::Path) -> bool {
+    let mut parts = path.components();
+    let root = matches!(parts.next(), Some(std::path::Component::RootDir));
+    let storage = parts.next().is_some_and(|c| c.as_os_str() == "storage");
+    let volume = parts.next().and_then(|c| match c {
+        std::path::Component::Normal(v) => v.to_str(),
+        _ => None,
+    });
+    root && storage && volume.is_some_and(|v| v != "emulated" && v != "self" && !v.is_empty())
+}
+
+/// `Docs.kt`'s reason as an I/O error: `exists` a taken name, `name` one the drive doesn't allow,
+/// `no access` a grant gone, `refused` nothing made, `gone` nothing there to change, `not a
+/// folder` a file where a folder was asked for.
+fn doc_error(why: String) -> std::io::Error {
+    match why.as_str() {
+        "exists" => std::io::ErrorKind::AlreadyExists.into(),
+        "gone" => std::io::ErrorKind::NotFound.into(),
+        "not a folder" => std::io::ErrorKind::NotADirectory.into(),
+        "name" => std::io::ErrorKind::InvalidFilename.into(),
+        "no access" | "refused" => std::io::ErrorKind::PermissionDenied.into(),
+        _ => std::io::Error::other(why),
+    }
+}
+
+/// `Docs.kt`'s answer to `mkdirs`: the folder is there.
+fn made(answer: Option<String>) -> std::io::Result<()> {
+    answer
+        .map(|_| ())
+        .ok_or_else(|| std::io::ErrorKind::NotFound.into())
+}
+
+/// `Docs.kt`'s answer to `rename` (the name the file has now) as where the file renamed to
+/// `to`'s name is. No answer: nothing was there to rename (a drive pulled, a part file deleted),
+/// never a rename done under the name asked for.
+fn renamed_to(to: &std::path::Path, answer: Option<String>) -> std::io::Result<std::path::PathBuf> {
+    let now = answer.ok_or_else(|| std::io::Error::from(std::io::ErrorKind::NotFound))?;
+    Ok(to.with_file_name(now))
+}
+
+/// `Docs.kt`'s `stat`: `d` a folder, `f<size>` a file.
+fn doc_entry(answer: &str) -> std::io::Result<mdm_engine::docs::Entry> {
+    match answer.strip_prefix('f') {
+        _ if answer == "d" => Ok(mdm_engine::docs::Entry::Dir),
+        Some(n) => n
+            .parse()
+            .map(mdm_engine::docs::Entry::File)
+            .map_err(|_| std::io::Error::other(format!("unexpected answer: {answer}"))),
+        None => Err(std::io::Error::other(format!(
+            "unexpected answer: {answer}"
+        ))),
+    }
+}
+
+impl mdm_engine::docs::Folders for DocFolders {
+    fn covers(&self, path: &std::path::Path) -> bool {
+        removable(path) && matches!(Self::ask("covers", path, None), Ok(Some(a)) if a == "1")
+    }
+    fn stat(&self, path: &std::path::Path) -> std::io::Result<Option<mdm_engine::docs::Entry>> {
+        Self::ask("stat", path, None)?
+            .map(|a| doc_entry(&a))
+            .transpose()
+    }
+    fn make_dirs(&self, dir: &std::path::Path) -> std::io::Result<()> {
+        made(Self::ask("mkdirs", dir, None)?)
+    }
+    fn create_new(&self, path: &std::path::Path) -> std::io::Result<std::fs::File> {
+        Self::file("create", path, true)
+    }
+    fn open(&self, path: &std::path::Path, write: bool) -> std::io::Result<std::fs::File> {
+        Self::file("open", path, write)
+    }
+    fn rename(
+        &self,
+        from: &std::path::Path,
+        to: &std::path::Path,
+    ) -> std::io::Result<std::path::PathBuf> {
+        let name = to
+            .file_name()
+            .and_then(|n| n.to_str())
+            .ok_or_else(|| std::io::Error::from(std::io::ErrorKind::InvalidInput))?;
+        renamed_to(to, Self::ask("rename", from, Some(name))?)
+    }
+    fn remove(&self, path: &std::path::Path) -> std::io::Result<()> {
+        match Self::ask("delete", path, None)? {
+            Some(_) => Ok(()),
+            None => Err(std::io::ErrorKind::NotFound.into()),
+        }
+    }
 }
 
 /// [`Host::browser`], for [`crate::phonebrowser`].
@@ -853,6 +995,8 @@ fn open_list(data: &std::path::Path, what: &str) -> crate::store::Loaded {
     // list is read and any download starts.
     let states = data.join("states");
     let states_kept = mdm_engine::state::keep_states_in(states.clone());
+    // Folders picked on a removable drive, written through their grants (#3243).
+    mdm_engine::docs::set(Box::new(DocFolders));
     let mut loaded = crate::store::load();
     // An earlier build kept them beside the files: those of unfinished downloads move in once,
     // so the downloads go on from where they were.
@@ -2743,5 +2887,64 @@ mod tests {
             (1, String::new())
         );
         assert_eq!(typed_change("https://a.b/c", ""), (13, String::new()));
+    }
+
+    /// #3243: only a removable volume's paths go through a folder's grant; the phone's own
+    /// storage, the app's own and odd paths keep theirs.
+    #[test]
+    fn removable_volumes_only() {
+        use std::path::Path;
+        assert!(removable(Path::new("/storage/4A60-E415/Cinema")));
+        assert!(removable(Path::new("/storage/4A60-E415")));
+        assert!(!removable(Path::new("/storage/emulated/0/Download")));
+        assert!(!removable(Path::new("/storage/self/primary/Download")));
+        assert!(!removable(Path::new(
+            "/data/user/0/com.misterdownloadmanager.android/files"
+        )));
+        assert!(!removable(Path::new("storage/4A60-E415/Cinema")));
+        assert!(!removable(Path::new("/storage")));
+    }
+
+    /// `Docs.kt`'s answers as the engine takes them.
+    #[test]
+    fn document_answers() {
+        use mdm_engine::docs::Entry;
+        assert_eq!(doc_entry("d").unwrap(), Entry::Dir);
+        assert_eq!(doc_entry("f1234").unwrap(), Entry::File(1234));
+        assert!(doc_entry("f").is_err() && doc_entry("x").is_err());
+        assert_eq!(
+            doc_error("exists".into()).kind(),
+            std::io::ErrorKind::AlreadyExists
+        );
+        assert_eq!(
+            doc_error("no access".into()).kind(),
+            std::io::ErrorKind::PermissionDenied
+        );
+    }
+
+    /// A part file gone before its rename (the drive pulled, the file deleted): the rename
+    /// fails, never reported done under the name asked for (the row would show Complete with
+    /// its bytes left in the part file); a folder that couldn't be made fails too.
+    #[test]
+    fn a_rename_or_folder_of_nothing_fails() {
+        let to = std::path::Path::new("/storage/2A05-1508/Cinema/film.mkv");
+        assert_eq!(
+            renamed_to(to, None).unwrap_err().kind(),
+            std::io::ErrorKind::NotFound
+        );
+        assert_eq!(
+            renamed_to(to, Some("film (1).mkv".into())).unwrap(),
+            to.with_file_name("film (1).mkv")
+        );
+        assert_eq!(made(None).unwrap_err().kind(), std::io::ErrorKind::NotFound);
+        assert!(made(Some(String::new())).is_ok());
+        assert_eq!(
+            doc_error("gone".into()).kind(),
+            std::io::ErrorKind::NotFound
+        );
+        assert_eq!(
+            doc_error("not a folder".into()).kind(),
+            std::io::ErrorKind::NotADirectory
+        );
     }
 }

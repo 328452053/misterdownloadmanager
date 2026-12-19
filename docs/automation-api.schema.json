@@ -999,6 +999,10 @@
             "null"
           ]
         },
+        "video_page_answer": {
+          "description": "With `video_page` (the MCP server's add_download, #3163): answer whether the window\nopened, an [`api::AddAnswer`] or an [`api::ErrorAnswer`] (`no-window` in an app started\nwithout one), instead of `ok`. The folder (`dir`), file name (`name`) and sign-in given go\nto the window.",
+          "type": "boolean"
+        },
         "video_part_from": {
           "description": "With `video_page`, from that button's \"Download a part from here...\" (#1662): the window\nopens with Part ticked, From this many seconds into the video (where its player was).",
           "format": "uint32",

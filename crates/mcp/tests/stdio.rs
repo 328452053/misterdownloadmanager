@@ -9,7 +9,8 @@ use std::sync::{Arc, Mutex};
 use serde_json::{Value, json};
 
 /// The app's stand-in: `ipc.json` in `dir`, one answer per connection, every request kept.
-fn fake_app(dir: &std::path::Path, api_on: bool) -> Arc<Mutex<Vec<Value>>> {
+/// `headless`: started without a window, it can't open Download video for a video's page.
+fn fake_app(dir: &std::path::Path, api_on: bool, headless: bool) -> Arc<Mutex<Vec<Value>>> {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     std::fs::write(
@@ -44,6 +45,10 @@ fn fake_app(dir: &std::path::Path, api_on: bool) -> Arc<Mutex<Vec<Value>>> {
                 .to_string()
             } else if req["action"].is_string() {
                 json!({ "done": req["ids"], "skipped": [] }).to_string()
+            } else if req["video_page_answer"] == true && headless {
+                json!({ "error": "MDM runs without a window", "code": "no-window" }).to_string()
+            } else if req["video_page_answer"] == true {
+                json!({ "pending": false }).to_string()
             } else {
                 "ok".to_owned()
             };
@@ -132,7 +137,7 @@ impl Drop for Mcp {
 #[test]
 fn an_assistant_lists_adds_and_acts_through_the_app() {
     let data = tempfile::tempdir().unwrap();
-    let seen = fake_app(data.path(), true);
+    let seen = fake_app(data.path(), true, false);
     let mut mcp = Mcp::start(data.path());
 
     let tools = mcp.request("tools/list", json!({}));
@@ -190,6 +195,28 @@ fn an_assistant_lists_adds_and_acts_through_the_app() {
     let (text, err) = mcp.call("add_download", json!({ "url": "file:///etc/passwd" }));
     assert!(err && text.contains("isn't an address"), "{text}");
 
+    // A video's page (#3163): the Download video window, not the page saved as a file.
+    let (text, err) = mcp.call(
+        "add_download",
+        json!({ "url": "https://www.youtube.com/watch?v=Tg6byXUo8RU", "folder": "D:\\Videos", "file_name": "Talk.mp4", "cookie": "session=v", "later": true, "queue": "Night" }),
+    );
+    assert!(
+        !err && text.contains("Download video window") && text.contains("picks the quality"),
+        "{text}"
+    );
+    assert!(
+        text.contains("Not used for a video's page: later, queue."),
+        "{text}"
+    );
+    let (text, err) = mcp.call(
+        "add_download",
+        json!({ "url": "https://vimeo.com/76979871" }),
+    );
+    assert!(
+        !err && text.contains("Download video window") && !text.contains("Not used"),
+        "{text}"
+    );
+
     let (text, err) = mcp.call(
         "remove_downloads",
         json!({ "ids": [1], "delete_files": true }),
@@ -235,6 +262,22 @@ fn an_assistant_lists_adds_and_acts_through_the_app() {
     assert_eq!(add_night["user_agent"], "CustomAgent/1.0");
     assert_eq!(add_night["cookies"], "session=xyz123; uid=42");
     assert_eq!(add_night["private"], true);
+    // The video's page: as the browser's button sends it, asking for an answer, with the
+    // folder, name and sign-in for the window; nothing that would add it without the window.
+    let video = seen
+        .iter()
+        .find(|r| r["video_page"] == "https://www.youtube.com/watch?v=Tg6byXUo8RU")
+        .unwrap();
+    assert!(video["url"].is_null(), "{video}");
+    assert_eq!(video["video_page_answer"], true);
+    assert_eq!(video["dir"], "D:\\Videos");
+    assert_eq!(video["name"], "Talk.mp4");
+    assert_eq!(video["cookies"], "session=v");
+    assert_eq!(
+        (video["silent"].clone(), video["later"].clone()),
+        (json!(false), json!(false))
+    );
+    assert!(video["queue"].is_null(), "{video}");
     assert!(
         seen.iter()
             .any(|r| r["action"] == "delete" && r["ids"] == json!([1]))
@@ -262,13 +305,44 @@ fn an_assistant_lists_adds_and_acts_through_the_app() {
 #[test]
 fn says_when_the_api_is_off_or_the_app_is_not_running() {
     let data = tempfile::tempdir().unwrap();
-    fake_app(data.path(), false);
+    fake_app(data.path(), false, false);
     let mut mcp = Mcp::start(data.path());
     let (text, err) = mcp.call("list_downloads", json!({}));
     assert!(err && text.contains("api on"), "{text}");
+    // A video's page needs no API: it opens a window, as an add needs none.
+    let (text, err) = mcp.call(
+        "add_download",
+        json!({ "url": "https://www.youtube.com/watch?v=Tg6byXUo8RU" }),
+    );
+    assert!(!err && text.contains("Download video window"), "{text}");
 
     let empty = tempfile::tempdir().unwrap();
     let mut mcp = Mcp::start(empty.path());
     let (text, err) = mcp.call("pause_downloads", json!({ "ids": [1] }));
     assert!(err && text.contains("isn't running"), "{text}");
+}
+
+/// Started without a window (`--headless`), the app can't open Download video: the tool says so
+/// instead of saying the window opened (#3163); a file's address is still added.
+#[test]
+fn a_video_page_needs_the_apps_window() {
+    let data = tempfile::tempdir().unwrap();
+    let seen = fake_app(data.path(), true, true);
+    let mut mcp = Mcp::start(data.path());
+    let (text, err) = mcp.call(
+        "add_download",
+        json!({ "url": "https://www.youtube.com/watch?v=Tg6byXUo8RU" }),
+    );
+    assert!(
+        err && text.contains("without a window") && text.contains("video-get"),
+        "{text}"
+    );
+    let (text, err) = mcp.call(
+        "add_download",
+        json!({ "url": "https://example.com/a.zip" }),
+    );
+    assert!(!err && text.contains("started it"), "{text}");
+    let seen = seen.lock().unwrap();
+    assert_eq!(seen.len(), 2);
+    assert_eq!(seen[1]["url"], "https://example.com/a.zip");
 }

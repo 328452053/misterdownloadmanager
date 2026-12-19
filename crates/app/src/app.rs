@@ -3160,6 +3160,15 @@ impl App {
             start,
         );
         app.zoom = zoom;
+        // A list brought back after an older MDM couldn't read it (#3043) is saved at once: the
+        // next start finds it as this version left it. (Read before the log opened: said here.)
+        if store::restored_at_load() {
+            tracing::warn!(
+                "the list: an older MDM couldn't read it and started its own: brought back, with \
+                 the downloads it added (the older one's list kept as downloads.json.older-*.bak)"
+            );
+            app.dirty = true;
+        }
         // The chosen network adapter (#35) before the first frame's commands, which run before
         // the clock's `network_adapter_tick`: a torrent session a magnet link started then was
         // held to no adapter.
@@ -4083,11 +4092,25 @@ impl App {
         keyed.into_iter().map(|(_, k)| k).collect()
     }
 
+    /// Download `id` waits for Download later's queue to be chosen (its sheet or selection panel
+    /// is open).
+    fn awaiting_queue(&self, id: u64) -> bool {
+        self.queue_pick
+            .as_ref()
+            .is_some_and(|(ids, _)| ids.contains(&id))
+    }
+
     /// Does `view` (a node of the Categories tree) hold this download?
     fn in_view(&self, view: View, i: &Item) -> bool {
         let in_cat = |c: Option<Category>| c.is_none_or(|c| i.category == c);
         // Deleted on the phone a moment ago: hidden while its Undo is offered (phonedl.rs).
         if self.phone_trash.is_some() && self.in_trash(i.id) {
+            return false;
+        }
+        // Asked about in the phone's Download later sheet, whose Back cancels the add: listed
+        // once a queue is chosen. It showed waiting behind the sheet, then left the list at Back
+        // (#2736: a torrent added with Later).
+        if phone::active(&self.ui_ctx) && self.awaiting_queue(i.id) {
             return false;
         }
         match view {
@@ -4815,6 +4838,28 @@ impl App {
                 self.metered_gate.forget(&spec.hash);
                 changed = true;
             }
+            // A finished torrent fetching pieces with no Start of the person's (its files changed
+            // under it while it was shared): out of sight, under a row that says Complete, which
+            // Stop found not running (#3308). It is held paused and stopped instead, as after a
+            // Recheck that finds pieces missing (below); Resume fetches them, seen. An action on
+            // it, or a Recheck's or a change of files' outcome still to read, settles it there.
+            let fetching_unseen = i.status == Status::Complete
+                && i.live.is_none()
+                && st.phase == mdm_torrent::Phase::Downloading
+                && !self.torrent_host.busy(&spec.hash)
+                && !self.torrent_resync.contains_key(&spec.hash);
+            if fetching_unseen {
+                i.status = Status::Stopped;
+                i.downloaded = st.done;
+                i.size = Some(st.total);
+                let (t2, hash) = (t.clone(), spec.hash.clone());
+                self.rt.spawn(async move {
+                    let _ = t2.pause(&hash).await;
+                });
+                self.metered_gate.forget(&spec.hash);
+                changed = true;
+                self.dirty = true;
+            }
             // Its row says whether it shares now, and why not when it waits (#2577).
             use crate::torrents::ShareNow;
             let asking = self
@@ -4845,6 +4890,15 @@ impl App {
             if let Some(why) = stopped {
                 tracing::info!("torrents: a seeding limit stopped a torrent's sharing: {why:?}");
                 i.note(sharing_stopped_note(why));
+            }
+            if fetching_unseen {
+                tracing::info!(
+                    "torrents: {hash}, finished, was fetching pieces it no longer had: stopped"
+                );
+                i.note(crate::i18n::t(
+                    // i18n: event log entry: a finished torrent's files changed or were deleted, so it needed to download again; MDM stopped it instead of downloading unseen, and Resume downloads what is missing
+                    "Some of its files are missing or changed: stopped, so nothing downloads without you. Resume downloads them again.",
+                ));
             }
             // After a Recheck or a change of files (`torrent_outcomes`), once the session has
             // checked it: the list's numbers are the session's. One not running in the list
@@ -5567,6 +5621,12 @@ impl App {
             // starts again (renderer.rs).
             #[cfg(gpu)]
             "renderer-lost" if crate::offscreen() => crate::renderer::test_device_lost(),
+            // `gpu-busy:<ms>`: that much work queued on the graphics card, as a card held up by
+            // its driver does (#3345's checks: a new window doesn't wait for it).
+            #[cfg(gpu)]
+            "gpu-busy" if crate::offscreen() => {
+                crate::renderer::test_gpu_busy(tab.parse().unwrap_or(5000));
+            }
             // The first start's setup, at its first step or at the one named (setup:helpers);
             // `helpers` is its helpers' step (the window that offered them before #1839).
             // The phone: its own first start, the Welcome page (setup.rs's window is the desktop's).
@@ -5931,11 +5991,17 @@ impl App {
                 }
             }
             // A YouTube Look up that found no format (#3108): `video-failed:runtime` for want of
-            // a JavaScript runtime, as yt-dlp says it; `video-failed` the same words without.
+            // a JavaScript runtime, as yt-dlp says it; `video-failed:outdated` for YouTube's
+            // "The page needs to be reloaded" on a system yt-dlp (#2973); `video-failed` the
+            // format error without the runtime warning.
             "video-failed" => {
                 self.run(Cmd::VideoPage, None, ctx);
                 if let Some(v) = &mut self.video_dlg {
-                    v.show_sample_failure(tab == "runtime");
+                    if tab == "outdated" {
+                        v.show_sample_outdated_failure();
+                    } else {
+                        v.show_sample_failure(tab == "runtime");
+                    }
                 }
             }
             // The phone's quality sheet over Download video's page: the sample video's
@@ -10257,8 +10323,11 @@ impl App {
         // while it is first read: a browser's look-up is then not shared, the window looks up).
         let merge = crate::helperstatus::latest().is_some_and(|s| s.found.ffmpeg.is_some());
         let (dialog, shared) = match page {
+            // The folder and file name an automation request gave (#3163); the browser's
+            // button gives neither.
             Some((page, cmd)) => (
-                crate::videodlg::VideoDialog::for_page(dir, page, cmd.clone()),
+                crate::videodlg::VideoDialog::for_page(dir, page, cmd.clone())
+                    .with_given(cmd.dir.as_deref(), cmd.name.as_deref()),
                 self.lookups
                     .lock()
                     .for_dialog(page, &cmd, merge, std::time::Instant::now()),
@@ -10531,7 +10600,7 @@ impl App {
         self.selection.set(first);
         if add.start_now {
             self.queues[0].items.extend(ids.iter().copied());
-            self.start_queue(0);
+            self.run_queue_for(0, &ids);
         } else {
             self.queue_later(ids.clone(), self.settings.queue_panel_later);
         }
@@ -12275,6 +12344,11 @@ impl App {
             self.dirty = true;
             return line(&ApiAnswer { api: on });
         }
+        // A video's page from the MCP server's add_download (#3163), asking whether Download
+        // video opened: whatever the automation API's switch, as an add.
+        if !cmd.remote && cmd.video_page.is_some() && cmd.video_page_answer {
+            return self.answer_video_page(cmd, ctx);
+        }
         // An add carrying the checksum its finished file must have (the command line's
         // `--checksum`): read before the automation API's switch, as an add itself is — the
         // command line's `/d` adds with the switch off. One that can't be read is answered
@@ -12448,7 +12522,7 @@ impl App {
         // As last seen (the popup asked a moment ago); looked at now if never.
         let missing = || match self.on_disk.last(&dest) {
             Some(there) => !there,
-            None => !dest.exists(),
+            None => !mdm_engine::docs::exists(&dest),
         };
         let handed = |done: Result<(), Refused>| match done {
             Ok(()) => Answer::done(),
@@ -12567,6 +12641,37 @@ impl App {
             });
         }
         self.handle_command(cmd.clone(), ctx);
+        line(&AddAnswer::default())
+    }
+
+    /// A video's page sent with `video_page_answer` (the MCP server's add_download, #3163): the
+    /// Download video window opens for it as for the browser's button, and the answer says it
+    /// did. Without a window (`--headless`), or in an edition that doesn't download from the
+    /// site, nothing opens and the answer says why.
+    fn answer_video_page(&mut self, cmd: &ipc::Command, ctx: &egui::Context) -> String {
+        use ipc::api::{AddAnswer, ErrorAnswer, line};
+        let page = cmd.video_page.as_deref().unwrap_or_default();
+        if let Some(why) = crate::edition::refused(page) {
+            return line(&ErrorAnswer {
+                error: why,
+                code: None,
+            });
+        }
+        if self.headless {
+            return line(&ErrorAnswer {
+                error: "MDM runs without a window (headless), so the Download video window can't \
+                        open"
+                    .into(),
+                code: Some(ipc::api::NO_WINDOW.into()),
+            });
+        }
+        self.handle_command(cmd.clone(), ctx);
+        // An answered command skips the frame's unhide for commands that open a window (macOS:
+        // a hidden app draws none), as the quality menu's choice does.
+        #[cfg(all(target_os = "macos", not(test)))]
+        if !crate::offscreen() {
+            crate::unix::macos_unhide_app();
+        }
         line(&AddAnswer::default())
     }
 
@@ -13349,12 +13454,23 @@ impl App {
         }
     }
 
+    /// The queue's own Start (Queues, its menu, the Scheduler, the automation API, Download
+    /// later's "Start the queue now"): every download in it may start, those stopped by hand too.
     fn start_queue(&mut self, q: usize) {
+        let all = self.queues[q].items.clone();
+        self.run_queue_for(q, &all);
+    }
+
+    /// Queue `q` runs for `fresh`, downloads just added to it to start now (a playlist's videos,
+    /// Batch download's or Link grabber's links): they start as it allows, and so do its other
+    /// downloads waiting. One the user paused stays paused until they start it (#3241: a
+    /// playlist added after Pause all started the paused videos first, the new ones behind them).
+    fn run_queue_for(&mut self, q: usize, fresh: &[u64]) {
         if !self.queues[q].running {
             self.sound(2);
         }
         self.queues[q].running = true;
-        for id in &self.queues[q].items {
+        for id in fresh {
             self.stopped_by_hand.remove(id);
         }
         self.tick_queues();
@@ -19729,14 +19845,14 @@ impl App {
         // The Batch download tab's addresses (#2676), as its OK added them, into that queue.
         if let Some(added) = series {
             let ids = self.push_batch(added);
-            for id in ids {
-                if !self.queues[q].items.contains(&id) {
-                    self.queues[q].items.push(id);
+            for id in &ids {
+                if !self.queues[q].items.contains(id) {
+                    self.queues[q].items.push(*id);
                 }
             }
             self.dirty = true;
             if start {
-                self.start_queue(q);
+                self.run_queue_for(q, &ids);
             }
             return;
         }
@@ -19860,9 +19976,10 @@ impl App {
             if start { ", started" } else { "" }
         );
         self.dirty = true;
-        // Start runs the queue chosen (its files at once, as Options → Queue sets).
+        // Start runs the queue chosen (its files at once, as Options → Queue sets); what was
+        // paused by hand in it stays paused.
         if start && !added.is_empty() {
-            self.start_queue(q);
+            self.run_queue_for(q, &added);
         }
     }
 
@@ -22743,6 +22860,16 @@ impl App {
         self.finish(Some(Instant::now() + within));
     }
 
+    /// The activity went to the background (`onStop`): commit any pending soft-delete so an
+    /// abrupt process kill from Recents does not restore deleted items, and save if dirty.
+    #[cfg(target_os = "android")]
+    pub(crate) fn flush_background(&mut self) {
+        self.phone_leave();
+        if self.dirty {
+            let _ = self.save_now();
+        }
+    }
+
     /// The tray icon goes, as at an Exit: when only MDM is closed (the Restart Manager) and the
     /// session goes on, it would stay in the notification area until the pointer passed over it.
     /// Last, once all is saved: the shell may be slow to answer (#747).
@@ -22848,6 +22975,9 @@ impl App {
                 began.elapsed().as_millis()
             ),
         }
+        // Any phone soft-delete still waiting for its Undo snackbar goes for good before the
+        // deleter finishes and the list is written.
+        self.phone_empty_trash();
         // The files of downloads deleted just before (#1170), a little while: a disk that holds
         // them doesn't hold the end (they stay then).
         if !self.deleter.finish(left(Duration::from_secs(3))) {
@@ -25081,6 +25211,42 @@ mod add_checksum_tests {
         let error: ipc::api::ErrorAnswer = serde_json::from_str(&answer).unwrap();
         assert_eq!(error.code.as_deref(), Some("bad-request"));
         assert!(again.items.is_empty());
+    }
+
+    /// A video's page from the MCP server's add_download (#3163): Download video opens for it,
+    /// with the folder and file name given, the API's switch off all the same, and nothing is
+    /// added before the user picks a quality. Without a window, nothing opens and the answer
+    /// says `no-window`.
+    #[test]
+    fn a_video_page_that_asks_opens_download_video_or_says_why_not() {
+        let page = "https://www.youtube.com/watch?v=Tg6byXUo8RU";
+        let folder = std::env::temp_dir().join("mdm-3163").join("Clips");
+        let cmd = ipc::Command {
+            video_page: Some(page.into()),
+            video_page_answer: true,
+            dir: Some(folder.display().to_string()),
+            name: Some("Talk.mp4".into()),
+            ..Default::default()
+        };
+        assert!(cmd.wants_reply());
+        let mut shown = app();
+        assert!(!shown.settings.automation_api);
+        let answer = shown.answer(&cmd, &egui::Context::default());
+        let _: ipc::api::AddAnswer = serde_json::from_str(&answer).unwrap();
+        let dialog = shown.video_dlg.as_ref().expect("Download video opened");
+        assert_eq!(dialog.test_page(), page);
+        assert_eq!(dialog.save_folder(), folder);
+        assert!(
+            shown.items.is_empty(),
+            "nothing added before a quality is picked"
+        );
+
+        let mut headless = app();
+        headless.headless = true;
+        let answer = headless.answer(&cmd, &egui::Context::default());
+        let error: ipc::api::ErrorAnswer = serde_json::from_str(&answer).unwrap();
+        assert_eq!(error.code.as_deref(), Some(ipc::api::NO_WINDOW));
+        assert!(headless.video_dlg.is_none() && headless.items.is_empty());
     }
 
     /// Unreadable, the add fails in the API's error shape (`bad-request`) and nothing is listed.
@@ -27609,6 +27775,30 @@ mod start_disk_tests {
         app.stop(3);
     }
 
+    /// #2736: on a phone, a download asked about in Download later's sheet (whose Back cancels
+    /// the add) isn't listed, nor counted, until its queue is chosen; it showed waiting behind the
+    /// sheet, then left the list at Back. A computer's list keeps showing it (its Cancel keeps
+    /// it). The phone's side runs with `MDM_PHONE=1` (the phone's layout on a computer).
+    #[test]
+    fn a_download_waiting_for_its_queue_is_listed_once_one_is_chosen() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut app = app_with(vec![row(1, dir.path().join("a.bin"), Status::Queued)]);
+        let queues = vec![("Main download queue".to_owned(), false)];
+        app.queue_pick = Some((vec![1], dialogs::QueuePick::new(queues)));
+        let phone = phone::active(&app.ui_ctx);
+        assert!(app.awaiting_queue(1));
+        assert_eq!(
+            app.in_view(View::All, get(&app, 1)),
+            !phone,
+            "phone: {phone}: listed while its queue is asked for"
+        );
+        assert_eq!(app.in_view(View::Unfinished(None), get(&app, 1)), !phone);
+        // A queue chosen: listed.
+        app.queue_pick = None;
+        assert!(!app.awaiting_queue(1));
+        assert!(app.in_view(View::All, get(&app, 1)));
+    }
+
     /// A playlist's videos are named without reading their folder on the window's thread: apart
     /// from one another and from the other downloads there at once, and numbered on past the
     /// folder's files as each starts (beside the window).
@@ -27641,6 +27831,44 @@ mod start_disk_tests {
             Some(dir.path().join("Talk (1).mp4")),
             "numbered past the folder's file as it starts"
         );
+    }
+
+    /// #3241: a playlist started at once runs the main queue for its own videos; a download the
+    /// user paused in that queue stays paused (it was resumed first, the new videos behind it),
+    /// until the user starts it or the queue's own Start does.
+    #[test]
+    fn a_playlist_started_leaves_downloads_paused_by_hand_paused() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut app = app_with(vec![row(1, dir.path().join("paused.mp4"), Status::Stopped)]);
+        app.queues[0].items.push(1);
+        app.stop_by_hand(1);
+        app.add_playlist(crate::playlistdlg::PlaylistAdd {
+            entries: vec![(address("watch?v=new"), "New".into())],
+            selector: "b".into(),
+            ext: "mp4",
+            folder: dir.path().to_owned(),
+            category: Category::Video,
+            start_now: true,
+            context: Default::default(),
+            subs: Default::default(),
+            remember: None,
+            container: Default::default(),
+        });
+        let new = app.items.iter().find(|i| i.id != 1).unwrap().id;
+        assert!(app.queues[0].running && app.queues[0].items.contains(&new));
+        let now = Instant::now();
+        assert_eq!(
+            app.member_of(get(&app, 1), now),
+            Member::Held,
+            "paused by hand: not started by the playlist's start"
+        );
+        assert_eq!(get(&app, 1).status, Status::Stopped);
+        assert_ne!(app.member_of(get(&app, new), now), Member::Held);
+        // The queue's own Start starts every download in it.
+        app.start_queue(0);
+        assert!(!app.stopped_by_hand.contains(&1));
+        app.stop(1);
+        app.stop(new);
     }
 
     /// #2670: a playlist's Subtitles choice goes with every one of its videos, and is offered

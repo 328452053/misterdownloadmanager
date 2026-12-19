@@ -32,6 +32,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	Are you sure you want to delete {n} download from Mister Download Manager list of downloads?|Are you sure you want to delete these {n} downloads from Mister Download Manager list of downloads?	Mister Download Manager බාගැනීම් ලැයිස්තුවෙන් බාගැනීම් {n}ක් මකා දැමීමට ඔබට අවශ්‍යද?|Mister Download Manager බාගැනීම් ලැයිස්තුවෙන් මෙම බාගැනීම් {n} මකා දැමීමට ඔබට අවශ්‍යද?
+#. count in a download's progress window
+#. a connection closed because the user lowered the download's number of connections while it ran (what it received is kept)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	Closed: {n} connection wanted|Closed: {n} connections wanted	වසා ඇත: අවශ්‍ය වූ සම්බන්ධතා {n}ක්|වසා ඇත: අවශ්‍ය වූ සම්බන්ධතා {n}ක්
 #. count in the Add torrent window
 #. while a magnet link's file list is fetched; {n} = peers that answered
 #. {n} = a number (keep the braces as they are)
@@ -59,11 +64,21 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 @plural	Found {n} peer, connecting...|Found {n} peers, connecting...	{n} සමපාර්ශ්විකයෙකු හමු විය, සම්බන්ධ වෙමින්...|සමපාර්ශ්විකයන් {n} දෙනෙකු හමු විය, සම්බන්ධ වෙමින්...
+#. count in listbackup.rs
+#. Import download list: how many downloads Import adds to the list
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	Import adds {n} download to the list.|Import adds {n} downloads to the list.	ආයාත කිරීම ලැයිස්තුවට බාගැනීම් {n}ක් එක් කරයි.|ආයාත කිරීම ලැයිස්තුවට බාගැනීම් {n}ක් එක් කරයි.
 #. count in rssdlg.rs
 #. RSS feeds window, Download rules: how many articles the feeds hold now that the rule matches (it adds only new ones)
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	Matches {n} article now (it adds new ones only):|Matches {n} articles now (it adds new ones only):	දැන් ලිපි {n}කට ගැලපේ (නව ඒවා පමණක් එක් කරයි):|දැන් ලිපි {n}කට ගැලපේ (නව ඒවා පමණක් එක් කරයි):
+#. count in the main window
+#. tip beside the pointer while downloads are dragged onto a queue in the Categories pane: what letting go does; {queue} is the queue's name
+#. {n} = a number; {queue} = a queue name such as "Main queue" (keep the braces as they are)
+#, machine
+@plural	Move {n} download to {queue}|Move {n} downloads to {queue}	බාගැනීම් {n}ක් {queue} වෙත ගෙන යන්න|බාගැනීම් {n}ක් {queue} වෙත ගෙන යන්න
 #. count in a dialog box
 #. confirmation dialog for Delete Missing; {n} = number of missing completed list entries
 #. {n} = a number (keep the braces as they are)
@@ -80,10 +95,35 @@
 #, machine
 @plural	There is {n} more download waiting. Cancel it too?|There are {n} more downloads waiting. Cancel them too?	තවත් {n} බාගැනීමක් බලා සිටී. එයද අවලංගු කරන්නද?|තවත් බාගැනීම් {n}ක් බලා සිටී. ඒවාද අවලංගු කරන්නද?
 #. count in a dialog box
-#. under "Also delete the files from disk", while it is ticked: how many of the downloads being deleted are finished, whose complete files are deleted from the disk too
+#. under "Also delete the files from disk", while it is ticked: how many finished files are deleted for good, with no way to restore them (Options → General → "Delete files for good" is ticked)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also deletes {n} finished file for good.|This also deletes {n} finished files for good.	මෙය අවසන් වූ ගොනු {n}ක් ස්ථිරවම මකා දමයි.|මෙය අවසන් වූ ගොනු {n}ක් ස්ථිරවම මකා දමයි.
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked (Windows): how many finished files are deleted for good, with no way to restore them, because the Recycle Bin can't take them (their drive has none, such as a network share or a USB stick, or the bin is turned off or too small for them)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also deletes {n} finished file for good: the Recycle Bin can't take it.|This also deletes {n} finished files for good: the Recycle Bin can't take them.	මෙය අවසන් වූ ගොනු {n}ක් ස්ථිරවම මකා දමයි: ප්‍රතිචක්‍රීකරණ බඳුනට එය ලබාගත නොහැක.|මෙය අවසන් වූ ගොනු {n}ක් ස්ථිරවම මකා දමයි: ප්‍රතිචක්‍රීකරණ බඳුනට ඒවා ලබාගත නොහැක.
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked (macOS, Linux): how many finished files are deleted for good, with no way to restore them, because the Trash can't take them (their drive has none, such as a network drive or one other than the home folder's)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also deletes {n} finished file for good: the Trash can't take it.|This also deletes {n} finished files for good: the Trash can't take them.	මෙය අවසන් වූ ගොනු {n}ක් ස්ථිරවම මකා දමයි: කුණු කූඩයට එය ලබාගත නොහැක.|මෙය අවසන් වූ ගොනු {n}ක් ස්ථිරවම මකා දමයි: කුණු කූඩයට ඒවා ලබාගත නොහැක.
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked: how many of the downloads being deleted are finished, whose complete files are deleted from the disk too (for good: their drive has no Recycle Bin or Trash)
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	This also deletes {n} finished file.|This also deletes {n} finished files.	මෙයින් අවසන් වූ {n} ගොනුවක් ද මකා දැමේ.|මෙයින් අවසන් වූ {n} ගොනු ද මකා දැමේ.
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked (Windows): how many finished files go to the Recycle Bin, where they can be restored from
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also moves {n} finished file to the Recycle Bin.|This also moves {n} finished files to the Recycle Bin.	මෙය අවසන් වූ ගොනු {n}ක් ප්‍රතිචක්‍රීකරණ බඳුනට ගෙන යයි.|මෙය අවසන් වූ ගොනු {n}ක් ප්‍රතිචක්‍රීකරණ බඳුනට ගෙන යයි.
+#. count in a dialog box
+#. under "Also delete the files from disk", while it is ticked (macOS, Linux): how many finished files go to the Trash, where they can be restored from
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	This also moves {n} finished file to the Trash.|This also moves {n} finished files to the Trash.	මෙය අවසන් වූ ගොනු {n}ක් කුණු කූඩයට ගෙන යයි.|මෙය අවසන් වූ ගොනු {n}ක් කුණු කූඩයට ගෙන යයි.
 #. count in the Options window; count in phonesettings.rs
 #. Import settings: above the list of changes; {n} is how many settings Apply changes
 #. {n} = a number (keep the braces as they are)
@@ -109,6 +149,11 @@
 #. {n} = a number; {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
 @plural	{chosen} of {n} file · {size}|{chosen} of {n} files · {size}	ගොනු {n} න් {chosen} ක් · {size}|ගොනු {n} න් {chosen} ක් · {size}
+#. count in listbackup.rs
+#. Import download list: what the file holds; {file} = its name; {version} = the MDM that saved it (like 0.6.0); {n} = how many downloads
+#. {version} = a version number; {n} = a number (keep the braces as they are)
+#, machine
+@plural	{file} was saved by Mister Download Manager {version} and holds {n} download.|{file} was saved by Mister Download Manager {version} and holds {n} downloads.	{file} සුරකින ලද්දේ Mister Download Manager {version} මගින් වන අතර බාගැනීම් {n}ක් අඩංගු වේ.|{file} සුරකින ලද්දේ Mister Download Manager {version} මගින් වන අතර බාගැනීම් {n}ක් අඩංගු වේ.
 #. count in a download's progress window
 #. a connection closed because the server allows only that many
 #. {host} = a server name such as "example.com"; {n} = a number (keep the braces as they are)
@@ -147,6 +192,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} download|{n} downloads	{n} බාගැනීම|බාගැනීම් {n}
+#. count in listbackup.rs
+#. Import download list is done: how many downloads were added to the list
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download added to the list.|{n} downloads added to the list.	බාගැනීම් {n}ක් ලැයිස්තුවට එක් කරන ලදී.|බාගැනීම් {n}ක් ලැයිස්තුවට එක් කරන ලදී.
 #. count in android.rs
 #. a notification's title over several downloads that completed at once; {n} = how many
 #. {n} = a number (keep the braces as they are)
@@ -157,14 +207,34 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} download finished|{n} downloads finished	{n} බාගැනීමක් අවසන් විය|බාගැනීම් {n}ක් අවසන් විය
+#. count in listbackup.rs
+#. Import download list: downloads of the file that are already in the list (same address, same file): not added again
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download is in the list already and stays as it is.|{n} downloads are in the list already and stay as they are.	බාගැනීම් {n}ක් දැනටමත් ලැයිස්තුවේ ඇති බැවින් එලෙසම පවතී.|බාගැනීම් {n}ක් දැනටමත් ලැයිස්තුවේ ඇති බැවින් එලෙසම පවතී.
 #. count in phonekit.rs
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} download paused|{n} downloads paused	{n} බාගැනීම විරාම කර ඇත|{n} බාගැනීම් විරාම කර ඇත
+#. count in listbackup.rs
+#. Export download list saved the file; {n} = how many downloads; {file} = the file's name
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download saved to {file}, with the queues, categories and settings (no passwords or sign-ins).|{n} downloads saved to {file}, with the queues, categories and settings (no passwords or sign-ins).	පෝලිම්, ප්‍රවර්ග සහ සැකසුම් (මුරපද හෝ පිවිසුම් රහිතව) සමඟ බාගැනීම් {n}ක් {file} වෙත සුරකින ලදී.|පෝලිම්, ප්‍රවර්ග සහ සැකසුම් (මුරපද හෝ පිවිසුම් රහිතව) සමඟ බාගැනීම් {n}ක් {file} වෙත සුරකින ලදී.
 #. count in preview.rs
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} download selected|{n} downloads selected	{n} බාගැනීමක් තෝරා ඇත|බාගැනීම් {n}ක් තෝරා ඇත
+#. count in listbackup.rs
+#. Import download list: rows of a newer MDM's list this version can't read: left out
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download was saved by a newer MDM in a way this version can't read: it is left out.|{n} downloads were saved by a newer MDM in a way this version can't read: they are left out.	බාගැනීම් {n}ක් මෙම අනුවාදයට කියවිය නොහැකි ආකාරයට නව MDM අනුවාදයකින් සුරැකී ඇත: එය ඉවත් කෙරේ.|බාගැනීම් {n}ක් මෙම අනුවාදයට කියවිය නොහැකි ආකාරයට නව MDM අනුවාදයකින් සුරැකී ඇත: ඒවා ඉවත් කෙරේ.
+#. count in listbackup.rs
+#. Import download list: downloads whose folder in the file isn't on this computer or is a system folder or a startup folder: they save to their category's folder on this computer instead
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} download will save to its category's folder on this computer instead: its folder in the file isn't here or isn't one downloads may go to.|{n} downloads will save to their category's folder on this computer instead: their folders in the file aren't here or aren't ones downloads may go to.	ගොනුවේ ඇති ෆෝල්ඩරය මෙහි නොමැති නිසා හෝ බාගැනීම් තැබිය නොහැකි එකක් නිසා, බාගැනීම් {n}ක් ඒ වෙනුවට මෙම පරිගණකයේ එහි ප්‍රවර්ගයේ ෆෝල්ඩරයට සුරැකෙනු ඇත.|ගොනුවේ ඇති ෆෝල්ඩර මෙහි නොමැති නිසා හෝ බාගැනීම් තැබිය නොහැකි ඒවා නිසා, බාගැනීම් {n}ක් ඒ වෙනුවට මෙම පරිගණකයේ ඒවායේ ප්‍රවර්ගයේ ෆෝල්ඩරයට සුරැකෙනු ඇත.
 #. count in android/notices.rs; count in the main window; count in phone.rs; count in phonesystem.rs
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -180,9 +250,10 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} failed|{n} failed	{n}ක් අසාර්ථක විය|{n}ක් අසාර්ථක විය
-#. count in the main window; count in the Batch download window; count in batchphone.rs; count in a dialog box; count in the Link grabber window; count in the Add torrent window; count in torrentfiles.rs; count in torrentphone.rs; count in zipphone.rs; count in zippreview.rs
+#. count in the main window; count in the Batch download window; count in batchphone.rs; count in a dialog box; count in the Link grabber window; count in statswin.rs; count in the Add torrent window; count in torrentfiles.rs; count in torrentphone.rs; count in zipphone.rs; count in zippreview.rs
 #. how many files the pattern gives in all
 #. Link grabber: a package's row: {n} is its number of links
+#. Statistics window: how many downloads finished, in a list's row
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} file|{n} files	{n} ගොනුව|ගොනු {n}
@@ -243,6 +314,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} peer|{n} peers	{n} සමපාර්ශ්විකයෙක්|සමපාර්ශ්විකයන් {n}
+#. count in the main window
+#. event log entry: Add peers: the torrent connects to the peers typed
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} peer added|{n} peers added	පීර් {n}ක් එක් කරන ලදී|පීර්වරු {n}ක් එක් කරන ලදී
 #. count in phoneoptions.rs
 #. the phone's Settings → Connection: how many site rules there are
 #. {n} = a number (keep the braces as they are)
@@ -306,6 +382,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} waiting in a queue|{n} waiting in a queue	{n}ක් පෝලිමේ රැඳී සිටියි|{n}ක් පෝලිමේ රැඳී සිටියි
+#. count in listbackup.rs
+#. Import download list is done: how many of the file's downloads were in the list already (not added twice)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} was in the list already.|{n} were in the list already.	{n}ක් දැනටමත් ලැයිස්තුවේ තිබිණි.|{n}ක් දැනටමත් ලැයිස්තුවේ තිබිණි.
 #. count in the main window
 #. the tip of MDM's notification area (tray) icon: {n} windows of MDM (Download complete...) wait while a full-screen game, app or presentation is on, and show when the user is back
 #. {n} = a number (keep the braces as they are)
@@ -348,11 +429,22 @@
 #. Options → DNS: a server address typed isn't an IP address; {what} is what was typed
 #, machine
 	"{what}" isn't an IP address.	"{what}" යනු IP ලිපිනයක් නොවේ.
+#. text in a download's progress window
+#. a torrent's Trackers tab, right-click menu: opens the Add trackers window
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it is still going on: keep it
+#, machine
+	&Add trackers...	ට්‍රැකර් එක් කරන්න (&A)...
 #. text in the Scheduler window
 #. verb: save the changes
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	&Apply	&යොදන්න
+#. text in a download's progress window
+#. a torrent's Peers tab, right-click menu: never connect to this peer's address again (any torrent)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Ban this peer	මෙම පීර් තහනම් කරන්න (&B)
 #. text in the Link grabber window
 #. Link grabber, right-click menu of the highlighted rows: tick them (their links will be downloaded)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -368,19 +460,56 @@
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	&Delete	&මකා දමන්න
+#. text in a download's progress window
+#. a torrent's Trackers tab, right-click menu: change this tracker's address
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it is still going on: keep it
+#, machine
+	&Edit tracker...	ට්‍රැකරය සංස්කරණය කරන්න (&E)...
 #. text in the Scheduler window
 #. noun: button that opens the help
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	&Help	&උදවු
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: give the highlighted files (and folders) a high download priority
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&High	ඉහළ (&H)
+#. message or event log entry in the main window
+#. View menu: a check item; mini mode, a small window of the running downloads that can stay while the main window is hidden
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Mini mode	කුඩා ප්‍රකාරය (&M)
 #. button in the Scheduler window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	&New queue	&නව පෝලිම
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: give the highlighted files (and folders) the usual download priority
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Normal	සාමාන්‍ය (&N)
+#. text in a download's progress window
+#. a torrent's Trackers tab, right-click menu: take this tracker away from the torrent
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Remove tracker	ට්‍රැකරය ඉවත් කරන්න (&R)
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: rename the highlighted file or folder (on the disk too); F2
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it is still going on: keep it
+#, machine
+	&Rename...	නම වෙනස් කරන්න (&R)...
 #. text in phonesystem.rs
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	&Scheduler and queues	කාලසටහන සහ පෝලිම්(&S)
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: don't download the highlighted files (untick them)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	&Skip	මඟහරින්න (&S)
 #. text in the Scheduler window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -473,9 +602,17 @@
 #, machine
 	<< Hide details	<< විස්තර සඟවන්න
 #. text in the Options window
+#. Options → Sites Logins → Cookies for video sites → From a file: the tooltip of the choice and of its box
+#, machine
+	A cookie file you exported from your browser (cookies.txt, or a JSON export). MDM only reads it, again each time, and gives each video's site only that site's cookies. Used when the browser's extension didn't pass the page's own.	ඔබේ බ්‍රවුසරයෙන් අපනයනය කළ කුකී ගොනුවක් (cookies.txt හෝ JSON අපනයනයක්). MDM එය කියවන්නේ පමණක් වන අතර, එක් එක් වීඩියෝවේ අඩවියට අදාළ කුකීස් පමණක් ලබා දෙයි. බ්‍රවුසර දිගුව මඟින් පිටුවේ කුකීස් ලබා නොදුන් විට භාවිත වේ.
+#. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
 	A debrid service downloads a file host's link with your own paid account and gives MDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	debrid සේවාවක් ඔබගේම ගෙවන ලද ගිණුම සමඟ ගොනු සත්කාරක සබැඳුමක් බාගත කර MDM වෙත සෘජු සබැඳුමක් ලබා දෙයි. ඔබගේම ගිණුම පමණක් භාවිත කරන්න: ගිණුමක් හෝ එහි සබැඳුම් බෙදා ගැනීම සේවාවේ කොන්දේසි උල්ලංඝනය කරන අතර එය අත්හිටුවීමට හේතු විය හැක. බ්‍රවුසරය දැනටමත් ආරම්භ කර ඇති බාගැනීම් එලෙසම පවතී.
+#. text in the Options window
+#. tooltip of Options → Connection's "Retries when a download fails:" (#2694)
+#, machine
+	A download that fails because of the network, a busy or unreachable server or a timeout starts again by itself this many times, a short wait apart, and goes on from where it stopped. It keeps its place in its queue meanwhile. Never for a missing file, a refused password or a full disk. 0: off	ජාල දෝෂයක්, සේවාදායකයේ කාර්යබහුලත්වයක් හෝ කල් ඉකුත්වීමක් නිසා අසාර්ථක වන බාගැනීමක්, සුළු වේලාවකට පසු ස්වයංක්‍රීයව මෙපමණ වාර ගණනක් නැවත ආරම්භ වී නැවතුණු තැන සිට ඉදිරියට යයි. එම කාලය තුළ පෝලිමේ එහි ස්ථානය රඳවා ගනී. ගොනුවක් නොමැති විට, වැරදි මුරපදයක් හෝ ඩිස්කය පිරී ඇති විට කිසිවිටෙක නැවත උත්සාහ නොකරයි. 0: අක්‍රියයි
 #. message or event log entry in the main window
 #. the phone's empty Failed filter: under its title
 #, machine
@@ -536,6 +673,10 @@
 #. message or event log entry in the main window
 #, machine
 	A private torrent: your own trackers aren't added	පුද්ගලික ටොරන්ට් එකක්: ඔබේම ට්‍රැකර් එකතු කර නැත
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the disk (full, gone, a path too long, the file in use)
+#, machine
+	A problem with the disk	ඩිස්කයේ ගැටලුවක්
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the tooltip of the profile box
 #, machine
@@ -585,7 +726,7 @@
 #. Import settings: why the settings that run a program (the 7-Zip program, yt-dlp's own config) are not ticked when the review opens
 #, machine
 	A setting that runs a program is not ticked: tick it only if you trust where the file comes from.	වැඩසටහනක් ක්‍රියාත්මක කරන සැකසුමක් සලකුණු කර නැත: එය සලකුණු කළ යුත්තේ ගොනුව ලැබෙන මූලාශ්‍රය ඔබ විශ්වාස කරන්නේ නම් පමණි.
-#. message or event log entry in the main window
+#. message or event log entry in the main window; text in torrent downloads
 #. tooltip on the disabled Rename box for a single-file torrent
 #, machine
 	A single-file torrent keeps its name	තනි ගොනු ටොරන්ට් එකක් එහි නම රඳවා ගනී
@@ -689,6 +830,12 @@
 #. remote control page (on a phone): button: add the download
 #, machine
 	Add	එක් කරන්න
+#. text in phonetorrent.rs; text in a download's progress window
+#. a torrent's Peers tab, right-click menu: opens a window to type peers' addresses to connect to
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Add &peers...	පීර්වරුන් එක් කරන්න (&P)...
 #. text in phonedl.rs
 #. the phone's ⋮ menu
 #, machine
@@ -696,6 +843,10 @@
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Add a download (Add URL)	බාගැනීමක් එක් කරන්න (URL එක් කරන්න)
+#. text in playlistdlg.rs
+#. a menu button beside the file name template of a playlist's videos: it adds a field (the number, the title...) to the template
+#, machine
+	Add a field	ක්ෂේත්‍රයක් එක් කරන්න
 #. text in a download's Properties window
 #. a download's Connection settings on a phone: the row that adds a request header
 #, machine
@@ -791,6 +942,14 @@
 #. Options → Accounts: in the empty list of accounts, under its title
 #, machine
 	Add one to download file-host links through it.	ගොනු සත්කාරක සබැඳි එය හරහා බාගැනීමට ගිණුමක් එක් කරන්න.
+#. text in the Add torrent window
+#. Add peers window title
+#, machine
+	Add peers	පීර්වරුන් එක් කරන්න
+#. text in the Add torrent window
+#. Torrent settings: a folder MDM watches; each .torrent file saved in it is added (empty: none)
+#, machine
+	Add the .torrent files saved in this folder:	මෙම ෆෝල්ඩරයේ සුරැකි .torrent ගොනු එක් කරන්න:
 #. text in the Options window
 #, machine
 	Add the duplicate and overwrite the existing file	අනුපිටපත එක් කර දැනට පවතින ගොනුව මත ලියන්න
@@ -813,6 +972,10 @@
 #. text in extension.rs
 #, machine
 	Add the free extension: files you download in your browser come here, and videos get a Download button.	නොමිලේ දිගුව එක් කරන්න: ඔබගේ බ්‍රවුසරයෙන් බාගත කරන ගොනු මෙහි පැමිණෙන අතර වීඩියෝ සඳහා බාගැනීම් බොත්තමක් ලැබේ.
+#. text in pagefiles.rs
+#. Add URL window: the check box under the address; when ticked, OK reads the web page at the address and lists the files linked from it to pick from, instead of downloading the page itself
+#, machine
+	Add the page's files instead of the page	පිටුව වෙනුවට පිටුවේ ඇති ගොනු එක් කරන්න
 #. text in settingsnames.rs; text in the Add torrent window
 #. Torrent settings: add the trackers of a public tracker list (its address in the box below) to torrents that aren't private, so they find more peers
 #, machine
@@ -821,10 +984,21 @@
 #. button of the question before a playlist adds many downloads: add them
 #, machine
 	Add them	ඒවා එක් කරන්න
+#. text in settingsnames.rs
+#, machine
+	Add them without asking	විමසීමකින් තොරව එක් කරන්න
+#. text in the Add torrent window
+#. Torrent settings, under the watched folder: add its .torrent files straight away (every file, to the Torrents folder, started) instead of opening Add torrent for each
+#, machine
+	Add them without asking (every file, to the Torrents folder)	විමසීමකින් තොරව එක් කරන්න (සෑම ගොනුවක්ම, Torrents ෆෝල්ඩරයට)
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: add the torrents to the list without starting them
 #, machine
 	Add them without starting them	ඒවා ආරම්භ නොකර එක් කරන්න
+#. text in the Batch download window
+#. Link grabber's Batch download tab, a button: the addresses the pattern makes go to the Links tab's list (a package of their own), to be looked up and ticked there before they are added
+#, machine
+	Add to list	ලැයිස්තුවට එක් කරන්න
 #. text in phonebrowser.rs
 #. the phone's browser's menu: hand the page's address to MDM's Add link
 #, machine
@@ -849,7 +1023,7 @@
 #. Add torrent: under "Already in the download list"; "Add trackers" is the button: use its translation
 #, machine
 	Add trackers gives the torrent in the list the new trackers.	ට්‍රැකර් එක් කරන්න මඟින් ලැයිස්තුවේ ඇති ටොරන්ටයට නව ට්‍රැකර් එක් කරයි.
-#. text in the Add torrent window
+#. text in phonetorrent.rs; text in the Add torrent window
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Add trackers...	ට්‍රැකර් එක් කරමින්...
@@ -867,6 +1041,10 @@
 #. event log entry: an RSS download rule added this torrent; {rule} is the rule's name, {feed} the feed's
 #, machine
 	Added by the RSS rule {rule} from {feed}	{feed} වෙතින් RSS රීතිය {rule} මඟින් එක් කරන ලදී
+#. message or event log entry in the main window
+#. event log entry: added from Torrent settings' watched folder; {file} is the .torrent's name
+#, machine
+	Added from the watched folder ({file})	නිරීක්ෂණය කරන ෆෝල්ඩරයෙන් එක් කරන ලදී ({file})
 #. text in phonedl.rs
 #. the phone's message after downloads were put in a new queue; {queue} = its name
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
@@ -927,6 +1105,10 @@
 #. hint under the category window's Sites box; keep a.com *.a.com as they are
 #, machine
 	Addresses separated by spaces, for example a.com *.a.com; empty takes files from every site	හිස්තැන් මඟින් වෙන් කළ ලිපින, උදාහරණයක් ලෙස a.com *.a.com; හිස්ව තැබීමෙන් සෑම අඩවියකින්ම ගොනු ලබා ගනී
+#. text in the Add torrent window
+#. Banned peers: above the multi-line box
+#, machine
+	Addresses torrents never connect to, one a line:	ටොරන්ට් කිසිවිටෙක සම්බන්ධ නොවිය යුතු ලිපින, පේළියකට එකක් බැගින්:
 #. text in phonebrowser.rs
 #. the phone's browser: the shield's sheet: the counts; {ads} = ads and trackers blocked on this page
 #, machine
@@ -989,7 +1171,7 @@
 #. the phone's Settings → Link grabber → "Only these file types": none chosen, every type is kept
 #, machine
 	All file types	සියලුම ගොනු වර්ග
-#. message or event log entry in the main window; text in settingsio.rs; text in standard windows
+#. message or event log entry in the main window; text in the Options window; text in settingsio.rs; text in standard windows
 #, machine
 	All files	සියලුම ගොනු
 #. text in galleryphone.rs
@@ -1014,11 +1196,20 @@
 #. text in helpers.rs
 #, machine
 	All three are open source. MDM gets them from their official releases with its own downloader and checks each file's signature before it runs. About 140 MB, once.	තුනම විවෘත මූලාශ්‍ර වේ. MDM ඒවා තමන්ගේම බාගැනීම් මෙවලමෙන් නිල නිකුතු වලින් ලබාගෙන, ක්‍රියාත්මක කිරීමට පෙර එක් එක් ගොනුවේ අත්සන පරීක්ෂා කරයි. දළ වශයෙන් 140 MB, එක් වරක්.
-#. text in cnl.rs; text in phonesystem.rs
+#. text in stats.rs
+#. Statistics window: period picker: everything recorded
+#, machine
+	All time	සමස්ත කාලය
+#. message or event log entry in the main window; text in cnl.rs; text in phonesystem.rs
+#. the Windows Firewall question: the button that adds the rule (asks Windows for an administrator's permission)
 #. button in the Click'n'Load window: let this site send links (remembered)
 #. the phone's notice's button: turn MDM's notifications on in Android's settings
 #, machine
 	Allow	අවසර දෙන්න
+#. message or event log entry in the main window
+#. the Windows Firewall question, a point: what Allow does
+#, machine
+	Allow adds a rule to Windows Firewall for this program only, for incoming connections. Windows asks for an administrator's permission once.	ඉඩ දීම මඟින් පැමිණෙන සබඳතා සඳහා මෙම වැඩසටහනට පමණක් Windows Firewall තුළ රීතියක් එක් කෙරේ. Windows එක් වරක් පරිපාලක අවසරය විමසනු ඇත.
 #. text in phonesystem.rs
 #. the phone's queue page: a row under the start time when Android's "Alarms & reminders" doesn't allow MDM's alarms; a tap opens that setting
 #, machine
@@ -1044,6 +1235,11 @@
 #. Click'n'Load window, under the question: nothing happens to the links before the user adds them in Link grabber
 #, machine
 	Allow only sites you use. Nothing is looked up or downloaded before you add it in Link grabber.	ඔබ භාවිත කරන වෙබ් අඩවිවලට පමණක් අවසර දෙන්න. ඔබ සබැඳි ග්‍රහකය වෙත එක් කරන තෙක් කිසිවක් සොයා බැලීමක් හෝ බාගැනීමක් සිදු නොවේ.
+#. text in the Add torrent window
+#. Torrent settings: button that adds MDM's Windows Firewall rule (asks Windows for an administrator's permission)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Allow...	ඉඩ දෙන්න...
 #. text in settingsnames.rs
 #. Import settings: a site Click'n'Load may send links from
 #, machine
@@ -1082,6 +1278,10 @@
 #. Options → Remote → aria2 RPC check box: also take calls from other devices, on the addresses chosen in Remote's "Listen on"
 #, machine
 	Also from the local network (Remote's Listen on)	දේශීය ජාලයෙන් ද (දුරස්ථයේ සවන් දෙන්න)
+#. text in listbackup.rs
+#. Import download list: tick to bring the file's settings too; Options' import review then shows each change before it is made
+#, machine
+	Also import the settings (you see each change before it is made)	සැකසුම් ද ආයාත කරන්න (එක් එක් වෙනස්කම සිදු කිරීමට පෙර ඔබට දැකගත හැක)
 #. checkbox in helpers.rs
 #. Helpers: checkbox under "Keep MDM's helpers up to date automatically": also check and update on a connection the system marks as metered (a phone's hotspot, a capped data plan)
 #, machine
@@ -1159,6 +1359,11 @@
 #. said when a torrent would write a file another download in the list already uses; {file} is its path
 #, machine
 	Another download already claims {file}. Choose a different destination.	වෙනත් බාගැනීමක් දැනටමත් {file} ඉල්ලා සිටී. වෙනත් ගමනාන්තයක් තෝරන්න.
+#. text in torrent downloads
+#. Rename inside a torrent refused: another of its files or folders has this name already; {name} its path in the torrent
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	Another file or folder of this torrent is already named {name}	මෙම torrent හි වෙනත් ගොනුවක් හෝ ෆෝල්ඩරයක් දැනටමත් {name} ලෙස නම් කර ඇත
 #. text in batchphone.rs; text in videophone.rs
 #. the phone's Download video page, Save to: another folder, chosen in Android's folder picker
 #. the trailing ... means it is still going on: keep it
@@ -1303,6 +1508,10 @@
 #. text in the Options window
 #, machine
 	Ask it with:	විමසන්න:
+#. text in the Add torrent window
+#. Add peers: under the box
+#, machine
+	Asked at once; forgotten once the torrent engine stops.	වහාම විමසනු ලැබේ; torrent එන්ජිම නතර වූ පසු අමතක වේ.
 #. message or event log entry in the main window
 #. event log entry: the torrent's trackers were asked for peers again (Reannounce)
 #, machine
@@ -1373,6 +1582,19 @@
 #. Import settings: the local automation API (status queries over MDM's command channel)
 #, machine
 	Automation API	ස්වයංක්‍රීයකරණ API
+#. text in a download's Properties window; text in statswin.rs
+#. Statistics window, Where from: the column of a site's average speed
+#, machine
+	Average speed	සාමාන්‍ය වේගය
+#. text in a download's Properties window
+#. Properties of a finished download, under "Time taken": its average speed over the time it took. {rate} like "11.300 MB/sec"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	Average speed  {rate}	සාමාන්‍ය වේගය  {rate}
+#. text in statswin.rs
+#. Statistics window, Summary: the data over the time spent downloading
+#, machine
+	Average speed:	සාමාන්‍ය වේගය:
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1390,15 +1612,38 @@
 #. a country's name (where a download's server is)
 #, machine
 	Bahrain	බහරේන්
+#. text in the Add torrent window
+#. Banned peers: under the box; a peer banned from a torrent's Peers tab lands in this list
+#, machine
+	Ban this peer in a torrent's Peers tab adds one. A line taken away is lifted when no torrent is running.	torrent එකක Peers පටිත්තෙන් 'මෙම peer වාරණය කරන්න' තේරූ විට එකක් එක් කෙරේ. කිසිදු torrent එකක් ධාවනය නොවන විට ඉවත් කළ පේළියක වාරණය ඉවත් වේ.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
 	Bangladesh	බංග්ලාදේශය
+#. text in settingsnames.rs; text in the Add torrent window
+#. Import settings: Torrent settings: the peers' addresses torrents never connect to
+#. Banned peers window title
+#, machine
+	Banned peers	වාරණය කළ peers
+#. button in the Add torrent window; text in the Add torrent window
+#. Torrent settings: button opening the Banned peers window (the addresses torrents never connect to)
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Banned peers...	වාරණය කළ peers...
+#. message or event log entry in the main window
+#. event log entry: Ban this peer; {address} is the peer's IP address
+#, machine
+	Banned {address}: torrents never connect to it again	{address} වාරණය කරන ලදී: torrent කිසිවිටෙක නැවත එයට සම්බන්ධ නොවේ
+#. message or event log entry in the main window
+#. event log entry: Ban this peer: the address is banned, but a torrent talking to it couldn't let it go, with the reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	Banned, but a torrent couldn't let the peer go: {error}	වාරණය කරන ලදී, නමුත් torrent එකට peer මුදා හැරීමට නොහැකි විය: {error}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
 	Barbados	බාබඩෝස්
-#. window title in the Batch download window; text in batchphone.rs
+#. message or event log entry in the main window; window title in the Batch download window; text in batchphone.rs; text in the Link grabber window
 #, machine
 	Batch download	කාණ්ඩ බාගැනීම
 #. text in countries.rs
@@ -1503,7 +1748,7 @@
 #. the phone's first start: a way to download
 #, machine
 	Browse with the built-in browser	සාදන ලද බ්‍රවුසරය සමඟ පිරික්සන්න
-#. button in categories.rs; button in the Options window
+#. button in categories.rs; button in the Options window; button in partpack.rs
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Browse...	පිරික්සන්න...
@@ -1554,6 +1799,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Burundi	බුරුන්දි
+#. text in statswin.rs
+#. Statistics window, Reliability → Records: the day with the most data finished
+#, machine
+	Busiest day:	කාර්යබහුලම දිනය:
 #. text in the Link grabber window
 #. Link grabber, a link's status: the server asked to try later (429, 503)
 #, machine
@@ -1565,6 +1814,14 @@
 #. message or event log entry in the main window
 #, machine
 	by batch download	කාණ්ඩ බාගැනීම මඟින්
+#. text in statswin.rs
+#. Statistics window, Where from: the list of categories (Video, Music...) with their data and files
+#, machine
+	By category	ප්‍රවර්ගය අනුව
+#. text in statswin.rs
+#. Statistics window, Where from: the list of kinds of download (files, videos, torrents...) with their data and files
+#, machine
+	By kind	වර්ගය අනුව
 #. message or event log entry in the main window
 #, machine
 	by Link grabber	සබැඳුම් ග්‍රාහකය මඟින්
@@ -1596,17 +1853,26 @@
 #. a country's name (where a download's server is)
 #, machine
 	Canada	කැනඩාව
-#. text in android/notices.rs; button in the Batch download window; text in batchphone.rs; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; button in extracting archives (a download's log, the Archive password window); text in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Options window; text in phonebrowser.rs; text in phonedl.rs; text in phonekit.rs; text in phonesettings.rs; text in a download's progress window; button in the Refresh download address window; text in remote.rs; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Add torrent window; text in torrentphone.rs; button in traypanel.rs; text in the Download video window; text in zipphone.rs; text in zippreview.rs
+#. text in android/notices.rs; button in the Batch download window; text in batchphone.rs; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; button in extracting archives (a download's log, the Archive password window); text in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Options window; text in phonebrowser.rs; text in phonedl.rs; text in phonekit.rs; text in phonesettings.rs; text in a download's progress window; button in the Refresh download address window; text in remote.rs; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Add torrent window; button in torrentfiles.rs; text in torrentphone.rs; button in traypanel.rs; text in the Download video window; text in zipphone.rs; text in zippreview.rs
 #. button: stop downloading the update
 #. the phone's browser: a button, cancel
 #, machine
 	Cancel	අවලංගු කරන්න
+#. text in partpack.rs
+#. Export or Import unfinished download was stopped with Cancel while it copied
+#, machine
+	Cancelled	අවලංගු කරන ලදී
 #. text in errors.rs
 #, machine
 	cancelled	අවලංගු කරන ලදී
 #. text in errors.rs
 #, machine
 	cannot connect to the server	සේවාදායකයට සම්බන්ධ විය නොහැක
+#. text in errors.rs
+#. a download failed: MDM couldn't open a connection to its server ({host})
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	cannot connect to {host}	{host} වෙත සම්බන්ධ විය නොහැක
 #. message or event log entry in the main window
 #. {text} = text the user searched for (keep the braces as they are)
 #, machine
@@ -1717,6 +1983,10 @@
 #. Import settings: what a screen reader calls the list of the changes to check first (programs, folders, connections)
 #, machine
 	Changes to check first	පළමුව පරීක්ෂා කළ යුතු වෙනස්කම්
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the video's channel or uploader
+#, machine
+	Channel	නාලිකාව
 #. text in startcheck.rs
 #. button in the window that says what MDM found missing at its start: look again (after fixing it)
 #, machine
@@ -1766,6 +2036,14 @@
 #, machine
 	Checked, a crash, freeze or internal error is reported to MDM's developers by itself: where in MDM's code it happened, and which MDM and system it ran on. Nothing personal. Unchecked, the crash report window offers to send each report from your browser	ලකුණු කළ විට, බිඳවැටීමක්, ඇණහිටීමක් හෝ අභ්‍යන්තර දෝෂයක් ස්වයංක්‍රීයව MDM හි සංවර්ධකයින් වෙත වාර්තා වේ: MDM කේතයේ එය සිදුවූ ස්ථානය සහ එය ධාවනය වූ MDM හා පද්ධතිය කුමක්ද යන්න. කිසිදු පුද්ගලික තොරතුරක් නැත. ලකුණු නොකළ විට, බිඳවැටීම් වාර්තා කවුළුව මඟින් ඔබගේ බ්‍රවුසරය හරහා එක් එක් වාර්තාව යැවීමට අවස්ථාව ලබාදේ
 #. text in the Options window
+#. tooltip of "Delete files for good, without the Recycle Bin" (Windows)
+#, machine
+	Checked, a finished file deleted with its download is deleted for good and can't be restored; unchecked, it goes to the Recycle Bin where its drive has one. The question before deleting says which	ලකුණු කළ විට, බාගැනීම සමඟ මකා දැමූ සම්පූර්ණ වූ ගොනුවක් ස්ථිරවම මකා දැමෙන අතර ප්‍රතිසාධනය කළ නොහැක; ලකුණු නොකළ විට, ධාවකයේ Recycle Bin එකක් ඇති තැනට එය යයි. මකා දැමීමට පෙර අසන ප්‍රශ්නයෙන් එය සඳහන් වේ
+#. text in the Options window
+#. tooltip of "Delete files for good, without the Trash" (macOS, Linux)
+#, machine
+	Checked, a finished file deleted with its download is deleted for good and can't be restored; unchecked, it goes to the Trash where its drive has one. The question before deleting says which	ලකුණු කළ විට, බාගැනීම සමඟ මකා දැමූ සම්පූර්ණ වූ ගොනුවක් ස්ථිරවම මකා දැමෙන අතර ප්‍රතිසාධනය කළ නොහැක; ලකුණු නොකළ විට, ධාවකයේ Trash එකක් ඇති තැනට එය යයි. මකා දැමීමට පෙර අසන ප්‍රශ්නයෙන් එය සඳහන් වේ
+#. text in the Options window
 #. tooltip of the close-setting: checked keeps MDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 #, machine
 	Checked, closing the window keeps MDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits MDM	සලකුණු කළ විට, කවුළුව වැසීමෙන් MDM දිගටම ධාවනය වේ: පවතින විට එය දැනුම්දීම් ප්‍රදේශයේ සැඟවෙයි, නැතහොත් කාර්ය තීරුවට අවම කෙරේ, සහ බාගැනීම් අඛණ්ඩව සිදුවේ; ලකුණු නොකළ විට, වැසීමෙන් MDM වෙතින් ඉවත් වේ
@@ -1773,6 +2051,10 @@
 #. tooltip of "Keep private-window downloads in the list": checked, downloads from a browser's private (incognito) window are saved in the list and survive MDM closing or restarting; unchecked, they are kept in memory only and are gone when MDM closes. Their cookies are never saved.
 #, machine
 	Checked, downloads from a browser's private window are saved in the list and are still there when MDM restarts; unchecked, they are kept in memory only and are gone when MDM closes. Their cookies are never saved	සලකුණු කළ විට, බ්‍රවුසරයක පුද්ගලික කවුළුවකින් බාගැනීම් ලැයිස්තුවේ සුරැකෙන අතර MDM නැවත ආරම්භ කරන විටත් පවතී; සලකුණු නොකළ විට, ඒවා මතකයේ පමණක් තබා ගන්නා අතර MDM වසන විට නැති වී යයි. ඒවායේ කුකීස් කිසිවිටෙක සුරැකෙන්නේ නැත
+#. text in the Options window
+#. tooltip of "Keep download statistics": what the statistics record keeps and what happens when it is unticked
+#, machine
+	Checked, each download that finishes, fails or is removed before finishing is counted in Downloads → Statistics: its size, time, site name and outcome, kept on this computer only. Unchecked, nothing is counted	ලකුණු කළ විට, සම්පූර්ණ වන, අසාර්ථක වන හෝ සම්පූර්ණ වීමට පෙර ඉවත් කරන සෑම බාගැනීමක්ම 'බාගැනීම් → සංඛ්‍යාලේඛන' හි ගණනය කෙරේ: එහි ප්‍රමාණය, වේලාව, අඩවි නම සහ ප්‍රතිඵලය මෙම පරිගණකයේ පමණක් තබා ගැනේ. ලකුණු නොකළ විට කිසිවක් ගණනය නොකෙරේ
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 #, machine
@@ -1791,6 +2073,11 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Checking for updates...	යාවත්කාලීන පරීක්ෂා කරමින් පවතී...
+#. text in gallerydlg.rs; text in galleryphone.rs; text in the Download video window
+#. Download video: MDM is still looking for its helper programs (yt-dlp, ffmpeg) on this computer; shown for a moment where a missing helper would be offered
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Checking helpers...	උපකාරක වැඩසටහන් පරීක්ෂා කරමින්...
 #. text in gallerydlg.rs; text in galleryphone.rs
 #. in Download a gallery, while gallery-dl checks the address (offline)
 #. the trailing ... means it is still going on: keep it
@@ -1866,6 +2153,14 @@
 #. the phone's Add torrent: the row that opens the torrent's files, to choose which to download
 #, machine
 	Choose files	ගොනු තෝරන්න
+#. text in the Options window
+#. Options → Sites Logins → Cookies for video sites → From a file: the title of the window, and the tooltip of the button, that pick the cookie file
+#, machine
+	Choose the cookie file	කුකී ගොනුව තෝරන්න
+#. text in the Options window
+#. Options → Sites Logins → Cookies for video sites: From a file chosen, no file named yet
+#, machine
+	Choose the cookie file: until then, no cookies are used.	කුකී ගොනුව තෝරන්න: එතෙක්, කිසිදු කුකියක් භාවිත නොවේ.
 #. text in langpick.rs
 #, machine
 	Choose the language Mister Download Manager shows its windows in:	Mister Download Manager හි කවුළු පෙන්විය යුතු භාෂාව තෝරන්න:
@@ -1873,6 +2168,10 @@
 #. Options → Sites Logins → Cookies for video sites: the title of the window, and the tooltip of the button, that pick a browser profile's folder
 #, machine
 	Choose the profile's folder	පැතිකඩෙහි ෆෝල්ඩරය තෝරන්න
+#. text in the Download video window
+#. why Download Now is greyed in Download video: "Subtitles only" is chosen, and no subtitles are chosen in the Subtitles list
+#, machine
+	Choose the subtitles to save	සුරැකීමට උපසිරැසි තෝරන්න
 #. text in netcheck.rs
 #. the network notice's steps (#2545) for the DNS chosen in MDM's Options that doesn't answer; Connection and DNS are names in MDM's Options
 #, machine
@@ -1944,7 +2243,7 @@
 #. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 #, machine
 	Clock:	ඔරලෝසුව:
-#. text in archtest.rs; text in the Checksum window; text in the main window (menus, toolbar, Categories pane); text in crashui.rs; button in a dialog box; text in a dialog box; button in extension.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in helpers.rs; button in the download list; button in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonekit.rs; button in rssdlg.rs; button in setup.rs; button in torrentfiles.rs; text in traypanel.rs; text in standard windows
+#. text in archtest.rs; text in the Checksum window; text in the main window (menus, toolbar, Categories pane); text in crashui.rs; button in a dialog box; text in a dialog box; button in extension.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in helpers.rs; button in the download list; text in minimode.rs; button in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonekit.rs; button in rssdlg.rs; button in setup.rs; button in statswin.rs; button in torrentfiles.rs; text in traypanel.rs; text in standard windows
 #. both verbs: Verify = check the file now; Close = close the window
 #. tooltip of the × that closes the Categories pane
 #. verb: closes this window
@@ -2134,6 +2433,14 @@
 #. a country's name (where a download's server is)
 #, machine
 	Cook Islands	කුක් දූපත්
+#. text in settingsnames.rs
+#. Import settings: Options → Sites Logins → Cookies for video sites: the cookie file chosen
+#, machine
+	Cookie file for video sites	වීඩියෝ අඩවි සඳහා කුකී ගොනුව
+#. text in the Options window
+#. Options → Sites Logins → Cookies for video sites → From a file: the file type in its window
+#, machine
+	Cookie files	කුකී ගොනු
 #. group box title in the Options window; text in settingsnames.rs
 #. Options → Sites Logins: group box title: yt-dlp signs in to video sites with a browser's cookies
 #, machine
@@ -2219,6 +2526,11 @@
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
 	could not reach {host} ({cause})	{host} වෙත ළඟා වීමට නොහැකි විය ({cause})
+#. text in the Refresh download address window
+#. in the Refresh download address window, when MDM couldn't read the video's page to look for its new address; {error} = the reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	Could not read its page: {error}	එහි පිටුව කියවිය නොහැකි විය: {error}
 #. text in helpers.rs
 #. Helpers: the last update check failed (no network...); MDM checks again later by itself
 #, machine
@@ -2245,6 +2557,10 @@
 #. text in a dialog box
 #, machine
 	Create	සාදන්න
+#. text in settingsnames.rs
+#. Import settings: Add torrent: whether a torrent of several files gets a folder of its own in Save to
+#, machine
+	Create a folder for each torrent	සෑම torrent එකක් සඳහාම ෆෝල්ඩරයක් සාදන්න
 #. checkbox in the Add torrent window; text in torrentphone.rs
 #. Add torrent: keep a multi-file torrent inside its own outer folder; untick to use Save to directly
 #, machine
@@ -2319,6 +2635,18 @@
 #. text in settingsnames.rs
 #, machine
 	Dark Mode support	අඳුරු ප්‍රකාරය සඳහා සහය
+#. text in statswin.rs
+#. Statistics window, Summary: the data in the downloads finished in the period
+#, machine
+	Data downloaded:	බාගත් දත්ත:
+#. text in statswin.rs
+#. Statistics window, Summary: the chart's title: data finished each day
+#, machine
+	Data per day	දිනකට දත්ත
+#. text in statswin.rs
+#. Statistics window, Summary: the chart's title: data finished each month
+#, machine
+	Data per month	මසකට දත්ත
 #. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 #, machine
 	Date order:	දින අනුපිළිවෙල:
@@ -2370,6 +2698,18 @@
 #. text in a dialog box; window title in a dialog box
 #, machine
 	Delete category	ප්‍රවර්ගය මකා දමන්න
+#. text in statswin.rs
+#. Statistics → Reset statistics...: the question before the statistics record is deleted
+#, machine
+	Delete every download counted in the statistics, for all periods? This can't be undone. The downloads in the list and their files stay as they are.	සියලු කාලසීමාවන් සඳහා සංඛ්‍යාලේඛනවල ගණන් ගත් සෑම බාගැනීමක්ම මකා දමන්නද? මෙය අහෝසි කළ නොහැක. ලැයිස්තුවේ ඇති බාගැනීම් සහ ඒවායේ ගොනු පෙර පරිදිම පවතිනු ඇත.
+#. text in the Options window; text in settingsnames.rs
+#. checkbox, Options → General (Windows): a finished file deleted with its download is deleted for good, not moved to the Recycle Bin (unticked: it goes to the Recycle Bin where its drive has one)
+#, machine
+	Delete files for good, without the Recycle Bin	Recycle Bin වෙත නොයවා, ගොනු ස්ථිරවම මකා දමන්න
+#. text in the Options window
+#. checkbox, Options → General (macOS, Linux): a finished file deleted with its download is deleted for good, not moved to the Trash (unticked: it goes to the Trash where its drive has one)
+#, machine
+	Delete files for good, without the Trash	Trash වෙත නොයවා, ගොනු ස්ථිරවම මකා දමන්න
 #. message or event log entry in the main window
 #. title of the notice when Delete Missing finds no finished download whose file is gone
 #, machine
@@ -2551,7 +2891,7 @@
 #. text in the Options window
 #, machine
 	Don't take files smaller than (KB, 0 = any size):	මීට වඩා කුඩා ගොනු ලබා නොගන්න (KB, 0 = ඕනෑම ප්‍රමාණයක්):
-#. text in the Options window; text in phonesystem.rs; text in a download's progress window; text in torrentfiles.rs
+#. text in the Options window; text in phonesystem.rs; text in torrentfiles.rs
 #. button: close the window (the device is paired)
 #. the phone's queue page: a download of the queue that is done
 #. column title in a torrent's files: how much of each file is downloaded
@@ -2678,6 +3018,14 @@
 #, machine
 	Download progress dialog	බාගැනීම් ප්‍රගති සංවාදය
 #. text in settingsnames.rs
+#. Import settings: a download's progress window opens with its details (connections, segments) shown, as Show details / Hide details last left it
+#, machine
+	Download progress: show details	බාගැනීමේ ප්‍රගතිය: විස්තර පෙන්වන්න
+#. text in settingsnames.rs
+#. Import settings: download windows (progress, Download complete) open stacked in a corner of the screen
+#, machine
+	Download progress: stack in a corner	බාගැනීමේ ප්‍රගතිය: කෙළවරක ගොඩගසන්න
+#. text in settingsnames.rs
 #. Import settings: a download's progress window opens minimized, on the taskbar
 #, machine
 	Download progress: start minimized	බාගැනීමේ ප්‍රගතිය: අවම කර ආරම්භ කරන්න
@@ -2685,6 +3033,10 @@
 #. RSS feeds window: the tab of the rules that add articles by themselves
 #, machine
 	Download rules	බාගැනීම් රීති
+#. text in the Options window
+#. the title of the question that comes when "Keep download statistics" is unticked in Options → General
+#, machine
+	Download statistics	බාගැනීම් සංඛ්‍යාලේඛන
 #. text in a download's progress window
 #. tab title: how the download is going
 #, machine
@@ -2925,6 +3277,10 @@
 #. window title: changing one site rule
 #, machine
 	Edit site rule	වෙබ් අඩවි රීතිය සංස්කරණය කරන්න
+#. text in the Add torrent window
+#. Edit tracker window title
+#, machine
+	Edit tracker	ට්‍රැකර් සංස්කරණය කරන්න
 #. button in the Options window
 #. verb: edit the item
 #. the trailing ... means it opens a window: keep it
@@ -2958,6 +3314,15 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	empty: {n}, as in Options	හිස්: විකල්ප වල මෙන් {n}
+#. text in a download's progress window; text in torrent downloads
+#. column title (narrow): whether the connection to the peer is encrypted (#2654); its cells say Yes or nothing
+#. a torrent's Peers tab: the connection to this peer is encrypted (its program unknown)
+#, machine
+	Encrypted	ගුප්තකේතනය කළ
+#. text in phonesettings.rs; text in settingsnames.rs; text in the Add torrent window
+#. Torrent settings: the caption before the encryption choice (connections to peers encrypted or not)
+#, machine
+	Encryption:	ගුප්තකේතනය:
 #. text in crashui.rs
 #. crash report window button: end the frozen MDM and start it again
 #, machine
@@ -2972,6 +3337,10 @@
 #. Share limits: a minutes box holds no whole number above 0
 #, machine
 	Enter a number of minutes above 0	0ට වැඩි මිනිත්තු ගණනක් ඇතුළත් කරන්න
+#. text in the Add torrent window
+#. Add peers: OK with an empty box
+#, machine
+	Enter a peer's address and port, one a line	පේළියකට එක බැගින් peer ලිපිනයක් සහ තොටක් ඇතුළත් කරන්න
 #. text in sharelimits.rs
 #. Share limits: the share ratio box holds no number above 0
 #, machine
@@ -3040,6 +3409,10 @@
 #. the phone's queue: the schedule runs on all seven days
 #, machine
 	Every day	සෑම දිනකම
+#. text in listbackup.rs
+#. Import download list: every download of the file is in the list already (same address, same file), so there is nothing to add
+#, machine
+	Every download in this file is in your list already.	මෙම ගොනුවේ ඇති සෑම බාගැනීමක්ම දැනටමත් ඔබගේ ලැයිස්ತුවේ ඇත.
 #. text in the Options window; text in settingsnames.rs
 #. Options → Remote → Listen on: the default: each of the computer's private local network addresses (never one the internet reaches)
 #, machine
@@ -3066,13 +3439,30 @@
 #. text in the Options window; text in phoneoptions.rs
 #, machine
 	Exceptions:	ව්‍යතිරේක:
+#. text in settingsnames.rs; text in the Add torrent window; text in torrentphone.rs
+#. Import settings: Add torrent: the file names whose files start unticked (*.lnk, *.exe)
+#. Excluded names window title (Add torrent → Excluded names...)
+#, machine
+	Excluded file names	බැහැර කළ ගොනු නම්
+#. button in the Add torrent window
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Excluded names...	බැහැර කළ නම්...
 #. text in the tray icon's menu
 #. verb: quit the app
 #, machine
 	Exit	ඉවත් වන්න
+#. text in the Options window; text in settingsnames.rs
+#. checkbox, Options → Downloads (#2487): MDM exits once every download is finished
+#, machine
+	Exit MDM when all downloads finish	සියලු බාගැනීම් අවසන් වූ විට MDM වෙතින් පිටවන්න
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 #, machine
 	Exit Mister Download Manager when done	අවසන් වූ පසු Mister Download Manager වෙතින් ඉවත් වන්න
+#. text in a dialog box
+#. button, the Exit when done window's countdown (#2487): MDM exits at once
+#, machine
+	Exit now	දැන් පිටවන්න
 #. text in the Checksum window
 #, machine
 	Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):	අපේක්ෂිත චෙක්සම් අගය (MD5, SHA-1, SHA-256, SHA-512 හෝ CRC32):
@@ -3105,6 +3495,10 @@
 #. the phone's Settings: the page that exports the settings to a file or as text, and imports them
 #, machine
 	Export and import	නිර්යාත කිරීම සහ ආයාත කිරීම
+#. message or event log entry in the main window
+#. title of the Save dialog of Tasks → Export → Download list backup...
+#, machine
+	Export download list	බාගැනීම් ලැයිස්තුව නිර්යාත කරන්න
 #. text in settingsio.rs
 #, machine
 	Export settings	සැකසුම් නිර්යාත කරන්න
@@ -3113,7 +3507,13 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Export to a file...	ගොනුවකට නිර්යාත කරන්න...
-#. button in the Options window
+#. message or event log entry in the main window; text in partpack.rs
+#. title of the Save dialog of Export unfinished download
+#. title of the window that exports a stopped download (its data so far) to one file, to go on with it on another computer
+#, machine
+	Export unfinished download	නිම නොවූ බාගැනීම නිර්යාත කරන්න
+#. button in the Options window; text in partpack.rs
+#. button of the Export unfinished download window: asks where to save the file
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Export...	නිර්යාත කරන්න...
@@ -3157,8 +3557,9 @@
 #. the phone's filter chip: the downloads that failed
 #, machine
 	Failed	අසාර්ථකයි
-#. text in a dialog box
+#. text in a dialog box; text in statswin.rs
 #. label over the list of the downloads of the group that failed
+#. Statistics window, Reliability: downloads that failed in the period (each failure counts)
 #, machine
 	Failed:	අසාර්ථකයි:
 #. text in countries.rs
@@ -3181,6 +3582,10 @@
 #. tooltip of "Quick cut, at keyframes" in Download video: what it does
 #, machine
 	Fast: the streams are copied as they are, so the part may start a little before From	වේගවත්: ප්‍රවාහයන් ඒවා තිබෙන ආකාරයටම පිටපත් කරනු ලැබේ, එබැවින් කොටස From ට මඳක් කලින් ආරම්භ විය හැක
+#. text in statswin.rs
+#. Statistics window, Reliability → Records: the highest average speed of one download
+#, machine
+	Fastest download:	වේගවත්ම බාගැනීම:
 #. text in phonedl.rs
 #. the phone's sort dialog: the fastest downloads at the top
 #, machine
@@ -3212,11 +3617,15 @@
 #. helper name and what it does (ffmpeg is a program's name)
 #, machine
 	ffmpeg: joins picture and sound	ffmpeg: රූපය සහ ශබ්දය එක් කරයි
+#. text in playlistdlg.rs
+#. hover text over the file name template of a playlist's videos; keep the fields in braces as they are
+#, machine
+	Fields: {number} {title} {channel} {date} {id}, with any text between them	ක්ෂේත්‍ර: {number} {title} {channel} {date} {id}, ඒවා අතර ඕනෑම පෙළක් සමඟ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
 	Fiji	ෆීජී
-#. text in a download's progress window; text in a download's Properties window
+#. text in a download's Properties window
 #. noun: a file of no known type
 #, machine
 	File	ගොනුව
@@ -3237,18 +3646,27 @@
 #, machine
 	File Name	ගොනු නම
 #. text in a dialog box; text in phoneforms.rs; text in the Download video window; text in videophone.rs
+#. Download File Info: label before the file's name (its folder is in Save to, above)
 #. Move/Rename on a phone: the label over the file's new name
 #, machine
 	File name	ගොනු නම
 #. checkbox in the Find window
 #, machine
 	File name or part of the name	ගොනු නම හෝ නමෙහි කොටසක්
+#. text in the Download video window
+#. label in Download video before the template a playlist's files are named with ({number} - {title}...)
+#, machine
+	File names	ගොනු නම්
 #. window title in a download's Properties window
 #, machine
 	File Properties	ගොනු ගුණාංග
 #. text in a download's progress window
 #, machine
 	File size	ගොනු ප්‍රමාණය
+#. text in the Download video window
+#. the name screen readers give the drop-down after File name in Download video: the file type the video is saved in (MP4 or MKV)
+#, machine
+	File type	ගොනු වර්ගය
 #. text in the Options window; text in settingsnames.rs
 #. tab title
 #, machine
@@ -3260,9 +3678,10 @@
 #. label in the preview pane: whether the downloaded file is still where it was saved
 #, machine
 	File:	ගොනුව:
-#. text in batchphone.rs; text in filetreeview.rs; text in phonefiletree.rs; text in phonetorrent.rs; text in a download's progress window; text in torrentphone.rs
+#. text in batchphone.rs; text in filetreeview.rs; text in phonefiletree.rs; text in phonetorrent.rs; text in a download's progress window; text in stats.rs; text in torrentphone.rs
 #. the phone's Batch download: the heading over the files the pattern makes
 #. tab title: the torrent's files
+#. Statistics window: a kind of download: an ordinary file from a web address
 #, machine
 	Files	ගොනු
 #. window title in a dialog box; text in a dialog box
@@ -3272,6 +3691,10 @@
 #. label before the box for how many of a gallery's files to download at most
 #, machine
 	Files at most	උපරිම ගොනු ගණන
+#. text in statswin.rs
+#. Statistics window, Summary: how many downloads finished in the period
+#, machine
+	Files finished:	අවසන් වූ ගොනු:
 #. text in the Add torrent window; text in torrentphone.rs
 #. {folder} = the folder the torrent's files are saved in
 #, machine
@@ -3279,6 +3702,14 @@
 #. text in the Scheduler window; tab in the Scheduler window
 #, machine
 	Files in the queue	පෝලිමේ ඇති ගොනු
+#. text in the Add torrent window
+#. Excluded names: above the multi-line box; keep *.lnk and *.exe as they are
+#, machine
+	Files named like these start unticked (*.lnk, *.exe), one a line:	මෙසේ නම් කර ඇති ගොනු සලකුණු නොකර ආරම්භ වේ (*.lnk, *.exe), පෙළකට එකක්:
+#. message or event log entry in the main window
+#. why a .torrent from the watched folder wasn't added: files of its names are already in the folder (MDM never writes into them unasked)
+#, machine
+	files of its names are already in {folder}	එහි නම් සහිත ගොනු දැනටමත් {folder} හි ඇත
 #. text in the download list (sizes, speeds, status)
 #. why files being taken out of a ZIP on its server (#1775) can't be moved or renamed yet: those already out are in its folder, the others still to come there
 #, machine
@@ -3342,8 +3773,9 @@
 #. the phone's delete sheet, with unfinished downloads among those deleted: under "Remove from the list only"
 #, machine
 	Finished files stay; unfinished parts are deleted	සම්පූර්ණ වූ ගොනු පවතී; අසම්පූර්ණ කොටස් මකා දමනු ලැබේ
-#. text in preview.rs
+#. text in preview.rs; text in statswin.rs
 #. label in the preview pane: when the download finished
+#. Statistics window, Reliability: downloads that finished in the period
 #, machine
 	Finished:	අවසන් කළේ:
 #. text in phonekit.rs; text in a download's progress window
@@ -3370,6 +3802,11 @@
 #. text in the Batch download window; text in batchphone.rs
 #, machine
 	First file:	පළමු ගොනුව:
+#. text in playlistdlg.rs
+#. under a playlist's file name template: the name the first video will be saved under; {name} is a file name
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	First file: {name}	පළමු ගොනුව: {name}
 #. text in the Download video window; text in videophone.rs
 #. a note in Download video while FLAC is chosen: FLAC keeps the site's (already lossy) sound exactly, it can't make it better, the file is only bigger
 #, machine
@@ -3417,6 +3854,10 @@
 #. Snooze menu of the Download complete window: show no Download complete window for this long
 #, machine
 	For 8 hours	පැය 8ක් සඳහා
+#. text in the Add torrent window
+#. Excluded names: under the box; they apply to every torrent added from now on, RSS rules included
+#, machine
+	For every torrent added from now on; RSS rules leave these files out.	මෙතැන් සිට එකතු කරන සෑම torrent එකක් සඳහාම; RSS රීති මඟින් මෙම ගොනු ඉවත් කර තබයි.
 #. text in the Batch download window
 #. {address} = an example web address with a * in the file name
 #, machine
@@ -3503,6 +3944,14 @@
 #. the phone's Settings → Torrents → Port's dialog: the ports it takes, and empty for none fixed
 #, machine
 	From 1 to 65535; empty for any free port	1 සිට 65535 දක්වා; ඕනෑම නිදහස් පෝට් එකක් සඳහා හිස්ව තබන්න
+#. text in settingsnames.rs
+#. Import settings: Cookies for video sites: the cookies come from a file the person chose
+#, machine
+	From a file	ගොනුවකින්
+#. option (radio button) in the Options window
+#. Options → Sites Logins → Cookies for video sites: read the cookies of the file named in the box after it
+#, machine
+	From a file:	ගොනුවකින්:
 #. message or event log entry in the main window
 #. where a download came from, in its log: an image gallery, by gallery-dl
 #, machine
@@ -3570,6 +4019,10 @@
 #. text in the Batch download window; text in batchphone.rs
 #, machine
 	From:	සිට:
+#. text in stats.rs
+#. Statistics window: a kind of download: from an FTP server
+#, machine
+	FTP	FTP
 #. checkbox in the Options window
 #, machine
 	ftp	ftp
@@ -3585,6 +4038,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Gabon	ගැබොන්
+#. text in stats.rs
+#. Statistics window: a kind of download: image galleries (gallery-dl)
+#, machine
+	Galleries	ගැලරි
 #. text in galleryphone.rs
 #. the phone's Download a gallery: gallery-dl has no copy for Android that MDM can install
 #, machine
@@ -3811,6 +4268,10 @@
 #. Link grabber check box (IDM's "Hide HTML files"): links to web pages are not shown
 #, machine
 	Hide web pages	වෙබ් පිටු සඟවන්න
+#. text in phonefiletree.rs
+#. a torrent file's download priority: before the Normal ones
+#, machine
+	High	ඉහළ
 #. text in phonebrowser.rs
 #. the phone's browser's menu: the pages seen
 #, machine
@@ -3913,9 +4374,15 @@
 #. checkbox in the Options window; text in settingsnames.rs
 #, machine
 	Ignore file modification time changes when resuming a download	බාගැනීමක් නැවත අරඹන විට ගොනු වෙනස් කිරීමේ වේලාවේ වෙනස්කම් නොසලකා හරින්න
-#. message or event log entry in the main window; text in the Options window
+#. message or event log entry in the main window; text in listbackup.rs; text in the Options window; text in partpack.rs
+#. button of the Import download list window: adds the file's downloads to the list
+#. button of the Import unfinished download window: writes the data into the folder and adds the download to the list
 #, machine
 	Import	ආයාත කරන්න
+#. message or event log entry in the main window; text in listbackup.rs
+#. title of the window that shows what a download list file holds before it is imported
+#, machine
+	Import download list	බාගැනීම් ලැයිස්තුව ආයාත කරන්න
 #. text in settingsio.rs
 #. button (and the phone's row): Options → Export / Import settings: reads settings from a file, then shows what they change
 #. the trailing ... means it is still going on: keep it
@@ -3925,6 +4392,10 @@
 #. window title: the settings an import would change, shown before they are applied
 #, machine
 	Import settings	සැකසුම් ආයාත කිරීම
+#. message or event log entry in the main window; text in partpack.rs
+#. title of the window that imports an unfinished download exported on another computer, to go on with it here
+#, machine
+	Import unfinished download	නිම නොවූ බාගැනීම ආයාත කරන්න
 #. button in the Options window
 #. the trailing ... means it opens a window: keep it
 #, machine
@@ -3980,6 +4451,10 @@
 #. the network notice's steps (#2545) when an antivirus's HTTPS scanning may break MDM's secure connections; {program} = the antivirus
 #, machine
 	In {program}, add MDM ({program_file}) to the exceptions of its web or HTTPS scanning.	{program} තුළ, එහි වෙබ් හෝ HTTPS පිරික්සුමේ ව්‍යතිරේක සඳහා MDM ({program_file}) එක් කරන්න.
+#. text in partpack.rs
+#. Export unfinished download: tick to put the download's request headers and cookies in the file too
+#, machine
+	Include request headers and cookies	ඉල්ලීම් ශීර්ෂක සහ කුකීස් ඇතුළත් කරන්න
 #. text in settingsnames.rs
 #. Import settings: Torrent settings: accept connections from other peers
 #, machine
@@ -4117,6 +4592,10 @@
 #. Certificate warning: the certificate's issuer (CA or signer)
 #, machine
 	Issuer: {issuer}	නිකුත් කරන්නා: {issuer}
+#. text in partpack.rs
+#. Import unfinished download: what happens after Import
+#, machine
+	It comes into the list stopped: Resume goes on from where it stopped. If the file changed on the server since, it starts again from the beginning.	එය ලැයිස්තුවට පැමිණෙන්නේ නතර වූ තත්ත්වයෙනි: නැවත අරඹන්න මඟින් එය නතර වූ තැන සිට ඉදිරියට යයි. එතැන් සිට සේවාදායකයේ ගොනුව වෙනස් වී ඇත්නම්, එය නැවත මුල සිට ආරම්භ වේ.
 #. text in the Options window
 #, machine
 	It could not be paired.	එය යුගල කළ නොහැකි විය.
@@ -4125,6 +4604,16 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	It could not start: {error}	එය ආරම්භ කිරීමට නොහැකි විය: {error}
+#. text in torrent downloads
+#. Rename inside a torrent failed on the disk; {error} the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	It couldn't be renamed on the disk: {error}	තැටිය මත එහි නම වෙනස් කිරීමට නොහැකි විය: {error}
+#. message or event log entry in the main window
+#. event log entry: a file or folder inside a torrent couldn't be renamed, with the reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	It couldn't be renamed: {error}	එහි නම වෙනස් කිරීමට නොහැකි විය: {error}
 #. message or event log entry in the main window
 #, machine
 	it does not answer. Check that MDM runs there, on the same network.	එය පිළිතුරු නොදේ. MDM එකම ජාලයේ එහි ක්‍රියාත්මක වන බව පරීක්ෂා කරන්න.
@@ -4132,6 +4621,10 @@
 #. "Keep sharing?" window, a point: no limit is set, sharing goes on until the user stops it
 #, machine
 	It goes on until you stop it.	ඔබ එය නතර කරන තෙක් එය ඉදිරියට යයි.
+#. text in partpack.rs
+#. Import unfinished download: the file carries request headers or cookies (sign-ins) from the computer it was exported on
+#, machine
+	It holds request headers or cookies (private data, sign-ins) from the computer it was exported on: they are used for this download only.	එය නිර්යාත කළ පරිගණකයේ ඉල්ලීම් ශීර්ෂක හෝ කුකීස් (පුද්ගලික දත්ත, පුරනය වීම්) මෙහි අඩංගු වේ: ඒවා මෙම බාගැනීම සඳහා පමණක් භාවිත කෙරේ.
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
@@ -4221,6 +4714,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Italy	ඉතාලිය
+#. text in partpack.rs
+#. Import unfinished download refuses the file: its address isn't http, https or ftp (a file: or javascript: address, for example)
+#, machine
+	Its address isn't a web or FTP address (http, https, ftp), so it isn't imported.	එහි ලිපිනය වෙබ් හෝ FTP ලිපිනයක් (http, https, ftp) නොවේ, එබැවින් එය ආයාත නොකෙරේ.
 #. text in rssdlg.rs
 #. RSS feeds window: in the empty list of articles of a feed not read yet
 #, machine
@@ -4232,6 +4729,10 @@
 #. Options → Remote → Send to devices: the device's certificate is not the one expected
 #, machine
 	Its certificate is not the one expected. Pair it again from its own code.	එහි සහතිකය අපේක්ෂිත එක නොවේ. එහිම කේතයෙන් නැවත යුගල කරන්න.
+#. text in partpack.rs
+#. Import unfinished download: the file's data didn't read back as it was written (damaged on the drive or cut short); nothing of it was kept
+#, machine
+	Its data is damaged (it doesn't read back as it was written), so it isn't imported.	එහි දත්ත හානි වී ඇත (එය ලියූ ආකාරයට කියවිය නොහැක), එබැවින් එය ආයාත නොකෙරේ.
 #. text in phonesystem.rs
 #. the phone's first start: under "Browse with the built-in browser"
 #, machine
@@ -4261,6 +4762,10 @@
 #. Share limits: a choice: this torrent's own limits, set below
 #, machine
 	Its own limits:	එහිම සීමාවන්:
+#. text in the Refresh download address window
+#. in the Refresh download address window, after MDM looked on the video's page for its new address by itself and found none
+#, machine
+	Its page has no new link for it. Open the page and pick it again, or copy the new link.	එහි පිටුවේ ඒ සඳහා නව සබැඳුමක් නොමැත. පිටුව විවෘත කර එය නැවත තෝරන්න, නැතහොත් නව සබැඳුම පිටපත් කරන්න.
 #. text in the download list (sizes, speeds, status)
 #. why a video download failed: ffmpeg couldn't join its picture and sound into one file; {error} = ffmpeg's reason, in English
 #. {error} = an error message (keep the braces as they are)
@@ -4278,6 +4783,10 @@
 #. the phone's Help page: the answer to "Why did a download stop?"
 #, machine
 	Its row says why. Tap Resume to go on from where it stopped. Keep notifications on, so Android lets downloads run when you leave the app.	එහි පේළිය හේතුව කියයි. එය නැවතුණු තැනින් ඉදිරියට යාමට නැවත අරඹන්න තට්ටු කරන්න. දැනුම්දීම් ක්‍රියාත්මකව තබා ගන්න, එවිට ඔබ යෙදුමෙන් පිටවන විට Android බාගැනීම් ක්‍රියාත්මක වීමට ඉඩ දෙයි.
+#. text in partpack.rs
+#. Import unfinished download refuses the file: the parts it lists don't match its data (outside the file, overlapping, or more or less data than they say)
+#, machine
+	Its sizes don't add up (the parts it lists don't match the data in it), so it isn't imported.	එහි ප්‍රමාණයන් නොගැළපේ (එහි ලැයිස්තුගත කර ඇති කොටස් එහි ඇති දත්ත සමඟ නොගැළපේ), එබැවින් එය ආයාත නොකෙරේ.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4321,6 +4830,10 @@
 #. text in a dialog box; text in a download's progress window; text in the Add torrent window
 #, machine
 	KBytes/sec	KB/තත්පර
+#. text in the Options window; text in settingsnames.rs
+#. checkbox, Options → General: MDM keeps its statistics record (one line for each download that finishes, fails or is removed before finishing, read by Downloads → Statistics...); unticked, nothing is recorded
+#, machine
+	Keep download statistics	බාගැනීම් සංඛ්‍යාලේඛන තබාගන්න
 #. text in helpers.rs
 #. Helpers: checkbox: MDM checks for and installs newer versions of its own yt-dlp, ffmpeg, gallery-dl and Node.js by itself
 #, machine
@@ -4344,10 +4857,18 @@
 #. a country's name (where a download's server is)
 #, machine
 	Kenya	කෙන්යාව
+#. text in statswin.rs
+#. Statistics window: a note at its foot: the statistics are kept and shown on this computer only
+#, machine
+	Kept on this computer only.	මෙම පරිගණකයේ පමණක් තබාගැනේ.
 #. text in the Add torrent window
 #. Add trackers: under the box
 #, machine
 	Kept with the torrent, after the trackers it has.	එහි ඇති ට්‍රැකර් වලට පසුව, torrent සමඟ තබා ගනී.
+#. text in the Add torrent window
+#. Edit tracker: under the box
+#, machine
+	Kept with the torrent, in the tracker's place. Empty, it is removed.	ට්‍රැකර් වෙනුවට torrent සමඟ තබාගැනේ. හිස් නම්, එය ඉවත් කෙරේ.
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Keyboard shortcuts	යතුරුපුවරු කෙටිමං
@@ -4395,10 +4916,22 @@
 #. RSS: a feed bigger than MDM reads (5 MB)
 #, machine
 	larger than a feed can be	ෆීඩ් එකක ප්‍රමාණයට වඩා විශාලයි
+#. text in statswin.rs
+#. Statistics window, Reliability → Records: the largest file finished
+#, machine
+	Largest file:	විශාලතම ගොනුව:
 #. text in phonedl.rs
 #. the phone's sort dialog: the biggest files at the top
 #, machine
 	Largest first	විශාලතම ඒවා මුලින්ම
+#. text in stats.rs
+#. Statistics window: period picker: today and the 29 days before
+#, machine
+	Last 30 days	පසුගිය දින 30
+#. text in stats.rs
+#. Statistics window: period picker: today and the 6 days before
+#, machine
+	Last 7 days	පසුගිය දින 7
 #. text in the Batch download window; text in batchphone.rs
 #, machine
 	Last file:	අවසන් ගොනුව:
@@ -4426,6 +4959,10 @@
 #. text in the Options window; text in settingsnames.rs
 #, machine
 	Launch Mister Download Manager on startup	ආරම්භයේදී Mister Download Manager අරඹන්න
+#. text in settingsnames.rs; checkbox in the Add torrent window
+#. Torrent settings: MDM doesn't take magnet links (from the browser or the system); another torrent program gets them
+#, machine
+	Leave magnet links to another program	චුම්බක සබැඳුම් වෙනත් වැඩසටහනකට භාර දෙන්න
 #. text in filetreeview.rs; text in phonefiletree.rs
 #. a torrent's files: a button that leaves out every file the search shows
 #. the phone's torrent files: a button that leaves out every file the search and the kind filter show
@@ -4439,6 +4976,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Lesotho	ලෙසතෝ
+#. message or event log entry in the main window
+#. the Windows Firewall question's headline: may other torrent users' computers (peers) connect to MDM?
+#, machine
+	Let other peers connect to Mister Download Manager?	අනෙක් peers හට Mister Download Manager වෙත සම්බන්ධ වීමට ඉඩ දෙන්නද?
 #. checkbox in the Options window; text in settingsnames.rs
 #. Options → Remote check box (off by default)
 #, machine
@@ -4528,6 +5069,7 @@
 #, machine
 	Link grabber	සබැඳුම් ග්‍රහකය
 #. text in the Link grabber window
+#. Link grabber's first tab: the list of links to tick
 #. what a screen reader calls Link grabber's list
 #, machine
 	Links	සබැඳුම්
@@ -4660,6 +5202,11 @@
 #. a country's name (where a download's server is)
 #, machine
 	Luxembourg	ලක්ශම්බර්ග්
+#. text in filetreeview.rs
+#. a torrent's files, right-click menu: give the highlighted files (and folders) the highest download priority
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+	Ma&ximum	උපරි&මය
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4684,6 +5231,10 @@
 #. Link grabber, a link's status: a magnet link (a torrent, its files looked up once it is added)
 #, machine
 	Magnet link	මැග්නට් සබැඳුම
+#. text in the Add torrent window
+#. Torrent settings: the hover text of "Leave magnet links to another program"
+#, machine
+	Magnet links from the browser and from other apps go to your other torrent program. .torrent files are not affected.	බ්‍රවුසරයෙන් සහ වෙනත් යෙදුම්වලින් ලැබෙන magnet සබැඳුම් ඔබගේ අනෙක් torrent ක්‍රමලේඛය වෙත යොමු කෙරේ. .torrent ගොනුවලට මෙයින් බලපෑමක් නැත.
 #. message or event log entry in the main window
 #, machine
 	Main download queue	ප්‍රධාන බාගැනීම් පෝලිම
@@ -4763,6 +5314,10 @@
 #. a window's title-bar button: makes the window fill the screen
 #, machine
 	Maximize	උපරිම කරන්න
+#. text in phonefiletree.rs
+#. a torrent file's download priority: its pieces are downloaded before all others
+#, machine
+	Maximum	උපරිමය
 #. text in a dialog box
 #. {kb} is an input box (kilobytes per second), drawn where it stands in the translation
 #, machine
@@ -4824,6 +5379,10 @@
 #. remote control page (on a phone): an action failed
 #, machine
 	MDM could not do it.	MDM හට එය කළ නොහැකි විය.
+#. text in videolookup.rs
+#. the browser's video menu, when MDM had just started and couldn't find out in time whether yt-dlp is installed
+#, machine
+	MDM couldn't check its helpers in time. Try again in a moment.	MDM හට නියමිත වේලාව තුළ එහි සහායකයන් පරීක්ෂා කිරීමට නොහැකි විය. මඳ වේලාවකින් නැවත උත්සාහ කරන්න.
 #. text in torrent downloads
 #. question before starting/resuming a torrent that would modify files MDM did not create; Yes authorizes writes, No leaves files unchanged
 #, machine
@@ -4972,7 +5531,7 @@
 #. how far a download's server is, by its round trip (60 to 150 ms)
 #, machine
 	medium	මධ්‍යම
-#. text in phonebrowser.rs
+#. text in minimode.rs; text in phonebrowser.rs
 #. the phone's browser: a button, its menu
 #, machine
 	Menu	මෙනුව
@@ -5010,6 +5569,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Micronesia	මයික්‍රොනීසියාව
+#. text in minimode.rs; text in the tray icon's menu
+#. mini mode (#2689): a small window of the running downloads, its title (also the View menu's and the tray menu's item)
+#, machine
+	Mini mode	කුඩා ප්‍රකාරය
 #. text in standard windows
 #. a window's title-bar button: minimizes the window
 #, machine
@@ -5061,6 +5624,12 @@
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
 	Mister Download Manager can't open its windows: on Windows 7 it needs a graphics driver with OpenGL 2.1 or later, and this computer's has none. Install your graphics card's driver (from its maker or Windows Update), then start Mister Download Manager again.\n\n{details}	Mister Download Manager හට එහි කවුළු විවෘත කළ නොහැක: Windows 7 මත ධාවනය වීමට OpenGL 2.1 හෝ ඊට පසු අනුවාදයක් සහිත ග්‍රැෆික් ධාවකයක් අවශ්‍ය වන නමුත් මෙම පරිගණකයේ එවැනි එකක් නොමැත. ඔබගේ ග්‍රැෆික් කාඩ්පත් ධාවකය ස්ථාපනය කර (එහි නිෂ්පාදකයාගෙන් හෝ Windows Update මඟින්), ඉන්පසු Mister Download Manager නැවත ආරම්භ කරන්න.\n\n{details}
+#. text in softgl.rs
+#. 32-bit Windows 10 and 11: a system message box (Yes / No) when Mister Download Manager can't draw its windows: no graphics driver it can draw with (a PC without its graphics card's driver, a virtual machine, Remote Desktop), and on 32-bit Windows, Windows' own software renderer can't draw them either; Mesa's software renderer (llvmpipe, keep the name) can draw them instead; {size} = its download's size (e.g. 66.3 MB); {details} = the system's error, in English
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#. \\n starts a new line: break lines where they fit the translation
+#, machine
+	Mister Download Manager can't open its windows: this computer has no graphics driver it can draw them with, and on 32-bit Windows, Windows' own software renderer can't draw them either.\n\nMesa's software renderer (llvmpipe) can draw them without one. Download it now ({size}, from Mesa's builds on GitHub)? Mister Download Manager then starts again and draws with it.\n\nOr choose No, install your graphics card's driver (from its maker or Windows Update), and start Mister Download Manager again.\n\n{details}	Mister Download Manager හට එහි කවුළු විවෘත කළ නොහැක: මෙම පරිගණකයේ කවුළු ඇඳිය හැකි ග්‍රැෆික් ධාවකයක් නොමැත, තවද 32-bit Windows මත Windows හි මෘදුකාංග විදැහුම්කාරකයටද ඒවා ඇඳීමට නොහැක.\n\nMesa හි මෘදුකාංග විදැහුම්කාරකයට (llvmpipe) ධාවකයක් නොමැතිව ඒවා ඇඳිය හැක. එය දැන් බාගන්නද (GitHub හි Mesa නිර්මාණවලින්, {size})? ඉන්පසු Mister Download Manager නැවත ආරම්භ වී එය භාවිතයෙන් ක්‍රියා කරයි.\n\nනැතහොත් 'නැත' තෝරා, ඔබගේ ග්‍රැෆික් කාඩ්පතේ ධාවකය (එහි නිෂ්පාදකයාගෙන් හෝ Windows Update මඟින්) ස්ථාපනය කර, නැවත Mister Download Manager අරඹන්න.\n\n{details}
 #. text in crashui.rs
 #. crash report window heading: MDM crashed and is gone
 #, machine
@@ -5100,6 +5669,11 @@
 #. text in crashui.rs
 #, machine
 	Mister Download Manager stopped responding for a while	Mister Download Manager මඳ වේලාවකට ප්‍රතිචාර දැක්වීම නතර විය
+#. text in a dialog box
+#. the Exit when done window (#2487), once every download has finished: a countdown, Cancel keeps MDM open
+#. {n} = a number (keep the braces as they are)
+#, machine
+	Mister Download Manager will exit in {n} seconds.	Mister Download Manager තත්පර {n} කින් ඉවත් වනු ඇත.
 #. text in the Options window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
@@ -5117,6 +5691,14 @@
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 #, machine
 	Mister Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	Mister Download Manager හි X11 කවුළුවට {libraries} අවශ්‍ය වේ, මෙම පද්ධතියේ ඒවා නොමැත: ඒ වෙනුවට එය Wayland මත විවෘත වේ, එහිදී මෙනු ඒවායේ මාතෘකා වලින් ඈත්ව විවෘත විය හැක.
+#. text in phonefiletree.rs
+#. a torrent folder's download priority when its files have different ones
+#, machine
+	Mixed	මිශ්‍ර
+#. text in the Download video window
+#. tooltip of the file type drop-down in Download video (MP4 or MKV); keep MKV and MP4 as they are
+#, machine
+	MKV keeps every sound and subtitle track as it comes, without converting; MP4 plays on more devices	MKV මඟින් පරිවර්තනය කිරීමකින් තොරව සෑම හඬ සහ උපසිරැසි ඛණ්ඩයක්ම ඒ ආකාරයෙන්ම තබා ගනී; MP4 වැඩි උපාංග ගණනක ධාවනය වේ
 #. text in the Scheduler window
 #. Monday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -5171,6 +5753,9 @@
 #. a country's name (where a download's server is)
 #, machine
 	Morocco	මොරොක්කෝව
+#. text in statswin.rs
+#, machine
+	Most common failure reasons	වඩාත් පොදු අසාර්ථක වීමේ හේතු
 #. text in playlistdlg.rs
 #. a quality in Download video for a whole playlist: each video's best H.264 video with AAC sound, an MP4 that every video editor, TV and phone plays; keep "(H.264 + AAC)" as it is
 #, machine
@@ -5179,6 +5764,11 @@
 #. a choice in the Download video window: the best H.264 video with AAC sound, an MP4 that every video editor, TV and phone plays; keep "(H.264 + AAC)" as it is; {height} is the resolution (1080p)
 #, machine
 	Most compatible (H.264 + AAC) · {height}	වඩාත්ම ගැළපෙන (H.264 + AAC) · {height}
+#. text in statswin.rs
+#. Statistics window, Summary: beside the chart: its tallest bar's data; {size} is e.g. 1.2 GB
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	Most: {size}	උපරිම: {size}
 #. text in phoneforms.rs; button in a download's Properties window
 #. verb: move the file to another folder
 #, machine
@@ -5284,7 +5874,7 @@
 #. column title: connection number (abbreviation of Number)
 #, machine
 	N.	අං.
-#. message or event log entry in the main window; text in filetreeview.rs; text in the Link grabber window; text in phonesystem.rs; text in a download's Properties window; text in settingsnames.rs
+#. message or event log entry in the main window; text in filetreeview.rs; text in the Link grabber window; text in phonesystem.rs; text in a download's Properties window; text in settingsnames.rs; text in torrentfiles.rs
 #. the phone's dialog: a queue's name
 #. a request header's name (X-Token), in its form on a phone
 #, machine
@@ -5297,6 +5887,10 @@
 #. the phone's sort dialog: by file name, Z to A
 #, machine
 	Name (Z to A)	නම (Z සිට A දක්වා)
+#. text in filematch.rs
+#. Excluded file names: a line starting with ! or - (which would name every other file); {line} is the line
+#, machine
+	Name the files to leave out, without ! or -: {line}	! හෝ - රහිතව, බැහැර කළ යුතු ගොනු නම් කරන්න: {line}
 #. text in filematch.rs
 #. the hint in the search box over a torrent's files: type part of a name, a pattern such as *.srt, or a regular expression between slashes; keep "*.srt" and "/regex/" as they are
 #, machine
@@ -5381,6 +5975,11 @@
 #, machine
 	New	නව
 #. message or event log entry in the main window
+#. event log: MDM read the page a video was picked on and found its stream's new address there by itself; it goes on from it; {host} = the new address's server
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	New address found on its page ({host}): going on from it	එහි පිටුවෙන් නව ලිපිනය හමු විය ({host}): එතැන් සිට ඉදිරියට යයි
+#. message or event log entry in the main window
 #. event log: the browser's new download of the same file gave a download that waited for a new address (its link had expired) its address, and it goes on from there; {host} = the new address's server
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
@@ -5403,11 +6002,20 @@
 #, machine
 	New downloads of every category go to this one folder; their categories still sort the list. A download's folder can still be changed in the window that starts it, and the downloads already in the list stay where they are.	සෑම ප්‍රවර්ගයකටම අයත් නව බාගැනීම් මෙම ෆෝල්ඩරයට යයි; ඒවායේ ප්‍රවර්ග අනුව ලැයිස්තුව තවමත් වර්ග කෙරේ. බාගැනීම ආරම්භ කරන කවුළුවේදී එහි ෆෝල්ඩරය තවමත් වෙනස් කළ හැකි අතර, දැනටමත් ලැයිස්තුවේ ඇති බාගැනීම් ඒවායේ ෆෝල්ඩරවලම පවතී.
 #. text in the Options window
+#. the question when "Keep download statistics" is unticked: Yes deletes the statistics record now kept (when OK closes Options), No keeps it
+#, machine
+	New downloads won't be counted any more. Delete the statistics kept so far as well? Yes deletes them when you press OK; No keeps them.	නව බාගැනීම් තවදුරටත් ගණනය නොකෙරේ. මෙතෙක් තබා ඇති සංඛ්‍යාලේඛනද මකා දමන්නද? 'ඔව්' තේරූ විට ඔබ OK ක්ලික් කළ පසු ඒවා මකා දැමෙනු ඇත; 'නැත' තේරූ විට ඒවා ඉතිරි වේ.
+#. text in the Options window
 #, machine
 	New exception	නව ව්‍යතිරේකය
 #. text in the Options window; text in phoneoptions.rs
 #, machine
 	New login	නව පිවිසුම
+#. text in torrentfiles.rs
+#. Rename inside a torrent: above the box; {name} the file's or folder's name now. On the disk too, while it downloads or shares
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	New name for {name}:	{name} සඳහා නව නම:
 #. text in phonebrowser.rs
 #. the phone's browser: a command, a new private tab (no history, its own cookies)
 #, machine
@@ -5415,6 +6023,10 @@
 #. message or event log entry in the main window; text in phonesystem.rs
 #, machine
 	New queue	නව පෝලිම
+#. text in listbackup.rs
+#. Import download list: the queues and categories Import adds; {queues} and {categories} are counts
+#, machine
+	New queues: {queues}. New categories: {categories}.	නව පෝලිම්: {queues}. නව ප්‍රවර්ග: {categories}.
 #. text in rssdlg.rs
 #. RSS feeds window: the name a new download rule starts with
 #. RSS feeds window, Download rules: make a new rule
@@ -5582,6 +6194,10 @@
 #. the phone's torrent files: the search and the kind filter show no file
 #, machine
 	No files match	කිසිදු ගොනුවක් නොගැලපේ
+#. message or event log entry in the main window
+#. message after Add URL was given a web page's address with "Add the page's files instead of the page" ticked, when no file was found (or the address wasn't a web page): the address is then added as a download as usual
+#, machine
+	No files were found on this page, or the address isn't a web page. The address itself is added instead.	මෙම පිටුවේ කිසිදු ගොනුවක් හමු නොවීය, නැතහොත් ලිපිනය වෙබ් පිටුවක් නොවේ. ඒ වෙනුවට ලිපිනයම එක් කෙරේ.
 #. text in a dialog box
 #, machine
 	No folders yet	තවමත් ෆෝල්ඩර නොමැත
@@ -5715,9 +6331,11 @@
 #. helper name and what it does (Node.js and YouTube are names)
 #, machine
 	Node.js: unlocks YouTube's qualities	Node.js: YouTube හි ගුණාත්මකභාවය අගුළු හරියි
-#. text in the Options window; text in phone.rs; text in the Add torrent window; text in the Download video window
+#. text in the Options window; text in phone.rs; text in settingsnames.rs; text in the Add torrent window; text in torrentphone.rs; text in the Download video window
 #. the phone's Home page: no queue has a start time set
 #. the phone's Home page: nothing is uploading (a speed's place)
+#. Import settings: no watched folder
+#. Torrent settings: the watched folder's box when it is empty
 #. Torrent settings on a phone: no block list's address given
 #. in the Subtitles list of Download video: download no subtitles
 #, machine
@@ -5730,6 +6348,10 @@
 #. RSS feeds window, Download rules: no feed ticked means the rule watches all of them
 #, machine
 	None ticked: every feed.	කිසිවක් තෝරා නොමැත: සෑම ෆීඩයක්ම.
+#. text in statswin.rs
+#. Statistics window: no speed to show (nothing timed in the period)
+#, machine
+	None yet	තවමත් නැත
 #. text in phonetorrent.rs; text in a download's progress window
 #, machine
 	None: peers come from the DHT and other peers	කිසිවක් නැත: සමපාර්ශ්විකයන් ලැබෙන්නේ DHT සහ අනෙකුත් සමපාර්ශ්විකයන්ගෙනි
@@ -5737,6 +6359,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Norfolk Island	නෝෆෝක් දූපත
+#. text in phonefiletree.rs
+#. a torrent file's download priority: the usual one
+#, machine
+	Normal	සාමාන්‍ය
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -5756,6 +6382,10 @@
 #. text in the Checksum window
 #, machine
 	Not a checksum this can read	මෙයට කියවිය හැකි චෙක්සම් එකක් නොවේ
+#. text in the Add torrent window
+#. Add peers: a line that isn't a peer's address with its port (203.0.113.5:6881)
+#, machine
+	Not a peer's address and port: {line}	peer ලිපිනයක් සහ තොටක් නොවේ: {line}
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: a regular expression that can't be read, with why
 #. {error} = an error message (keep the braces as they are)
@@ -5769,6 +6399,10 @@
 #. under the search box over a torrent's files: what was typed between slashes is not a valid regular expression, so the list shows every file
 #, machine
 	Not a valid regular expression: every file is shown	වලංගු නිත්‍ය ප්‍රකාශනයක් නොවේ: සෑම ගොනුවක්ම පෙන්වයි
+#. text in filematch.rs
+#. Excluded file names: a line between slashes that isn't a valid regular expression; {line} is the line
+#, machine
+	Not a valid regular expression: {line}	වලංගු නිත්‍ය ප්‍රකාශනයක් නොවේ: {line}
 #. text in requestedit.rs
 #. a download's Connection settings: a line of the Mirrors box isn't a web address; {address} is what was typed; keep https:// as it is
 #, machine
@@ -5777,6 +6411,26 @@
 #. why a web page couldn't be opened on the phone: the address isn't a web page
 #, machine
 	not a web page	වෙබ් පිටුවක් නොවේ
+#. message or event log entry in the main window
+#. a dropped internet shortcut's address isn't a web address at all; {item} is its file name
+#, machine
+	Not added: the shortcut {item} doesn't point to a web address. MDM downloads only http, https, ftp and magnet links.	එක් නොකෙරිණි: {item} කෙටිමඟ වෙබ් ලිපිනයකට යොමු නොවේ. MDM බාගන්නේ http, https, ftp සහ magnet සබැඳුම් පමණි.
+#. message or event log entry in the main window
+#. a dropped internet shortcut (.url or .desktop file) has no address in it; {item} is its file name
+#, machine
+	Not added: the shortcut {item} has no address in it.	එක් නොකෙරිණි: {item} කෙටිමඟෙහි කිසිදු ලිපිනයක් අඩංගු නොවේ.
+#. message or event log entry in the main window
+#. a dropped internet shortcut points to an address MDM won't download; {item} is its file name, {scheme} the address's kind as written ("file:", "javascript:")
+#, machine
+	Not added: the shortcut {item} points to a {scheme} address. MDM downloads only http, https, ftp and magnet links.	එක් නොකෙරිණි: {item} කෙටිමඟ යොමු වන්නේ {scheme} ලිපිනයකටයි. MDM බාගන්නේ http, https, ftp සහ magnet සබැඳුම් පමණි.
+#. message or event log entry in the main window
+#. a file dropped on MDM ends in .url or .desktop but is far bigger than a shortcut; {item} is its file name
+#, machine
+	Not added: {item} is too large to be an internet shortcut.	එක් නොකෙරිණි: {item} අන්තර්ජාල කෙටිමඟක් වීමට වඩා විශාල වැඩිය.
+#. text in the Add torrent window
+#. Banned peers: a line that isn't an IP address
+#, machine
+	Not an IP address: {line}	IP ලිපිනයක් නොවේ: {line}
 #. text in playlistphone.rs
 #. the phone's Download video page, a playlist's video that can't be downloaded (private, deleted)
 #, machine
@@ -5822,7 +6476,8 @@
 #. Link grabber, a link's status: a web page sent it (Click'n'Load), so it isn't looked up (name, size, online) before it is added
 #, machine
 	Not looked up	සොයා බැලුවේ නැත
-#. text in cnl.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in softgl.rs; text in startcheck.rs
+#. message or event log entry in the main window; text in cnl.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in softgl.rs; text in startcheck.rs
+#. the Windows Firewall question: the button that leaves Windows Firewall as it is (never asked again)
 #. button in the Click'n'Load window: refuse these links, ask again next time
 #. button: keep MDM's Windows 7 copy (the offer to switch isn't made again)
 #, machine
@@ -5893,10 +6548,22 @@
 #. the phone's empty Finished filter: its title
 #, machine
 	Nothing finished yet	තවම කිසිවක් අවසන් වී නැත
+#. text in listbackup.rs
+#. Import download list: imported downloads come in stopped and imported queues with their schedule off; the user turns a schedule on in Scheduler (the queue's settings)
+#, machine
+	Nothing imported starts by itself: unfinished downloads come in stopped and new queues with their schedule off (turn it on in the queue's settings).	ආයාත කළ කිසිවක් ස්වයංක්‍රීයව ආරම්භ නොවේ: නිම නොකළ බාගැනීම් නැවතුණු ලෙසද, නව පෝලිම් ඒවායේ කාලසටහන අක්‍රියවද පැමිණේ (පෝලිමේ සැකසුම් තුළින් එය සක්‍රිය කරන්න).
+#. text in listbackup.rs
+#. Import download list: what an import never does
+#, machine
+	Nothing in your list is changed or removed. Passwords and sign-ins are never in the file.	ඔබගේ ලැයිස්තුවේ කිසිවක් වෙනස් කිරීම හෝ ඉවත් කිරීම සිදු නොවේ. මුරපද සහ පුරනය වීම් කිසි විටෙකත් ගොනුවේ අඩංගු නොවේ.
 #. message or event log entry in the main window
 #. the phone's empty Downloading filter: its title
 #, machine
 	Nothing is downloading	කිසිවක් බාගැනෙමින් නොමැත
+#. text in statswin.rs
+#. Statistics window: nothing recorded in the period
+#, machine
+	Nothing recorded in this period yet. Downloads count here once they finish, fail or are removed before finishing.	මෙම කාලසීමාව තුළ තවමත් කිසිවක් වාර්තා වී නැත. බාගැනීම් අවසන් වූ විට, අසාර්ථක වූ විට හෝ අවසන් වීමට පෙර ඉවත් කළ විට මෙහි ගණනය කෙරේ.
 #. message or event log entry in the main window
 #, machine
 	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).	{item} හි බාගැනීමට කිසිවක් නොමැත: සබැඳි, .torrent ගොනුවක්, හෝ ලිපින ලැයිස්තුවක් (.txt, .ef2) මෙහි දමන්න.
@@ -5926,7 +6593,12 @@
 #. text in the Options window; text in phoneoptions.rs
 #, machine
 	Number	අංකය
-#. text in requestedit.rs
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the video's number in the list (01, 02...)
+#, machine
+	Number in the list	ලැයිස්තුවේ අංකය
+#. text in a download's progress window; text in requestedit.rs
+#. a download's progress window, Speed Limiter tab: label above the number box of the download's connections, which applies at once while it downloads
 #. Site rule / a download's Connection settings: check box before the number box; unticked, the number set in Options → Connection applies
 #, machine
 	Number of connections:	සම්බන්ධතා ගණන:
@@ -5941,9 +6613,14 @@
 #, machine
 	October	ඔක්තෝබර්
 #. option (radio button) in the Options window; text in settingsnames.rs
+#. Options → Sites Logins → Cookies for video sites: don't read any browser's cookies (the default)
 #. Import settings: an on/off setting's value: off
 #, machine
 	Off	අක්‍රිය
+#. text in the Add torrent window
+#. Torrent settings → Encryption: never encrypt connections to peers
+#, machine
+	Off (plain connections only)	අක්‍රියයි (සරල සම්බන්ධතා පමණි)
 #. tooltip (why a control is greyed) in the Add torrent window
 #. why "Connect over uTP too" is greyed in Torrent settings: the proxy is on
 #, machine
@@ -5982,7 +6659,7 @@
 #. Link grabber, a link's status: the server hasn't the file; {status} is the HTTP code (404)
 #, machine
 	Offline ({status})	නොබැඳි ({status})
-#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; text in extracting archives (a download's log, the Archive password window); text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; text in moved.rs; button in the Options window; text in phonebrowser.rs; text in phonekit.rs; button in a download's Properties window; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Add torrent window; text in zipphone.rs; text in zippreview.rs
+#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; text in extracting archives (a download's log, the Archive password window); text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; text in moved.rs; button in the Options window; text in phonebrowser.rs; text in phonekit.rs; button in a download's Properties window; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Add torrent window; button in torrentfiles.rs; text in zipphone.rs; text in zippreview.rs
 #. the phone's browser: OK
 #, machine
 	OK	හරි
@@ -6078,6 +6755,10 @@
 #. checkbox in Download video: download only a part of the video or sound; the From and To boxes follow it
 #, machine
 	Only a part	කොටසක් පමණි
+#. text in the Download video window
+#. why the file type (MP4 or MKV) is greyed in Download video: the choice is a sound alone or the subtitles alone, which keep their own file types
+#, machine
+	Only a video can be saved as MKV: a sound alone and subtitles keep their own files	MKV ලෙස සුරැකිය හැක්කේ වීඩියෝවක් පමණි: හඬ පමණක් හෝ උපසිරැසි ඒවායේම ගොනු ලෙස පවතී
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue" (Linux): the computer's wake alarm can be set by an administrator only
 #, machine
@@ -6187,7 +6868,7 @@
 #. the network notice's steps (#2545) for McAfee; Firewall, Settings, Internet Connections for Programs, Add are McAfee's own names; {program} = MDM's program file
 #, machine
 	Open McAfee → Firewall → Settings → Internet Connections for Programs, and give Mister Download Manager full access (or Add {program}).	McAfee → Firewall → Settings → Internet Connections for Programs විවෘත කර, Mister Download Manager හට සම්පූර්ණ ප්‍රවේශය ලබා දෙන්න (හෝ {program} එක් කරන්න).
-#. text in the tray icon's menu; text in traypanel.rs
+#. text in minimode.rs; text in the tray icon's menu; text in traypanel.rs
 #. the notification-area icon's panel (#1365): its button that opens the main window (also the tray menu's first item)
 #, machine
 	Open Mister Download Manager	Mister Download Manager විවෘත කරන්න
@@ -6308,6 +6989,11 @@
 #. a download's Connection settings on a phone: the label of the box of its mirrors, other addresses of the same file
 #, machine
 	Other addresses of the same file, separated by spaces	එකම ගොනුවේ අනෙකුත් ලිපින, හිස්තැන් මඟින් වෙන් කර ඇත
+#. text in phonesettings.rs; text in a download's progress window; text in settingsnames.rs
+#. the phone's Settings → Torrents: a row; the number of other seeds (peers that have the whole torrent) at which sharing stops
+#. a torrent's General tab: how many others have the whole torrent and share it (seeds), as the trackers and peers report
+#, machine
+	Other seeds	වෙනත් බීජ (seeds)
 #. text in settingsio.rs
 #. Import settings: heading over the rest of the changes
 #, machine
@@ -6497,9 +7183,18 @@
 #, machine
 	Peers	සමපාර්ශ්විකයන්
 #. text in the Add torrent window
+#. Add peers: above the box; {name} is the torrent's name
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	Peers to connect to for {name}, one address and port a line:	{name} සඳහා සම්බන්ධ වීමට ඇති peers, පේළියකට එක් ලිපිනයක් සහ තොටක් බැගින්:
+#. text in the Add torrent window
 #. a magnet link's lookup, after 30 seconds: peers are known but none answered
 #, machine
 	Peers were found, but none answered yet. A firewall or a VPN may be blocking the connections.	සමපාර්ශ්විකයන් හමු විය, නමුත් තවමත් කිසිවෙකු ප්‍රතිචාර දක්වා නොමැත. ෆයර්වෝලයක් හෝ VPN එකක් සම්බන්ධතා අවහිර කරනවා විය හැක.
+#. text in statswin.rs
+#. Statistics window: label before the period picker
+#, machine
+	Period:	කාලසීමාව:
 #. option (radio button) in the Scheduler window
 #, machine
 	Periodic synchronization	කාලානුරූප සමමුහුර්තකරණය
@@ -6543,6 +7238,10 @@
 #. verb: plays the sound
 #, machine
 	Play	ධාවනය කරන්න
+#. text in settingsnames.rs
+#. Import settings: the template a playlist's videos are named with (Download video, File names)
+#, machine
+	Playlist file names	ධාවන ලැයිස්තු ගොනු නම්
 #. text in regional.rs; text in the Scheduler window
 #. after noon, after a time of day (12-hour clock). Its pair is "AM": write both the same way (this language's own short marks, or both kept as AM and PM)
 #, machine
@@ -6571,6 +7270,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Portugal	පෘතුගාලය
+#. text in the Add torrent window
+#. Torrent settings → Encryption: encrypt connections to peers, but connect to peers without encryption too
+#, machine
+	Prefer encrypted connections	ගුප්තකේතනය කළ සම්බන්ධතාවලට ප්‍රමුඛතාව දෙන්න
 #. text in debrid.rs
 #. Options → Accounts: a debrid account with premium (no end date given)
 #, machine
@@ -6600,6 +7303,14 @@
 #. the phone's browser: a button, the match before
 #, machine
 	Previous	පෙර
+#. text in filetreeview.rs
+#. column title in a torrent's files: each file's download priority (Maximum, High, Normal, Skip)
+#, machine
+	Priority	ප්‍රමුඛතාව
+#. text in phonefiletree.rs
+#. the phone's torrent files: what a screen reader says for the button that sets a file's (or folder's) download priority; {file} is the file's or folder's name, {priority} its priority now
+#, machine
+	Priority of {file}: {priority}	{file} හි ප්‍රමුඛතාව: {priority}
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneoptions.rs
 #, machine
 	Privacy policy	පෞද්ගලිකත්ව ප්‍රතිපත්තිය
@@ -6760,6 +7471,10 @@
 #. text in the Options window
 #, machine
 	Queue processing stopped/finished	පෝලිම් සැකසීම නතර විය/අවසන් විය
+#. text in the Link grabber window
+#. Link grabber: label before the list of queues the downloads go to
+#, machine
+	Queue:	පෝලිම:
 #. text in remote.rs
 #. remote control page (on a phone): a download's state: added, waiting to start
 #, machine
@@ -6792,6 +7507,11 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Reading the file list...	ගොනු ලැයිස්තුව කියවමින්...
+#. text in statswin.rs
+#. Statistics window: while the record is being read
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Reading the statistics...	සංඛ්‍යාලේඛන කියවමින්...
 #. text in the Add torrent window; text in torrentphone.rs
 #. the trailing ... means it is still going on: keep it
 #, machine
@@ -6851,6 +7571,10 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Recording...	පටිගත කරමින්...
+#. text in statswin.rs
+#. Statistics window, Reliability: the period's records (largest file, fastest download, busiest day)
+#, machine
+	Records	වාර්තා
 #. message or event log entry in the main window; text in archtest.rs
 #. window title, verb: download the file again from the start
 #, machine
@@ -6886,6 +7610,10 @@
 #. RSS feeds window, Download rules: the two boxes above hold regular expressions
 #, machine
 	Regular expressions	නිත්‍ය ප්‍රකාශන
+#. text in statswin.rs
+#. Statistics window: the tab with finished, failed and cancelled downloads, failure reasons and records
+#, machine
+	Reliability	විශ්වසනීයත්වය
 #. text in phonebrowser.rs
 #. the phone's browser: a button, load the page again
 #, machine
@@ -6951,6 +7679,18 @@
 #. choice in Delete category: its downloads leave the list (not their files; running ones move to General)
 #, machine
 	Remove its downloads from the list (running ones move to General)	එහි බාගැනීම් ලැයිස්තුවෙන් ඉවත් කරන්න (ක්‍රියාත්මක වන ඒවා General වෙත ගෙන යනු ලැබේ)
+#. text in the Add torrent window
+#. Torrent settings: button that takes MDM's Windows Firewall rule away (asks Windows for an administrator's permission)
+#, machine
+	Remove rule	රීතිය ඉවත් කරන්න
+#. message or event log entry in the main window
+#. the question before a torrent's tracker is removed (Trackers tab → Remove tracker); {tracker} is its address
+#, machine
+	Remove the tracker {tracker} from this torrent? Add trackers can put it back.	මෙම ටොරන්ට් වෙතින් {tracker} ට්‍රැකරය ඉවත් කරන්නද? ට්‍රැකර් එක් කිරීමෙන් එය නැවත එක් කළ හැක.
+#. message or event log entry in the main window
+#. the title of the question before a torrent's tracker is removed
+#, machine
+	Remove tracker	ට්‍රැකර් ඉවත් කරන්න
 #. text in remote.rs
 #. remote control page (on a phone): question before removing a download; {name} its file name
 #. {name} = a file name (keep the braces as they are)
@@ -6961,20 +7701,34 @@
 #. {name} = a file name (keep the braces as they are)
 #, machine
 	Removed "{name}"	"{name}" ඉවත් කරන ලදී
+#. text in statswin.rs
+#. Statistics window, Reliability: downloads removed from the list before they finished, in the period
+#, machine
+	Removed before finishing:	අවසන් වීමට පෙර ඉවත් කළ:
 #. text in phonesystem.rs
 #. the phone's message after a download left a queue
 #, machine
 	Removed from the queue	පෝලිමෙන් ඉවත් කරන ලදී
-#. text in phonesystem.rs; text in a download's progress window; text in torrent_rename.rs
+#. message or event log entry in the main window; text in phonefiletree.rs; text in phonesystem.rs; text in a download's progress window; text in torrent_rename.rs; window title in torrentfiles.rs; text in torrentfiles.rs
 #. the phone's queue page: the top bar's button that renames the queue
 #. noun: label before the deferred new file or folder name in the progress window
 #. noun: label before the new file or folder name in Add torrent
+#. title of the box that renames a file or folder inside a torrent (Torrent → Files..., right-click → Rename...)
 #, machine
 	Rename	නැවත නම් කරන්න
 #. text in a dialog box
 #. a button on the phone's Add a link sheet: renames the file to download
 #, machine
 	Rename the file	ගොනුව නැවත නම් කරන්න
+#. text in torrentfiles.rs
+#. Rename inside a torrent: under the box
+#, machine
+	Renamed on the disk too; the torrent goes on sharing it under the new name.	තැටියේ ද නම වෙනස් විය; ටොරන්ට් නව නම යටතේ දිගටම බෙදා ගනී.
+#. message or event log entry in the main window
+#. event log entry: a file or folder inside a torrent was renamed (Torrent → Files..., Rename); {name} its new name
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	Renamed to {name}	{name} ලෙස නම වෙනස් කරන ලදී
 #. text in the Batch download window
 #. group box title: what the * in the address is replaced with (numbers or letters)
 #, machine
@@ -7004,10 +7758,23 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Requests on this page: {n}	මෙම පිටුවේ ඉල්ලීම්: {n}
+#. text in the Add torrent window
+#. Torrent settings → Encryption: connect only to peers that encrypt (fewer peers)
+#, machine
+	Require encrypted connections	ගුප්තකේතිත සබැඳුම් අවශ්‍යයි
 #. text in a dialog box
 #. button in the Columns dialog: put the columns back as they first were (order, widths, all shown)
 #, machine
 	Reset	යළි සකසන්න
+#. text in statswin.rs
+#. the title of the question Statistics → Reset statistics... asks
+#, machine
+	Reset statistics	සංඛ්‍යාලේඛන යළි සකසන්න
+#. text in statswin.rs; button in statswin.rs
+#. Statistics window: a button: deletes the statistics record, after a question
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Reset statistics...	සංඛ්‍යාලේඛන යළි සකසන්න...
 #. text in crashui.rs
 #. crash report window button: start MDM again
 #, machine
@@ -7052,6 +7819,10 @@
 #. event log entry, past tense: the download resumed (just now)
 #, machine
 	Resumed	නැවත අරඹන ලදී
+#. text in the Options window; text in settingsnames.rs
+#. Options → Connection (#2694): label before a number box: how many times a download that failed for a reason that may pass (the network, a busy server) starts again by itself; 0 = never
+#, machine
+	Retries when a download fails:	බාගැනීමක් අසාර්ථක වූ විට නැවත උත්සාහ කිරීම්:
 #. button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonedl.rs; text in phonesystem.rs
 #. button: check for updates again
 #, machine
@@ -7061,6 +7832,11 @@
 #. {name} = a file name (keep the braces as they are)
 #, machine
 	Retry {name}	{name} නැවත උත්සාහ කරන්න
+#. text in the download list (sizes, speeds, status)
+#. a download's status (#2694): it failed for a reason that may pass (the network, a busy server) and starts again by itself in {n} seconds; this is try {try} of the {of} set in Options → Connection
+#. {n} = a number (keep the braces as they are)
+#, machine
+	Retrying in {n} s ({try} of {of})	{n} තත්පරයකින් නැවත උත්සාහ කරයි ({try} න් {of})
 #. text in a download's progress window
 #. a connection's state: it failed and tries again, with the reason
 #. {error} = an error message (keep the braces as they are)
@@ -7189,7 +7965,12 @@
 #. the phone's selection menu: save a copy of the torrent's .torrent file in a folder
 #, machine
 	Save the .torrent file	.torrent ගොනුව සුරකින්න
+#. text in partpack.rs
+#. title of the folder picker of Import unfinished download
+#, machine
+	Save the unfinished download to	අවසන් නොකළ බාගැනීම සුරකින ස්ථානය
 #. text in batchphone.rs; text in a dialog box; text in gallerydlg.rs; text in galleryphone.rs; text in grabberphone.rs; text in the Options window; text in phonesettings.rs; text in a download's Properties window; text in the Add torrent window; text in torrentphone.rs; text in the Download video window; text in videophone.rs
+#. Download File Info: label before the folder the file is saved in (its name has a box of its own under it)
 #. the phone's Add a link sheet: where the file is saved
 #. tab title: where downloads are saved
 #. the phone's Properties: the folder the file is saved in
@@ -7202,9 +7983,10 @@
 #. text in preview.rs; text in a download's progress window; text in a download's Properties window
 #, machine
 	Save To:	සුරකින ස්ථානය:
-#. text in the Batch download window; text in the Link grabber window; text in rssdlg.rs
+#. text in the Batch download window; text in the Link grabber window; text in partpack.rs; text in rssdlg.rs
 #. Batch download: the folder every file goes to (a label before its box)
 #. Link grabber: the folder the package's files go to (a label before its box)
+#. Import unfinished download: the label of the folder the file is saved to
 #. RSS feeds window, Download rules: the folder the rule's torrents go to
 #, machine
 	Save to:	සුරකින ස්ථානය:
@@ -7221,6 +8003,11 @@
 #. title of the window that says a download went to another folder than its own
 #, machine
 	Saved to another folder	වෙනත් ෆෝල්ඩරයකට සුරකින ලදී
+#. text in partpack.rs
+#. Export unfinished download is done; {file} = the package's name; {so_far} = like "1.20 GB of 2.00 GB (60%)"
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Saved to {file}, with {so_far} downloaded. Import it on the other computer with Tasks → Import → Unfinished download...	{file} වෙත සුරකින ලදී; {so_far} බාගත කර ඇත. අනෙක් පරිගණකයේ කාර්යයන් → ආයාත කරන්න → අවසන් නොකළ බාගැනීම... හරහා එය ආයාත කරන්න...
 #. text in settingsio.rs
 #. Options → Export / Import settings: Export to a file saved them; {file} is the file's name
 #, machine
@@ -7288,6 +8075,10 @@
 #. crash report window link: shows exactly the data an automatic crash report sends
 #, machine
 	See what's sent	යවන දෑ බලන්න
+#. text in the Add torrent window
+#. Torrent settings: the hover text of "Stop sharing once other seeds reach"
+#, machine
+	Seeds are peers that have the whole torrent. MDM counts them from what the trackers report and from the peers it meets.	බීජ (Seeds) යනු සම්පූර්ණ ටොරන්ට් ඇති සමපදස්ථයන්ය. ට්‍රැකර් වාර්තා කරන දේවලින් සහ එයට මුණගැසෙන සමපදස්ථයන්ගෙන් MDM ඒවා ගණනය කරයි.
 #. text in preview.rs
 #. the preview pane when no download is selected, under its title
 #, machine
@@ -7556,6 +8347,11 @@
 #, machine
 	Sharing stopped: the share ratio reached {ratio}	බෙදාගැනීම නතර විය: බෙදාගැනීමේ අනුපාතය {ratio} වෙත ළඟා විය
 #. message or event log entry in the main window
+#. event log entry, past tense: a finished torrent stopped being shared because enough other people now have the whole torrent (seeds), the number set in Torrent settings; {count} = e.g. 2
+#. {count} = a number (keep the braces as they are)
+#, machine
+	Sharing stopped: {count} other seeds have the whole torrent	බෙදා ගැනීම නතර විය: වෙනත් බීජ {count} කට සම්පූර්ණ ටොරන්ට් ඇත
+#. message or event log entry in the main window
 #. event log entry on a finished torrent when re-attaching it to keep sharing failed; {error} = why
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -7620,6 +8416,10 @@
 #. text in the Options window
 #, machine
 	Show download progress dialog when a download starts	බාගැනීමක් ආරම්භ වන විට බාගැනීම් ප්‍රගති සංවාද කොටුව පෙන්වන්න
+#. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
+#. checkbox, Options → Regional: every download speed shown (the list, the progress window, the tray) in Kbit/s, Mbit/s or Gbit/s instead of KB/sec and MB/sec; sizes and speed limits stay in bytes
+#, machine
+	Show download speeds in bits per second (Mbit/s)	බාගැනීමේ වේගය තත්පරයට බිටු වලින් පෙන්වන්න (Mbit/s)
 #. text in the Options window; text in settingsnames.rs
 #. checkbox: a click on MDM's icon in the notification area (system tray) shows a small panel over it with the downloads now running, their progress, Pause and Cancel; unticked, the click shows or hides the main window
 #, machine
@@ -7847,8 +8647,11 @@
 #. text in preview.rs; text in a download's Properties window
 #, machine
 	Size:	ප්‍රමාණය:
-#. text in a download's progress window; text in torrentfiles.rs
-#. a torrent file the user chose not to download
+#. text in phonefiletree.rs
+#. a torrent file's download priority: not downloaded at all (as its checkbox unticked)
+#, machine
+	Skip	මඟහරින්න
+#. text in torrentfiles.rs
 #. status of a torrent file the user chose not to download
 #, machine
 	Skipped	මඟ හරින ලදි
@@ -7903,6 +8706,15 @@
 #. text in a dialog box
 #, machine
 	Some of the torrent's files are already in this folder:	torrent හි සමහර ගොනු දැනටමත් මෙම ෆෝල්ඩරයේ ඇත:
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason none of the others
+#, machine
+	Something else	වෙනත් දෙයක්
+#. text in torrent downloads
+#. Rename inside a torrent refused: something with the new name is already in its folder on the disk; {name} the new name
+#. {name} = a file name (keep the braces as they are)
+#, machine
+	Something named {name} is already in the torrent's folder	{name} නමින් යමක් දැනටමත් ටොරන්ට් ෆෝල්ඩරයේ ඇත
 #. text in phonedl.rs
 #, machine
 	Sort	වර්ග කරන්න
@@ -8003,6 +8815,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Sri Lanka	ශ්‍රී ලංකාව
+#. checkbox in the Options window
+#. Options → Downloads → Edit...: progress and Download complete windows open one beside the other in the bottom corner of the screen, not over the main window
+#, machine
+	Stack download windows in a corner of the screen	තිරයේ කොනක බාගැනීම් කවුළු ගොඩගසන්න
 #. text in the Link grabber window; text in grabberphone.rs; text in phonesystem.rs; text in remote.rs
 #. Link grabber button: download the ticked links now
 #. the phone's queue card: start the queue now
@@ -8128,6 +8944,14 @@
 #. column title: the account's state (premium, days left)
 #, machine
 	State	තත්ත්වය
+#. text in statswin.rs
+#. the Statistics window's title (Downloads → Statistics...)
+#, machine
+	Statistics	සංඛ්‍යාලේඛන
+#. text in statswin.rs
+#. Statistics window, at the right of the period: the statistics record is turned off (Options → General → Keep download statistics), so downloads that end now aren't counted
+#, machine
+	Statistics are off: new downloads aren't counted.	සංඛ්‍යාලේඛන අක්‍රියයි: නව බාගැනීම් ගණනය නොකෙරේ.
 #. text in the Link grabber window; group box title in the Options window; text in phonedl.rs; text in a download's progress window; text in the Scheduler window; text in torrentfiles.rs
 #. the phone's sort dialog: grouped by status (downloading, paused, finished...)
 #. noun: label before the download's state
@@ -8198,6 +9022,10 @@
 #. text in the tray icon's menu
 #, machine
 	Stop main download queue	ප්‍රධාන බාගැනීම් පෝලිම නතර කරන්න
+#. text in phonesettings.rs; text in settingsnames.rs
+#. the phone's Settings → Torrents: a switch; the number of other seeds (peers with the whole torrent) is under it
+#, machine
+	Stop once enough other seeds share it	ප්‍රමාණවත් තරම් වෙනත් බීජ බෙදා ගන්නා විට නතර කරන්න
 #. text in phonetorrent.rs; text in sharelimits.rs
 #. the phone's torrent page: a button: stop sharing a finished torrent with other people
 #. Share limits, what happens once a limit is reached: the torrent stops being shared and stays in the list
@@ -8211,6 +9039,10 @@
 #. Torrent settings, under "Keep sharing": stop sharing a finished torrent once its share ratio (sent ÷ received) reaches the number in the box after it
 #, machine
 	Stop sharing at a share ratio of	මෙම බෙදාගැනීමේ අනුපාතයේදී බෙදාගැනීම නතර කරන්න
+#. text in the Add torrent window
+#. Torrent settings, under "Keep sharing": or stop sharing a finished torrent once the number of other seeds (peers that have the whole torrent) reaches the number in the box after it
+#, machine
+	Stop sharing once other seeds reach	අනෙකුත් බීජ ගණන මෙයට ළඟා වූ විට බෙදා ගැනීම නතර කරන්න
 #. text in phonesettings.rs; text in settingsnames.rs; checkbox in the Add torrent window
 #. Torrent settings: stop listening when nothing needs the torrent engine
 #, machine
@@ -8286,10 +9118,26 @@
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 	Subtitles in {language} couldn't be downloaded: {site} refused (too many requests).	{language} උපසිරැසි බාගත කිරීමට නොහැකි විය: {site} ප්‍රතික්ෂේප කළේය (ඉල්ලීම් වැඩියි).
+#. text in the Download video window
+#. a choice in the Download video window, after the "Audio only" ones: only the subtitles chosen in the Subtitles list, saved as files (.srt), without the video
+#, machine
+	Subtitles only	උපසිරැසි පමණි
+#. text in the Download video window
+#. why Part (and the chapters) are greyed in Download video: "Subtitles only" is chosen, which downloads no video
+#, machine
+	Subtitles only downloads no video	උපසිරැසි පමණක් බාගැනීමෙන් වීඩියෝව බාගත නොවේ
+#. text in the Download video window
+#. why "Put them into the video" is greyed in Download video: "Subtitles only" is chosen, which saves them as files without the video
+#, machine
+	Subtitles only saves them as files, without the video	උපසිරැසි පමණක් තේරූ විට වීඩියෝව රහිතව ඒවා ගොනු ලෙස සුරැකේ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
 	Sudan	සූඩානය
+#. text in statswin.rs
+#. Statistics window: the tab with the totals and the chart of data per day
+#, machine
+	Summary	සාරාංශය
 #. text in the Options window; text in phoneoptions.rs; text in the Scheduler window; text in settingsnames.rs
 #, machine
 	Sunday	ඉරිදා
@@ -8457,6 +9305,10 @@
 #. Options → Archives, in red: the program chosen with "Use another program..." isn't 7-Zip's command line program (an archiver's window was picked instead); 7z.exe is that program's file name
 #, machine
 	That isn't 7-Zip's command line program (7z.exe).	එය 7-Zip හි විධාන රේඛා වැඩසටහන (7z.exe) නොවේ.
+#. message or event log entry in the main window
+#. error in the Refresh download address window when a video download gets a link that is neither its stream's new address nor its page
+#, machine
+	That link is not this video's stream or page.	එම සබැඳුම මෙම වීඩියෝවේ ප්‍රවාහය හෝ පිටුව නොවේ.
 #. text in the Refresh download address window
 #. error in the Refresh download address window when the new link leads to an HTML page
 #, machine
@@ -8638,15 +9490,34 @@
 #. text in errors.rs
 #, machine
 	the connection closed before the part was complete	කොටස සම්පූර්ණ වීමට පෙර සම්බන්ධතාව වැසිණි
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the connection failed (no network, a timeout, a refused connection)
+#, machine
+	The connection failed	සබැඳුම අසාර්ථක විය
 #. text in the Download video window
 #. the phone's Download video page: the connection to the site broke off while the page was read (a network filter, a weak connection)
 #, machine
 	The connection to the site broke off. Check the phone's internet connection, then look it up again.	අඩවියට සම්බන්ධතාවය බිඳී ගියේය. දුරකථනයේ අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කර, නැවත සොයන්න.
 #. text in errors.rs
+#. a download failed: the connection to its server ({host}) failed, for the reason in brackets after it
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	the connection to {host} failed	{host} වෙත සබැඳුම අසාර්ථක විය
+#. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: the connection to its server ({host}) was cut as it opened
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
 	the connection to {host} was cut: a firewall, or a network that blocks it	{host} වෙත සම්බන්ධතාවය විසන්ධි විය: ෆයර්වෝලයක් හෝ එය අවහිර කරන ජාලයක්
+#. text in errors.rs
+#. a download failed: the connection to its server ({host}) broke while the file was arriving
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	the connection to {host} was lost while receiving data	දත්ත ලබාගනිමින් සිටියදී {host} වෙත සබැඳුම බිඳ වැටුණි
+#. text in errors.rs
+#. a download failed: the connection to its server ({host}) was reset (cut by the server or something on the way) before the answer came
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	the connection to {host} was reset	{host} වෙත සබැඳුම යළි සකසන ලදී
 #. text in phonesystem.rs
 #. why a download failed (phone): the connection broke during the download
 #, machine
@@ -8745,6 +9616,10 @@
 #. error in the Refresh download address window when the file on the server changed (different ETag, date, or digest)
 #, machine
 	The file at that address has changed on the server.	එම ලිපිනයේ ඇති ගොනුව සේවාදායකය තුළ වෙනස් වී ඇත.
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the file on the server changed, or the server couldn't resume it
+#, machine
+	The file changed on the server	සේවාදායකයේ ඇති ගොනුව වෙනස් වී ඇත
 #. text in errors.rs
 #, machine
 	the file changed on the server	ගොනුව සේවාදායකය තුළ වෙනස් වී ඇත
@@ -8755,7 +9630,13 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	The file could not be moved: {error}	ගොනුව ගෙන යා නොහැකි විය: {error}
-#. message or event log entry in the main window; text in the Options window; text in settingsio.rs
+#. text in partpack.rs
+#. Export or Import unfinished download couldn't read or write a file; {error} is the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The file could not be read or written: {error}	ගොනුව කියවීමට හෝ ලිවීමට නොහැකි විය: {error}
+#. message or event log entry in the main window; text in listbackup.rs; text in the Options window; text in settingsio.rs
+#. Import download list couldn't open or read the file picked; {error} is the system's reason
 #. Options → Export / Import settings: Import from a file couldn't open or read the file picked; {error} is the system's reason
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -8764,10 +9645,18 @@
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 #, machine
 	The file does NOT match ({algorithm})	ගොනුව නොගැලපේ ({algorithm})
+#. text in partpack.rs
+#. Export unfinished download: what the file holds and how it is used on the other computer (Tasks → Import → Unfinished download...)
+#, machine
+	The file holds the data downloaded so far, its address, referrer and file name. On another computer, Tasks → Import → Unfinished download... goes on from where it stopped.	ගොනුවේ මෙතෙක් බාගත කළ දත්ත, එහි ලිපිනය, යොමුකරු සහ ගොනු නම අඩංගු වේ. වෙනත් පරිගණකයක, කාර්යයන් → ආයාත කරන්න → අවසන් නොකළ බාගැනීම... එය නතර වූ තැන සිට ඉදිරියට ගෙන යයි.
 #. text in errors.rs
 #. why a file taken out of a ZIP on its server failed (#1775): its bytes aren't what the ZIP's list of files says (its size or its CRC-32 checksum)
 #, machine
 	the file in the ZIP doesn't match the ZIP's list of files (its size or checksum): download the whole archive	ZIP එකේ ඇති ගොනුව ZIP හි ගොනු ලැයිස්තුවට (එහි ප්‍රමාණය හෝ චෙක්සම්) නොගැලපේ: සම්පූර්ණ සංරක්ෂිතය බාගන්න
+#. text in partpack.rs
+#. Import unfinished download: another download of MDM is saving to the same place right now
+#, machine
+	The file is in use	ගොනුව භාවිතයේ පවතී
 #. text in phonesystem.rs
 #. why a download failed (phone): the server says the file doesn't exist (404)
 #, machine
@@ -8776,6 +9665,10 @@
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 #, machine
 	The file matches ({algorithm})	ගොනුව ගැලපේ ({algorithm})
+#. text in partpack.rs
+#. Import unfinished download refuses the file: the file name in it has a folder, .. or a device name in it
+#, machine
+	The file name in it isn't a plain file name (it has a folder or .. in it), so it isn't imported.	එහි ඇති ගොනු නම සාමාන්‍ය ගොනු නමක් නොවන බැවින් (එහි ෆෝල්ඩරයක් හෝ .. අඩංගු වේ), එය ආයාත නොකෙරේ.
 #. text in a dialog box
 #. why Start Download is greyed in Download File Info (and Save As is red): the name typed, with the temporary files saved beside it while it downloads, is longer than the system allows in that folder
 #, machine
@@ -8827,6 +9720,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	The folder could not be created: {error}	ෆෝල්ඩරය සෑදීමට නොහැකි විය: {error}
+#. text in partpack.rs
+#. Import unfinished download: the folder typed or picked isn't there
+#, machine
+	The folder isn't there.	ෆෝල්ඩරය එහි නැත.
 #. text in errors.rs
 #, machine
 	the folder {path} is not available (drive removed or network share offline?)	{path} ෆෝල්ඩරය ලබාගත නොහැක (ධාවකය ඉවත් කර ඇත්ද හෝ ජාල බෙදාගැනීම විසන්ධි වී ඇත්ද?)
@@ -8889,6 +9786,11 @@
 #. why a download failed (#1102): the folder and file name together are longer than Windows allows ({limit} characters, 259), counting the temporary files saved beside the file while it downloads (their names are longer). {path} = the path
 #, machine
 	the path is too long for Windows: at most {limit} characters with the files saved while it downloads. Choose a shorter file name or folder ({path})	Windows සඳහා මාර්ගය දිග වැඩිය: බාගැනීමේදී සුරකින ගොනු ද ඇතුළුව උපරිම අක්ෂර {limit}කි. කෙටි ගොනු නමක් හෝ ෆෝල්ඩරයක් තෝරන්න ({path})
+#. message or event log entry in the main window
+#. event log entry: Add peers failed, with the reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The peers could not be added: {error}	සමපාර්ශ්විකයන් එක් කළ නොහැකි විය: {error}
 #. text in netcheck.rs
 #. added to a download's error (#2545): {proxy} = the proxy's address (host:port)
 #, machine
@@ -8902,6 +9804,14 @@
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 #, machine
 	The queue "{queue}" is due to start	"{queue}" පෝලිම ආරම්භ වීමට නියමිතයි
+#. text in trash.rs
+#. after "{file} could not be deleted from the disk: ": the Recycle Bin wouldn't take the file, so it stayed (Windows would have deleted it for good)
+#, machine
+	the Recycle Bin can't take it (it is turned off for that drive, or the file is too big for it)	Recycle Bin වෙත එය ලබාගත නොහැක (එම ධාවකය සඳහා එය අක්‍රිය කර ඇත, නැතහොත් ගොනුව ඊට වඩා විශාල වැඩිය)
+#. text in win32.rs
+#. after "{file} could not be deleted from the disk: ": the Recycle Bin didn't take the file, which is still in its folder
+#, machine
+	the Recycle Bin didn't take it	Recycle Bin වෙත එය ලබාගත නොහැකි විය
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. why updates could not be checked: the newest release on the site has no number
 #, machine
@@ -8954,6 +9864,11 @@
 #, machine
 	the secure connection failed	ආරක්ෂිත සම්බන්ධතාව අසාර්ථක විය
 #. text in errors.rs
+#. a download failed: the secure (HTTPS) connection to its server ({host}) failed
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	the secure connection to {host} failed	{host} වෙත ආරක්ෂිත සම්බන්ධතාව අසාර්ථක විය
+#. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: the secure connection to its server ({host}) failed, usually because an antivirus or a proxy reads secure (HTTPS) connections with a certificate of its own
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
@@ -8992,6 +9907,10 @@
 #. text in errors.rs
 #, machine
 	the server is busy ({status}); try again later	සේවාදායකය කාර්යබහුලයි ({status}); පසුව නැවත උත්සාහ කරන්න
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the server answered with an error code; {code} is its number (404, 503)
+#, machine
+	The server refused (HTTP {code})	සේවාදායකය ප්‍රතික්ෂේප කළේය (HTTP {code})
 #. text in phonesystem.rs
 #. why a download failed (phone): the server refused access (403); the link may have expired
 #, machine
@@ -9033,6 +9952,10 @@
 #. why Part is greyed in Download video: the site doesn't say how long the video is (a live stream, for one)
 #, machine
 	The site doesn't say how long this video is	මෙම වීඩියෝව කොපමණ කාලයක් පවතින්නේදැයි වෙබ් අඩවිය නොකියයි
+#. text in stats.rs
+#. Statistics window, Reliability: a failure reason: the site sent a web page, a bot check or asked to wait
+#, machine
+	The site held it back	අඩවිය එය රඳවා තබාගත්තේය
 #. text in errors.rs
 #. why a download failed (#701): a file host answered with its own web page (a countdown before the link, a captcha, a sign-in) where the file was expected. The browser gets past it; MDM's browser extension then hands the real file back to MDM
 #, machine
@@ -9041,6 +9964,10 @@
 #. the Download video window: the site's page came cut short or the connection dropped while yt-dlp read it (asked twice already)
 #, machine
 	The site stopped sending the page partway through. Check the connection and look the page up again in a moment.	අඩවිය පිටුවේ කොටසක් යැවීම නතර කළේය. සම්බන්ධතාවය පරීක්ෂා කර මොහොතකින් නැවත පිටුව සොයන්න.
+#. text in the Download video window
+#. the Download video window: the site asked for a sign-in; Options → Sites Logins → Cookies for video sites is From a file, and that file gave no working sign-in for the site
+#, machine
+	The site wants you signed in, and your cookie file has no working sign-in for it. Sign in to the site in your browser, export its cookies to that file again, then try again.	අඩවියට ඔබ පුරනය වී සිටීම අවශ්‍ය වන අතර, ඔබේ කුකී ගොනුවේ ඒ සඳහා වලංගු පුරනය වීමක් නොමැත. ඔබේ බ්‍රවුසරයෙන් අඩවියට පුරනය වී, එහි කුකී නැවත එම ගොනුවට නිර්යාත කරන්න, ඉන්පසු නැවත උත්සාහ කරන්න.
 #. text in the Download video window
 #. the Download video window: the site asked for a sign-in although the browser's extension passed the page's cookies
 #, machine
@@ -9104,6 +10031,20 @@
 #. why a download failed: the issuer of the site's security certificate took it back
 #, machine
 	the site's security certificate was revoked by its issuer, so MDM won't trust it	වෙබ් අඩවියේ ආරක්ෂක සහතිකය එහි නිකුත් කරන්නා විසින් අවලංගු කර ඇත, එබැවින් MDM එය විශ්වාස නොකරයි
+#. text in statswin.rs
+#. Statistics window: the record couldn't be read; {error} is the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The statistics couldn't be read: {error}	සංඛ්‍යාලේඛන කියවිය නොහැකි විය: {error}
+#. text in statswin.rs
+#. Statistics window: a note at its foot: Reset statistics... failed; {error} is the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The statistics couldn't be reset: {error}	සංඛ්‍යාලේඛන යළි පිහිටුවිය නොහැකි විය: {error}
+#. text in statswin.rs
+#. Statistics window: a note at its foot after Reset statistics...: the record was emptied
+#, machine
+	The statistics were reset.	සංඛ්‍යාලේඛන යළි පිහිටුවන ලදී.
 #. text in crashui.rs
 #. crash report window: the symbols couldn't be downloaded; the report still works
 #, machine
@@ -9137,9 +10078,17 @@
 #, machine
 	The torrent could not be saved: {error}	torrent සුරැකීමට නොහැකි විය: {error}
 #. text in torrent downloads
+#. an error: Edit or Remove tracker on a tracker the torrent doesn't have (any more)
+#, machine
+	the torrent doesn't have this tracker	ටොරන්ටය සතුව මෙම ට්‍රැකරය නොමැත
+#. text in torrent downloads
 #. an error: the torrent is gone from the torrent session
 #, machine
 	the torrent is no longer there	torrent තවදුරටත් එහි නොමැත
+#. text in torrent downloads
+#. an error: Add peers on a torrent that isn't running
+#, machine
+	the torrent isn't running	ටොරන්ටය ක්‍රියාත්මක නොවේ
 #. text in torrent_ownership.rs
 #. unsafe path found in a saved torrent ownership record
 #. error when the saved record of a torrent's files holds a path that leaves its folder
@@ -9160,7 +10109,19 @@
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
+	The tracker could not be changed: {error}	ට්‍රැකරය වෙනස් කළ නොහැකි විය: {error}
+#. text in the Add torrent window
+#. Edit tracker: above the box with the tracker's address
+#, machine
+	The tracker's address (more lines put more trackers in its place):	ට්‍රැකරයේ ලිපිනය (තවත් පේළි මඟින් ඒ වෙනුවට තවත් ට්‍රැකරයන් එක් කෙරේ):
+#. message or event log entry in the main window
+#. {error} = an error message (keep the braces as they are)
+#, machine
 	The trackers could not be added: {error}	ට්‍රැකර් එක් කිරීමට නොහැකි විය: {error}
+#. text in trash.rs
+#. after "{file} could not be deleted from the disk: ": the Trash (macOS, Linux) wouldn't take the file, so it stayed
+#, machine
+	the Trash can't take it	Trash වෙත එය ලබාගත නොහැක
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -9217,6 +10178,10 @@
 #. Send to device: why it was not sent: not enough free space on the device
 #, machine
 	there is not enough free space on it.	එහි ප්‍රමාණවත් නිදහස් ඉඩක් නොමැත.
+#. text in listbackup.rs
+#. Import download list: the file picked is empty
+#, machine
+	There is nothing to import: the file is empty.	ආයාත කිරීමට කිසිවක් නැත: ගොනුව හිස් ය.
 #. text in settingsio.rs
 #. Options → Export / Import settings: Paste text or Import from a file found nothing to read
 #, machine
@@ -9243,6 +10208,10 @@
 #. Import settings: the settings were exported by a newer version of MDM
 #, machine
 	They come from a newer Mister Download Manager: what this version doesn't know is kept for when it is updated.	ඒවා පැමිණියේ වඩාත් නව Mister Download Manager අනුවාදයකිනි: මෙම අනුවාදය හඳුනා නොගන්නා දෑ එය යාවත්කාලීන වන තුරු තබා ගනු ඇත.
+#. text in partpack.rs
+#. Export unfinished download, under "Include request headers and cookies": why they are left out unless ticked
+#, machine
+	They hold private data: whoever has the file can use your sign-ins on that site.	ඒවායේ පුද්ගලික දත්ත අඩංගු වේ: ගොනුව ඇති ඕනෑම අයෙකුට එම අඩවියේ ඔබේ පුරනය වීම් භාවිත කළ හැක.
 #. text in helpers.rs
 #, machine
 	They keep downloading if you close this window.	ඔබ මෙම කවුළුව වැසුවද ඒවා දිගටම බාගත වේ.
@@ -9307,10 +10276,23 @@
 #. remote control page (on a phone): label of the box naming this phone (shown in MDM's list of paired devices)
 #, machine
 	This device's name	මෙම උපාංගයේ නම
+#. text in partpack.rs
+#. Export unfinished download: the download has nothing on the disk to go on from (its server can't resume, or its unfinished file was removed)
+#, machine
+	This download can't go on from where it stopped (its unfinished file isn't there), so there is nothing to export.	මෙම බාගැනීම නැවතුණු තැන සිට ඉදිරියට ගෙන යා නොහැක (එහි අසම්පූර්ණ ගොනුව එහි නොමැත), එබැවින් නිර්යාත කිරීමට කිසිවක් නැත.
+#. text in partpack.rs
+#. Export unfinished download, under "Include request headers and cookies" when the download has none
+#, machine
+	This download has no request headers or cookies of its own.	මෙම බාගැනීමට අයත් ඉල්ලීම් ශීර්ෂක හෝ කුකී නොමැත.
 #. text in phonebrowser.rs
 #. the phone's browser: a page's download MDM can't take (made by the page itself, a blob: or data: address)
 #, machine
 	This download is made by the page itself, and can't be handed to Mister Download Manager.	මෙම බාගැනීම පිටුව විසින්ම සිදු කර ඇති අතර, Mister Download Manager වෙත ලබා දිය නොහැක.
+#. text in listbackup.rs
+#. Import download list: the file was saved by a newer version of MDM whose list this one can't read; {version} = that version, like 0.9.0
+#. {version} = a version number (keep the braces as they are)
+#, machine
+	This download list was saved by a newer Mister Download Manager ({version}), and this version can't read its downloads. Update MDM, then import it again.	මෙම බාගැනීම් ලැයිස්තුව සුරකින ලද්දේ වඩාත් නව Mister Download Manager ({version}) මඟිනි, මෙම අනුවාදයට එහි බාගැනීම් කියවිය නොහැක. MDM යාවත්කාලීන කර, පසුව එය නැවත ආයාත කරන්න.
 #. text in rssdlg.rs
 #. RSS feeds window: in the empty list of articles of a feed that has none
 #, machine
@@ -9336,10 +10318,30 @@
 #. why a file can't be taken out of a ZIP on its server (#1775): it is compressed with a method MDM doesn't unpack there; {method} is the method's name (BZIP2, LZMA, Deflate64…)
 #, machine
 	this file is packed in a way MDM can't unpack from the server ({method}): download the whole archive	මෙම ගොනුව MDM හට සේවාදායකයෙන් ({method}) ඉවත් කළ නොහැකි ආකාරයකින් ඇසුරුම් කර ඇත: සම්පූර්ණ සංරක්ෂිතය බාගන්න
+#. text in listbackup.rs
+#, machine
+	This file is too large to be a download list.	මෙම ගොනුව බාගැනීම් ලැයිස්තුවක් වීමට නොහැකි තරම් විශාල වැඩිය.
 #. text in remote.rs
 #. remote control page (on a phone): the file chosen is too large for a .torrent file
 #, machine
 	This file is too large to be a torrent.	මෙම ගොනුව torrent එකක් වීමට තරම් විශාල වැඩිය.
+#. text in listbackup.rs
+#. Import download list: the file picked is something else than a download list saved with Tasks → Export → Download list backup...
+#, machine
+	This file isn't a Mister Download Manager download list. Save one with Tasks → Export → Download list backup... in the other MDM.	මෙම ගොනුව Mister Download Manager බාගැනීම් ලැයිස්තුවක් නොවේ. අනෙක් MDM හි කාර්යයන් → නිර්යාත කරන්න → බාගැනීම් ලැයිස්තු උපස්ථය... මඟින් එකක් සුරකින්න.
+#. text in partpack.rs
+#. Import unfinished download: the file picked isn't one (not made by Export unfinished download, or cut short while it was copied)
+#, machine
+	This file isn't an unfinished download exported by Mister Download Manager, or it is cut short.	මෙම ගොනුව Mister Download Manager මඟින් නිර්යාත කරන ලද අසම්පූර්ණ බාගැනීමක් නොවේ, නැතහොත් එය අතරමගදී කැඩී ගොස් ඇත.
+#. text in torrent downloads
+#. Rename inside a torrent: the file or folder isn't in it (any more)
+#, machine
+	This file isn't in the torrent	මෙම ගොනුව ටොරන්ටය තුළ නොමැත
+#. text in partpack.rs
+#. Import unfinished download: the file was made by a newer MDM; {version} is its version number (like 0.7.0)
+#. {version} = a version number (keep the braces as they are)
+#, machine
+	This file was exported by a newer Mister Download Manager ({version}): update this one to import it.	මෙම ගොනුව වඩාත් නව Mister Download Manager ({version}) මඟින් නිර්යාත කර ඇත: එය ආයාත කිරීමට මෙය යාවත්කාලීන කරන්න.
 #. message or event log entry in the main window
 #. a download's log: its folder can't be written, so it goes on in another folder; {folder} = that folder
 #, machine
@@ -9397,6 +10399,10 @@
 #. a magnet link's lookup, after 30 seconds: it can't find any peer at all
 #, machine
 	This magnet link names no trackers and the DHT is off, so no peer can be found.	මෙම magnet සබැඳුමේ ට්‍රැකර් කිසිවක් සඳහන් කර නොමැති අතර DHT අක්‍රියයි, එබැවින් කිසිදු සමපාර්ශ්විකයෙකු සොයාගත නොහැක.
+#. text in torrent downloads
+#. Rename inside a torrent refused: the name typed can't be a file or folder name
+#, machine
+	This name can't be used: it is empty, holds a character such as / \\ : * ? " < > |, or ends with a dot or a space	මෙම නම භාවිත කළ නොහැක: එය හිස් ය, / \\ : * ? " < > | වැනි අක්ෂරයක් අඩංගු වේ, නැතහොත් තිතකින් හෝ හිස්තැනකින් අවසන් වේ
 #. text in a download's progress window
 #. reason shown on the Rename box when the entered name is a reserved device name on Windows (CON, NUL, COM1…)
 #, machine
@@ -9406,6 +10412,7 @@
 #. why "Split into chapters" is greyed: ffmpeg (a helper program) is not installed
 #. why Part is greyed in Download video: ffmpeg (a helper program) is not installed
 #. why the thumbnail-as-cover checkbox is greyed: ffmpeg (a helper program) is not installed
+#. why the file type (MP4 or MKV) is greyed in Download video: ffmpeg (a helper program) is not installed
 #. why "Put them into the video" is greyed: ffmpeg (a helper program) is not installed
 #, machine
 	This needs ffmpeg	මේ සඳහා ffmpeg අවශ්‍ය වේ
@@ -9516,6 +10523,10 @@
 #. the Download video window: the video needs the user to be signed in
 #, machine
 	This video needs you to be signed in. Use the Download video button over it in your browser, which passes your sign-in on, or choose your browser in Options → Sites Logins → Cookies for video sites.	මෙම වීඩියෝව සඳහා ඔබ පුරනය වී සිටීම අවශ්‍ය වේ. ඔබගේ බ්‍රවුසරයේ එයට ඉහළින් ඇති වීඩියෝව බාගන්න බොත්තම භාවිත කරන්න (එය ඔබගේ පුරනය වීම ලබා දෙයි), නැතහොත් විකල්ප → අඩවි පුරනය වීම් → වීඩියෝ අඩවි සඳහා කුකීස් වෙතින් ඔබගේ බ්‍රවුසරය තෝරන්න.
+#. text in stats.rs
+#. Statistics window: period picker: since January 1
+#, machine
+	This year	මෙම වසරේ
 #. text in errors.rs
 #. Zip preview (#1775): a ZIP split over several files (volumes): its files can't be fetched one by one
 #, machine
@@ -9572,6 +10583,27 @@
 #. text in a download's progress window; text in the Scheduler window
 #, machine
 	Time left	ඉතිරි කාලය
+#. text in statswin.rs
+#. Statistics window, Summary: the time downloads were receiving data (paused, queued or waiting doesn't count)
+#, machine
+	Time spent downloading:	බාගැනීමට ගත කළ කාලය:
+#. text in a download's Properties window
+#. the phone's Properties of a finished download: the label before how long it took (only the time it was receiving data)
+#, machine
+	Time taken	ගත වූ කාලය
+#. text in a download's Properties window
+#. Properties of a finished download, a line in the place of "Last try": how long it took (only the time it was receiving data: pauses, queues and waits to retry don't count). {duration} like "6 min 12 sec"
+#, machine
+	Time taken  {duration}	ගත වූ කාලය  {duration}
+#. text in a dialog box
+#. Download complete, under the size: how long the download took (only the time it was receiving data), when no average speed can be given. {duration} like "6 min 12 sec"
+#, machine
+	Time taken: {duration}	ගත වූ කාලය: {duration}
+#. text in a dialog box
+#. Download complete, under the size: how long the download took (only the time it was receiving data: pauses, queues and waits to retry don't count) and its average speed over that time. {duration} like "6 min 12 sec", {rate} like "11.300 MB/sec"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	Time taken: {duration}, average speed: {rate}	ගත වූ කාලය: {duration}, සාමාන්‍ය වේගය: {rate}
 #. text in sharelimits.rs
 #. the phone's Share limits page: how long a finished torrent may share without sending anything to anyone
 #, machine
@@ -9580,6 +10612,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Timor-Leste	ටිමෝර් - ලෙස්ත්
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the video's title
+#, machine
+	Title	මාතෘකාව
 #. text in videophone.rs
 #. the phone's Download video page, Only a part: where the part ends
 #, machine
@@ -9603,6 +10639,10 @@
 #. text in the Batch download window; text in batchphone.rs
 #, machine
 	To:	දක්වා:
+#. text in stats.rs
+#. Statistics window: period picker: since midnight
+#, machine
+	Today	අද
 #. text in phone.rs
 #. the phone's download row: when it finished, today; {time} = 10:42 or 10:42 AM
 #. {time} = a time of day (keep the braces as they are)
@@ -9632,6 +10672,10 @@
 #. text in errors.rs
 #, machine
 	too many redirects	ප්‍රතියොමු කිරීම් ප්‍රමාණය වැඩිය
+#. text in statswin.rs
+#. Statistics window, Where from: the sites MDM downloaded the most data from (host names only)
+#, machine
+	Top sites	ප්‍රමුඛ අඩවි
 #. text in settingsnames.rs
 #. Import settings: Speed Limiter: the top speed of all downloads together
 #, machine
@@ -9674,15 +10718,24 @@
 #. an error: Torrent settings ask for the proxy, and Options → Proxy / Socks has no SOCKS5 one
 #, machine
 	Torrent settings say to use the proxy, but Proxy / Socks has no SOCKS5 proxy	Torrent සැකසීම් මඟින් ප්‍රොක්සිය භාවිත කිරීමට පවසයි, නමුත් Proxy / Socks හි SOCKS5 ප්‍රොක්සියක් නොමැත
-#. text in the download list (sizes, speeds, status); text in phonesettings.rs
+#. text in the download list (sizes, speeds, status); text in phonesettings.rs; text in stats.rs
 #. category name: torrent downloads (BitTorrent)
+#. Statistics window: a kind of download: torrents and magnet links
 #, machine
 	Torrents	Torrents
+#. message or event log entry in the main window
+#. the Windows Firewall question's window title (asked once, the first time a torrent starts, Windows)
+#, machine
+	Torrents and Windows Firewall	ටොරන්ට් සහ Windows Firewall
 #. text in torrent downloads
 #. an error, with the reason
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	torrents could not start: {error}	torrents ආරම්භ කිරීමට නොහැකි විය: {error}
+#. message or event log entry in the main window
+#. the Windows Firewall question: why it matters, for someone who never used torrents
+#, machine
+	Torrents find more peers, and download faster, when other computers can connect to yours. Windows Firewall blocks them until you allow it.	අනෙකුත් පරිගණකවලට ඔබගේ පරිගණකය හා සම්බන්ධ විය හැකි විට, ටොරන්ට් මඟින් වැඩි සමපාර්ශ්විකයන් සංඛ්‍යාවක් සොයාගෙන වේගයෙන් බාගැනේ. ඔබ අවසර දෙන තෙක් Windows Firewall ඒවා අවහිර කරයි.
 #. text in settingsnames.rs
 #. Import settings: Torrent settings: torrents' connections through the proxy too
 #, machine
@@ -9698,6 +10751,14 @@
 #. text in the Add torrent window
 #, machine
 	Tracker address	ට්‍රැකර් ලිපිනය
+#. message or event log entry in the main window
+#. event log entry: Edit tracker; {from} the tracker's address before, {to} after
+#, machine
+	Tracker {from} changed to {to}	{from} ට්‍රැකරය {to} බවට වෙනස් විය
+#. message or event log entry in the main window
+#. event log entry: Remove tracker; {tracker} is its address
+#, machine
+	Tracker {tracker} removed	{tracker} ට්‍රැකරය ඉවත් කරන ලදී
 #. text in phonetorrent.rs; text in a download's progress window
 #. tab title: the servers that list the peers
 #, machine
@@ -9775,10 +10836,11 @@
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 #, machine
 	Turn off computer when done	අවසන් වූ පසු පරිගණකය ක්‍රියාවිරහිත කරන්න
-#. button in a dialog box
+#. text in a dialog box
 #, machine
 	Turn off now	දැන් ක්‍රියාවිරහිත කරන්න
-#. text in the tray icon's menu
+#. text in statswin.rs; button in statswin.rs; text in the tray icon's menu
+#. Statistics window: a button: turns the statistics record back on (Options → General → Keep download statistics)
 #. verb: turn the Speed Limiter on
 #, machine
 	Turn on	ක්‍රියාත්මක කරන්න
@@ -9852,14 +10914,11 @@
 #. why OK is greyed in the category dialog
 #, machine
 	Type the category's name	ප්‍රවර්ගයේ නම ටයිප් කරන්න
-#. text in phoneforms.rs
+#. text in a dialog box; text in phoneforms.rs
+#. why Start Download is greyed in Download File Info: the File name box is empty, or names a folder
 #. Move/Rename on a phone: the file name field is empty
 #, machine
 	Type the file's name	ගොනුවේ නම ටයිප් කරන්න
-#. text in a dialog box
-#. why Start Download is greyed in Download File Info
-#, machine
-	Type the file's name in Save As	"ලෙස සුරකින්න" හි ගොනු නම ටයිප් කරන්න
 #. text in the settings
 #. Options → DNS over TLS: the server's name (as its certificate shows it) is missing
 #, machine
@@ -9928,6 +10987,10 @@
 #. remote control page (on a phone): tab: downloads not finished yet
 #, machine
 	Unfinished	අවසන් නොවූ
+#. message or event log entry in the main window
+#. the file type of an unfinished download's package in the Save and Open dialogs
+#, machine
+	Unfinished download	අවසන් නොකළ බාගැනීම
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -10034,6 +11097,10 @@
 #. the phone's Home page: the speed the torrents upload at
 #, machine
 	Upload	උඩුගත කිරීම
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the day the video was uploaded
+#, machine
+	Upload date	උඩුගත කළ දිනය
 #. text in phonesettings.rs; text in settingsnames.rs
 #. the phone's Settings → Torrents: the speed all torrents upload at, at most
 #, machine
@@ -10279,6 +11346,10 @@
 #. the phone's torrent files: a filter chip that shows only video files
 #, machine
 	Video	වීඩියෝ
+#. text in settingsnames.rs
+#. Import settings: the file type videos are saved in (Download video: MP4 or MKV)
+#, machine
+	Video file type	වීඩියෝ ගොනු වර්ගය
 #. text in phonebrowser.rs
 #. the phone's browser: a chip over the page: a video was found
 #, machine
@@ -10287,6 +11358,10 @@
 #. a step of the first start's setup window: yt-dlp, ffmpeg and Node.js, the programs that download videos
 #, machine
 	Video helpers	වීඩියෝ සහායක
+#. text in playlistdlg.rs
+#. a field of a playlist's file name template: the video's id on its site
+#, machine
+	Video id	වීඩියෝ හැඳුනුම්පත
 #. text in the Download video window
 #, machine
 	Video lookups use yt-dlp (about 23 MB, checked against its signature).	වීඩියෝ සෙවීම් සඳහා yt-dlp භාවිත කරයි (23 MB පමණ, එහි අත්සනට අනුව පරීක්ෂා කෙරේ).
@@ -10302,8 +11377,9 @@
 #. the phone's Download video page, Save to: the Video category's folder; {folder} where it is
 #, machine
 	Video: {folder}	වීඩියෝ: {folder}
-#. text in phonesettings.rs; text in playlistdlg.rs
+#. text in phonesettings.rs; text in playlistdlg.rs; text in stats.rs
 #. what a screen reader calls the list of a playlist's videos
+#. Statistics window: a kind of download: videos from a page (yt-dlp)
 #, machine
 	Videos	වීඩියෝ
 #. group box title in the Options window; text in settingsnames.rs
@@ -10391,6 +11467,11 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Waiting for Windows' permission...	Windows අවසරය ලැබෙන තුරු රැඳෙමින් පවතී...
+#. text in the Add torrent window
+#. Torrent settings: waiting for Windows' administrator prompt and the change
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Waiting for Windows...	Windows සඳහා රැඳෙමින්...
 #. text in torrent downloads
 #. a finished torrent's sharing in its progress window: it waits for the answer to "Keep sharing?"
 #, machine
@@ -10411,6 +11492,14 @@
 #. a country's name (where a download's server is)
 #, machine
 	Wallis and Futuna	වැලිස් සහ ෆුටුනා
+#. message or event log entry in the main window
+#. the title of the message saying a .torrent from the watched folder (Torrent settings) wasn't added
+#, machine
+	Watched folder	නිරීක්ෂිත ෆෝල්ඩරය
+#. text in settingsnames.rs
+#. Import settings: Torrent settings: the folder MDM watches for .torrent files
+#, machine
+	Watched folder for .torrent files	.torrent ගොනු සඳහා නිරීක්ෂිත ෆෝල්ඩරය
 #. text in the Scheduler window
 #. Wednesday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -10423,6 +11512,18 @@
 #. label in the preview pane: the web page the download was found on
 #, machine
 	Web page:	වෙබ් පිටුව:
+#. text in torrent downloads
+#. a torrent's Peers tab: a web seed (a web server with the torrent's files) the torrent uses
+#, machine
+	Web seed	වෙබ් සීඩ්
+#. text in torrent downloads
+#. a torrent's Peers tab: a web seed (a web server with the torrent's files) a piece is being downloaded from now
+#, machine
+	Web seed, downloading	Web seed, බාගනිමින්
+#. text in torrent downloads
+#. a torrent's Peers tab: a web seed (a web server with the torrent's files) MDM stopped using: it sent bad data or kept failing
+#, machine
+	Web seed, dropped	Web seed, භාවිතයෙන් ඉවත් කරන ලදී
 #. text in the Scheduler window
 #, machine
 	Wednesday	බදාදා
@@ -10481,6 +11582,10 @@
 #. the phone's Settings → General: why "Add new downloads without starting them" can't be changed now
 #, machine
 	When "Ask before each download" is off	"සෑම බාගැනීමකටම පෙර අසන්න" අක්‍රිය වූ විට
+#. text in the Options window
+#. tooltip of "Exit MDM when all downloads finish"
+#, machine
+	When a download finishes and nothing else is downloading, waiting in a running queue or waiting for a queue's start time, MDM exits. Torrents that are only sharing don't keep it open, and exiting stops their sharing	බාගැනීමක් අවසන් වූ පසු සහ වෙනත් කිසිවක් බාගත නොවන විට, ක්‍රියාත්මක වන පෝලිමක රැඳී නොසිටින විට හෝ පෝලිමක ආරම්භක වේලාව තෙක් රැඳී නොසිටින විට, MDM පිටවෙයි. හුදෙක් හවුල් වන ටොරන්ට් එය විවෘතව නොතබන අතර, පිටවීමෙන් ඒවායේ හවුල් වීම නතර වේ
 #. text in sharelimits.rs
 #. Share limits: before the list of what happens once a limit is reached
 #, machine
@@ -10510,6 +11615,10 @@
 #. Import settings: what a changed setting does (the categories' folders)
 #, machine
 	Where downloads are saved	බාගැනීම් සුරකින ස්ථානය
+#. text in statswin.rs
+#. Statistics window: the tab with data by category, by kind of download and by site
+#, machine
+	Where from	මූලාශ්‍රය
 #. text in settingsio.rs
 #. Import settings: what a changed setting does (the proxy, DNS, site rules)
 #, machine
@@ -10557,6 +11666,27 @@
 #. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in MDM's settings, encrypted so that only this Windows account can read them
 #, machine
 	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in MDM's settings, encrypted for your Windows account.	Windows Credential Manager ප්‍රතිචාර නොදැක්වූ බැවින්, පුරනය වීම් සහ මුරපද ඔබගේ Windows ගිණුම සඳහා සංකේතනය කර MDM සැකසීම් තුළ තබා ඇත.
+#. text in win32.rs
+#. after "{file} could not be deleted from the disk: ": the file was meant for the Recycle Bin, but Windows erased it instead (it can't be restored)
+#, machine
+	Windows deleted it for good instead of moving it to the Recycle Bin	එය Recycle Bin වෙත ගෙන යනවා වෙනුවට Windows එය සදහටම මකා දැමීය
+#. text in the Add torrent window
+#. Torrent settings: Windows Firewall has MDM's rule, other peers can connect
+#, machine
+	Windows Firewall lets other peers connect.	Windows Firewall මඟින් අනෙක් peers හට සම්බන්ධ වීමට ඉඩ දෙයි.
+#. text in the Add torrent window
+#. Torrent settings: Windows Firewall has no rule for MDM, it may block peers that connect
+#, machine
+	Windows Firewall may block peers that connect.	Windows Firewall මඟින් සම්බන්ධ වන peers අවහිර කළ හැකිය.
+#. text in the Add torrent window
+#. Torrent settings: Windows Firewall's rules couldn't be read (another firewall, a policy)
+#, machine
+	Windows Firewall's rules couldn't be read.	Windows Firewall හි නීති කියවිය නොහැකි විය.
+#. text in the Add torrent window
+#. Torrent settings, under "Connect over uTP too": Windows Firewall's rules for MDM are being read
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Windows Firewall: checking...	Windows Firewall: පරීක්ෂා කරමින්...
 #. text in winupdate.rs
 #. Windows 7: Windows' own installer is installing the update (its window and the administrator prompt are Windows'); {kb} = its number
 #, machine
@@ -10634,7 +11764,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Yemen	යේමනය
-#. button in a dialog box; text in a dialog box; text in the Options window; text in a download's progress window
+#. button in a dialog box; text in a dialog box; text in the Options window; text in a download's progress window; text in torrent downloads
+#. a torrent's Peers tab, the Encrypted column: the connection to this peer is encrypted
 #, machine
 	Yes	ඔව්
 #. button in helpers.rs
@@ -10660,6 +11791,7 @@
 	You can change this any time in Settings → Torrents.	ඔබට මෙය සැකසුම් → Torrents වෙතින් ඕනෑම වේලාවක වෙනස් කළ හැක.
 #. message or event log entry in the main window
 #. "Keep sharing?" window, a point: where the answer can be changed later
+#. the Windows Firewall question, a point: where the answer can be changed later
 #, machine
 	You can change this any time in Torrent settings.	ඔබට මෙය Torrent සැකසුම් වෙතින් ඕනෑම වේලාවක වෙනස් කළ හැක.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonesystem.rs
@@ -10854,6 +11986,10 @@
 #. the tooltip of where a download's server is: {cdn} is a content delivery network's name (Cloudflare…)
 #, machine
 	{cdn} serves this file: the place is its server's, often near you, not the site owner's.	මෙම ගොනුව සපයනු ලබන්නේ {cdn} මඟිනි: එහි ස්ථානය බොහෝ විට ඔබ ආසන්නයේ පිහිටි එහි සේවාදායකයේ ස්ථානය වන අතර අඩවි හිමිකරුගේ නොවේ.
+#. text in torrent downloads
+#. a torrent's Peers tab: {client} = the peer's torrent program (e.g. qBittorrent 5.0), and the connection to it is encrypted
+#, machine
+	{client}, encrypted	{client}, සංකේතනය කර ඇත
 #. text in the download list
 #. {column} = a column title (keep the braces as they are)
 #, machine
@@ -10882,6 +12018,11 @@
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
 	{done} of {size}	{size}න් {done}ක්
+#. text in partpack.rs
+#. how much of an unfinished download is on the disk; {done} and {size} are sizes like 1.20 GB, {percent} like 60%
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{done} of {size} ({percent})	{done}, {size} න් ({percent})
 #. text in preview.rs
 #. the preview pane: how much of a download has come; {done} and {total} sizes, e.g. "12.5 MB of 40.0 MB"
 #, machine
@@ -10896,9 +12037,21 @@
 #, machine
 	{ext} File	{ext} ගොනුව
 #. text in a dialog box
+#. Preview of a video whose pieces are of a kind no player opens before they are made into a file
+#, machine
+	{file} can't be played while it downloads: its pieces are of a kind players don't open before they are made into a file.	බාගත වන අතරතුර {file} ධාවනය කළ නොහැක: එහි කොටස් ගොනුවක් බවට පත් කිරීමට පෙර ධාවක මඟින් විවෘත නොකරන වර්ගයක ඒවා වේ.
+#. text in a dialog box
+#. Preview of a video that comes as one file rather than in pieces (HLS, DASH): only a stream in pieces is put together from its start as it downloads
+#, machine
+	{file} can't be played while it downloads: only a video that comes in pieces (HLS or DASH) is put together from its start as it comes.	බාගත වන අතරතුර {file} ධාවනය කළ නොහැක: ආරම්භයේ සිට එකලස් කරනු ලබන්නේ කොටස් වශයෙන් ලැබෙන වීඩියෝ (HLS හෝ DASH) පමණි.
+#. text in a dialog box
 #. Preview of an unfinished download on a drive (FAT32, exFAT) where it can't be opened under its own name
 #, machine
 	{file} can't be previewed on this drive.	මෙම ධාවකයේ {file} පෙරදසුන් කළ නොහැක.
+#. text in partpack.rs
+#. an imported unfinished download's file changed on the server since it was exported, so its data can't be used: MDM downloads it again from the start; {file} = its name
+#, machine
+	{file} changed on the server since it was exported, so the data brought with it can't be used: it is downloading again from the beginning.	{file} අපනයනය කළ පසු සේවාදායකයේ වෙනස් වී ඇත, එබැවින් ඒ සමඟ ගෙනා දත්ත භාවිත කළ නොහැක: එය මුල සිට නැවත බාගත වෙමින් පවතී.
 #. text in the main window's messages (deleting downloads' files); text in torrent downloads
 #. a message: a deleted download's file stayed on the disk; {file} = its name
 #. error dialog when a torrent's files could not be deleted; {file} is the download's name, {error} why
@@ -10916,10 +12069,26 @@
 #. a message after a download (Redownload) was to replace the file it had: {file} = that file's name, still there; {new} = the name the new copy was saved under, in the same folder
 #, machine
 	{file} could not be replaced: another program may have it open. The new download is saved beside it as {new}, and both files are kept.	{file} ප්‍රතිස්ථාපනය කිරීමට නොහැකි විය: වෙනත් වැඩසටහනක් එය විවෘත කර තිබිය හැක. නව බාගැනීම {new} ලෙස එය අසල සුරැකෙන අතර, ගොනු දෙකම තබා ගනී.
+#. text in a dialog box
+#. Preview of a live stream being recorded: the video tool records it, and its file can't be opened before the recording ends
+#, machine
+	{file} is a live stream being recorded: it can be played once the recording ends.	{file} යනු පටිගත වන සජීවී ප්‍රවාහයකි: පටිගත කිරීම අවසන් වූ පසු එය ධාවනය කළ හැකිය.
 #. text in relocate.rs
 #. why a download could not be moved (after "The file could not be moved: "): a file of that name came into the new folder meanwhile; {file} is its name
 #, machine
 	{file} is already there	{file} දැනටමත් එහි ඇත
+#. text in a dialog box
+#. Preview of a video whose every byte is in, while its file is being made (joined, remade)
+#, machine
+	{file} is being finished: it can be played once it is done.	{file} සකසා අවසන් වෙමින් පවතී: එය අවසන් වූ පසු ධාවනය කළ හැකිය.
+#. text in a dialog box
+#. Preview of a video the video tool (yt-dlp) downloads by itself (a protected stream, another protocol): its file can't be opened before it ends
+#, machine
+	{file} is downloaded by the video tool itself: it can be played once it is done.	{file} බාගත කරනු ලබන්නේ වීඩියෝ මෙවලම මඟිනි: එය අවසන් වූ පසු ධාවනය කළ හැකිය.
+#. text in partpack.rs
+#. Import unfinished download is done; {file} = the download's name; {percent} = how much of it was downloaded, like 78%
+#, machine
+	{file} is in the list, stopped at {percent}: Resume goes on from there.	{file} ලැයිස්තුවේ ඇත, {percent} හි නතර කර ඇත: 'නැවත අරඹන්න' එතැන් සිට ඉදිරියට ගෙන යයි.
 #. text in a dialog box
 #, machine
 	{file} is no longer where it was saved (moved or deleted). Redownload, in its right-click menu, gets it again.	{file} තවදුරටත් එය සුරකින ලද ස්ථානයේ නොමැත (ගෙන ගොස් හෝ මකා දමා ඇත). දකුණු-ක්ලික් මෙනුවේ ඇති "නැවත බාගන්න" මඟින් එය නැවත ලබාගත හැක.
@@ -10939,6 +12108,11 @@
 #. text in a dialog box
 #, machine
 	{file} was moved elsewhere by dragging it out of MDM, and MDM couldn't learn where. Look for it where you dropped it.	{file} MDM වෙතින් ඇදගෙන යාමෙන් වෙනත් තැනකට ගෙන යන ලදී, MDM හට එය කොහේදැයි දැන ගැනීමට නොහැකි විය. ඔබ එය දැමූ තැන සොයන්න.
+#. message or event log entry in the main window
+#. a .torrent from the watched folder wasn't added; {file} its name, {error} why
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	{file} was not added: {error}	{file} එක් නොකළේය: {error}
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 #, machine
@@ -10951,6 +12125,15 @@
 #. said after Delete with files when some files stayed on the disk; {file} is the download's name; the files' paths follow it
 #, machine
 	{file}: these files stayed on the disk, because MDM didn't create them or another download uses them:	{file}: මෙම ගොනු තැටියේ රැඳී ඇත, මන්ද MDM ඒවා නිර්මාණය නොකළ නිසා හෝ වෙනත් බාගැනීමක් ඒවා භාවිත කරන නිසා:
+#. text in partpack.rs
+#. Import unfinished download: what the file holds; {file} = the download's name; {so_far} = like "1.20 GB of 2.00 GB (60%)"; {site} = the site it comes from (like example.com); {version} = the MDM that exported it (like 0.6.0)
+#. {site} = a web site's name such as "example.com"; {version} = a version number (keep the braces as they are)
+#, machine
+	{file}: {so_far} downloaded from {site}, exported by Mister Download Manager {version}.	{file}: {site} වෙතින් {so_far} බාගත කර ඇත; Mister Download Manager {version} මඟින් අපනයනය කරන ලදී.
+#. text in partpack.rs
+#. Export unfinished download: the download and how much of it is on the disk; {file} = its name; {so_far} = like "1.20 GB of 2.00 GB (60%)"
+#, machine
+	{file}: {so_far} downloaded.	{file}: {so_far} බාගත කර ඇත.
 #. text in the Link grabber window
 #. Link grabber's Source line: a Google Drive folder ({folder}: its name) in which a folder showed the most items Drive's page lists ({n}: 50), so it may hold more than are listed; what gets them all (Drive's own Download button, which makes a zip)
 #. {n} = a number (keep the braces as they are)
@@ -10985,10 +12168,20 @@
 #, machine
 	{host} answered {status}	{host} {status} ලෙස පිළිතුරු දුන්නේය
 #. text in errors.rs
+#. a download failed: its server's name ({host}, such as cdn.example.com) has no address (not found by the DNS)
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	{host} could not be found	{host} සොයාගත නොහැකි විය
+#. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: its server's name ({host}, such as api.github.com) wasn't found
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
 	{host} could not be found: no connection, or a network that blocks it	{host} සොයා ගැනීමට නොහැකි විය: සම්බන්ධතාවයක් නැත, හෝ එය අවහිර කරන ජාලයක්
+#. text in errors.rs
+#. a download failed: there is no way to its server ({host}); the network may be down
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	{host} could not be reached	{host} වෙත ළඟා විය නොහැකි විය
 #. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: there is no way to its server ({host}); the network may be down
 #. {host} = a server name such as "example.com" (keep the braces as they are)
@@ -10996,9 +12189,15 @@
 	{host} could not be reached: check the connection	{host} වෙත ළඟා විය නොහැක: සම්බන්ධතාවය පරීක්ෂා කරන්න
 #. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: its server ({host}) didn't answer in time
+#. a download failed: its server ({host}, such as cdn.example.com or 192.168.1.5:8080) didn't answer in time
 #. {host} = a server name such as "example.com" (keep the braces as they are)
 #, machine
 	{host} did not answer in time	{host} නියමිත වේලාවට පිළිතුරු දුන්නේ නැත
+#. text in errors.rs
+#. a download failed: its server ({host}) or something on the way refused the connection
+#. {host} = a server name such as "example.com" (keep the braces as they are)
+#, machine
+	{host} refused the connection	{host} මඟින් සම්බන්ධතාව ප්‍රතික්ෂේප විය
 #. text in errors.rs
 #. a helper (yt-dlp, ffmpeg) couldn't be downloaded: its server ({host}) or something on the way refused the connection
 #. {host} = a server name such as "example.com" (keep the braces as they are)
@@ -11192,6 +12391,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	{n} download removed	{n} බාගැනීම් ඉවත් කරන ලදී
+#. text in statswin.rs
+#. Statistics window: lines of the record that couldn't be read (cut short, edited); {n} is how many
+#. {n} = a number (keep the braces as they are)
+#, machine
+	{n} lines of the record couldn't be read and are left out.	වාර්තාවේ පේළි {n} ක් කියවිය නොහැකි වූ බැවින් ඉවත් කරන ලදී.
 #. text in zipphone.rs; text in zippreview.rs
 #. Zip preview, under the list: {n} files of the ZIP aren't listed because MDM can't take them out on their own: encrypted ones, ones packed in a way MDM can't unpack from the server, links, or names that would leave their folder; the whole archive still downloads
 #. {n} = a number (keep the braces as they are)
@@ -11423,6 +12627,10 @@
 #, machine
 	{title}: already in the list	{title}: දැනටමත් ලැයිස්තුවේ ඇත
 #. message or event log entry in the main window
+#. RSS feeds window, under the rules: not added, because every file of it is named in Add torrent → Excluded names
+#, machine
+	{title}: not added: every file of it is an excluded name	{title}: එක් නොකරන ලදී: එහි සෑම ගොනුවක්ම බැහැර කළ නමකි
+#. message or event log entry in the main window
 #. RSS feeds window, under the rules: not added, because files of its names are already in the folder (MDM never writes into them unasked)
 #, machine
 	{title}: not added: files of its names are already in {folder}	{title}: එක් නොකරන ලදී: එහි නම් සහිත ගොනු දැනටමත් {folder} හි ඇත
@@ -11444,6 +12652,10 @@
 #. past participle: when the download was added
 #, machine
 column	Added	එක් කළ දිනය
+#. column title in the download list in the download list
+#. column title: the download's average speed over the time it was active (what came in, divided by its Download duration)
+#, machine
+column	Average speed	සාමාන්‍ය වේගය
 #. column title in the download list in the download list
 #. noun: the download's description
 #, machine
@@ -11530,6 +12742,8 @@ extension	All	සියල්ල
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	All qualities and subtitles...	සියලුම ගුණාංග සහ උපසිරැසි...
+#. text in the browser extension
+#. button after popup_access in the toolbar button's popup: the browser then asks the user to let the extension read every web site (its access to their pages, cookies and downloads)
 #, machine
 extension	Allow on all sites	සියලු අඩවිවල ඉඩ දෙන්න
 #. text in the browser extension
@@ -12306,6 +13520,8 @@ extension	The {count} finished downloads go off the list. Their files stay where
 #. note at the top of the list in the Downloads tab of the toolbar button's popup (the list of Mister Download Manager's newest downloads) when downloads go to another Mister Download Manager (a server): the buttons that need the file on this computer are not offered; keep the name Mister Download Manager as it is
 #, machine
 extension	These are the downloads of the Mister Download Manager at {server}. Open their files there.	මේවා {server} හි Mister Download Manager හි බාගැනීම් වේ. ඒවායේ ගොනු එතැනින් විවෘත කරන්න.
+#. text in the browser extension
+#. one line at the top of the toolbar button's popup when the extension isn't allowed to read all web sites (older Firefox asks for it after the install; or the user limited the extension's site access); followed by the button popup_access_allow; keep the name Mister Download Manager as it is
 #, machine
 extension	This browser doesn't let Mister Download Manager read web sites yet, so their downloads stay with the browser.	මෙම බ්‍රව්සරය තවමත් Mister Download Manager හට වෙබ් අඩවි කියවීමට ඉඩ නොදේ, එබැවින් ඒවායේ බාගැනීම් බ්‍රව්සරය තුළම රැඳේ.
 #. text in the browser extension
@@ -12575,6 +13791,16 @@ menu	&Automatic	&ස්වයංක්‍රීය
 #, machine
 menu	&Classic	&සම්භාව්‍ය
 #. menu command in the main window
+#. the window menu (a right-click on the title bar)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Close	&වසන්න
+#. menu command in minimode.rs
+#. mini mode's menu (#2689): closes the small window of downloads (MDM keeps running)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Close mini mode	කුඩා ප්‍රකාරය &වසන්න
+#. menu command in the main window
 #. header menu: opens the dialog that chooses the list's columns
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #. the trailing ... means it opens a window: keep it
@@ -12592,6 +13818,13 @@ menu	&Delete	&මකා දමන්න
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Delete All Completed	සම්පූර්ණ වූ සියල්ල &මකා දමන්න
+#. menu command in the main window
+#. Tasks → Export submenu: save the whole download list (downloads, queues, categories, settings) to one file, to restore it here or on another computer
+#. Tasks → Import submenu: read a download list backup (saved with Tasks → Export → Download list backup...) and add its downloads to the list
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	&Download list backup...	&බාගැනීම් ලැයිස්තු උපස්ථය...
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -12657,6 +13890,11 @@ menu	&Report a problem	ගැටලුවක් &වාර්තා කරන්
 #, machine
 menu	&Reset columns	තීරු &යළි සකසන්න
 #. menu command in the main window
+#. the window menu (a right-click on the title bar): the window back to its size before it was maximized
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Restore	&ප්‍රකෘතිමත් කරන්න
+#. menu command in the main window
 #. Tasks menu: the RSS feeds window (feeds of torrents, and rules that add them)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #. the trailing ... means it opens a window: keep it
@@ -12701,6 +13939,13 @@ menu	&Tutorials	&නිබන්ධන
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Undo	&අහෝසි කරන්න
+#. menu command in the main window
+#. Tasks → Export submenu: save the selected stopped download's data so far to one file, to go on with it on another computer
+#. Tasks → Import submenu: read an unfinished download exported on another computer (Export unfinished download...) and go on with it here
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	&Unfinished download...	අසම්පූර්ණ &බාගැනීම...
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -12930,6 +14175,11 @@ menu	Edit queue	පෝලිම සංස්කරණය කරන්න
 #, machine
 menu	Emerald	Emerald
 #. menu command in the main window
+#. right-click menu: save this stopped download's data so far to one file, to go on with it on another computer (Tasks → Import → Unfinished download... there)
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	Export unfinished download...	අසම්පූර්ණ බාගැනීම අපනයනය කරන්න...
+#. menu command in the main window
 #. verb: unpack the downloaded archive (zip, 7z, rar) into its folder
 #, machine
 menu	Extract	උපුටා ගන්න
@@ -13002,6 +14252,11 @@ menu	Its last start ended before its first frame	එහි අවසන් ආ�
 #, machine
 menu	Luna	Luna
 #. menu command in the main window
+#. the window menu (a right-click on the title bar)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	Ma&ximize	&විශාලනය කරන්න
+#. menu command in the main window
 #. View → Draw with: a graphics system's name (Apple's), usually kept as is
 #, machine
 menu	Metal	Metal
@@ -13018,6 +14273,11 @@ menu	Metal draws with a software renderer	Metal මෘදුකාංග වි�
 #, machine
 menu	Metro	Metro
 #. menu command in the main window
+#. the window menu (a right-click on the title bar)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	Mi&nimize	කු&ඩා කරන්න
+#. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	Mister Download Manager &Home Page	Mister Download Manager &මුල් පිටුව
@@ -13032,6 +14292,10 @@ menu	Native	පද්ධතියේම
 #. View → Draw with: a greyed note under "… didn't start here"; why: no graphics card here has a driver for that graphics system ("it")
 #, machine
 menu	No graphics card here has a driver for it	මෙහි ඇති කිසිදු ග්‍රැෆික් කාඩ්පතකට ඒ සඳහා ධාවකයක් නොමැත
+#. menu command in the main window
+#. View → Draw with: a greyed note under Software; no software renderer could start on this computer, so the graphics card draws MDM's windows (the log says why)
+#, machine
+menu	No software renderer started here: the graphics card draws	මෙහි මෘදුකාංග විදැහුම්කාරකයක් ආරම්භ නොවීය: චිත්‍රක කාඩ්පත අඳියි
 #. menu command in the main window
 #, machine
 menu	On Double click	ද්විත්ව ක්ලික් කිරීමේදී
@@ -13187,9 +14451,17 @@ menu	Show &drop target	දැමීමේ ඉලක්කය &පෙන්වන
 #, machine
 menu	Show Mister Download Manager	Mister Download Manager පෙන්වන්න
 #. menu command in the main window
+#. View → Draw with: a choice; the processor draws MDM's windows (a software renderer) instead of the graphics card, for a graphics driver that draws them wrongly
+#, machine
+menu	Software	මෘදුකාංගය
+#. menu command in the main window
 #. View → Draw with: a greyed note; Mesa's software renderer (llvmpipe, keep the name) failed on this computer, so Windows' own software renderer (WARP, keep the name) draws
 #, machine
 menu	Software (llvmpipe) didn't start here: WARP draws	මෘදුකාංගය (llvmpipe) මෙහි ආරම්භ නොවීය: WARP අඳිනු ඇත
+#. menu command in the main window
+#. View → Draw with: a greyed note under Software; Mesa's software renderer, llvmpipe (keep the name), draws MDM's windows now
+#, machine
+menu	Software (llvmpipe) draws	මෘදුකාංගය (llvmpipe) අඳියි
 #. menu command in the main window
 #. View → Draw with: a greyed note; Mesa's software renderer (llvmpipe, keep the name) is downloaded and draws the windows from MDM's next start
 #, machine
@@ -13209,6 +14481,17 @@ menu	Start &queue	පෝලිම &අරඹන්න
 #. menu command in the main window
 #, machine
 menu	Start now	දැන් අරඹන්න
+#. menu command in the main window
+#. menu item: opens the Statistics window (how much, how fast and from where MDM downloaded)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	Stat&istics...	&සංඛ්‍යාලේඛන...
+#. menu command in minimode.rs
+#. mini mode's menu (#2689): a check item; its window stays over other windows
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	Stay on &top	ඉහළින්ම &තබන්න
 #. menu command in the main window
 #. verb: stops the queue
 #, machine
@@ -13377,6 +14660,10 @@ unit	{n} GB	{n} GB
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 #, machine
+unit	{n} Gbit/s	{n} Gb/තත්
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
+#, machine
 unit	{n} KB	{n} KB
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
@@ -13385,8 +14672,16 @@ unit	{n} KB/sec	{n} KB/තත්
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 #, machine
+unit	{n} Kbit/s	{n} Kb/තත්
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
+#, machine
 unit	{n} MB	{n} MB
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 #, machine
 unit	{n} MB/sec	{n} MB/තත්
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
+#, machine
+unit	{n} Mbit/s	{n} Mb/තත්

@@ -16,8 +16,9 @@ import java.util.concurrent.TimeUnit
 /**
  * Android's pickers for the app's "..." buttons (`Platform.call("pick")`, crates/filedialog):
  * a folder (its tree turned into a path on the shared storage, which MDM writes to as it does
- * to Download) or a file to open (copied into the cache, as MDM can't read another app's file
- * by its path). Called from a thread of the app's own, which waits here for the person's choice.
+ * to Download; on a removable drive through the folder's grant, [Docs]) or a file to open
+ * (copied into the cache, as MDM can't read another app's file by its path). Called from a
+ * thread of the app's own, which waits here for the person's choice.
  */
 object Picker {
     private const val REQUEST = 7301
@@ -48,7 +49,24 @@ object Picker {
         answer = null
         if (picked.isEmpty()) return null
         val uri = Uri.parse(picked)
-        return if (kind == "folder") folderPath(uri) else copied(activity, uri)
+        return if (kind == "folder") folderPath(uri)?.also { keep(activity, uri) } else copied(activity, uri)
+    }
+
+    /**
+     * A folder picked on a removable drive: its grant kept across restarts, as MDM writes there
+     * through it (Android refuses writing there by path, [Docs]). The phone's own storage is
+     * written by path and needs none.
+     */
+    private fun keep(activity: Activity, tree: Uri) {
+        if (!Docs.removable(tree)) return
+        try {
+            activity.contentResolver.takePersistableUriPermission(
+                tree,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            )
+        } catch (e: SecurityException) {
+            Log.w("mdm", "folder grant not kept", e)
+        }
     }
 
     /**
@@ -82,18 +100,17 @@ object Picker {
         return true
     }
 
-    /** A folder picked on the phone's storage (or a card): its path; null for another provider's. */
+    /**
+     * A folder picked on the phone's storage (or a card, a USB drive): its path; null for another
+     * provider's. A removable drive's is `/storage/<volume>/...`, which [Docs] maps back.
+     */
     private fun folderPath(tree: Uri): String? {
-        if (tree.authority != "com.android.externalstorage.documents") return null
+        if (tree.authority != Docs.AUTHORITY) return null
         val id = DocumentsContract.getTreeDocumentId(tree)
-        val volume = id.substringBefore(':')
+        Docs.pathOf(id)?.let { return it }
         val inside = id.substringAfter(':', "")
-        val root = if (volume.equals("primary", ignoreCase = true)) {
-            @Suppress("DEPRECATION")
-            Environment.getExternalStorageDirectory()
-        } else {
-            File("/storage", volume)
-        }
+        @Suppress("DEPRECATION")
+        val root = Environment.getExternalStorageDirectory()
         return File(root, inside).path
     }
 

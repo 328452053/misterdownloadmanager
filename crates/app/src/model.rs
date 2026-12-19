@@ -3955,6 +3955,38 @@ mod tests {
         );
     }
 
+    /// Options → Save to: General's folder is the parent of every category that has no folder
+    /// of its own (#556), so one folder holds them all; a category's own folder stays its own.
+    #[test]
+    fn general_folder_holds_every_category_without_its_own() {
+        let all = dirs::home_dir().unwrap().join("All downloads");
+        let mut dirs = vec![(
+            Category::General.key().into_owned(),
+            all.display().to_string(),
+        )];
+        assert_eq!(
+            category_folder(Category::General, Path::new("x"), &dirs),
+            all
+        );
+        for cat in Category::BUILT_IN {
+            assert_eq!(
+                category_folder(cat, Path::new("x"), &dirs),
+                all.join(cat.key().as_ref()),
+                "{cat:?}"
+            );
+        }
+        let own = dirs::home_dir().unwrap().join("Films");
+        dirs.push((
+            Category::Video.key().into_owned(),
+            own.display().to_string(),
+        ));
+        assert_eq!(category_folder(Category::Video, Path::new("x"), &dirs), own);
+        assert_eq!(
+            category_folder(Category::Music, Path::new("x"), &dirs),
+            all.join(Category::Music.key().as_ref())
+        );
+    }
+
     #[test]
     fn categories() {
         assert_eq!(Category::of("a.ZIP"), Category::Compressed);
@@ -4137,7 +4169,10 @@ mod address_tests {
 /// A finished download whose file was moved or deleted (#342). Not when its folder is gone too:
 /// that is more likely a drive that is unplugged, and the file may come back.
 pub fn finished_file_gone(status: Status, dest: &std::path::Path) -> bool {
-    status == Status::Complete && !dest.exists() && dest.parent().is_some_and(|d| d.is_dir())
+    // Through a folder's grant on a removable drive (#3243), else by path.
+    status == Status::Complete
+        && !mdm_engine::docs::exists(dest)
+        && dest.parent().is_some_and(mdm_engine::docs::is_dir)
 }
 
 #[cfg(test)]

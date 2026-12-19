@@ -15,7 +15,7 @@
 //
 // Then: build-info.json must name the commit checked out and its versionCode, SHA256SUMS.txt
 // must match every file, and the files must be the ones a release has (the same names the
-// release build writes). Each APK is signed with apksigner (v2 and v3, as the Gradle build
+// release build writes). Each APK is signed with apksigner (v1, v2 and v3, as the Gradle build
 // signs them) and the AAB with jarsigner (SHA-256 digests, SHA384withRSA, as the Gradle build's
 // signer does), with the key MDM_ANDROID_KEYSTORE_PROPS names; its passwords go to those
 // programs through their environment only. Signing must leave every entry of every file as it
@@ -170,7 +170,7 @@ for (let i = 0; i < unsignedPackages.length; i++) {
     r = run(apksigner[0], [
       ...apksigner[1], "sign", "--ks", key.store, "--ks-key-alias", key.alias,
       "--ks-pass", "env:MDM_SIGN_STORE_PASS", "--key-pass", "env:MDM_SIGN_KEY_PASS",
-      "--v1-signing-enabled", "false", "--v2-signing-enabled", "true", "--v3-signing-enabled", "true",
+      "--v1-signing-enabled", "true", "--v2-signing-enabled", "true", "--v3-signing-enabled", "true",
       "--v4-signing-enabled", "false", "--out", dst, src,
     ], { env, maxBuffer: 1 << 26 });
   } else {
@@ -182,9 +182,10 @@ for (let i = 0; i < unsignedPackages.length; i++) {
   if (!r.ok) fail(`signing ${path.basename(src)} failed:\n${r.out.slice(-2000)}`);
   // Nothing but the signature may differ.
   const c = signingChanges(src, dst);
+  // A JAR signature's own files may appear or change: jarsigner's on the AAB, v1's on an APK.
   const isAab = unsignedPackages[i].kind === "aab";
-  const changed = isAab ? c.changed.filter((n) => !isJarSignatureEntry(n)) : c.changed;
-  const added = isAab ? c.added.filter((n) => !isJarSignatureEntry(n)) : c.added;
+  const changed = c.changed.filter((n) => !isJarSignatureEntry(n));
+  const added = c.added.filter((n) => !isJarSignatureEntry(n));
   if (changed.length || c.removed.length || added.length) {
     fail(`signing ${path.basename(src)} changed its contents: changed ${changed.join(", ") || "none"}; removed ${c.removed.join(", ") || "none"}; added ${added.join(", ") || "none"}`);
   }

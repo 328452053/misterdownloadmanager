@@ -118,6 +118,8 @@ object Platform {
                 "ok:"
             }
             "pick" -> activity.get()?.let { Picker.pick(it, a.orEmpty(), b) }?.let { "ok:$it" } ?: "none"
+            // A file or folder in a folder picked on a removable drive, through its grant (Docs).
+            "doc" -> Docs.call(app, a.orEmpty(), b.orEmpty(), c)
             // The downloads' notifications: on, never asked (Android 13+), or off.
             "notifyState" -> "ok:" + Notify.state(app)
             // Android's question, once, at the first download (MainActivity asks it).
@@ -322,10 +324,14 @@ object Locks {
  * view to give a file to). Files go as content: addresses (the manifest's FileProvider).
  */
 object Opener {
-    /** The intent that views the file at `path` with the app set for its type (its content: address). */
+    /**
+     * The intent that views the file at `path` with the app set for its type (its content:
+     * address: the FileProvider's, or in a folder picked on a removable drive its document's).
+     */
     fun viewIntent(context: Context, path: String): Intent? = try {
         val file = File(path)
-        val uri = FileProvider.getUriForFile(context, context.packageName + ".files", file)
+        val uri = Docs.uriFor(context, path)
+            ?: FileProvider.getUriForFile(context, context.packageName + ".files", file)
         val type = MimeTypeMap.getSingleton()
             .getMimeTypeFromExtension(file.extension.lowercase())
             ?: "application/octet-stream"
@@ -337,14 +343,22 @@ object Opener {
         null
     }
 
-    fun open(context: Context, kind: String, target: String) {
+    fun open(context: Context, asked: String, path: String) {
+        // A downloaded .apk in the Google Play edition: Android's installer refuses a package from
+        // an app that may not ask to install apps, which this edition may not (Play's policy; the
+        // full edition does, src/full/AndroidManifest.xml). Its folder opens in Files instead,
+        // whose tap on it installs it (#3248).
+        val playApk = BuildConfig.FLAVOR == "play" && (asked == "view" || asked == "chooser") &&
+            File(path).extension.equals("apk", ignoreCase = true)
+        val kind = if (playApk) "folder" else asked
+        val target = if (playApk) File(path).parent.orEmpty() else path
         val intent = when (kind) {
             // A web page only: never another app's address (an intent: one, a file:) handed on.
             "url" -> Uri.parse(target).takeIf { it.scheme == "http" || it.scheme == "https" }
                 ?.let { Intent(Intent.ACTION_VIEW, it).addCategory(Intent.CATEGORY_BROWSABLE) }
                 ?: throw IllegalArgumentException("not a web page")
             // The download's own folder in Files (M15), else Android's Downloads.
-            "folder" -> folderIntent(target) ?: Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)
+            "folder" -> folderIntent(target) ?: Docs.folderIntent(target) ?: Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)
             // Settings → Notifications: Android's own settings of the app's notifications.
             // Android's "Open by default" for MDM (its links: web pages, magnets), M13.
             "open-by-default" -> if (Build.VERSION.SDK_INT >= 31) {

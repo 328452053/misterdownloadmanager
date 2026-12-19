@@ -158,7 +158,7 @@ pub fn decode_file(
     codings: &[Coding],
     read: &AtomicU64,
 ) -> Result<Decoded, DecodeError> {
-    let file = std::fs::File::open(from).map_err(DecodeError::Io)?;
+    let file = crate::docs::open_read(from).map_err(DecodeError::Io)?;
     let disk_failed = Arc::new(AtomicBool::new(false));
     let trailing = Arc::new(AtomicU64::new(0));
     let counted = Counted {
@@ -175,7 +175,7 @@ pub fn decode_file(
             &trailing,
         )?;
     }
-    let out = std::fs::File::create(to).map_err(DecodeError::Io)?;
+    let out = crate::docs::create_truncate(to).map_err(DecodeError::Io)?;
     let mut out = io::BufWriter::with_capacity(1 << 20, out);
     let outer = codings.first().map_or("", |c| c.name());
     let mut buf = vec![0u8; 1 << 16];
@@ -199,6 +199,32 @@ pub fn decode_file(
         size,
         trailing: trailing.load(Ordering::Relaxed),
     })
+}
+
+/// `coded`, a small answer held whole (an HLS key, a piece, a playlist; #3430), decoded as
+/// [`decode_file`] decodes a file, `codings` in the order applied. Bytes after the gzip data are
+/// left out. Err when the data isn't what its coding says, or when it decodes to more than
+/// `most` bytes (a key or a piece that size is no key or piece).
+pub fn decode_bytes(coded: &[u8], codings: &[Coding], most: usize) -> Result<Vec<u8>, DecodeError> {
+    let trailing = Arc::new(AtomicU64::new(0));
+    let mut reader: Box<dyn Read + '_> = Box::new(coded);
+    for &c in codings.iter().rev() {
+        reader = decoder(c, Box::new(BufReader::new(reader)), &trailing)?;
+    }
+    let outer = codings.first().map_or("", |c| c.name());
+    let mut out = Vec::new();
+    // One byte past `most` tells a body too big from one exactly `most` long.
+    reader
+        .take(most as u64 + 1)
+        .read_to_end(&mut out)
+        .map_err(|e| DecodeError::Data(outer, e.to_string()))?;
+    if out.len() > most {
+        return Err(DecodeError::Data(
+            outer,
+            format!("it decodes to more than {most} bytes"),
+        ));
+    }
+    Ok(out)
 }
 
 /// The reader that undoes `coding` on `inner`.
@@ -452,6 +478,33 @@ mod tests {
             decode(&both, &[Coding::Gzip, Coding::Zstd]).unwrap().0,
             data
         );
+    }
+
+    #[test]
+    fn an_answer_held_whole_decodes_as_a_file_does() {
+        // #3430's key: 16 bytes in a gzip stream (of 36 there).
+        let key = *b"0123456789abcdef";
+        let coded = gzip(&key);
+        assert!(coded.len() > 16, "{}", coded.len());
+        assert_eq!(decode_bytes(&coded, &[Coding::Gzip], 16).unwrap(), key);
+        let data = sample();
+        let both = zstd::encode_all(&gzip(&data)[..], 3).unwrap();
+        assert!(decode_bytes(&both, &[Coding::Gzip, Coding::Zstd], data.len()).unwrap() == data);
+        assert_eq!(decode_bytes(&key, &[], 16).unwrap(), key);
+        // More than it may be: refused, not read to its end.
+        assert!(matches!(
+            decode_bytes(&coded, &[Coding::Gzip], 15),
+            Err(DecodeError::Data("gzip", e)) if e.contains("more than 15 bytes")
+        ));
+        // Damaged, or not gzip at all.
+        let mut bad = gzip(&data);
+        let mid = bad.len() / 2;
+        bad[mid] ^= 0x5a;
+        assert!(matches!(
+            decode_bytes(&bad, &[Coding::Gzip], data.len()),
+            Err(DecodeError::Data("gzip", _))
+        ));
+        assert!(decode_bytes(&key, &[Coding::Gzip], 16).is_err());
     }
 
     #[test]

@@ -7,6 +7,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -91,6 +92,12 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
     private lateinit var bars: LinearLayout
     private lateinit var nav: LinearLayout
     private var barsHidden = false
+    /**
+     * A phone on its side (or a tablet): MDM's pages on a rail along the reading's start, the
+     * browser's buttons in the address bar, so the page keeps the screen's height (#2481: the two
+     * bottom bars left it a third), as the app's own landscape has it (phone.rs).
+     */
+    private var wide = false
 
     /** Over a private tab: what it is, and Close private tabs. */
     private lateinit var privateBar: LinearLayout
@@ -264,11 +271,23 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
 
     private fun build() {
         barsHidden = false
+        // As the app decides it (phone.rs): wider than tall, and 560 dp at least.
+        wide = resources.configuration.let { it.screenWidthDp > it.screenHeightDp && it.screenWidthDp >= 560 }
         root = FrameLayout(this)
         root.layoutDirection = if (Browser.rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
         root.setBackgroundColor(k.window)
         column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(column, k.frameMatch())
+        if (wide) {
+            // The rail, then the browser beside it (mirrored right to left with the layout).
+            nav = navBar(rail = true)
+            root.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                addView(nav, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                addView(column, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+            }, k.frameMatch())
+        } else {
+            root.addView(column, k.frameMatch())
+        }
 
         // The address bar.
         val top = LinearLayout(this).apply {
@@ -454,7 +473,12 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
             setBackgroundColor(k.surface)
             minimumHeight = k.dp(56)
         }
-        fun cell(v: View) = bottom.addView(v, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        // Side by side in the bottom bar; on their side, in the address bar after the shield.
+        fun cell(v: View) = if (wide) {
+            top.addView(v, LinearLayout.LayoutParams(k.dp(48), ViewGroup.LayoutParams.WRAP_CONTENT))
+        } else {
+            bottom.addView(v, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
         backButton = k.iconButton(Glyph.Kind.BACK, tr("Back")) { BrowserTabs.current?.web?.takeIf { it.canGoBack() }?.goBack() }
         forwardButton = k.iconButton(Glyph.Kind.FORWARD, tr("Forward")) { BrowserTabs.current?.web?.takeIf { it.canGoForward() }?.goForward() }
         reloadButton = k.iconButton(Glyph.Kind.RELOAD, tr("Reload")) {
@@ -486,11 +510,14 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
         cell(k.iconButton(Glyph.Kind.MENU, tr("Menu")) { menuSheet() })
         // MDM's own bottom bar under the browser's, as the app has it, Browser chosen: the other
         // pages bring MDM's screen to the front there, the tabs kept as they are.
+        // On its side the rail is MDM's bar and the address bar holds the buttons: no bars below.
         bars = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(k.surface) }
-        bars.addView(bottom, k.matchWrap())
-        nav = navBar()
-        bars.addView(nav, k.matchWrap())
-        column.addView(bars, k.matchWrap())
+        if (!wide) {
+            bars.addView(bottom, k.matchWrap())
+            nav = navBar(rail = false)
+            bars.addView(nav, k.matchWrap())
+            column.addView(bars, k.matchWrap())
+        }
         // Edge to edge: the bars stand clear of the status and navigation bars and the keyboard.
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
@@ -499,9 +526,14 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
                 // MDM's bar reaches under the gesture area, as the app's does; the keyboard
                 // covers it (it goes while one is up).
                 val typing = ime.bottom > bars.bottom
-                v.setPadding(bars.left, bars.top, bars.right, if (typing) ime.bottom else 0)
-                nav.visibility = if (typing) View.GONE else View.VISIBLE
-                nav.setPadding(0, 0, 0, bars.bottom)
+                if (wide) {
+                    // No bar below: the page stops above the gesture area or the keyboard.
+                    v.setPadding(bars.left, bars.top, bars.right, maxOf(ime.bottom, bars.bottom))
+                } else {
+                    v.setPadding(bars.left, bars.top, bars.right, if (typing) ime.bottom else 0)
+                    nav.visibility = if (typing) View.GONE else View.VISIBLE
+                    nav.setPadding(0, 0, 0, bars.bottom)
+                }
                 top.setBackgroundColor(k.surface)
             }
             WindowInsetsCompat.CONSUMED
@@ -510,17 +542,26 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
         setContentView(root)
     }
 
-    /** MDM's bottom bar (phone.rs's nav_bar, its look): Downloads, Browser (chosen), Queues, Settings. */
-    private fun navBar(): LinearLayout = LinearLayout(this).apply {
-        orientation = LinearLayout.HORIZONTAL
+    /**
+     * MDM's bottom bar (phone.rs's nav_bar, its look): Downloads, Browser (chosen), Queues,
+     * Settings; `rail`: the same stacked from the top on a rail (phonekit's nav_rail), as wide as
+     * its widest label (80 to 128 dp), each label on up to two lines.
+     */
+    private fun navBar(rail: Boolean): LinearLayout = LinearLayout(this).apply {
+        orientation = if (rail) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
         setBackgroundColor(k.sheet)
-        minimumHeight = k.dp(80)
+        if (rail) setPadding(0, k.dp(12), 0, 0) else minimumHeight = k.dp(80)
         val dests = listOf(
             Triple(Glyph.Kind.DOWNLOAD, tr("Downloads"), "downloads"),
             Triple(Glyph.Kind.GLOBE, tr("Browser"), null),
             Triple(Glyph.Kind.QUEUES, tr("Queues"), "queues"),
             Triple(Glyph.Kind.SLIDERS, tr("Settings"), "settings"),
         )
+        val railWidth = if (!rail) 0 else {
+            val paint = k.label("", 12f, k.text, bold = true).paint
+            val widest = dests.maxOf { paint.measureText(it.second) }.toInt()
+            (widest + k.dp(16)).coerceIn(k.dp(80), k.dp(128))
+        }
         for ((glyph, label, tab) in dests) {
             val on = tab == null
             val ink = if (on) k.text else k.muted
@@ -544,12 +585,17 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
             cell.addView(k.label(label, 12f, ink, bold = true).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
-                setSingleLine()
+                if (rail) maxLines = 2 else setSingleLine()
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 setPadding(k.dp(2), k.dp(4), k.dp(2), 0)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, k.matchWrap())
-            addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            if (rail) {
+                cell.setPadding(k.dp(4), k.dp(4), k.dp(4), k.dp(8))
+                addView(cell, LinearLayout.LayoutParams(railWidth, ViewGroup.LayoutParams.WRAP_CONTENT))
+            } else {
+                addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            }
         }
     }
 
@@ -571,11 +617,22 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
         refresh()
     }
 
-    /** The page scrolled by `dy` to `y`: the bars go on the way down, come back on the way up. */
-    private fun pageScrolled(dy: Int, y: Int) {
-        if (dy > k.dp(6) && !barsHidden && y > k.dp(64)) barsShown(false)
+    /**
+     * The page scrolled by `dy` to `y`: the bars go on the way down, come back on the way up.
+     * They go only while more of the page is left below than they take: gone, they give the
+     * page their height, and a page that then fits (or ends higher) is scrolled back up by
+     * WebView, which brought them back, which took the room again, and so on: the bars and
+     * the page flickered near the bottom of a page a little taller than the screen (Google's
+     * home page with its trends, #3248).
+     */
+    private fun pageScrolled(w: WebView, dy: Int, y: Int) {
+        if (wide) return
+        if (dy > k.dp(6) && !barsHidden && y > k.dp(64) && roomBelow(w) > bars.height) barsShown(false)
         else if ((dy < -k.dp(6) || y <= 0) && barsHidden) barsShown(true)
     }
+
+    /** How much of `w`'s page is left below what it shows (a tab's are PageViews). */
+    private fun roomBelow(w: WebView): Int = (w as? PageView)?.roomBelow() ?: Int.MAX_VALUE
 
     private fun barsShown(on: Boolean, animate: Boolean = true) {
         barsHidden = !on
@@ -681,6 +738,15 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
     /** `t` shown: its page in the holder (loaded again if it was let go), the bars for it. */
     @SuppressLint("ClickableViewAccessibility")
     fun show(t: BrowserTab) {
+        // Another tab: an address being typed for the one before is left (the bar shows only
+        // the tab's own while it isn't edited; Close private tabs left it empty over a page).
+        // Which tab is on screen is the page in the holder: a closed tab's successor is
+        // already BrowserTabs.current by the time it is shown.
+        val onScreen = pageHolder.getChildAt(0)
+        if (address.hasFocus() && (onScreen == null || onScreen !== t.web)) {
+            address.clearFocus()
+            hideKeyboard()
+        }
         BrowserTabs.current?.let { old ->
             if (old !== t) {
                 // Its picture from when it was last shown (the screen's own, withPicture); drawn
@@ -695,7 +761,7 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
         val w = t.view(this)
         (w.parent as? ViewGroup)?.removeView(w)
         pageHolder.addView(w, k.frameMatch())
-        w.setOnScrollChangeListener { _, _, y, _, oldY -> pageScrolled(y - oldY, y) }
+        w.setOnScrollChangeListener { _, _, y, _, oldY -> pageScrolled(w, y - oldY, y) }
         w.setOnTouchListener { v, e -> pulled(v as WebView, e); false }
         if (barsHidden) barsShown(true, animate = false)
         w.onResume()
@@ -1580,15 +1646,23 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
     }
 
     /**
-     * A page's link to another app (intent:, mailto:, tel:, market:…), never into MDM itself;
-     * false when no app took it (the tab then goes to an intent: link's web fallback).
+     * A page's link to another app (intent:, mailto:, tel:, market:…), never into MDM itself: a
+     * web address one of MDM's own entries would take opens in `tab` ([OwnLinks]); false when
+     * no app took it (the tab then goes to an intent: link's web fallback).
      */
-    override fun openOutside(url: String): Boolean {
+    override fun openOutside(tab: BrowserTab, url: String): Boolean {
         try {
             val i = if (url.startsWith("intent:")) Intent.parseUri(url, Intent.URI_INTENT_SCHEME) else Intent(Intent.ACTION_VIEW, Uri.parse(url))
             i.addCategory(Intent.CATEGORY_BROWSABLE)
             i.component = null
             i.selector = null
+            val resolvers = packageManager.queryIntentActivities(i, PackageManager.MATCH_DEFAULT_ONLY).map { it.activityInfo.packageName }
+            val address = i.data
+            if (address != null && OwnLinks.inTab(i.action, address.scheme, resolvers, packageName)) {
+                Log.i(Browser.TAG, "a link to an app MDM itself would take: opened in the tab")
+                load(tab, address.toString())
+                return true
+            }
             startActivity(i)
             return true
         } catch (e: ActivityNotFoundException) {

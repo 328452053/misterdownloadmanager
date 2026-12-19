@@ -690,6 +690,11 @@ impl Progress {
             .with_icon(crate::app_icon())
             .with_maximize_button(false);
         let phone = crate::app::phone::active(ctx);
+        // A new window waits while the graphics card finishes MDM's earlier work: making it
+        // would hold the window thread until then (#3345). It opens in a later pass.
+        if !phone && !crate::renderer::window_may_open(ctx, vid) {
+            return Action::None;
+        }
         // In the stack of download windows (#3020), at the size it opens with, with room kept
         // below for its details (Show details never takes it past the screen's edge or over the
         // window under it).

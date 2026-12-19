@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import email.message
 import io
-import os
 import sys
 import unittest
 import urllib.error
@@ -43,10 +42,10 @@ class Run:
         return answer
 
     def go(self):
-        env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN")}
-        if self.token:
-            env["GH_TOKEN"] = self.token
-        with mock.patch.dict(os.environ, env, clear=True), \
+        # Clearing and restoring os.environ can lose empty Git settings on Windows.
+        # Give only the module under test a fake environment.
+        env = {"GH_TOKEN": self.token} if self.token else {}
+        with mock.patch.object(fetch_release, "os", environ=env), \
              mock.patch.object(fetch_release, "_once", self._once), \
              mock.patch.object(fetch_release.time, "sleep", self.waits.append), \
              mock.patch.object(fetch_release.time, "time", lambda: 1_000_000), \
@@ -78,6 +77,11 @@ class LimitWait(unittest.TestCase):
 
 
 class Fetch(unittest.TestCase):
+    def test_the_fake_token_leaves_the_process_environment_alone(self):
+        with mock.patch("os.putenv") as put, mock.patch("os.unsetenv") as unset:
+            self.assertEqual(Run(self, [b"zip"]).go(), b"zip")
+        self.assertFalse(put.called or unset.called, "the fetch test changed the process environment")
+
     def test_rate_limited_403_falls_back_to_the_public_address(self):
         # 12-07's release run: dump_syms answered 403 to the signed-in request and the job ended.
         run = Run(self, [http_error(403, {"X-RateLimit-Remaining": "0"}), b"zip"])

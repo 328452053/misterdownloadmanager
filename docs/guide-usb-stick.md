@@ -18,8 +18,9 @@ By default, downloads go to the Downloads folder of the computer you're using. T
 1. Open **Downloads → Options** and the **Save to** tab.
 2. Under **Category**, choose **General**.
 3. In **Default download directory for "General" category**, click **Browse** and choose a folder on the stick, for example `E:\Downloads`.
-4. Choose the next category (**Compressed**, **Documents**, **Music**, **Programs**, **Video**, **Torrents**) and do the same, for example `E:\Downloads\Video`.
-5. Click **OK**.
+4. Click **OK**.
+
+The other categories follow General's folder: Video saves to `E:\Downloads\Video`, Music to `E:\Downloads\Music` and so on. Only a category that has a folder of its own keeps it; choose each category under **Category** to check, and type a folder on the stick for any that shows another drive. See [Keep every category's folder inside one folder](guide-change-download-folder.md#one-parent-folder).
 
 ![Options, Save to: a category's folder](images/help/usb-save-to.webp)
 *Point each category's folder at the stick.*
@@ -32,7 +33,7 @@ By default, downloads go to the Downloads folder of the computer you're using. T
 
 ## On another computer
 
-Windows may give the stick another drive letter, such as `F:` instead of `E:`. The folders you set, and the downloads already in the list, still point at the old letter. Check **Options → Save to** and change the folders if needed. When MDM is about to save into a folder that doesn't exist, it asks whether to create it.
+Windows may give the stick another drive letter, such as `F:` instead of `E:`. The folders you set, and the downloads already in the list, still point at the old letter. Check **Options → Save to** and change the folders if needed. When you start a download from **Download File Info** into a folder that doesn't exist, MDM asks whether to create it; a download that starts without that window makes the folder without asking, if its drive is there.
 
 ## Next steps
 

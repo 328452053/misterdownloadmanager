@@ -337,8 +337,8 @@ def check(code, source, translation):
         return "end with '…' exactly when the English does"
     if "…" in translation and "…" not in source:
         return "use three periods '...', not '…'"
-    # Some scripts write their own colon: full-width (CJK), Khmer ៖, Ethiopic ፥ ፦.
-    if source.endswith(":") and not re.search(r"[:：៖፥፦]$", bare):
+    # Some scripts write their own colon: full-width (CJK), Khmer ៖, Ethiopic ፥ ፦, Armenian ՝.
+    if source.endswith(":") and not re.search(r"[:：៖፥፦՝]$", bare):
         return "keep the trailing ':'"
     # Hard-wrapped English paragraphs are re-wrapped by winui::paragraph, so a translation may
     # join their lines; it must not break a one-line text.
@@ -371,7 +371,7 @@ def check(code, source, translation):
 LATIN = re.compile(r"\b(Ctrl|Shift|Alt|Enter|Esc|Delete|Del|Home|End|Page Up|Page Down|Tab|Space|Up|Down|Left|Right|"
                    r"Insert|Ins|F\d{1,2}|https?|ftp|Web|KB|MB|GB|TB|KBytes|MBytes|GBytes|KB/s|MB/s|"
                    # Loanwords many scripts keep in Latin letters (Greek, Chinese software).
-                   r"Torrents?|Trackers?|Email|[Bb]ytes?|bit|fps|Proxy)\b")
+                   r"Torrents?|Trackers?|Email|[Bb]ytes?|[KMGT]?bit|fps|Proxy)\b")
 
 
 def latin_words(source):
@@ -391,8 +391,11 @@ def only_names(source):
     return not re.search(r"\w", text)
 
 
-def clean(code, translation):
-    """Fix what is mechanical instead of asking the model again: Arabic-script tashkeel."""
+def clean(code, translation, source=""):
+    """Fix what is mechanical instead of asking the model again: Arabic-script tashkeel, and a
+    closing "…" where the English ends in three periods (the catalogs write them as "...")."""
+    if isinstance(translation, str) and source.endswith("...") and translation.endswith("…"):
+        translation = translation[:-1] + "..."
     if SCRIPT.get(code) == "ARABIC" and isinstance(translation, str):
         return TASHKEEL.sub("", translation)
     if SCRIPT.get(code) == "ARABIC" and isinstance(translation, list):
@@ -572,7 +575,7 @@ def translate_batch(key, model, review_model, lang, forms, rows, batch, spend, p
     out = call(key, model, system_prompt(lang, forms), payload, spend)
     done, retry = {}, {}
     for i in batch:
-        t = clean(code, unhide(out.get(str(i))))
+        t = clean(code, unhide(out.get(str(i))), rows[i]["source"])
         why = check_row(code, rows[i], t, forms)
         if why:
             retry[i] = why
@@ -612,7 +615,7 @@ def review_drafts(key, review_model, lang, forms, rows, drafts, spend, pairs):
     out = dict(drafts)
     proposed = {}
     for i in drafts:
-        t = clean(code, unhide(fixed.get(str(i))))
+        t = clean(code, unhide(fixed.get(str(i))), rows[i]["source"])
         if t is not None and t != drafts[i] and not check_row(code, rows[i], t, forms):
             proposed[i] = t
     if proposed and ARBITER_MODEL:

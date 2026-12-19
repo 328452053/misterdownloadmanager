@@ -585,6 +585,11 @@ fn page_out_id() -> egui::Id {
     egui::Id::unique("phone-page-out")
 }
 
+/// The pass in which the top page closed itself while drawn in place (phone_page).
+fn page_drawn_id() -> egui::Id {
+    page_out_id().with("drawn-in-place")
+}
+
 /// How far a pushed page of the stack comes from: a quarter of the width, on the trailing side.
 const PAGE_SHARE: f32 = 0.25;
 
@@ -610,7 +615,14 @@ impl App {
         let close = self.phone_draw_page(ui, full, &mut top);
         self.phone_pages.insert(depth, top);
         if close {
-            self.phone_page_back(ui.ctx());
+            // Closed by a tap on it (Get started, its back arrow): it is in place for this pass
+            // already, so it goes out from the next one. Drawn again now on the going layer, its
+            // widgets would be on two layers in one pass, which egui refuses (debug builds stop
+            // on it; #2736).
+            let ctx = ui.ctx();
+            let pass = ctx.cumulative_pass_nr();
+            ctx.data_mut(|d| d.insert_temp(page_drawn_id(), pass));
+            self.phone_page_back(ctx);
         }
     }
 
@@ -653,6 +665,12 @@ impl App {
         if gone >= 1.0 {
             self.phone_leaving = Some(page);
             self.phone_page_gone(&ctx);
+            return;
+        }
+        // Drawn in place in this pass (phone_page): it starts going out in the next one.
+        if ctx.data(|d| d.get_temp::<u64>(page_drawn_id())) == Some(ctx.cumulative_pass_nr()) {
+            self.phone_leaving = Some(page);
+            ctx.request_repaint();
             return;
         }
         let (dx, opacity) = crate::phonekit::push_motion(full.width(), PAGE_SHARE, 1.0, gone);
@@ -1598,6 +1616,7 @@ impl App {
             .iter()
             .filter(|i| i.live.is_none() && i.status == model::Status::Queued)
             .filter(|i| !(self.phone_trash.is_some() && self.in_trash(i.id)))
+            .filter(|i| !self.awaiting_queue(i.id))
             .count() as u64;
         let stats: [(u64, &str, View); 4] = [
             // i18n: the phone's Home page: the count of the downloads running now
@@ -1919,6 +1938,7 @@ impl App {
             && self.items.iter().all(|i| {
                 (i.live.is_none() && i.status == model::Status::Complete)
                     || (self.phone_trash.is_some() && self.in_trash(i.id))
+                    || self.awaiting_queue(i.id)
             })
         {
             return (None, 0.0);
@@ -1929,6 +1949,7 @@ impl App {
         // ago while Undo is offered (#2481).
         let mine = |i: &&Item| {
             !(self.phone_trash.is_some() && self.in_trash(i.id))
+                && !self.awaiting_queue(i.id)
                 && (!queues || self.in_view(self.view, i))
         };
         let live: Vec<&Item> = self
@@ -4290,5 +4311,95 @@ mod icon_tests {
         let mut seen: Vec<usize> = Ico::ALL.iter().map(|i| place(*i)).collect();
         seen.sort_unstable();
         assert_eq!(seen, (0..35).collect::<Vec<_>>());
+    }
+}
+
+#[cfg(test)]
+mod page_stack_tests {
+    use super::*;
+
+    fn app() -> std::mem::ManuallyDrop<App> {
+        let rt = Box::leak(Box::new(
+            tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .unwrap(),
+        ));
+        let loaded = store::Loaded {
+            next_id: 1,
+            items: Vec::new(),
+            columns: None,
+            settings: Settings::default(),
+            queues: Vec::new(),
+        };
+        let (_, commands) = std::sync::mpsc::channel();
+        std::mem::ManuallyDrop::new(App::assemble(
+            &egui::Context::default(),
+            rt.handle().clone(),
+            commands,
+            loaded,
+            crate::Start::Shown,
+        ))
+    }
+
+    const FULL: egui::Rect = egui::Rect {
+        min: egui::Pos2::ZERO,
+        max: egui::pos2(400.0, 800.0),
+    };
+
+    /// One pass of the stack as the phone's window draws it once its top page has come in: the
+    /// top page, then the one going back over it.
+    fn pass(ctx: &egui::Context, app: &mut App, events: Vec<egui::Event>) {
+        let input = egui::RawInput {
+            screen_rect: Some(FULL),
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            app.phone_page(ui, FULL);
+            app.phone_leaving_page(ui, FULL);
+        });
+        out.textures_delta.clear();
+    }
+
+    fn press(at: egui::Pos2, pressed: bool) -> egui::Event {
+        egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        }
+    }
+
+    /// Get started closes the Welcome page from inside its own drawing. The page is in place for
+    /// that pass, so it goes out from the next one: drawn again on its going layer in the same
+    /// pass, its rows were on two layers at once, which egui refuses (debug builds stopped on
+    /// "Widget Id phone-welcome-row changed layer_id during the frame", #2736). Tests are debug
+    /// builds: this one stopped there before the fix.
+    #[test]
+    fn a_page_closed_by_its_own_tap_goes_out_from_the_next_pass() {
+        let ctx = egui::Context::default();
+        let mut app = app();
+        app.phone_open(PhonePage::System(Box::new(
+            super::super::phonesystem::SystemPage::Welcome,
+        )));
+        // Get started: 24 from the sides, its bottom 24 above the window's.
+        let at = egui::pos2(200.0, FULL.max.y - 16.0 - 28.0);
+        pass(&ctx, &mut app, vec![]);
+        pass(
+            &ctx,
+            &mut app,
+            vec![egui::Event::PointerMoved(at), press(at, true)],
+        );
+        pass(&ctx, &mut app, vec![press(at, false)]);
+        assert!(
+            app.phone_pages.is_empty(),
+            "Get started didn't close the Welcome page"
+        );
+        assert!(app.phone_leaving.is_some(), "the page doesn't go out");
+        // It goes out in the passes after, over what is under it.
+        for _ in 0..3 {
+            pass(&ctx, &mut app, vec![]);
+        }
     }
 }

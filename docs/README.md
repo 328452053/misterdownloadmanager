@@ -79,7 +79,7 @@ These pages explain each part of the program. The tutorials walk through the thi
   - [Stop catching a site's downloads](guide-stop-catching-downloads.md) — a site, a file type, a browser or one click left to the browser.
   - [Stop catching magnet links](guide-stop-magnet-links.md) — leave magnet links and `.torrent` files to another program.
   - [Hide the Download video button](guide-hide-video-button.md) — everywhere, on one site, or smaller.
-  - [Start downloads without windows](guide-skip-download-windows.md) — no Download File Info, progress or Download complete window.
+  - [Start downloads without windows](guide-skip-download-windows.md) — no Download File Info, progress or Download complete window; why one starts before Start Download.
   - [Stop seeding torrents](guide-stop-seeding.md) — stop sharing after a torrent finishes, or limit it.
   - [Download some files of a torrent](guide-torrent-some-files.md) — untick what you don't want.
   - [Torrents and Windows Firewall](guide-torrent-firewall.md) — why MDM asks, and what each answer does.
@@ -92,6 +92,9 @@ These pages explain each part of the program. The tutorials walk through the thi
   - [Shut down when downloads finish](guide-shut-down-when-done.md) — turn the computer off, or close MDM, when done.
   - [One download at a time](guide-one-download-at-a-time.md) — a queue that runs one file after the other.
   - [Change the download folder](guide-change-download-folder.md) — each category's folder, one folder for all, your own categories.
+  - [Every category inside one folder](guide-change-download-folder.md#one-parent-folder) — set General's folder; the categories' folders follow it.
+  - [Rename or move a download](guide-rename-or-move-download.md) — before it starts, after it finishes, or stopped part-way.
+  - [Download many links at once](guide-download-many-links.md) — copied links, a text file, a whole page, numbered files.
   - [Duplicate downloads](guide-duplicate-downloads.md) — what MDM does with a link it already has.
   - [Delete a download and its file](guide-delete-download-and-file.md) — with the file, or only from the list.
   - [Stop MDM starting with Windows](guide-start-with-windows.md) — or start it with Windows.
@@ -100,6 +103,7 @@ These pages explain each part of the program. The tutorials walk through the thi
   - ["This site lets only browsers through"](guide-site-lets-only-browsers-through.md) — Alt+click, or a site rule.
   - [A whole playlist or channel](guide-video-playlist.md) — every video, one quality, numbered names.
   - [Retry failed downloads](guide-retry-failed-downloads.md) — start again by itself, and a download stuck at 99%.
+  - [What a download's error means](guide-download-error-messages.md) — 403 Forbidden, 404, the link expired, a busy server, a missing drive.
   - [Extract archives by themselves](guide-extract-archives.md) — ZIP, RAR, 7z, with their passwords.
   - [Send a download to your phone](guide-send-to-phone.md) — or control MDM from the phone's browser.
   - [Move MDM to a new computer](guide-move-to-new-computer.md) — the list and the settings, or the settings only.

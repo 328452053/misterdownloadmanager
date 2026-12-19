@@ -215,6 +215,77 @@ class AndroidExported(unittest.TestCase):
         self.assertEqual([f.text for f in find("android-exported", files, allow=allow)], [".Hook", ".Files"])
 
 
+class AndroidDownloadTarget(unittest.TestCase):
+    WEB = """      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <data android:scheme="https" />
+      </intent-filter>
+"""
+    TYPED = """      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <data android:scheme="https" />
+        <data android:mimeType="*/*" />
+      </intent-filter>
+"""
+
+    def manifest(self, main: str, alias: str = "") -> dict[str, str]:
+        text = (f'<manifest><application>\n    <activity android:name=".MainActivity">\n{main}'
+                f'    </activity>\n')
+        if alias:
+            text += (f'    <activity-alias android:name=".DownloadLink" android:targetActivity=".MainActivity">\n'
+                     f'{alias}    </activity-alias>\n')
+        return {"android/app/src/main/AndroidManifest.xml": text + "</application></manifest>\n"}
+
+    def test_browser_activity_with_typed_filter_fires(self):
+        got = find("android-download-target", self.manifest(self.WEB + self.TYPED))
+        self.assertEqual([f.text for f in got], [".MainActivity"])
+
+    def test_typed_filter_on_an_alias_is_quiet(self):
+        self.assertEqual(find("android-download-target", self.manifest(self.WEB, self.TYPED)), [])
+        self.assertEqual(find("android-download-target", self.manifest(self.TYPED)), [])
+
+
+class AndroidAliasLibName(unittest.TestCase):
+    LIB = '      <meta-data android:name="android.app.lib_name" android:value="mdm" />\n'
+
+    def manifest(self, alias_body: str) -> dict[str, str]:
+        text = ('<manifest><application>\n'
+                f'    <activity android:name=".MainActivity">\n{self.LIB}    </activity>\n'
+                '    <activity-alias android:name=".DownloadLink" android:targetActivity=".MainActivity">\n'
+                f'{alias_body}    </activity-alias>\n'
+                '    <activity-alias android:name=".Other" android:targetActivity=".Plain">\n'
+                '    </activity-alias>\n'
+                '</application></manifest>\n')
+        return {"android/app/src/main/AndroidManifest.xml": text}
+
+    def test_alias_without_lib_name_fires(self):
+        got = find("android-alias-lib-name", self.manifest(""))
+        self.assertEqual([f.text for f in got], [".DownloadLink"])
+
+    def test_alias_with_lib_name_is_quiet(self):
+        self.assertEqual(find("android-alias-lib-name", self.manifest(self.LIB)), [])
+
+    def test_alias_before_an_activity_is_still_an_alias(self):
+        text = ('<manifest><application>\n'
+                f'    <activity android:name=".MainActivity">\n{self.LIB}    </activity>\n'
+                '    <activity-alias android:name=".DownloadLink" android:targetActivity=".MainActivity">\n'
+                '    </activity-alias>\n'
+                '    <activity android:name=".Later">\n      <intent-filter />\n    </activity>\n'
+                '</application></manifest>\n')
+        got = find("android-alias-lib-name", {"android/app/src/main/AndroidManifest.xml": text})
+        self.assertEqual([f.text for f in got], [".DownloadLink"])
+
+
+class RoadmapCut(unittest.TestCase):
+    def test_entry_stopping_at_in(self):
+        text = "- \u2705 A thing ([#1](u), in\n- \u2705 Another ([#2](u), in\n  [#9](u))\n"
+        self.assertEqual([f.line for f in find("roadmap-cut", {"ROADMAP.md": text})], [1])
+
+    def test_last_line_and_plain_in(self):
+        self.assertTrue(find("roadmap-cut", {"ROADMAP.md": "- A ([#1](u), in\n"}))
+        self.assertEqual(find("roadmap-cut", {"ROADMAP.md": "- what they pull in\n- B\n"}), [])
+
+
 class ConflictMarker(unittest.TestCase):
     def test_fires(self):
         text = f"a\n{OURS}\nb\n{'=' * 7}\nc\n{THEIRS}\n"

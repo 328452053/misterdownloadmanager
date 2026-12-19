@@ -258,6 +258,20 @@ impl App {
         self.dirty = true;
     }
 
+    /// The screen goes to the background (Android's `onStop`): a delete still waiting on its
+    /// Undo goes for good, its snackbar with it, so a process ended from Recents can't bring the
+    /// downloads back. Another snackbar stays.
+    #[cfg_attr(not(target_os = "android"), allow(dead_code))]
+    pub(crate) fn phone_leave(&mut self) {
+        if self.phone_trash.is_none() {
+            return;
+        }
+        self.phone_empty_trash();
+        if self.phone_snack_undo == Undo::Restore {
+            self.phone_snack = None;
+        }
+    }
+
     /// Add to queue → Create new queue: its name asked; once given, the queue is made, the
     /// downloads join it and selection mode ends (a snackbar says so). The Queues tab's New
     /// queue (no downloads): the queue is made and its page opens.
@@ -935,6 +949,40 @@ mod tests {
         assert!(!app.has_downloads());
         app.phone_trash = None;
         assert!(app.has_downloads(), "restored by Undo");
+    }
+
+    #[test]
+    fn empty_trash_removes_deleted_video_from_items() {
+        let url = "http://files.test/1/video.mp4".parse().unwrap();
+        let mut item = Item::new(1, url, PathBuf::from("video.mp4"), Category::Video);
+        item.status = Status::Complete;
+        let mut app = crate::app::start_disk_tests::app_with(vec![item]);
+        app.phone_remove(vec![1], false);
+        assert!(app.in_trash(1));
+        assert_eq!(app.items.len(), 1);
+        app.phone_empty_trash();
+        assert!(!app.in_trash(1));
+        assert!(app.items.is_empty());
+        assert!(app.dirty);
+    }
+
+    /// Leaving the screen with Undo still offered: the delete goes for good and its snackbar
+    /// with it; with no delete waiting, nothing changes.
+    #[test]
+    fn leaving_the_screen_ends_a_delete_waiting_on_undo() {
+        let url = "http://files.test/1/video.mp4".parse().unwrap();
+        let mut item = Item::new(1, url, PathBuf::from("video.mp4"), Category::Video);
+        item.status = Status::Complete;
+        let mut app = crate::app::start_disk_tests::app_with(vec![item]);
+        app.phone_leave();
+        assert_eq!(app.items.len(), 1, "nothing was waiting");
+        app.phone_remove(vec![1], false);
+        assert!(app.phone_snack.is_some(), "Undo offered");
+        app.phone_leave();
+        assert!(app.items.is_empty(), "deleted for good");
+        assert!(app.phone_snack.is_none(), "its Undo gone with it");
+        assert!(!app.in_trash(1));
+        assert!(app.dirty, "the list is saved");
     }
 }
 

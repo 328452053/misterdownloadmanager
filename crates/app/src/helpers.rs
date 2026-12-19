@@ -2178,6 +2178,19 @@ fn metered_when(told: Option<bool>, windows: bool) -> bool {
 mod tests {
     use super::*;
 
+    /// #3359: the phone's Helpers lists Node.js only where MDM has one to install. On Android
+    /// (no Node.js build, `jsruntime::available` false) its Install failed every time.
+    #[test]
+    fn the_phone_lists_node_only_where_it_can_be_installed() {
+        assert_eq!(
+            phonepage::phone_rows(false),
+            [Tool::YtDlp, Tool::Ffmpeg, Tool::GalleryDl]
+        );
+        assert_eq!(phonepage::phone_rows(true), Tool::ALL);
+        #[cfg(target_os = "android")]
+        assert!(!mdm_tools::jsruntime::available());
+    }
+
     /// #2486: the system's answer decides; not told, Windows waits and the others go.
     #[test]
     fn helper_checks_wait_on_a_metered_connection() {

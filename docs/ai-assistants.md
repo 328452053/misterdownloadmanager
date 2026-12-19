@@ -6,6 +6,7 @@ MDM comes with an [MCP](https://modelcontextprotocol.io) server, `misterdownload
 
 - "What is MDM downloading right now, and how long is left?"
 - "Download https://example.com/big.iso to D:\ISOs tonight, don't start it yet."
+- "Download this YouTube video to D:\Videos." (MDM opens **Download video** for you to pick the quality.)
 - "Pause everything that's downloading."
 - "Remove the finished downloads from the list but keep the files."
 
@@ -16,7 +17,7 @@ The assistant starts the server itself; you only tell the assistant where it is,
 | Tool | What it does |
 |---|---|
 | `list_downloads` | Lists your downloads, newest first: file, address, folder, status, size, how much is done, speed. It can list only one id, only one status (Queued, Downloading, Stopped, Complete, Error), only names and addresses that contain some text, or only one category or queue; reports available disk space too. |
-| `add_download` | Adds an http, https, ftp or ftps address and starts it, or only queues it (into the main queue by default, or a designated queue). It can say which folder, file name and category to use, the checksum the finished file must have, in the same form as the command line's `--checksum` (hex MD5, SHA-1, SHA-256, SHA-512 or CRC32, optionally named, e.g. `sha256:…`), and a custom Referer, User-Agent, or Cookie header. A magnet link opens **Add torrent** in MDM, for you to choose the files. |
+| `add_download` | Adds an http, https, ftp or ftps address and starts it, or only queues it (into the main queue by default, or a designated queue). It can say which folder, file name and category to use, the checksum the finished file must have, in the same form as the command line's `--checksum` (hex MD5, SHA-1, SHA-256, SHA-512 or CRC32, optionally named, e.g. `sha256:…`), and a custom Referer, User-Agent, or Cookie header. A magnet link opens **Add torrent** in MDM, for you to choose the files. A video's page (a YouTube, Vimeo, Dailymotion, TikTok, X, Instagram or other video, the ones the **Add URL** window sends to **Download video**) isn't saved as a file: it opens MDM's [**Download video**](video.md) window with the folder, file name and Referer, User-Agent or Cookie given, for you to pick the quality and start it. MDM has to run with its window for that: started with `--headless`, it says it can't. |
 | `pause_downloads` | Pauses running downloads. |
 | `resume_downloads` | Starts or resumes stopped, queued or failed downloads. |
 | `remove_downloads` | Removes downloads from the list and keeps their files, or deletes the files too when asked. A running download must be paused first. |

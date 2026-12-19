@@ -259,7 +259,7 @@ pub fn digest(path: &Path, algo: Algo) -> std::io::Result<Vec<u8>> {
 
 /// [`digest`], adding each part read to `read` as it goes (#736: how far a check has come).
 pub fn digest_counted(path: &Path, algo: Algo, read: &AtomicU64) -> std::io::Result<Vec<u8>> {
-    let mut f = std::fs::File::open(path)?;
+    let mut f = crate::docs::open_read(path)?;
     let mut buf = vec![0u8; 1 << 20];
     macro_rules! run {
         ($h:expr) => {{

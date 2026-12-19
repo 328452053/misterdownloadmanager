@@ -423,6 +423,59 @@ def check_android_exported(tree: Tree) -> Iterator[Finding]:
                               f"{m.group(1)} {name} is exported to every app", name)
 
 
+# ---- a browser's activity is no download app --------------------------------------------------
+
+# activity-alias first: `\b` holds between "activity" and "-alias".
+COMPONENT_BLOCK = re.compile(r"<(activity-alias|activity)\b([^>]*?)(?:/>|>(.*?)</\1>)", re.S)
+INTENT_FILTER = re.compile(r"<intent-filter\b[^>]*>(.*?)</intent-filter>", re.S)
+WEB_SCHEME = re.compile(r'android:scheme\s*=\s*"https?"')
+VIEW_ACTION = re.compile(r'android:name\s*=\s*"android\.intent\.action\.VIEW"')
+MIME_TYPE = re.compile(r"android:mimeType\s*=")
+
+
+def check_android_download_target(tree: Tree) -> Iterator[Finding]:
+    for path in tree.paths():
+        if not path.endswith("AndroidManifest.xml"):
+            continue
+        text = tree.text(path) or ""
+        for m in COMPONENT_BLOCK.finditer(text):
+            web = [f for f in INTENT_FILTER.findall(m.group(3) or "")
+                   if VIEW_ACTION.search(f) and WEB_SCHEME.search(f)]
+            typed = any(MIME_TYPE.search(f) for f in web)
+            untyped = any(not MIME_TYPE.search(f) for f in web)
+            if typed and untyped:
+                name = dict(ATTR.findall(m.group(2))).get("name", "?")
+                n = text.count("\n", 0, m.start()) + 1
+                yield Finding("android-download-target", path, n,
+                              f"{m.group(1)} {name} opens web pages and takes typed file links",
+                              name)
+
+
+# ---- an alias of a native activity names its library ------------------------------------------
+
+LIB_NAME = re.compile(r'<meta-data\b[^>]*android:name\s*=\s*"android\.app\.lib_name"[^>]*>', re.S)
+TARGET = re.compile(r'android:targetActivity\s*=\s*"([^"]*)"')
+
+
+def check_android_alias_lib_name(tree: Tree) -> Iterator[Finding]:
+    for path in tree.paths():
+        if not path.endswith("AndroidManifest.xml"):
+            continue
+        text = tree.text(path) or ""
+        blocks = list(COMPONENT_BLOCK.finditer(text))
+        native = {dict(ATTR.findall(m.group(2))).get("name") for m in blocks
+                  if m.group(1) == "activity" and LIB_NAME.search(m.group(3) or "")}
+        for m in blocks:
+            target = TARGET.search(m.group(2))
+            if m.group(1) == "activity-alias" and target and target.group(1) in native \
+                    and not LIB_NAME.search(m.group(3) or ""):
+                name = dict(ATTR.findall(m.group(2))).get("name", "?")
+                n = text.count("\n", 0, m.start()) + 1
+                yield Finding("android-alias-lib-name", path, n,
+                              f"activity-alias {name} of {target.group(1)} doesn't name its native library",
+                              name)
+
+
 # ---- #18 merge-conflict markers -----------------------------------------------------------------
 
 CONFLICT = re.compile(r"^(?:<{7}|>{7}|\|{7})(?: |$)")
@@ -951,6 +1004,19 @@ def check_changelog(tree: Tree) -> Iterator[Finding]:
                       f"and {len(stray) - 3} more lines like these in [Unreleased]")
 
 
+# ---- a ROADMAP entry cut off before its area issue ----------------------------------------------
+
+# Keeping both sides of two entries that end alike (`, in` and the same area issue) once kept the
+# shared last line only once, so the first entry stopped at "in" (12-18: five entries).
+def check_roadmap_cut(tree: Tree) -> Iterator[Finding]:
+    lines = tree.lines("ROADMAP.md")
+    for n, line in enumerate(lines, 1):
+        nxt = lines[n] if n < len(lines) else ""
+        if line.rstrip().endswith(", in") and not nxt.startswith("  "):
+            yield Finding("roadmap-cut", "ROADMAP.md", n,
+                          "an entry ends at \", in\": its area issue's line is missing", line)
+
+
 # ---- the rules --------------------------------------------------------------------------------
 
 
@@ -1006,6 +1072,23 @@ RULES = [
          "an exported Android component can be started by any app on the phone.",
          "set android:exported=\"false\"; a component that must be reachable from outside is "
          "listed."),
+    Rule("android-download-target", check_android_download_target,
+         "browsers list download apps without the activities that also open web pages (Firefox "
+         "for Android's \"open the download with another app\" leaves out every browser, by "
+         "package and activity name), so a typed file-link filter on the browser's activity is "
+         "never offered.",
+         "put the typed http(s) VIEW filter on an <activity-alias> of its own (.DownloadLink), "
+         "not on the activity that opens web pages."),
+    Rule("android-alias-lib-name", check_android_alias_lib_name,
+         "NativeActivity and GameActivity read android.app.lib_name from the component they were "
+         "started as: started through an alias without it, they load no library and the launch "
+         "fails.",
+         "repeat the target activity's <meta-data android:name=\"android.app.lib_name\"> in the "
+         "<activity-alias>."),
+    Rule("roadmap-cut", check_roadmap_cut,
+         "a ROADMAP entry that stops at \"in\" has lost the area issue it belongs to (a merge "
+         "kept two entries' identical last line once).",
+         "end the entry with its area issue's link and the closing parenthesis."),
     Rule("conflict-marker", check_conflict_marker,
          "a merge-conflict marker left in a file breaks it, silently in Markdown and catalogs.",
          "resolve the conflict (only ROADMAP.md keeps both sides; changelog entries are files "

@@ -45,19 +45,31 @@ The category also shows in the main window's categories tree, where right-click 
 ![Options, Save to: the category's folder and its Browse button](images/help/saveto-folder.webp)
 *Type the folder or click Browse.*
 
+## Keep every category's folder inside one folder {#general-folder}
+
+General's folder holds the folder of every category that has no folder of its own. Change General's folder, and those categories move inside it, each in a folder of its own name. For example, with General's folder set to `D:\Downloads`, videos go to `D:\Downloads\Video`, music to `D:\Downloads\Music` and archives to `D:\Downloads\Compressed`; a category of your own without a folder goes to `D:\Downloads\<its name>`.
+
+1. Choose **General** under **Category**.
+2. Type the folder under **Default download directory for "General" category**, or click **Browse**.
+3. Click **OK**.
+
+A category with a folder of its own keeps it: one you typed for it here, or one you picked for its downloads in **Download File Info** with **Remember this path for "…" category** ticked ([below](#change-folder-on-last)). Choose each category to see its folder, and type the one you want where it isn't inside General's. The steps, and when MDM makes the folders: [Keep every category's folder inside one folder](guide-change-download-folder.md#one-parent-folder).
+
+This is not **Save every download in "General" category's folder** ([below](#one-folder)), which puts every download straight into General's folder, with no folder per category.
+
 ## Remember the last folder I chose {#change-folder-on-last}
 
-**Change folder for "…" category on last selected**: when you pick another folder in **Download File Info**, it becomes the category's folder from then on. On by default. It sets the first state of **Remember this path** in that window, where you can still untick it for one download.
+**Change folder for "…" category on last selected**: when you pick another folder in **Download File Info**, it becomes the category's folder from then on. On by default. It sets the first state of **Remember this path for "…" category** in that window, where you can still untick it for one download. Starting a download in the folder the category has already changes nothing: a category that follows General's folder goes on following it.
 
 ## Save every download in one folder {#one-folder}
 
-**Save every download in "General" category's folder** sends every new download to General's folder, whatever its category: from the browser, **Add URL**, **Batch download**, Link grabber, queues, the command line, videos and torrents alike. Off by default. The categories still sort the list.
+**Save every download in "General" category's folder** sends every new download to General's folder, whatever its category: from the browser, **Add URL**, **Batch download**, Link grabber, queues, the command line, videos and torrents alike. Off by default. The categories still sort the list. For example, a video and a ZIP both go to `D:\Downloads`, with no `Video` or `Compressed` folder inside it. To keep a folder per category inside General's instead, leave this off ([above](#general-folder)).
 
 1. Choose **General** under **Category**.
 2. Set its folder under **Default download directory**.
 3. Tick **Save every download in "General" category's folder** and click **OK**.
 
-The other categories keep their own folders for when it is off again, shown greyed meanwhile. A single download can still go elsewhere: change its folder in the window that starts it (**Remember this path** then changes General's folder). Downloads already in the list stay where they are.
+Meanwhile another category's **Default download directory** box shows General's folder, greyed, and its **Browse** is greyed: only General's folder can change. Each category keeps its own folder for when it is off again. A single download can still go elsewhere: change its folder in the window that starts it (**Remember this path** then changes General's folder). Downloads already in the list stay where they are.
 
 ![Options, Save to: Save every download in General's folder](images/help/saveto-one-folder.webp)
 *One folder for every download, whatever its category.*

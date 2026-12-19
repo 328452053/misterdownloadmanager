@@ -835,6 +835,10 @@ enum Unlisted {
     Failed(String),
 }
 
+/// The most a playlist sent compressed may uncompress to: hours of pieces' addresses are a few
+/// megabytes.
+const PLAYLIST_MOST: usize = 64 << 20;
+
 /// The pieces of stream `s` (an HLS playlist fetched and read, DASH's as yt-dlp listed them),
 /// and the browser-like connection when the playlist only came on it (#1289: its site's bot
 /// check refused MDM's own connection; its pieces then start on it).
@@ -885,8 +889,12 @@ async fn list_pieces(
     } else {
         // Its pieces' addresses are taken from where it ended up, as hlsnative takes them.
         let base = resp.url().clone();
-        let text = resp.text().await.map_err(|e| failed(e.to_string()))?;
-        (base, text, None)
+        // Sent compressed though MDM's connection asks for no coding (#3430): uncompressed.
+        let codings = mdm_engine::coding::codings(resp.headers()).unwrap_or_default();
+        let body = resp.bytes().await.map_err(|e| failed(e.to_string()))?;
+        let body = crate::pieces::uncoded(body.to_vec(), &codings, PLAYLIST_MOST)
+            .map_err(|e| failed(format!("it {e}")))?;
+        (base, String::from_utf8_lossy(&body).into_owned(), None)
     };
     let pieces = crate::pieces::hls(&text, &base, extra, extra_key).map_err(|e| match e {
         U::Live => Unlisted::Helper(Helper::Live),
@@ -1009,8 +1017,14 @@ fn fetch_pieces(
     match ended {
         Ok(crate::pieces::Ended::Done(size)) => {
             known[i] = Some(size);
+            // Pieces gone for good were skipped, as yt-dlp skips them (#3285): never silently.
+            let missing = shared.missing().len();
+            let joined = match missing {
+                0 => format!("{n} pieces"),
+                m => format!("{} of {n} pieces ({m} gone for good, skipped)", n - m),
+            };
             report.note(format!(
-                "Format {}: {n} pieces joined into {}",
+                "Format {}: {joined} joined into {}",
                 s.format_id,
                 s.path.display()
             ));

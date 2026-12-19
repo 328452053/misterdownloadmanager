@@ -30,8 +30,6 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
-import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.atomic.AtomicLong
 
 /** What a tab tells the screen showing it ([BrowserActivity]). */
 interface TabScreen {
@@ -41,8 +39,8 @@ interface TabScreen {
     fun linkMenu(tab: BrowserTab, link: String?, image: String?)
     fun fullScreen(view: View?, done: WebChromeClient.CustomViewCallback?)
     fun pickFiles(callback: ValueCallback<Array<Uri>>, params: WebChromeClient.FileChooserParams): Boolean
-    /** A link to another app opened there: whether an app took it. */
-    fun openOutside(url: String): Boolean
+    /** A link to another app, tapped in `tab`, opened there (or in `tab`, an address MDM itself would take): whether it went. */
+    fun openOutside(tab: BrowserTab, url: String): Boolean
     fun closeTab(tab: BrowserTab)
 }
 
@@ -99,6 +97,13 @@ object BrowserTabs {
     }
 }
 
+/** A tab's WebView, which also says how much of its page is left below what it shows. */
+class PageView(context: Context) : WebView(context) {
+    /** The page's height left below the view's bottom, in the view's pixels (0 at its end). */
+    fun roomBelow(): Int =
+        (computeVerticalScrollRange() - computeVerticalScrollExtent() - computeVerticalScrollOffset()).coerceAtLeast(0)
+}
+
 /** One tab: its page (a WebView, while it is kept loaded), its counts and what it found. */
 class BrowserTab(val private: Boolean, var url: String, var title: String = "") {
     var web: WebView? = null
@@ -123,12 +128,15 @@ class BrowserTab(val private: Boolean, var url: String, var title: String = "") 
     @Volatile
     var page: String = url
 
-    // The shield's figures for the page now shown.
-    val requests = AtomicInteger()
-    val blocked = AtomicInteger()
-    val blockNanos = AtomicLong()
-    val blockMax = AtomicLong()
-    val checks = AtomicInteger()
+    /** The shield's figures, from each page's first request (ShieldFigures says why). */
+    val shield = ShieldFigures()
+
+    // Those of the page now shown.
+    val requests get() = shield.shown.requests
+    val blocked get() = shield.shown.blocked
+    val blockNanos get() = shield.shown.blockNanos
+    val blockMax get() = shield.shown.blockMax
+    val checks get() = shield.shown.checks
 
     /** The page's videos (their addresses), and whether it has a player. */
     val media = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
@@ -148,7 +156,7 @@ class BrowserTab(val private: Boolean, var url: String, var title: String = "") 
             (it.context as? MutableContextWrapper)?.baseContext = context
             return it
         }
-        val w = WebView(MutableContextWrapper(context))
+        val w = PageView(MutableContextWrapper(context))
         if (private && WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
             try {
                 ProfileStore.getInstance().getOrCreateProfile(Browser.PRIVATE_PROFILE)
@@ -217,11 +225,7 @@ class BrowserTab(val private: Boolean, var url: String, var title: String = "") 
 
     private fun newPage(address: String) {
         page = address
-        requests.set(0)
-        blocked.set(0)
-        blockNanos.set(0)
-        blockMax.set(0)
-        checks.set(0)
+        shield.pageStarted(address)
         media.clear()
         streams.clear()
         player = false
@@ -231,6 +235,22 @@ class BrowserTab(val private: Boolean, var url: String, var title: String = "") 
         tappedRedirect = false
         redirectsLogged.clear()
         appLinkBack.pageStarted(address, SystemClock.elapsedRealtime())
+    }
+
+    /**
+     * The page moved to another of its own addresses without loading one (`history.pushState`:
+     * an app-like site's next page, which gets no onPageStarted): the bar takes its address and
+     * the shield counts from zero for it, as for a page loaded (#2481: the count went on from the
+     * page before until a reload). Another part of the same page (`#…`) is the same page.
+     * Requests the page makes in the moment before this call reaches the main thread count for
+     * the address before (no main-frame request marks this move's start).
+     */
+    fun addressChanged(address: String) {
+        if (address.substringBefore('#') == page.substringBefore('#')) return
+        page = address
+        url = address
+        shield.addressChanged()
+        screen?.tabChanged(this)
     }
 
     /**
@@ -441,7 +461,7 @@ class BrowserTab(val private: Boolean, var url: String, var title: String = "") 
                 // a page a redirect just brought the tab to goes back (#2621).
                 else -> {
                     val gesture = request.hasGesture()
-                    val opened = gesture && tab.screen?.openOutside(u.toString()) == true
+                    val opened = gesture && tab.screen?.openOutside(tab, u.toString()) == true
                     if (!opened && request.isForMainFrame && !tab.intentFallback(view, u.toString()) && !gesture) {
                         tab.backFromAppLink(view)
                     }
@@ -455,6 +475,10 @@ class BrowserTab(val private: Boolean, var url: String, var title: String = "") 
             tab.url = url
             tab.loading = true
             tab.screen?.tabChanged(tab)
+        }
+
+        override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+            if (!isReload) tab.addressChanged(url)
         }
 
         override fun onPageFinished(view: WebView, url: String) {
@@ -482,8 +506,11 @@ class BrowserTab(val private: Boolean, var url: String, var title: String = "") 
 
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
             val address = request.url.toString()
-            if (request.isForMainFrame) return null
-            tab.requests.incrementAndGet()
+            if (request.isForMainFrame) {
+                tab.shield.navigating(address)
+                return null
+            }
+            tab.shield.count { it.requests.incrementAndGet() }
             val accept = request.requestHeaders["Accept"] ?: request.requestHeaders["accept"] ?: ""
             if (isMedia(address, accept) && tab.media.add(address)) {
                 if (isStream(address)) tab.streams.add(address)
@@ -494,11 +521,14 @@ class BrowserTab(val private: Boolean, var url: String, var title: String = "") 
             val t0 = System.nanoTime()
             val block = BrowserNative.nativeBlock(address, page, accept, 0) == 1
             val dt = System.nanoTime() - t0
-            tab.blockNanos.addAndGet(dt)
-            tab.checks.incrementAndGet()
-            tab.blockMax.accumulateAndGet(dt) { a, b -> maxOf(a, b) }
+            tab.shield.count {
+                it.blockNanos.addAndGet(dt)
+                it.checks.incrementAndGet()
+                it.blockMax.accumulateAndGet(dt) { a, b -> maxOf(a, b) }
+            }
             if (!block) return null
-            if (tab.blocked.incrementAndGet() % 4 == 1) view.post { tab.screen?.tabChanged(tab) }
+            tab.shield.count { it.blocked.incrementAndGet() }
+            if (tab.blocked.get() % 4 == 1) view.post { tab.screen?.tabChanged(tab) }
             return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
         }
 

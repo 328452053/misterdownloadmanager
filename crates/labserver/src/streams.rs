@@ -335,12 +335,55 @@ fn master(audio: &str) -> Response {
     text(M3U8, s)
 }
 
-/// `/hls/{track}/index.m3u8` (a media playlist) and `/hls/{track}/seg{i}.ts`.
-pub(crate) async fn hls_file(Path((name, file)): Path<(String, String)>) -> Response {
-    let Some((ti, t)) = track(&name) else {
+/// `/hls/{track}/index.m3u8` (a media playlist) and `/hls/{track}/seg{i}.ts`. `coding=gzip`
+/// (or `deflate`) sends the answer compressed so, with `Content-Encoding`, as a server may
+/// whatever the request's `Accept-Encoding` (#3430); the encrypted playlists hand `key_coding=`
+/// on to their key's address and `seg_coding=` to their pieces'.
+pub(crate) async fn hls_file(
+    Path((name, file)): Path<(String, String)>,
+    Query(q): Query<HashMap<String, String>>,
+) -> Response {
+    let resp = hls_plain(&name, &file, &q);
+    match q.get("coding") {
+        Some(c) if resp.status().is_success() => coded(resp, c).await,
+        _ => resp,
+    }
+}
+
+/// `resp`'s body compressed with `coding` (gzip, or zlib-wrapped `deflate`), its
+/// `Content-Encoding` saying so; any other name: as it is, the header naming it.
+async fn coded(resp: Response, coding: &str) -> Response {
+    use std::io::Write;
+    let (mut parts, body) = resp.into_parts();
+    let Ok(plain) = axum::body::to_bytes(body, usize::MAX).await else {
+        return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+    };
+    let level = flate2::Compression::default();
+    let out = match coding {
+        "gzip" => {
+            let mut e = flate2::write::GzEncoder::new(Vec::new(), level);
+            e.write_all(&plain).expect("in memory");
+            e.finish().expect("in memory")
+        }
+        "deflate" => {
+            let mut e = flate2::write::ZlibEncoder::new(Vec::new(), level);
+            e.write_all(&plain).expect("in memory");
+            e.finish().expect("in memory")
+        }
+        _ => plain.to_vec(),
+    };
+    parts.headers.remove(header::CONTENT_LENGTH);
+    if let Ok(v) = coding.parse() {
+        parts.headers.insert(header::CONTENT_ENCODING, v);
+    }
+    Response::from_parts(parts, axum::body::Body::from(out))
+}
+
+fn hls_plain(name: &str, file: &str, q: &HashMap<String, String>) -> Response {
+    let Some((ti, t)) = track(name) else {
         return StatusCode::NOT_FOUND.into_response();
     };
-    if let Some((prefix, count)) = match file.as_str() {
+    if let Some((prefix, count)) = match file {
         "index.m3u8" => Some(("seg", SEGMENTS)),
         "broken.m3u8" => Some(("broken", SEGMENTS)),
         // #2541: the same stream, five minutes long.
@@ -360,7 +403,7 @@ pub(crate) async fn hls_file(Path((name, file)): Path<(String, String)>) -> Resp
     // #769: the same pieces encrypted with AES-128 (`enc.m3u8`): the first with an IV of its
     // own, the others with their sequence number's, all with `key.bin`; `longenc.m3u8` five
     // minutes of them (#2541).
-    let enc_count = match file.as_str() {
+    let enc_count = match file {
         "enc.m3u8" => Some(SEGMENTS),
         "longenc.m3u8" => Some(LONG_SEGMENTS),
         _ => None,
@@ -374,17 +417,27 @@ pub(crate) async fn hls_file(Path((name, file)): Path<(String, String)>) -> Resp
 #EXT-X-PLAYLIST-TYPE:VOD
 "
         );
+        let with = |k: &str| {
+            q.get(k)
+                .map(|c| format!("?coding={}", utf8_percent_encode(c, NON_ALPHANUMERIC)))
+                .unwrap_or_default()
+        };
+        let (key, seg) = (with("key_coding"), with("seg_coding"));
         for i in 0..count {
             if i == 0 {
-                s += "#EXT-X-KEY:METHOD=AES-128,URI=\"key.bin\",IV=0x000000000000000000000000000007E9
-";
+                s += &format!(
+                    "#EXT-X-KEY:METHOD=AES-128,URI=\"key.bin{key}\",IV=0x000000000000000000000000000007E9
+"
+                );
             } else if i == 1 {
-                s += "#EXT-X-KEY:METHOD=AES-128,URI=\"key.bin\"
-";
+                s += &format!(
+                    "#EXT-X-KEY:METHOD=AES-128,URI=\"key.bin{key}\"
+"
+                );
             }
             s += &format!(
                 "#EXTINF:{SEGMENT_SECS}.000,
-enc{i}.ts
+enc{i}.ts{seg}
 "
             );
         }
@@ -395,7 +448,7 @@ enc{i}.ts
     if file == "key.bin" {
         return bytes("application/octet-stream", ENC_KEY.to_vec());
     }
-    if let Some(i) = numbered(&file, "enc", ".ts").filter(|i| *i < LONG_SEGMENTS) {
+    if let Some(i) = numbered(file, "enc", ".ts").filter(|i| *i < LONG_SEGMENTS) {
         let iv = if i == 0 {
             enc_iv(0x7E9)
         } else {
@@ -407,10 +460,10 @@ enc{i}.ts
         );
     }
     // Named as pieces, but no MPEG-TS: `broken.m3u8`'s.
-    if let Some(i) = numbered(&file, "broken", ".ts").filter(|i| *i < SEGMENTS) {
+    if let Some(i) = numbered(file, "broken", ".ts").filter(|i| *i < SEGMENTS) {
         return bytes("video/mp2t", segment(ti, i, t.segment_len));
     }
-    match numbered(&file, "seg", ".ts") {
+    match numbered(file, "seg", ".ts") {
         Some(i) if i < LONG_SEGMENTS => bytes("video/mp2t", ts_segment(ti, i, t.segment_len)),
         _ => StatusCode::NOT_FOUND.into_response(),
     }
@@ -453,7 +506,7 @@ pub(crate) async fn hlsg_file(
     Path((site, name, file)): Path<(String, String, String)>,
     headers: HeaderMap,
 ) -> Response {
-    guarded(&site, &headers, hls_file(Path((name, file))).await)
+    guarded(&site, &headers, hls_plain(&name, &file, &HashMap::new()))
 }
 
 /// The encrypted pieces' key (`/hls/{track}/key.bin`), their playlist's first sequence number.
