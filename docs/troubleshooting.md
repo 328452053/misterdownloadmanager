@@ -187,6 +187,12 @@ If a site still says *not trusted (self-signed or from an unknown issuer)*, its 
 
 To back up your list, quit MDM (**Tasks → Exit**) and copy `downloads.json`.
 
+Going back to an older version: MDM 0.5.2 and older can't read a list that holds something added after them (a debrid account of a service they don't know, for one). They put it aside (`downloads.json.corrupt-<number>.bak`) and start an empty list. This version keeps a copy of its own list that older versions never touch (`downloads.json.newest.bak`). When it starts again after an older one that couldn't read its list, it brings that list back, settings included (or, if a version in between such as 0.6.0 went on with the list after that, the list that version left), adds the downloads the older version added meanwhile, and keeps the older version's list beside it (`downloads.json.older-<number>.bak`, the newest three). If the older version went on from an earlier copy of the list it could read, the downloads you removed there stay removed. A list from 0.6.0 had no such copy: its downloads come back from the copy the older version put aside, if that was in the last 30 days (the settings stay as they are now). A list the older version could read and went on with is kept as that version left it, with the downloads it removed still gone.
+
+The older version removes from the system's keychain the passwords and keys its own list doesn't name, so after going back to it, the passwords of Sites Logins, the proxy and debrid accounts may need typing again.
+
+To start over with an empty list, quit MDM and remove `downloads.json` and every `downloads.json.*.bak` beside it, `downloads.json.newest.bak` included: with any of them there, MDM brings the list back from it.
+
 ## Updates
 
 **Help → Check for updates...** tells you whether a newer version is out, and what is new in it. **Check for updates at every start** in that window lets MDM look by itself: a few seconds after it starts, and once a day while it stays open. When there's a new version, its window opens in front.

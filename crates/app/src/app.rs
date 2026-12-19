@@ -3160,6 +3160,15 @@ impl App {
             start,
         );
         app.zoom = zoom;
+        // A list brought back after an older MDM couldn't read it (#3043) is saved at once: the
+        // next start finds it as this version left it. (Read before the log opened: said here.)
+        if store::restored_at_load() {
+            tracing::warn!(
+                "the list: an older MDM couldn't read it and started its own: brought back, with \
+                 the downloads it added (the older one's list kept as downloads.json.older-*.bak)"
+            );
+            app.dirty = true;
+        }
         // The chosen network adapter (#35) before the first frame's commands, which run before
         // the clock's `network_adapter_tick`: a torrent session a magnet link started then was
         // held to no adapter.
