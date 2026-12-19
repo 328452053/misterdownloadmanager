@@ -861,11 +861,13 @@ fn menu_command(
                     token: token(&p.token).ok_or(lookup::USE_WINDOW)?,
                     choice: p.choice,
                     store_id: store(&p.store_id),
+                    // Empty kept: the menu's "None" chip (no subtitles), not "not asked"
+                    // (Options' subtitles).
                     sub_lang: p
                         .sub_lang
                         .as_deref()
                         .map(str::trim)
-                        .filter(|s| !s.is_empty() && s.len() <= 64)
+                        .filter(|s| s.len() <= 64)
                         .map(str::to_owned),
                     sub_auto: p.sub_auto,
                     subs_only: p.subs_only,
@@ -2814,6 +2816,20 @@ mod tests {
         assert!(cmd.video_pick.is_some_and(|p| p.subs_only
             && p.sub_lang.is_none()
             && p.choice == mdm_ipc::SUBS_ONLY_CHOICE));
+        // The menu's subtitle chips: "None" (an empty subLang) reaches the app as no subtitles,
+        // not as nothing asked (which saves Options' subtitles); a language trimmed; an
+        // overlong one dropped.
+        let sub = |lang: &str| {
+            let m: Message = serde_json::from_value(serde_json::json!(
+                { "videoPick": { "token": "abc", "choice": 0, "subLang": lang } }
+            ))
+            .unwrap();
+            let cmd = menu_command(MenuAsk::Pick, &m, &rules, "").unwrap();
+            cmd.video_pick.unwrap().sub_lang
+        };
+        assert_eq!(sub(""), Some(String::new()), "None");
+        assert_eq!(sub(" de "), Some("de".to_owned()));
+        assert_eq!(sub(&"x".repeat(65)), None);
         // No token: answered without asking the app.
         let blank: Message = serde_json::from_str(r#"{"videoPoll":{"token":" "}}"#).unwrap();
         assert_eq!(

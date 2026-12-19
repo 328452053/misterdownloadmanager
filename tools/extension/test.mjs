@@ -4442,6 +4442,8 @@ function videoButton({ stored = {}, location, iframes, videos, audios = [], answ
   // The menu's subtitle chips: fillFilters is given the video's look-up. The page's own look()
   // (the pointer's scan, a function) has no subtitles, which left the chips out (0.6.0). The chip
   // shown checked is the app's `default_sub` (snake_case, as the app sends it), else "None".
+  // Only from an app that says `subs_only` (0.6.1 on): 0.6.0's host turns "None" into Options'
+  // subtitles, so with it the menu stays as in 0.6.0, without chips.
   {
     const el = (tag) => ({
       localName: tag, children: [], dataset: {}, attrs: {}, className: "", textContent: "", hidden: false,
@@ -4459,20 +4461,24 @@ function videoButton({ stored = {}, location, iframes, videos, audios = [], answ
       return g ? g.children.filter((b) => b.localName === "button").map((b) => [b.dataset.sub, b.attrs["aria-checked"] === "true", b.dataset.auto === "1"]) : null;
     };
     const subtitles = [{ code: "de", label: "German" }, { code: "en", label: "English", automatic: true }];
-    assert.deepEqual(chips({ subtitles, default_sub: "de" }), [["", false, false], ["de", true, false], ["en", false, true]], "the chips, the app's choice checked");
+    assert.equal(chips({ subtitles, default_sub: "de" }), null, "an app without subs_only (0.6.0): no chips");
+    assert.equal(filters.hidden, true, "nothing shown");
+    const flag = { subs_only: true };
+    assert.deepEqual(chips({ ...flag, subtitles, default_sub: "de" }), [["", false, false], ["de", true, false], ["en", false, true]], "the chips, the app's choice checked");
     assert.equal(filters.hidden, false, "shown");
-    assert.deepEqual(chips({ subtitles }), [["", true, false], ["de", false, false], ["en", false, true]], "no choice from the app: None");
-    assert.deepEqual(chips({ subtitles, defaultSub: "de" }).map((c) => c[1]), [true, false, false], "the field is default_sub");
+    assert.deepEqual(chips({ ...flag, subtitles }), [["", true, false], ["de", false, false], ["en", false, true]], "no choice from the app: None");
+    assert.deepEqual(chips({ ...flag, subtitles, defaultSub: "de" }).map((c) => c[1]), [true, false, false], "the field is default_sub");
     context.subPick = "en";
-    assert.deepEqual(chips({ subtitles, default_sub: "de" }).map((c) => c[1]), [false, false, true], "the chip clicked stays checked");
+    assert.deepEqual(chips({ ...flag, subtitles, default_sub: "de" }).map((c) => c[1]), [false, false, true], "the chip clicked stays checked");
     context.subPick = undefined;
-    assert.equal(chips({ choices: [{}] }), null, "no subtitles: no chips");
+    assert.equal(chips({ ...flag, choices: [{}] }), null, "no subtitles: no chips");
     assert.ok(fn("fillMenu").includes("fillFilters(m.kept, look)"), "fillMenu gives fillFilters the video's look-up");
   }
   // Each version mix, as the pick sends it: no chip clicked sends what an add-on without chips
   // always sent (no subLang: the app's Options choice, the chip shown checked); a chip clicked
-  // adds subLang (and subAuto for automatic captions), which MDM 0.6.0's host and app read
-  // too (PickAsk's subLang and subAuto, video_add's sub_lang); "None" sends an empty one.
+  // adds subLang (and subAuto for automatic captions); "None" sends an empty one, which the
+  // host passes on as none. To an app without subs_only (0.6.0: no chips) nothing new is sent,
+  // even with a chip's choice left over.
   {
     const messages = [];
     const context = {
@@ -4482,7 +4488,7 @@ function videoButton({ stored = {}, location, iframes, videos, audios = [], answ
     };
     vm.createContext(context);
     vm.runInContext(["qualityName", "replyState", "lookupAction", "playedJob", "pick"].map(fn).join("\n"), context);
-    const lk = (token) => ({ token, picked: false, choices: [{ label: "720p MP4" }], subtitles: [{ code: "de", label: "German" }, { code: "en", label: "English", automatic: true }], default_sub: "de" });
+    const lk = (token, subsOnly = true) => ({ token, picked: false, choices: [{ label: "720p MP4" }], subtitles: [{ code: "de", label: "German" }, { code: "en", label: "English", automatic: true }], default_sub: "de", ...(subsOnly ? { subs_only: true } : {}) });
     await context.pick({}, lk("c1"), 0);
     assert.deepEqual(messages.at(-1), { type: "video-pick", token: "c1", choice: 0 }, "no chip clicked: as before");
     context.subPick = "de";
@@ -4495,6 +4501,10 @@ function videoButton({ stored = {}, location, iframes, videos, audios = [], answ
     context.subPick = "";
     await context.pick({}, lk("c4"), 0);
     assert.deepEqual(messages.at(-1), { type: "video-pick", token: "c4", choice: 0, subLang: "" }, "None: none");
+    context.subPick = "de";
+    context.subPickAuto = false;
+    await context.pick({}, lk("c5", false), 0);
+    assert.deepEqual(messages.at(-1), { type: "video-pick", token: "c5", choice: 0 }, "an app without subs_only (0.6.0): as before");
   }
   assert.equal(source.split('"video-lookup"').length, 2, "one lookup message");
   // #703: asked as the button shows, once it stayed a moment over the same video (previews the

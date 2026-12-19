@@ -69,8 +69,8 @@
 // up, only what the page names asked for, "Download best" downloading it, #1826),
 // qualities (the button's menu: a stream's qualities looked up by MDM, with their sizes; the one
 // picked downloads with its progress window only, MDM's main window hidden), subchips (the menu's
-// subtitle chips on the stream with German subtitles: "None" checked as Options have none, German
-// chosen, then 360p: the video and its German subtitles beside it), qualitiesDialog
+// subtitle chips on the stream with German subtitles: German chosen with 360p saves them beside
+// the video; with Options on German, None chosen saves the video alone), qualitiesDialog
 // (the stream's 360p row opens Download video with it selected; Cancel adds nothing, Download Now
 // adds it; #1114), page (the menu on a real video page, E2E_VIDEO_PAGE, and the line E2E_VIDEO_PICK
 // downloaded: off by default), video (shown,
@@ -6299,56 +6299,68 @@ thumb.addEventListener("mouseleave", () => { preview.classList.add("off"); docum
     }
   },
 
-  // The menu's subtitle chips (0.6.0 left them out): on the lab's stream with German subtitles
-  // (/page?hlssubs=1) the menu shows "Subtitles" with None and German, None checked (Options
-  // have none: the app's default_sub is absent); German clicked is checked, and 360p then
-  // downloads the video with the German subtitles saved beside it (an .srt with the lab's
-  // words). E2E_SHOTS (Chromium): <lang>-<scheme>-sub-chips.png, the menu with German chosen.
+  // The menu's subtitle chips (0.6.0 left them out), on the lab's stream with German subtitles
+  // (/page?hlssubs=1). Options with no subtitles: the menu shows "Subtitles" with None and
+  // German, None checked (the app's default_sub absent); German clicked is checked, and 360p
+  // then downloads the video with the German subtitles beside it (an .srt with the lab's words).
+  // Options with German (MDM started again with them): German checked; None clicked, and 360p
+  // downloads the video without subtitles (the host passes the empty choice on as none).
+  // E2E_SHOTS (Chromium): <lang>-<scheme>-sub-chips.png, the menu with German chosen.
   async subchips(t) {
     if (!ytdlp) throw new Skip("no yt-dlp (E2E_YTDLP or PATH)");
     if (!ffmpeg) throw new Skip("no ffmpeg (E2E_FFMPEG or PATH)");
-    await stopApp();
-    fs.rmSync(path.join(data, "ipc.json"), { force: true });
-    spawn(appExe, ["/startup"], { env: process.env, stdio: "ignore", detached: false });
-    try {
+    const settingsFile = path.join(data, "downloads.json");
+    const startHidden = async () => {
+      await stopApp();
+      fs.rmSync(path.join(data, "ipc.json"), { force: true });
+      spawn(appExe, ["/startup"], { env: process.env, stdio: "ignore", detached: false });
       await until("the test instance, in the notification area", 20000, () => mdmList().then(() => true, () => false));
-      const s = t.session;
+    };
+    // Options' subtitles (Download video's last choice), set while MDM is stopped.
+    const optionsSubs = (subs) => {
+      const all = JSON.parse(fs.readFileSync(settingsFile, "utf8"));
+      const was = all.settings.video_subs;
+      all.settings.video_subs = subs;
+      fs.writeFileSync(settingsFile, JSON.stringify(all));
+      return was;
+    };
+    const s = t.session;
+    const video = path.join(downloads, "Video");
+    const subsHere = () => (fs.existsSync(video) ? fs.readdirSync(video).filter((f) => /\.de\.(srt|vtt)$/i.test(f)) : []);
+    // This stream's earlier downloads off the list, with their files and the subtitles beside
+    // them: each pick here is a new download, not a duplicate.
+    const clear = async () => {
+      const earlier = (await mdmList()).filter((d) => d.url.startsWith(`${LAB}/hls/subs`));
+      if (earlier.length) await ipc({ action: "delete", ids: earlier.map((d) => d.id) });
+      for (const d of earlier) fs.rmSync(d.path, { force: true });
+      for (const f of subsHere()) fs.rmSync(path.join(video, f), { force: true });
+    };
+    const chips = (p) => p.filters.filter((f) => f.sub !== null);
+    const menu = async () => {
       await s.navigate(`${LAB}/page?hlssubs=1`);
       const state = await until("the stream player", 15000, () => s.evaluate("document.body.dataset.stream || ''"));
       if (state !== "done") throw new Error(`the page's player: ${state}`);
       const v = await until("the player's box", 10000, () => rect(s, "#player"));
       if (!(await hover(s, v))) throw new Error("no button over the stream's player");
       await clickArrow(s);
-      const m = await until("the menu, its look-up ended", 60000, async () => {
+      return until("the menu, its look-up ended", 60000, async () => {
         const p = await s.picks("row");
         return p && !p.busy && p.rows.length > 1 ? p : null;
       });
-      const chips = (p) => p.filters.filter((f) => f.sub !== null);
-      const first = chips(m);
-      if (first.length !== 2 || first[0].sub !== "" || first[1].sub !== "de") throw new Error(`the subtitle chips: ${JSON.stringify(first.map((c) => [c.sub, c.text]))}`);
-      if (!first[0].on || first[1].on) throw new Error(`checked: ${JSON.stringify(first.map((c) => [c.sub, c.on]))}, not None (Options have no subtitles)`);
-      await s.mouse(first[1].x, first[1].y, "click");
-      const chosen = await until("German checked", 5000, async () => {
+    };
+    // The chip `code` clicked, then 360p: the download, complete.
+    const pickWith = async (m, code, onChosen = null) => {
+      const chip = chips(m).find((c) => c.sub === code);
+      await s.mouse(chip.x, chip.y, "click");
+      const chosen = await until(`"${chip.text}" checked`, 5000, async () => {
         const p = await s.picks();
         const c = p && chips(p);
-        return c && c.length === 2 && c[1].on && !c[0].on ? p : null;
+        return c && c.every((x) => x.on === (x.sub === code)) ? p : null;
       });
-      const shots = process.env.E2E_SHOTS && s.shot ? path.resolve(process.env.E2E_SHOTS) : "";
-      const tag = `${process.env.E2E_LANG || "en"}-${process.env.E2E_COLOR_SCHEME || "system"}`;
-      if (shots) {
-        await sleep(300); // sleep-ok: the chip's checked colour eases in; nothing marks its end.
-        await s.shot(path.join(shots, `${tag}-sub-chips.png`), { l: Math.max(0, chosen.box.l - 8), t: Math.max(0, chosen.box.t - 8), r: chosen.box.r + 8, b: chosen.box.b + 8 });
-      }
-      // An earlier browser's downloads of this stream off the list, with their files and the
-      // subtitles beside them: this one's are new downloads, not duplicates.
-      const video = path.join(downloads, "Video");
-      const earlier = (await mdmList()).filter((d) => d.url.startsWith(`${LAB}/hls/subs`));
-      if (earlier.length) await ipc({ action: "delete", ids: earlier.map((d) => d.id) });
-      for (const d of earlier) fs.rmSync(d.path, { force: true });
-      const subsHere = () => (fs.existsSync(video) ? fs.readdirSync(video).filter((f) => /\.de\.(srt|vtt)$/i.test(f)) : []);
-      for (const f of subsHere()) fs.rmSync(path.join(video, f), { force: true });
+      if (onChosen) await onChosen(chosen);
       const row = chosen.rows.find((r) => r.kind === "video" && /\b360p\b/.test(r.name));
       if (!row) throw new Error(`no 360p in the menu: ${JSON.stringify(chosen.rows.map((r) => r.name))}`);
+      await clear();
       const before = new Set((await mdmList()).map((d) => d.id));
       await clickLine(s, row);
       const item = await until("360p in Mister Download Manager, complete", 120000, async () => {
@@ -6357,15 +6369,43 @@ thumb.addEventListener("mouseleave", () => { preview.classList.add("off"); docum
         return d && d.status === "Complete" ? d : null;
       });
       if (!/\.(mp4|mkv|ts)$/i.test(item.path)) throw new Error(`saved as ${item.path}, not a video`);
+      return { chosen, row, item };
+    };
+    await stopApp();
+    const was = optionsSubs({ langs: [], automatic: false, embed: false });
+    try {
+      await startHidden();
+      // Options without subtitles: None checked; German clicked goes with the quality.
+      const m = await menu();
+      const first = chips(m);
+      if (first.length !== 2 || first[0].sub !== "" || first[1].sub !== "de") throw new Error(`the subtitle chips: ${JSON.stringify(first.map((c) => [c.sub, c.text]))}`);
+      if (!first[0].on || first[1].on) throw new Error(`checked: ${JSON.stringify(first.map((c) => [c.sub, c.on]))}, not None (Options have no subtitles)`);
+      const shots = process.env.E2E_SHOTS && s.shot ? path.resolve(process.env.E2E_SHOTS) : "";
+      const de = await pickWith(m, "de", async (p) => {
+        if (!shots) return;
+        await sleep(300); // sleep-ok: the chip's checked colour eases in; nothing marks its end.
+        const tag = `${process.env.E2E_LANG || "en"}-${process.env.E2E_COLOR_SCHEME || "system"}`;
+        await s.shot(path.join(shots, `${tag}-sub-chips.png`), { l: Math.max(0, p.box.l - 8), t: Math.max(0, p.box.t - 8), r: p.box.r + 8, b: p.box.b + 8 });
+      });
       const sub = await until("the German subtitles beside it", 30000, () => subsHere()[0]);
       const text = fs.readFileSync(path.join(video, sub), "utf8");
       if (!text.includes("Hallo aus dem Labor.")) throw new Error(`${sub} isn't the stream's subtitles: ${JSON.stringify(text.slice(0, 120))}`);
-      return `chips ${first.map((c) => `"${c.text}"${c.on ? " (checked)" : ""}`).join(", ")}; German chosen, "${row.name}" picked: ${item.file} with ${sub} beside it`;
+      // Options with German: German checked; None clicked: the video alone.
+      await stopApp();
+      optionsSubs({ langs: ["de"], automatic: false, embed: false });
+      await startHidden();
+      const m2 = await menu();
+      const second = chips(m2);
+      if (!second.find((c) => c.sub === "de")?.on) throw new Error(`checked: ${JSON.stringify(second.map((c) => [c.sub, c.on]))}, not German (Options have German)`);
+      const none = await pickWith(m2, "");
+      await sleep(2000); // sleep-ok: subtitles that shouldn't come; nothing marks their absence.
+      if (subsHere().length) throw new Error(`None picked, yet subtitles were saved: ${subsHere().join(", ")}`);
+      return `Options none: chips ${first.map((c) => `"${c.text}"${c.on ? " (checked)" : ""}`).join(", ")}; German chosen, "${de.row.name}" picked: ${de.item.file} with ${sub} beside it. Options German: "${second.find((c) => c.sub === "de").text}" checked; None chosen, "${none.row.name}" picked: ${none.item.file}, no subtitles`;
     } finally {
       await stopApp();
+      optionsSubs(was ?? { langs: [], automatic: false, embed: false });
     }
   },
-
   // #2652: no Download video button over YouTube's miniplayer by default. The lab's /ytmini page
   // marks its player up as YouTube does (nothing of YouTube's, served from 127.0.0.1): over the
   // full player the button shows; moved into the miniplayer (its element, the player marked

@@ -3144,7 +3144,8 @@ button:focus-visible { outline: none; }
     if (subsOnly ? !subsOnlyOffered(l) : !l.token || l.picked || !(i >= 0 && i < Math.min(l.choices.length, 100))) return;
     if (l.picked) return;
     l.picked = true;
-    const subs = Array.isArray(l.subtitles) && l.subtitles.length;
+    // A chip's choice only to an app that showed them (`subs_only`, fillFilters).
+    const subs = l.subs_only === true && Array.isArray(l.subtitles) && l.subtitles.length;
     const subMsg = subsOnly
       ? { type: "video-pick", token: l.token, choice: i, subsOnly: true, ...(subs && subPick ? { subLang: subPick, ...(subPickAuto ? { subAuto: true } : {}) } : {}) }
       : subs && subPick !== undefined
@@ -3361,7 +3362,9 @@ button:focus-visible { outline: none; }
       return g;
     });
     // The video's subtitles: one chip each, and "None"; the pick goes with the quality chosen.
-    const subs = look && Array.isArray(look.subtitles) ? look.subtitles : [];
+    // Only from an app that says `subs_only` (0.6.1 on, #2731): an older one's host turns
+    // "None" into Options' subtitles, so with it the menu stays as it was, without chips.
+    const subs = look && look.subs_only === true && Array.isArray(look.subtitles) ? look.subtitles : [];
     if (subs.length) {
       const g = document.createElement("div");
       g.className = "fg";
