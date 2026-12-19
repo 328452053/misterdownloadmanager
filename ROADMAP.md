@@ -3796,6 +3796,12 @@ These ship in a later version, when they're ready.
   wherever it has a copy of its own for the system; one found on the computer is used only when
   picked in Helpers, or where MDM has none (an old yt-dlp on the `PATH` made every look-up fail)
   (in [#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
+- ✅ Videos in pieces (HLS, DASH): a piece gone for good from the site (404 or 410, in a new list
+  too, or with no new list to be had) is skipped as yt-dlp skips it, and the download's log says
+  which; the video finishes without those few seconds instead of failing at that piece. The first
+  piece, or several gone one after another, still fail the download
+  ([#3285](https://github.com/anefzaoui/misterdownloadmanager/issues/3285), in
+  [#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
 
 ### Bugs being looked into
 

@@ -677,3 +677,83 @@ fn a_stream_plays_from_its_start_while_it_downloads() {
         );
     }
 }
+
+/// The name of the `n`th piece (from 0, the init section not counted) `dir/index.m3u8` lists.
+fn piece_name(dir: &Path, n: usize) -> String {
+    let text = std::fs::read_to_string(dir.join("index.m3u8")).unwrap();
+    text.lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        .nth(n)
+        .unwrap()
+        .to_owned()
+}
+
+/// #3285: a piece gone for good from the server (404 on every ask) in the middle of a stream.
+/// yt-dlp alone skips it ("fragment not found; Skipping fragment", its default
+/// `--skip-unavailable-fragments`) and finishes the file; MDM's engine does the same: it asks
+/// yt-dlp for the list once more, the piece is still gone, so it is skipped, the log says which
+/// one, and the MP4 plays its whole length with that piece's 2 s missing. MPEG-TS and fMP4.
+#[test]
+#[ignore]
+fn a_piece_gone_for_good_is_skipped_as_yt_dlp_skips_it() {
+    let t = tools();
+    let media = tempfile::tempdir().unwrap();
+    let audio = ["-c:a", "aac", "-b:a", "96k"];
+    stream(&t, media.path(), "ts", &H264, &audio, &[]);
+    stream(
+        &t,
+        media.path(),
+        "fmp4",
+        &H264,
+        &audio,
+        &["-hls_segment_type", "fmp4"],
+    );
+    for name in ["ts", "fmp4"] {
+        let dir = media.path().join(name);
+        std::fs::remove_file(dir.join(piece_name(&dir, 3))).unwrap();
+    }
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let lab = lab(&rt, media.path());
+    for name in ["ts", "fmp4"] {
+        let url = lab.url(&format!("/files/{name}/index.m3u8"));
+        // yt-dlp alone, the behaviour to match.
+        let alone_out = tempfile::tempdir().unwrap();
+        let said = Command::new(&t.ytdlp)
+            .args([
+                "--ignore-config",
+                "--no-part",
+                "--hls-prefer-native",
+                "--ffmpeg-location",
+            ])
+            .arg(&t.ffmpeg)
+            .args(["-o", "yt.%(ext)s", "-P"])
+            .arg(alone_out.path())
+            .arg(&url)
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&said.stdout).into_owned()
+            + &String::from_utf8_lossy(&said.stderr);
+        assert!(said.contains("Skipping fragment"), "{name}: {said}");
+        // MDM.
+        let out = tempfile::tempdir().unwrap();
+        let p = follow(&start(&t, &rt, &url, out.path(), None), None);
+        let f = done(&p);
+        let log = log_of(&p);
+        assert!(
+            log.iter()
+                .any(|l| l.contains("Piece ") && l.contains("404") && l.contains("skipped")),
+            "{name}: {log:#?}"
+        );
+        assert_eq!(f.extension().unwrap(), "mp4", "{f:?}");
+        let probed = probe(&t, &f);
+        assert!(
+            (probed.duration - 12.0).abs() < 0.3,
+            "{name}: plays {} s",
+            probed.duration
+        );
+        assert_eq!(probed.codecs, ["h264", "aac"], "{name}");
+        plays_through(&t, &f);
+        alone(out.path(), &f);
+    }
+}
