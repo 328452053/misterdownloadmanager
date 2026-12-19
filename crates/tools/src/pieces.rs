@@ -2109,7 +2109,11 @@ mod tests {
         assert!(matches!(ended, Ended::Done(_)), "{ended:?} {notes:?}");
         check(&files);
         let carried = proxy.seen();
-        assert_eq!(through(HOP), 2, "each hop once, through the proxy: {carried:?}");
+        assert_eq!(
+            through(HOP),
+            2,
+            "each hop once, through the proxy: {carried:?}"
+        );
         assert_eq!(
             through("127.0.0.1"),
             0,

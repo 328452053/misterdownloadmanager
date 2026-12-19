@@ -39,8 +39,8 @@ pub use dns::{Dns, DnsChoice, DnsError};
 pub use download::{
     Destination, Download, Error, Event, FileHook, FreshCheck, FreshExpect, FreshMismatch,
     KeptAnswer, NetKind, Options, Outcome, ProbeInfo, Proxy, Request, Snapshot,
-    check_fresh_address, fetch, fetch_while, fresh_link_on_page, hop_client, http_client, http_client_seen,
-    page_links, page_videos, probe, probe_kept, supported,
+    check_fresh_address, fetch, fetch_while, fresh_link_on_page, hop_client, http_client,
+    http_client_seen, page_links, page_videos, probe, probe_kept, supported,
 };
 pub use html::{DeclaredVideo, DeclaredVideos};
 pub use mirrors::{MirrorProblem, MirrorState, MirrorView};
