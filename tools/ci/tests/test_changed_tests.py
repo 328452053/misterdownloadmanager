@@ -6,6 +6,10 @@ Run: python3 -m unittest discover -s tools/ci/tests -v
 
 from __future__ import annotations
 
+import contextlib
+import os
+import re
+import signal
 import sys
 import time
 import unittest
@@ -191,6 +195,36 @@ class Repeat(unittest.TestCase):
         code, _ = C.run_cmd(hang, ROOT, 1.0)
         self.assertEqual(code, C.TIMED_OUT)
         self.assertLess(time.monotonic() - started, 20)
+
+    @unittest.skipUnless(os.name == "posix", "taskkill /T ends the whole tree on Windows")
+    def test_a_hang_whose_program_left_the_group_is_ended(self):
+        # A run that started a program in a session of its own (out of reach of the process
+        # group's kill) that keeps the output open: the run still ends, and the program is named.
+        # sleep-ok: the program left behind hangs on purpose; the timeout is what is checked
+        hang = "import time; time.sleep(60)"
+        code = ("import subprocess, sys\n"
+                f"c = subprocess.Popen([sys.executable, '-c', {hang!r}], start_new_session=True)\n"
+                "print('left', c.pid, flush=True)\n"
+                f"{hang}\n")
+        started = time.monotonic()
+        result, out = C.run_cmd([sys.executable, "-c", code], ROOT, 1.0)
+        took = time.monotonic() - started
+        left = re.search(r"left (\d+)", out)
+        if left:
+            with contextlib.suppress(ProcessLookupError):  # it ended on its own
+                os.kill(int(left.group(1)), signal.SIGKILL)
+        self.assertEqual(result, C.TIMED_OUT)
+        self.assertLess(took, 1.0 + C.KILLED_GRACE + 10)
+        self.assertIn("outside its process group", out)
+
+    def test_a_build_past_its_time_is_named(self):
+        def runner(cmd: list[str], cwd: Path, timeout: float) -> tuple[int, str]:
+            self.assertEqual(timeout, 600.0)
+            return C.TIMED_OUT, "    Updating git repository `https://example.com/x`\n"
+        with self.assertRaises(RuntimeError) as e:
+            C.listed(self.PROGRAM, runner, ROOT, 600.0)
+        self.assertIn("wasn't built and listed in the 10 minutes left", str(e.exception))
+        self.assertIn("Updating git repository", str(e.exception))
 
     def test_cap_stops_new_runs_and_says_so(self):
         out, calls = self.run_with([(0, "")] * 4, runs=4, cap=5, step=2.0)
