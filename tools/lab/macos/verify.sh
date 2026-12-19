@@ -94,12 +94,34 @@ fi
 # minimized (#1651: on Windows /exit sometimes didn't quit then).
 if mdm_exit; then check PASS "/exit quit MDM in $EXIT_SECONDS s (main window only)"; else check FAIL "/exit quit MDM (main window only): $EXIT_SECONDS"; fi
 if mdm_start "$OUT/mdm-stdout-2.log"; then
-  opened mdm /show about >/dev/null || log "About: no window"
+  if about=$(opened mdm /show about); then
+    sleep 2; park; shoot "$about" "$OUT/about.png"
+  else
+    log "About: no window"
+  fi
   mdm /show minimized; sleep 2
   mt windows "$PID" >"$OUT/windows-before-exit.txt"
   if mdm_exit; then check PASS "/exit quit MDM in $EXIT_SECONDS s (About open, main window minimized)"; else check FAIL "/exit quit MDM (About open, main window minimized, #1651): $EXIT_SECONDS"; fi
 else
   check FAIL "MDM started a second time"
+fi
+
+# ---- Every window with macOS's own title bar is opaque, as MDM's log says AppKit has it (the
+# last state of each: the main window is made opaque at its first frame). A titled window that
+# isn't, with AppKit's bar, shows what is behind through that bar on macOS 26 and later, and
+# clicks there fall through (#3390): the progress window and About above. A progress window's
+# title starts with its percentage, which changes: left out, it is one window.
+states=$(grep -rh 'macOS window "' "$DATA" 2>/dev/null | sed -e 's/.*macOS window //' -e 's/^"[0-9]*% /"/' \
+  | awk -F'": ' '{last[$1] = $2} END {for (t in last) print t "\": " last[t]}')
+echo "$states" >"$OUT/window-states.txt"
+titled=$(echo "$states" | grep 'titled yes' | grep 'title bar transparent no')
+see_through=$(echo "$titled" | grep 'opaque no')
+if [ -z "$titled" ]; then
+  check FAIL "MDM's log has the AppKit state of its titled windows (window-states.txt)"
+elif [ -n "$see_through" ]; then
+  check FAIL "every window with macOS's title bar is opaque: $(echo "$see_through" | tr '\n' ';')"
+else
+  check PASS "every window with macOS's title bar is opaque ($(echo "$titled" | wc -l | tr -d ' ') windows: $(echo "$titled" | cut -d: -f1 | tr '\n' ' '))"
 fi
 
 lab_stop

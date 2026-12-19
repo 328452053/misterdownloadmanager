@@ -1637,11 +1637,23 @@ pub enum PopupLook {
     Floating,
 }
 
+/// A borderless window's transparency (a menu, the drop target, the tray panel, mini mode): on
+/// macOS the main window's, for the outside of its rounded corners. `crate::window_builder`
+/// makes a window opaque there for AppKit's title bar, which a borderless one hasn't.
+/// Elsewhere what the builder said.
+pub fn borderless(builder: egui::ViewportBuilder) -> egui::ViewportBuilder {
+    if cfg!(target_os = "macos") {
+        builder.with_transparent(true)
+    } else {
+        builder
+    }
+}
+
 /// The builder of every borderless window of ours (a menu, the drop target): no title bar, not
 /// resizable, no taskbar button, always on top. On Windows it is created hidden: its first pass
 /// makes it a plain popup ([`style_popup`]) and [`show_popup`] shows it then.
 pub fn popup_viewport(title: &str) -> egui::ViewportBuilder {
-    crate::window_builder()
+    borderless(crate::window_builder())
         .with_title(crate::i18n::os_text(title))
         .with_decorations(false)
         .with_resizable(false)
