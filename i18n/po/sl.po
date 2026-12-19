@@ -4161,7 +4161,7 @@ msgstr "Prenesi povezavo"
 #. message or event log entry in the main window
 #. title of the notice at the start when the download list was damaged
 msgid "Download list"
-msgstr ""
+msgstr "Seznam prenosov"
 
 #. text in the Scheduler's download limits
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
@@ -11296,7 +11296,7 @@ msgstr "Nekaj"
 #. message or event log entry in the main window
 #. event log entry: a finished torrent's files changed or were deleted, so it needed to download again; MDM stopped it instead of downloading unseen, and Resume downloads what is missing
 msgid "Some of its files are missing or changed: stopped, so nothing downloads without you. Resume downloads them again."
-msgstr ""
+msgstr "Nekatere datoteke manjkajo ali so spremenjene: ustavljeno, da se nič ne prenese brez vaše vednosti. Z ukazom »Nadaljuj« jih znova prenesete."
 
 #. text in archtest.rs
 #. why a split archive (in several files, its volumes) isn't tested yet, in "{name} isn't complete ({why})": some of its files are still downloading or waiting in the list
@@ -12392,11 +12392,11 @@ msgstr "povezava za prenos je potekla (osvežite naslov za prenos)"
 
 #. text in store.rs
 msgid "The download list can't be read. An earlier copy is open; changes aren't saved until it can be."
-msgstr ""
+msgstr "Seznama prenosov ni mogoče prebrati. Odprta je starejša kopija; spremembe se ne bodo shranile, dokler to ni mogoče."
 
 #. text in store.rs
 msgid "The download list can't be read. MDM starts with an empty list and doesn't save over the real one."
-msgstr ""
+msgstr "Seznama prenosov ni mogoče prebrati. MDM se bo zagnal s praznim seznamom in ne bo prepisal pravega."
 
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
@@ -12405,11 +12405,11 @@ msgstr "Seznama prenosov ni bilo mogoče shraniti: {error}. Spremembe se ohranij
 
 #. text in store.rs
 msgid "The download list was damaged and no earlier copy could be read. MDM starts with an empty list; the damaged one is kept as {file}."
-msgstr ""
+msgstr "Seznam prenosov je poškodovan in nobene prejšnje kopije ni bilo mogoče prebrati. MDM se bo zagnal s praznim seznamom; poškodovani je shranjen kot {file}."
 
 #. text in store.rs
 msgid "The download list was damaged. An earlier copy is open; the damaged one is kept as {file}."
-msgstr ""
+msgstr "Seznam prenosov je poškodovan. Odprta je starejša kopija; poškodovani seznam je shranjen kot {file}."
 
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneoptions.rs
 msgid "The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit."
@@ -15259,7 +15259,7 @@ msgstr "Vaši lastni sledilniki za nove javne torrente, po en naslov v vrstico:"
 #. text in the Download video window
 #. in Download video and the browser's video menu: the look-up failed with an error typical of an outdated yt-dlp, and MDM ran the computer's own copy (not MDM's auto-updated copy); yt-dlp is a program name
 msgid "Your system's yt-dlp may be out of date; MDM updates its own copy."
-msgstr ""
+msgstr "Različica programa yt-dlp v vašem sistemu je morda zastarela; MDM posodablja svojo lastno kopijo."
 
 #. text in helpers.rs
 #. Video helpers: {path} = the system's yt-dlp, ffmpeg or gallery-dl
@@ -15324,7 +15324,7 @@ msgstr "yt-dlp jo prenese sam: zaščiteno (DRM)"
 #. text in a download's progress window
 #. progress window, a video's line: the video site's bot check refused MDM's own downloader (and its browser-like connection), so the helper program yt-dlp downloads the video itself
 msgid "yt-dlp downloads it itself: the site refused MDM's connection"
-msgstr ""
+msgstr "yt-dlp prenaša sam: spletno mesto je zavrnilo povezavo programa MDM"
 
 #. text in a download's progress window
 #. progress window, a video's line: {protocol} = a streaming protocol's short name (rtmp, rtsp, mms); MDM's own downloader doesn't speak it, so the helper program yt-dlp downloads it

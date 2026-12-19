@@ -4161,7 +4161,7 @@ msgstr "Luchdaich a-nuas ceangal"
 #. message or event log entry in the main window
 #. title of the notice at the start when the download list was damaged
 msgid "Download list"
-msgstr ""
+msgstr "Liosta nan luchdadh a-nuas"
 
 #. text in the Scheduler's download limits
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
@@ -11296,7 +11296,7 @@ msgstr "Cuid"
 #. message or event log entry in the main window
 #. event log entry: a finished torrent's files changed or were deleted, so it needed to download again; MDM stopped it instead of downloading unseen, and Resume downloads what is missing
 msgid "Some of its files are missing or changed: stopped, so nothing downloads without you. Resume downloads them again."
-msgstr ""
+msgstr "Tha cuid dhe na faidhlichean a dhìth no air atharrachadh: chaidh stad a chur air an luchdadh a-nuas, gus nach tèid dad a luchdadh a-nuas gun fhios dhut. Lean air adhart gus an luchdadh a-nuas a-rithist."
 
 #. text in archtest.rs
 #. why a split archive (in several files, its volumes) isn't tested yet, in "{name} isn't complete ({why})": some of its files are still downloading or waiting in the list
@@ -12392,11 +12392,11 @@ msgstr "tha an ceangal luchdadh a-nuas air tighinn gu crìch (ùraich seòladh a
 
 #. text in store.rs
 msgid "The download list can't be read. An earlier copy is open; changes aren't saved until it can be."
-msgstr ""
+msgstr "Cha ghabh liosta nan luchdadh a-nuas a leughadh. Tha lethbhreac nas sine fosgailte; cha tèid atharraichean a shàbhaladh gus an gabh an liosta a leughadh."
 
 #. text in store.rs
 msgid "The download list can't be read. MDM starts with an empty list and doesn't save over the real one."
-msgstr ""
+msgstr "Cha ghabh liosta nan luchdadh a-nuas a leughadh. Tòisichidh MDM le liosta fhalamh agus cha sgrìobh e thairis air an liosta thùsail."
 
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
@@ -12405,11 +12405,11 @@ msgstr "Cha b’ urrainnear an liosta luchdachadh sìos a shàbhaladh: {error}. 
 
 #. text in store.rs
 msgid "The download list was damaged and no earlier copy could be read. MDM starts with an empty list; the damaged one is kept as {file}."
-msgstr ""
+msgstr "Chaidh liosta nan luchdadh a-nuas a mhilleadh agus cha robh e comasach lethbhreac nas sine a leughadh. Tòisichidh MDM le liosta fhalamh; thèid an tè a chaidh a mhilleadh a ghlèidheadh mar {file}."
 
 #. text in store.rs
 msgid "The download list was damaged. An earlier copy is open; the damaged one is kept as {file}."
-msgstr ""
+msgstr "Chaidh liosta nan luchdadh a-nuas a mhilleadh. Tha lethbhreac nas sine fosgailte; thèid an tè a chaidh a mhilleadh a ghlèidheadh mar {file}."
 
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneoptions.rs
 msgid "The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit."
@@ -15259,7 +15259,7 @@ msgstr "Na lorgairean agad fhèin airson torrantan poblach ùra, aon seòladh ga
 #. text in the Download video window
 #. in Download video and the browser's video menu: the look-up failed with an error typical of an outdated yt-dlp, and MDM ran the computer's own copy (not MDM's auto-updated copy); yt-dlp is a program name
 msgid "Your system's yt-dlp may be out of date; MDM updates its own copy."
-msgstr ""
+msgstr "Dh’fhaoidte gu bheil an yt-dlp aig an t-siostam agad ro shean; bidh MDM ag ùrachadh a lethbhreac fhèin."
 
 #. text in helpers.rs
 #. Video helpers: {path} = the system's yt-dlp, ffmpeg or gallery-dl
@@ -15324,7 +15324,7 @@ msgstr "Tha yt-dlp ga luchdadh a-nuas fhèin: dìonta (DRM)"
 #. text in a download's progress window
 #. progress window, a video's line: the video site's bot check refused MDM's own downloader (and its browser-like connection), so the helper program yt-dlp downloads the video itself
 msgid "yt-dlp downloads it itself: the site refused MDM's connection"
-msgstr ""
+msgstr "Luchdaichidh yt-dlp fhèin e: dhiùlt an làrach ceangal MDM"
 
 #. text in a download's progress window
 #. progress window, a video's line: {protocol} = a streaming protocol's short name (rtmp, rtsp, mms); MDM's own downloader doesn't speak it, so the helper program yt-dlp downloads it

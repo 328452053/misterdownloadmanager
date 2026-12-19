@@ -3991,7 +3991,7 @@ msgstr "I-download ang link"
 #. message or event log entry in the main window
 #. title of the notice at the start when the download list was damaged
 msgid "Download list"
-msgstr ""
+msgstr "Listahan ng download"
 
 #. text in the Scheduler's download limits
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
@@ -11126,7 +11126,7 @@ msgstr "Ilan"
 #. message or event log entry in the main window
 #. event log entry: a finished torrent's files changed or were deleted, so it needed to download again; MDM stopped it instead of downloading unseen, and Resume downloads what is missing
 msgid "Some of its files are missing or changed: stopped, so nothing downloads without you. Resume downloads them again."
-msgstr ""
+msgstr "Nawawala o nabago ang ilan sa mga file nito: itinigil ang pag-download para walang ma-download nang hindi mo nalalaman. Ipagpatuloy ang pag-download para muling i-download ang mga ito."
 
 #. text in archtest.rs
 #. why a split archive (in several files, its volumes) isn't tested yet, in "{name} isn't complete ({why})": some of its files are still downloading or waiting in the list
@@ -12222,11 +12222,11 @@ msgstr "nag-expire ang link ng download (i-refresh ang address ng download)"
 
 #. text in store.rs
 msgid "The download list can't be read. An earlier copy is open; changes aren't saved until it can be."
-msgstr ""
+msgstr "Hindi mabasa ang listahan ng download. Bukas ang mas lumang kopya; hindi mase-save ang mga pagbabago hanggang mabasa ang listahan."
 
 #. text in store.rs
 msgid "The download list can't be read. MDM starts with an empty list and doesn't save over the real one."
-msgstr ""
+msgstr "Hindi mabasa ang listahan ng download. Magsisimula ang MDM sa isang walang lamang listahan at hindi nito io-overwrite ang totoong listahan."
 
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
@@ -12235,11 +12235,11 @@ msgstr "Hindi na-save ang listahan ng download: {error}. Mananatili ang mga pagb
 
 #. text in store.rs
 msgid "The download list was damaged and no earlier copy could be read. MDM starts with an empty list; the damaged one is kept as {file}."
-msgstr ""
+msgstr "Nasira ang listahan ng download at walang mas lumang kopyang mabasa. Magsisimula ang MDM sa isang walang lamang listahan; itatago ang nasirang listahan bilang {file}."
 
 #. text in store.rs
 msgid "The download list was damaged. An earlier copy is open; the damaged one is kept as {file}."
-msgstr ""
+msgstr "Nasira ang listahan ng download. Bukas ang mas lumang kopya; pananatilihin ang nasira bilang {file}."
 
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneoptions.rs
 msgid "The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit."
@@ -15089,7 +15089,7 @@ msgstr "Ang sarili mong mga tracker para sa mga bagong pampublikong torrent, isa
 #. text in the Download video window
 #. in Download video and the browser's video menu: the look-up failed with an error typical of an outdated yt-dlp, and MDM ran the computer's own copy (not MDM's auto-updated copy); yt-dlp is a program name
 msgid "Your system's yt-dlp may be out of date; MDM updates its own copy."
-msgstr ""
+msgstr "Maaaring luma na ang yt-dlp ng iyong system; ina-update ng MDM ang sarili nitong kopya."
 
 #. text in helpers.rs
 #. Video helpers: {path} = the system's yt-dlp, ffmpeg or gallery-dl
@@ -15154,7 +15154,7 @@ msgstr "Dina-download ito mismo ng yt-dlp: protektado (DRM)"
 #. text in a download's progress window
 #. progress window, a video's line: the video site's bot check refused MDM's own downloader (and its browser-like connection), so the helper program yt-dlp downloads the video itself
 msgid "yt-dlp downloads it itself: the site refused MDM's connection"
-msgstr ""
+msgstr "yt-dlp mismo ang nagda-download nito: tinanggihan ng site ang koneksiyon ng MDM"
 
 #. text in a download's progress window
 #. progress window, a video's line: {protocol} = a streaming protocol's short name (rtmp, rtsp, mms); MDM's own downloader doesn't speak it, so the helper program yt-dlp downloads it

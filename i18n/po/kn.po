@@ -3991,7 +3991,7 @@ msgstr "ಲಿಂಕ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
 #. message or event log entry in the main window
 #. title of the notice at the start when the download list was damaged
 msgid "Download list"
-msgstr ""
+msgstr "ಡೌನ್‌ಲೋಡ್ ಪಟ್ಟಿ"
 
 #. text in the Scheduler's download limits
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
@@ -11126,7 +11126,7 @@ msgstr "ಕೆಲವು"
 #. message or event log entry in the main window
 #. event log entry: a finished torrent's files changed or were deleted, so it needed to download again; MDM stopped it instead of downloading unseen, and Resume downloads what is missing
 msgid "Some of its files are missing or changed: stopped, so nothing downloads without you. Resume downloads them again."
-msgstr ""
+msgstr "ಇದರ ಕೆಲವು ಫೈಲ್‌ಗಳು ಕಾಣೆಯಾಗಿವೆ ಅಥವಾ ಬದಲಾಗಿವೆ: ಡೌನ್‌ಲೋಡ್ ನಿಲ್ಲಿಸಲಾಗಿದೆ, ಆದ್ದರಿಂದ ನಿಮಗೆ ತಿಳಿಯದೆ ಏನೂ ಡೌನ್‌ಲೋಡ್ ಆಗುವುದಿಲ್ಲ. ಪುನರಾರಂಭಿಸಿದರೆ ಅವುಗಳನ್ನು ಮತ್ತೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡುತ್ತದೆ."
 
 #. text in archtest.rs
 #. why a split archive (in several files, its volumes) isn't tested yet, in "{name} isn't complete ({why})": some of its files are still downloading or waiting in the list
@@ -12222,11 +12222,11 @@ msgstr "ಡೌನ್‌ಲೋಡ್ ಲಿಂಕ್ ಅವಧಿ ಮೀರಿದ
 
 #. text in store.rs
 msgid "The download list can't be read. An earlier copy is open; changes aren't saved until it can be."
-msgstr ""
+msgstr "ಡೌನ್‌ಲೋಡ್ ಪಟ್ಟಿಯನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ. ಹಿಂದಿನ ಪ್ರತಿ ತೆರೆದಿದೆ; ಅದನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗುವವರೆಗೆ ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಲಾಗುವುದಿಲ್ಲ."
 
 #. text in store.rs
 msgid "The download list can't be read. MDM starts with an empty list and doesn't save over the real one."
-msgstr ""
+msgstr "ಡೌನ್‌ಲೋಡ್ ಪಟ್ಟಿಯನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ. MDM ಖಾಲಿ ಪಟ್ಟಿಯೊಂದಿಗೆ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ ಮತ್ತು ಅಸಲಿ ಪಟ್ಟಿಯ ಮೇಲೆ ತಿದ್ದಿ ಬರೆಯುವುದಿಲ್ಲ."
 
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
@@ -12235,11 +12235,11 @@ msgstr "ಡೌನ್‌ಲೋಡ್ ಪಟ್ಟಿಯನ್ನು ಉಳಿಸ�
 
 #. text in store.rs
 msgid "The download list was damaged and no earlier copy could be read. MDM starts with an empty list; the damaged one is kept as {file}."
-msgstr ""
+msgstr "ಡೌನ್‌ಲೋಡ್ ಪಟ್ಟಿ ಹಾಳಾಗಿದೆ ಮತ್ತು ಹಿಂದಿನ ಯಾವುದೇ ಪ್ರತಿಯನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. MDM ಖಾಲಿ ಪಟ್ಟಿಯೊಂದಿಗೆ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ; ಹಾಳಾದ ಪ್ರತಿಯನ್ನು {file} ಎಂದು ಇರಿಸಲಾಗಿದೆ."
 
 #. text in store.rs
 msgid "The download list was damaged. An earlier copy is open; the damaged one is kept as {file}."
-msgstr ""
+msgstr "ಡೌನ್‌ಲೋಡ್ ಪಟ್ಟಿ ಹಾಳಾಗಿದೆ. ಹಿಂದಿನ ಪ್ರತಿ ತೆರೆದಿದೆ; ಹಾಳಾದ ಪ್ರತಿಯನ್ನು {file} ಎಂದು ಉಳಿಸಲಾಗಿದೆ."
 
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneoptions.rs
 msgid "The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit."
@@ -15089,7 +15089,7 @@ msgstr "ಹೊಸ ಸಾರ್ವಜನಿಕ ಟೊರೆಂಟ್‌ಗಳಿ�
 #. text in the Download video window
 #. in Download video and the browser's video menu: the look-up failed with an error typical of an outdated yt-dlp, and MDM ran the computer's own copy (not MDM's auto-updated copy); yt-dlp is a program name
 msgid "Your system's yt-dlp may be out of date; MDM updates its own copy."
-msgstr ""
+msgstr "ನಿಮ್ಮ ಸಿಸ್ಟಂನ yt-dlp ಹಳೆಯದಾಗಿರಬಹುದು; MDM ತನ್ನ ಸ್ವಂತ ಪ್ರತಿಯನ್ನು ನವೀಕರಿಸುತ್ತದೆ."
 
 #. text in helpers.rs
 #. Video helpers: {path} = the system's yt-dlp, ffmpeg or gallery-dl
@@ -15154,7 +15154,7 @@ msgstr "yt-dlp ಅದನ್ನು ತಾನೇ ಡೌನ್‌ಲೋಡ್ ಮ�
 #. text in a download's progress window
 #. progress window, a video's line: the video site's bot check refused MDM's own downloader (and its browser-like connection), so the helper program yt-dlp downloads the video itself
 msgid "yt-dlp downloads it itself: the site refused MDM's connection"
-msgstr ""
+msgstr "yt-dlp ತಾನೇ ಅದನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡುತ್ತದೆ: ಸೈಟ್ MDM ನ ಸಂಪರ್ಕವನ್ನು ನಿರಾಕರಿಸಿದೆ"
 
 #. text in a download's progress window
 #. progress window, a video's line: {protocol} = a streaming protocol's short name (rtmp, rtsp, mms); MDM's own downloader doesn't speak it, so the helper program yt-dlp downloads it

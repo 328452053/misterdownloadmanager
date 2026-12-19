@@ -3991,7 +3991,7 @@ msgstr "লিংক ডাউনলোড কৰক"
 #. message or event log entry in the main window
 #. title of the notice at the start when the download list was damaged
 msgid "Download list"
-msgstr ""
+msgstr "ডাউনলোডৰ তালিকা"
 
 #. text in the Scheduler's download limits
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
@@ -11126,7 +11126,7 @@ msgstr "কিছুমান"
 #. message or event log entry in the main window
 #. event log entry: a finished torrent's files changed or were deleted, so it needed to download again; MDM stopped it instead of downloading unseen, and Resume downloads what is missing
 msgid "Some of its files are missing or changed: stopped, so nothing downloads without you. Resume downloads them again."
-msgstr ""
+msgstr "ইয়াৰ কিছুমান ফাইল নাই বা সলনি হৈছে: বন্ধ কৰা হৈছে, যাতে আপোনাৰ অবিহনে একো ডাউনলোড নহয়। পুনৰ আৰম্ভ কৰিলে সেইবোৰ পুনৰ ডাউনলোড হ’ব।"
 
 #. text in archtest.rs
 #. why a split archive (in several files, its volumes) isn't tested yet, in "{name} isn't complete ({why})": some of its files are still downloading or waiting in the list
@@ -12222,11 +12222,11 @@ msgstr "ডাউনল’ড লিংকৰ ম্যাদ উকলি গ�
 
 #. text in store.rs
 msgid "The download list can't be read. An earlier copy is open; changes aren't saved until it can be."
-msgstr ""
+msgstr "ডাউনলোডৰ তালিকাখন পঢ়িব পৰা হোৱা নাই। এটা পূৰ্বৰ প্ৰতিলিপি খোলা আছে; ইয়াক পঢ়িব পৰা নোহোৱালৈকে সালসলনিসমূহ সংৰক্ষণ নহয়।"
 
 #. text in store.rs
 msgid "The download list can't be read. MDM starts with an empty list and doesn't save over the real one."
-msgstr ""
+msgstr "ডাউনলোডৰ তালিকাখন পঢ়িব পৰা হোৱা নাই। MDM-এ এটা খালী তালিকাৰে আৰম্ভ কৰিছে আৰু প্ৰকৃতখনৰ ওপৰত সংৰক্ষণ নকৰে।"
 
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
@@ -12235,11 +12235,11 @@ msgstr "ডাউনল’ড তালিকা সংৰক্ষণ কৰি
 
 #. text in store.rs
 msgid "The download list was damaged and no earlier copy could be read. MDM starts with an empty list; the damaged one is kept as {file}."
-msgstr ""
+msgstr "ডাউনলোডৰ তালিকাখন ক্ষতিগ্ৰস্ত হৈছিল আৰু কোনো পূৰ্বৰ প্ৰতিলিপি পঢ়িব পৰা নগ’ল। MDM-এ এটা খালী তালিকাৰে আৰম্ভ কৰিছে; ক্ষতিগ্ৰস্তখন {file} হিচাপে ৰখা হৈছে।"
 
 #. text in store.rs
 msgid "The download list was damaged. An earlier copy is open; the damaged one is kept as {file}."
-msgstr ""
+msgstr "ডাউনলোডৰ তালিকাখন ক্ষতিগ্ৰস্ত হৈছিল। এটা পূৰ্বৰ প্ৰতিলিপি খোলা আছে; ক্ষতিগ্ৰস্তখন {file} হিচাপে ৰখা হৈছে।"
 
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneoptions.rs
 msgid "The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit."
@@ -15089,7 +15089,7 @@ msgstr "নতুন ৰাজহুৱা টৰেণ্টৰ বাবে �
 #. text in the Download video window
 #. in Download video and the browser's video menu: the look-up failed with an error typical of an outdated yt-dlp, and MDM ran the computer's own copy (not MDM's auto-updated copy); yt-dlp is a program name
 msgid "Your system's yt-dlp may be out of date; MDM updates its own copy."
-msgstr ""
+msgstr "আপোনাৰ চিষ্টেমৰ yt-dlp পুৰণি হ’ব পাৰে; MDM-এ নিজৰ প্ৰতিলিপিটো নিজেই আপডেট কৰে।"
 
 #. text in helpers.rs
 #. Video helpers: {path} = the system's yt-dlp, ffmpeg or gallery-dl
@@ -15154,7 +15154,7 @@ msgstr "yt-dlp-এ নিজেই ডাউনলোড কৰে: সুৰক
 #. text in a download's progress window
 #. progress window, a video's line: the video site's bot check refused MDM's own downloader (and its browser-like connection), so the helper program yt-dlp downloads the video itself
 msgid "yt-dlp downloads it itself: the site refused MDM's connection"
-msgstr ""
+msgstr "yt-dlp-য়ে নিজেই ইয়াক ডাউনলোড কৰিছে: ছাইটটোৱে MDM-ৰ সংযোগ অস্বীকাৰ কৰিলে"
 
 #. text in a download's progress window
 #. progress window, a video's line: {protocol} = a streaming protocol's short name (rtmp, rtsp, mms); MDM's own downloader doesn't speak it, so the helper program yt-dlp downloads it

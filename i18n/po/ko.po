@@ -3906,7 +3906,7 @@ msgstr "링크 다운로드"
 #. message or event log entry in the main window
 #. title of the notice at the start when the download list was damaged
 msgid "Download list"
-msgstr ""
+msgstr "다운로드 목록"
 
 #. text in the Scheduler's download limits
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
@@ -11041,7 +11041,7 @@ msgstr "일부"
 #. message or event log entry in the main window
 #. event log entry: a finished torrent's files changed or were deleted, so it needed to download again; MDM stopped it instead of downloading unseen, and Resume downloads what is missing
 msgid "Some of its files are missing or changed: stopped, so nothing downloads without you. Resume downloads them again."
-msgstr ""
+msgstr "일부 파일이 누락되었거나 변경되어 중지되었습니다. 사용자의 확인 없이 다운로드되지 않습니다. 다시 시작하면 누락된 파일을 다시 다운로드합니다."
 
 #. text in archtest.rs
 #. why a split archive (in several files, its volumes) isn't tested yet, in "{name} isn't complete ({why})": some of its files are still downloading or waiting in the list
@@ -12137,11 +12137,11 @@ msgstr "다운로드 링크가 만료되었습니다(다운로드 주소를 새�
 
 #. text in store.rs
 msgid "The download list can't be read. An earlier copy is open; changes aren't saved until it can be."
-msgstr ""
+msgstr "다운로드 목록을 읽을 수 없습니다. 이전 복사본이 열려 있습니다. 다운로드 목록을 읽을 수 있을 때까지 변경 내용이 저장되지 않습니다."
 
 #. text in store.rs
 msgid "The download list can't be read. MDM starts with an empty list and doesn't save over the real one."
-msgstr ""
+msgstr "다운로드 목록을 읽을 수 없습니다. MDM이 빈 목록으로 시작하며 기존 목록을 덮어쓰지 않습니다."
 
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
@@ -12150,11 +12150,11 @@ msgstr "다운로드 목록을 저장할 수 없습니다. {error}. MDM이 실�
 
 #. text in store.rs
 msgid "The download list was damaged and no earlier copy could be read. MDM starts with an empty list; the damaged one is kept as {file}."
-msgstr ""
+msgstr "다운로드 목록이 손상되었으며 이전 복사본도 읽을 수 없습니다. MDM이 빈 목록으로 시작하며, 손상된 목록은 {file}(으)로 보관됩니다."
 
 #. text in store.rs
 msgid "The download list was damaged. An earlier copy is open; the damaged one is kept as {file}."
-msgstr ""
+msgstr "다운로드 목록이 손상되었습니다. 이전 복사본이 열려 있으며, 손상된 목록은 {file}(으)로 보관됩니다."
 
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneoptions.rs
 msgid "The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit."
@@ -15004,7 +15004,7 @@ msgstr "새 공개 토렌트의 사용자 트래커(한 줄에 한 주소):"
 #. text in the Download video window
 #. in Download video and the browser's video menu: the look-up failed with an error typical of an outdated yt-dlp, and MDM ran the computer's own copy (not MDM's auto-updated copy); yt-dlp is a program name
 msgid "Your system's yt-dlp may be out of date; MDM updates its own copy."
-msgstr ""
+msgstr "시스템의 yt-dlp 버전이 오래되었을 수 있습니다. MDM은 자체 복사본을 업데이트합니다."
 
 #. text in helpers.rs
 #. Video helpers: {path} = the system's yt-dlp, ffmpeg or gallery-dl
@@ -15069,7 +15069,7 @@ msgstr "yt-dlp가 직접 다운로드합니다: 보호됨(DRM)"
 #. text in a download's progress window
 #. progress window, a video's line: the video site's bot check refused MDM's own downloader (and its browser-like connection), so the helper program yt-dlp downloads the video itself
 msgid "yt-dlp downloads it itself: the site refused MDM's connection"
-msgstr ""
+msgstr "yt-dlp가 직접 다운로드함: 사이트에서 MDM의 연결을 거부했습니다."
 
 #. text in a download's progress window
 #. progress window, a video's line: {protocol} = a streaming protocol's short name (rtmp, rtsp, mms); MDM's own downloader doesn't speak it, so the helper program yt-dlp downloads it

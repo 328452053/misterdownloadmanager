@@ -2995,6 +2995,10 @@
 #. the phone's browser: a link's long-press sheet: download it with MDM
 #, machine
 	Download link	Niżżel il-ħolqa
+#. message or event log entry in the main window
+#. title of the notice at the start when the download list was damaged
+#, machine
+	Download list	Lista tat-tniżżil
 #. text in the Scheduler's download limits
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
 #. {mb} = a number of megabytes; {hours} = a number of hours (keep the braces as they are)
@@ -4326,8 +4330,10 @@
 #. link after why the computer can't be woken (Linux, macOS): opens the guide's page that shows how an administrator can allow it
 #, machine
 	How to allow it	Kif tippermettih
-#. button in the Options window
+#. button in the Options window; text in the Download video window; text in videolookup.rs
 #. button in Test browser integration: open the help page's section for the problem
+#. link after the note that a failed video look-up used the system's yt-dlp: opens the help page that explains how MDM updates its own helpers
+#. link in the browser's video menu, after the note that a failed look-up used the system's yt-dlp: opens the help page that explains how MDM updates its own helpers
 #, machine
 	How to fix it	Kif tirranġa dan
 #. text in the Download video window; text in videolookup.rs; text in videophone.rs
@@ -8699,6 +8705,10 @@
 #. legend: pieces partly downloaded
 #, machine
 	Some	Xi wħud
+#. message or event log entry in the main window
+#. event log entry: a finished torrent's files changed or were deleted, so it needed to download again; MDM stopped it instead of downloading unseen, and Resume downloads what is missing
+#, machine
+	Some of its files are missing or changed: stopped, so nothing downloads without you. Resume downloads them again.	Uħud mill-fajls tiegħu huma neqsin jew inbidlu: it-tniżżil twaqqaf biex ma jitniżżel xejn mingħajrek. Kompli biex terġa' tniżżilhom.
 #. text in archtest.rs
 #. why a split archive (in several files, its volumes) isn't tested yet, in "{name} isn't complete ({why})": some of its files are still downloading or waiting in the list
 #, machine
@@ -9572,10 +9582,22 @@
 #. text in errors.rs
 #, machine
 	the download link has expired (refresh the download address)	il-link tat-tniżżil skada (aġġorna l-indirizz tat-tniżżil)
+#. text in store.rs
+#, machine
+	The download list can't be read. An earlier copy is open; changes aren't saved until it can be.	Il-lista tat-tniżżil ma tistax tinqara. Verżjoni aktar bikrija tinsab miftuħa; il-bidliet ma jiġux issejvjati sakemm tkun tista' tinqara.
+#. text in store.rs
+#, machine
+	The download list can't be read. MDM starts with an empty list and doesn't save over the real one.	Il-lista tat-tniżżil ma tistax tinqara. MDM jibda b'lista vojta u ma jissostitwixxix dik reali.
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	The download list could not be saved: {error}. Changes are kept while MDM runs.	Il-lista tat-tniżżil ma setgħetx tiġi ssejvjata: {error}. Il-bidliet jinżammu waqt li MDM ikun qed jaħdem.
+#. text in store.rs
+#, machine
+	The download list was damaged and no earlier copy could be read. MDM starts with an empty list; the damaged one is kept as {file}.	Il-lista tat-tniżżil kienet bil-ħsara u l-ebda verżjoni aktar bikrija ma setgħet tinqara. MDM jibda b'lista vojta; dik bil-ħsara tinżamm bħala {file}.
+#. text in store.rs
+#, machine
+	The download list was damaged. An earlier copy is open; the damaged one is kept as {file}.	Il-lista tat-tniżżil kienet bil-ħsara. Verżjoni aktar bikrija tinsab miftuħa; dik bil-ħsara tinżamm bħala {file}.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneoptions.rs
 #, machine
 	The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit.	Il-maniġer tat-tniżżil li diġà taf, mibni mill-ġdid biex ikun aktar veloċi. B'xejn u open source taħt il-GNU GPL, verżjoni 3 jew aktar tard. Il-vidjows jinstabu minn yt-dlp; it-torrents jaħdmu fuq librqbit.
@@ -11162,8 +11184,9 @@
 #. checkbox in the Options window; text in settingsnames.rs
 #, machine
 	Use FTP in PASV mode	Uża FTP fil-modalità PASV
-#. text in helpers.rs
+#. text in helpers.rs; text in the Download video window
 #. Video helpers: button: go back to the copy MDM downloads and checks itself
+#. button in Download video: install MDM's own yt-dlp instead of the system's copy
 #, machine
 	Use MDM's own copy	Uża l-kopja ta' MDM stess
 #. text in helpers.rs
@@ -11852,6 +11875,10 @@
 #. Own trackers: above the multi-line box
 #, machine
 	Your own trackers for new public torrents, one address a line:	It-trackers tiegħek stess għal torrents pubbliċi ġodda, indirizz wieħed kull linja:
+#. text in the Download video window
+#. in Download video and the browser's video menu: the look-up failed with an error typical of an outdated yt-dlp, and MDM ran the computer's own copy (not MDM's auto-updated copy); yt-dlp is a program name
+#, machine
+	Your system's yt-dlp may be out of date; MDM updates its own copy.	Il-verżjoni ta' yt-dlp tas-sistema tiegħek tista' tkun skaduta; MDM jaġġorna l-kopja tiegħu stess.
 #. text in helpers.rs
 #. Video helpers: {path} = the system's yt-dlp, ffmpeg or gallery-dl
 #, machine
@@ -11900,6 +11927,10 @@
 #. progress window, a video's line: the stream is copy-protected (DRM), left to the helper program yt-dlp, which refuses it
 #, machine
 	yt-dlp downloads it itself: protected (DRM)	yt-dlp iniżżlu hu stess: protett (DRM)
+#. text in a download's progress window
+#. progress window, a video's line: the video site's bot check refused MDM's own downloader (and its browser-like connection), so the helper program yt-dlp downloads the video itself
+#, machine
+	yt-dlp downloads it itself: the site refused MDM's connection	yt-dlp iniżżlu hu stess: is-sit irrifjuta l-konnessjoni ta' MDM
 #. text in a download's progress window
 #. progress window, a video's line: {protocol} = a streaming protocol's short name (rtmp, rtsp, mms); MDM's own downloader doesn't speak it, so the helper program yt-dlp downloads it
 #, machine

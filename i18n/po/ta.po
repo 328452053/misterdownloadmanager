@@ -3991,7 +3991,7 @@ msgstr "இணைப்பைப் பதிவிறக்கவும்"
 #. message or event log entry in the main window
 #. title of the notice at the start when the download list was damaged
 msgid "Download list"
-msgstr ""
+msgstr "பதிவிறக்கப் பட்டியல்"
 
 #. text in the Scheduler's download limits
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
@@ -11126,7 +11126,7 @@ msgstr "சில"
 #. message or event log entry in the main window
 #. event log entry: a finished torrent's files changed or were deleted, so it needed to download again; MDM stopped it instead of downloading unseen, and Resume downloads what is missing
 msgid "Some of its files are missing or changed: stopped, so nothing downloads without you. Resume downloads them again."
-msgstr ""
+msgstr "இதன் சில கோப்புகள் இல்லை அல்லது மாற்றப்பட்டுள்ளன: உங்கள் அனுமதியின்றி எதுவும் பதிவிறக்கப்படாமல் இருக்க நிறுத்தப்பட்டது. மீண்டும் தொடங்குவது விடுபட்டவற்றை மீண்டும் பதிவிறக்கும்."
 
 #. text in archtest.rs
 #. why a split archive (in several files, its volumes) isn't tested yet, in "{name} isn't complete ({why})": some of its files are still downloading or waiting in the list
@@ -12222,11 +12222,11 @@ msgstr "பதிவிறக்க இணைப்பு காலாவதி�
 
 #. text in store.rs
 msgid "The download list can't be read. An earlier copy is open; changes aren't saved until it can be."
-msgstr ""
+msgstr "பதிவிறக்கப் பட்டியலைப் படிக்க முடியவில்லை. முந்தைய நகல் திறக்கப்பட்டுள்ளது; படிக்க முடிந்த பின்னரே மாற்றங்கள் சேமிக்கப்படும்."
 
 #. text in store.rs
 msgid "The download list can't be read. MDM starts with an empty list and doesn't save over the real one."
-msgstr ""
+msgstr "பதிவிறக்கப் பட்டியலைப் படிக்க முடியவில்லை. MDM வெற்றுப் பட்டியலுடன் தொடங்குகிறது; உண்மையான பட்டியலை மேலெழுதாது."
 
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
@@ -12235,11 +12235,11 @@ msgstr "பதிவிறக்கப் பட்டியலைச் சே�
 
 #. text in store.rs
 msgid "The download list was damaged and no earlier copy could be read. MDM starts with an empty list; the damaged one is kept as {file}."
-msgstr ""
+msgstr "பதிவிறக்கப் பட்டியல் சேதமடைந்துள்ளது; முந்தைய நகலைப் படிக்க முடியவில்லை. MDM வெற்றுப் பட்டியலுடன் தொடங்குகிறது; சேதமடைந்த பட்டியல் {file} என்ற பெயரில் வைக்கப்பட்டுள்ளது."
 
 #. text in store.rs
 msgid "The download list was damaged. An earlier copy is open; the damaged one is kept as {file}."
-msgstr ""
+msgstr "பதிவிறக்கப் பட்டியல் சேதமடைந்துள்ளது. முந்தைய நகல் திறக்கப்பட்டுள்ளது; சேதமடைந்த பட்டியல் {file} என்ற பெயரில் வைக்கப்பட்டுள்ளது."
 
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneoptions.rs
 msgid "The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit."
@@ -15089,7 +15089,7 @@ msgstr "புதிய பொது டோரண்டுகளுக்கா�
 #. text in the Download video window
 #. in Download video and the browser's video menu: the look-up failed with an error typical of an outdated yt-dlp, and MDM ran the computer's own copy (not MDM's auto-updated copy); yt-dlp is a program name
 msgid "Your system's yt-dlp may be out of date; MDM updates its own copy."
-msgstr ""
+msgstr "உங்கள் கணினியின் yt-dlp காலாவதியாகியிருக்கலாம்; MDM தனது சொந்த நகலைப் புதுப்பித்துக்கொள்கிறது."
 
 #. text in helpers.rs
 #. Video helpers: {path} = the system's yt-dlp, ffmpeg or gallery-dl
@@ -15154,7 +15154,7 @@ msgstr "yt-dlp அதைத் தானே பதிவிறக்குகி
 #. text in a download's progress window
 #. progress window, a video's line: the video site's bot check refused MDM's own downloader (and its browser-like connection), so the helper program yt-dlp downloads the video itself
 msgid "yt-dlp downloads it itself: the site refused MDM's connection"
-msgstr ""
+msgstr "yt-dlp இதைத் தானே பதிவிறக்குகிறது: தளம் MDM-இன் இணைப்பை நிராகரித்தது"
 
 #. text in a download's progress window
 #. progress window, a video's line: {protocol} = a streaming protocol's short name (rtmp, rtsp, mms); MDM's own downloader doesn't speak it, so the helper program yt-dlp downloads it

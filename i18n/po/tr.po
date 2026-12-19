@@ -3991,7 +3991,7 @@ msgstr "Bağlantıyı indir"
 #. message or event log entry in the main window
 #. title of the notice at the start when the download list was damaged
 msgid "Download list"
-msgstr ""
+msgstr "İndirme listesi"
 
 #. text in the Scheduler's download limits
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
@@ -11126,7 +11126,7 @@ msgstr "Bazı"
 #. message or event log entry in the main window
 #. event log entry: a finished torrent's files changed or were deleted, so it needed to download again; MDM stopped it instead of downloading unseen, and Resume downloads what is missing
 msgid "Some of its files are missing or changed: stopped, so nothing downloads without you. Resume downloads them again."
-msgstr ""
+msgstr "Dosyalarından bazıları eksik veya değiştirilmiş: bilginiz olmadan indirilmemesi için durduruldu. Sürdür seçeneği eksikleri yeniden indirir."
 
 #. text in archtest.rs
 #. why a split archive (in several files, its volumes) isn't tested yet, in "{name} isn't complete ({why})": some of its files are still downloading or waiting in the list
@@ -12222,11 +12222,11 @@ msgstr "indirme bağlantısının süresi doldu (indirme adresini yenileyin)"
 
 #. text in store.rs
 msgid "The download list can't be read. An earlier copy is open; changes aren't saved until it can be."
-msgstr ""
+msgstr "İndirme listesi okunamıyor. Önceki bir kopya açık; liste okunana kadar değişiklikler kaydedilmez."
 
 #. text in store.rs
 msgid "The download list can't be read. MDM starts with an empty list and doesn't save over the real one."
-msgstr ""
+msgstr "İndirme listesi okunamıyor. MDM boş bir listeyle başlıyor ve asıl listenin üzerine kaydetmiyor."
 
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
@@ -12235,11 +12235,11 @@ msgstr "İndirme listesi kaydedilemedi: {error}. MDM çalışırken değişiklik
 
 #. text in store.rs
 msgid "The download list was damaged and no earlier copy could be read. MDM starts with an empty list; the damaged one is kept as {file}."
-msgstr ""
+msgstr "İndirme listesi bozulmuş ve önceki hiçbir kopya okunamadı. MDM boş bir listeyle başlıyor; bozuk olan {file} olarak saklandı."
 
 #. text in store.rs
 msgid "The download list was damaged. An earlier copy is open; the damaged one is kept as {file}."
-msgstr ""
+msgstr "İndirme listesi bozulmuş. Önceki bir kopya açık; bozuk olan {file} olarak saklandı."
 
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneoptions.rs
 msgid "The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit."
@@ -15154,7 +15154,7 @@ msgstr "yt-dlp indiriyor: korumalı (DRM)"
 #. text in a download's progress window
 #. progress window, a video's line: the video site's bot check refused MDM's own downloader (and its browser-like connection), so the helper program yt-dlp downloads the video itself
 msgid "yt-dlp downloads it itself: the site refused MDM's connection"
-msgstr ""
+msgstr "Site MDM bağlantısını reddettiğinden yt-dlp doğrudan indiriyor"
 
 #. text in a download's progress window
 #. progress window, a video's line: {protocol} = a streaming protocol's short name (rtmp, rtsp, mms); MDM's own downloader doesn't speak it, so the helper program yt-dlp downloads it

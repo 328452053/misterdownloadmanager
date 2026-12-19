@@ -4076,7 +4076,7 @@ msgstr "Descărcați linkul"
 #. message or event log entry in the main window
 #. title of the notice at the start when the download list was damaged
 msgid "Download list"
-msgstr ""
+msgstr "Listă de descărcări"
 
 #. text in the Scheduler's download limits
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
@@ -11211,7 +11211,7 @@ msgstr "Unele"
 #. message or event log entry in the main window
 #. event log entry: a finished torrent's files changed or were deleted, so it needed to download again; MDM stopped it instead of downloading unseen, and Resume downloads what is missing
 msgid "Some of its files are missing or changed: stopped, so nothing downloads without you. Resume downloads them again."
-msgstr ""
+msgstr "Unele dintre fișierele sale lipsesc sau au fost modificate: descărcarea a fost oprită pentru a nu descărca fără știrea dvs. Selectați „Reluare” pentru a le descărca din nou."
 
 #. text in archtest.rs
 #. why a split archive (in several files, its volumes) isn't tested yet, in "{name} isn't complete ({why})": some of its files are still downloading or waiting in the list
@@ -12307,11 +12307,11 @@ msgstr "linkul de descărcare a expirat (reîmprospătați adresa de descărcare
 
 #. text in store.rs
 msgid "The download list can't be read. An earlier copy is open; changes aren't saved until it can be."
-msgstr ""
+msgstr "Lista de descărcări nu poate fi citită. Este deschisă o copie anterioară; modificările nu se salvează până când nu va putea fi citită."
 
 #. text in store.rs
 msgid "The download list can't be read. MDM starts with an empty list and doesn't save over the real one."
-msgstr ""
+msgstr "Lista de descărcări nu poate fi citită. MDM pornește cu o listă goală și nu o suprascrie pe cea reală."
 
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
@@ -12320,11 +12320,11 @@ msgstr "Lista de descărcări nu a putut fi salvată: {error}. Modificările sun
 
 #. text in store.rs
 msgid "The download list was damaged and no earlier copy could be read. MDM starts with an empty list; the damaged one is kept as {file}."
-msgstr ""
+msgstr "Lista de descărcări a fost deteriorată și nicio copie anterioară nu a putut fi citită. MDM pornește cu o listă goală; fișierul deteriorat este păstrat ca {file}."
 
 #. text in store.rs
 msgid "The download list was damaged. An earlier copy is open; the damaged one is kept as {file}."
-msgstr ""
+msgstr "Lista de descărcări a fost deteriorată. Este deschisă o copie anterioară; fișierul deteriorat este păstrat ca {file}."
 
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneoptions.rs
 msgid "The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit."
@@ -15174,7 +15174,7 @@ msgstr "Propriile trackere pentru torrente publice noi, o adresă pe linie:"
 #. text in the Download video window
 #. in Download video and the browser's video menu: the look-up failed with an error typical of an outdated yt-dlp, and MDM ran the computer's own copy (not MDM's auto-updated copy); yt-dlp is a program name
 msgid "Your system's yt-dlp may be out of date; MDM updates its own copy."
-msgstr ""
+msgstr "Versiunea yt-dlp din sistem poate fi învechită; MDM își actualizează propria copie."
 
 #. text in helpers.rs
 #. Video helpers: {path} = the system's yt-dlp, ffmpeg or gallery-dl
@@ -15239,7 +15239,7 @@ msgstr "yt-dlp îl descarcă singur: protejat (DRM)"
 #. text in a download's progress window
 #. progress window, a video's line: the video site's bot check refused MDM's own downloader (and its browser-like connection), so the helper program yt-dlp downloads the video itself
 msgid "yt-dlp downloads it itself: the site refused MDM's connection"
-msgstr ""
+msgstr "yt-dlp descarcă videoclipul în locul MDM: site-ul a refuzat conexiunea MDM"
 
 #. text in a download's progress window
 #. progress window, a video's line: {protocol} = a streaming protocol's short name (rtmp, rtsp, mms); MDM's own downloader doesn't speak it, so the helper program yt-dlp downloads it
