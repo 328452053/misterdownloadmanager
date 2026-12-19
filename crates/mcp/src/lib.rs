@@ -33,9 +33,10 @@ const INSTRUCTIONS: &str = "Controls Mister Download Manager, the download manag
     category, queue, or search filtering); pause_downloads, resume_downloads and \
     remove_downloads act on those ids; add_download adds an address (http, https, ftp, ftps \
     or a magnet link), and opens the app's Download video window for a video's page (a YouTube \
-    or Vimeo video, ...), where the user picks the quality; start_queue starts a download \
-    queue (the main queue by default, or by name); stop_queue stops a download queue (the main \
-    queue by default, or by name). \
+    or Vimeo video, ...), where the user picks the quality; download_video opens that window \
+    for any web page's video, also one add_download doesn't know as a video's page; \
+    start_queue starts a download queue (the main queue by default, or by name); stop_queue \
+    stops a download queue (the main queue by default, or by name). \
     Listing and acting on downloads, stopping a queue, and starting a named queue need \
     the app's automation API, which the user turns on with `misterdownloadmanager-cli api on`. \
     Sizes, free space and speeds are in bytes and bytes per second.";
@@ -90,6 +91,12 @@ pub struct AddArgs {
     /// true: only add it to the download queue, without starting it now.
     #[serde(default)]
     pub later: bool,
+}
+
+#[derive(Deserialize, JsonSchema)]
+pub struct VideoArgs {
+    /// The web page the video plays on (http or https), e.g. a YouTube watch page.
+    pub url: String,
 }
 
 /// What the Download video window takes from a request besides the page (`Server::open_video`).
@@ -351,6 +358,37 @@ impl Server {
             "remove"
         };
         self.act(action, args.ids).await
+    }
+
+    #[tool(
+        description = "Opens Mister Download Manager's Download video window for the video on a \
+                       web page (YouTube and the many other sites the app's video downloader \
+                       knows), also a page add_download doesn't know as a video's. The app looks \
+                       the page up there; the user picks the quality and starts it, and \
+                       list_downloads shows it once started.",
+        annotations(
+            read_only_hint = false,
+            destructive_hint = false,
+            open_world_hint = true
+        )
+    )]
+    async fn download_video(
+        &self,
+        Parameters(args): Parameters<VideoArgs>,
+    ) -> Result<String, String> {
+        let url = args.url.trim().to_owned();
+        if !url::Url::parse(&url)
+            .is_ok_and(|u| matches!(u.scheme(), "http" | "https") && u.has_host())
+        {
+            return Err(format!(
+                "{url:?} isn't a web page's address: give an http or https one."
+            ));
+        }
+        self.open_video(&url, VideoContext::default()).await?;
+        Ok(format!(
+            "Opened the Download video window for {url}. The user picks the quality and starts \
+             it there; list_downloads shows it once started."
+        ))
     }
 
     #[tool(
