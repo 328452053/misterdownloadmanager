@@ -15152,6 +15152,11 @@ msgid "yt-dlp downloads it itself: protected (DRM)"
 msgstr "o yt-dlp transfere-o sozinho: protegido (DRM)"
 
 #. text in a download's progress window
+#. progress window, a video's line: the video site's bot check refused MDM's own downloader (and its browser-like connection), so the helper program yt-dlp downloads the video itself
+msgid "yt-dlp downloads it itself: the site refused MDM's connection"
+msgstr ""
+
+#. text in a download's progress window
 #. progress window, a video's line: {protocol} = a streaming protocol's short name (rtmp, rtsp, mms); MDM's own downloader doesn't speak it, so the helper program yt-dlp downloads it
 msgid "yt-dlp downloads it itself: {protocol}"
 msgstr "o yt-dlp transfere-o sozinho: {protocol}"

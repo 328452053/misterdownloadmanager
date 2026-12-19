@@ -3823,6 +3823,12 @@ These ship in a later version, when they're ready.
   piece, or several gone one after another, still fail the download
   ([#3285](https://github.com/anefzaoui/misterdownloadmanager/issues/3285), in
   [#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
+- ✅ Videos behind a site's bot check: a playlist or first pieces the site refuses to MDM's own
+  connection (403) are asked again the way a browser connects; refused that way too, yt-dlp
+  downloads the video itself, as before 0.6.0, and the download's log says why. A look-up the
+  bot check refuses is made once more as yt-dlp suggests, impersonating a browser
+  ([#3370](https://github.com/anefzaoui/misterdownloadmanager/issues/3370), in
+  [#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
 
 ### Bugs being looked into
 

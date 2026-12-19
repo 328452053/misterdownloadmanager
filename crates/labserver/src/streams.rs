@@ -11,8 +11,9 @@
 //! fetches or joins them, not for one that decodes them.
 
 use std::collections::HashMap;
+use std::net::{IpAddr, SocketAddr};
 
-use axum::extract::{Path, Query};
+use axum::extract::{ConnectInfo, Path, Query};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
@@ -342,12 +343,47 @@ fn master(audio: &str) -> Response {
 pub(crate) async fn hls_file(
     Path((name, file)): Path<(String, String)>,
     Query(q): Query<HashMap<String, String>>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
 ) -> Response {
+    if let Some(refused) = refusal(&q, &headers, peer.ip()) {
+        return refused;
+    }
     let resp = hls_plain(&name, &file, &q);
     match q.get("coding") {
         Some(c) if resp.status().is_success() => coded(resp, c).await,
         _ => resp,
     }
+}
+
+/// #3370: a playlist behind a site's bot check, as its address's query asks (its pieces' addresses,
+/// relative, don't carry it): `refuse_programs=STATUS` answers STATUS, empty and without
+/// Cloudflare's `cf-mitigated` header, to a request without the `Sec-Fetch-Mode` header every
+/// browser sends (a program's: MDM's own connection, not its browser-like one);
+/// `refuse=STATUS` answers it to every request, the browser-like connection's too. With
+/// `refuse_from=ADDRESS`, only a client at that address is refused: in the Linux test machine,
+/// MDM at 127.0.0.1 is, the real yt-dlp it hands the video to, sent from 127.0.0.2
+/// (`--source-address`), isn't.
+fn refusal(q: &HashMap<String, String>, headers: &HeaderMap, peer: IpAddr) -> Option<Response> {
+    if q.get("refuse_from")
+        .and_then(|a| a.parse::<IpAddr>().ok())
+        .is_some_and(|a| a != peer)
+    {
+        return None;
+    }
+    let status = |key: &str| {
+        q.get(key)
+            .and_then(|s| s.parse::<u16>().ok())
+            .and_then(|s| StatusCode::from_u16(s).ok())
+            .filter(|s| s.is_client_error() || s.is_server_error())
+    };
+    if let Some(s) = status("refuse") {
+        return Some(s.into_response());
+    }
+    let a_program = !headers.contains_key("sec-fetch-mode");
+    status("refuse_programs")
+        .filter(|_| a_program)
+        .map(IntoResponse::into_response)
 }
 
 /// `resp`'s body compressed with `coding` (gzip, or zlib-wrapped `deflate`), its

@@ -2533,13 +2533,26 @@ fn info_file() -> PathBuf {
 /// asked for the page (`browser`: its Referer, User-Agent and cookies, `FromBrowser::args`).
 /// Without them (#229) a page that wants a sign-in, YouTube's "confirm you're not a bot", was
 /// refused here although the video window's look-up, which had them, had listed its qualities.
-fn look_up(exe: &Path, url: &str, browser: &[String]) -> Result<(serde_json::Value, bool), String> {
+fn look_up(
+    exe: &Path,
+    url: &str,
+    browser: &[String],
+    progress: Option<&Mutex<Progress>>,
+) -> Result<(serde_json::Value, bool), String> {
     let mut args: Vec<String> = ["-J", "--no-playlist", "--no-warnings"]
         .map(String::from)
         .to_vec();
     args.extend(browser.iter().cloned());
     let out = proc::look_up(exe, &args, url, std::time::Duration::from_secs(90))
         .map_err(|e| e.to_string())?;
+    if out.impersonated
+        && let Some(progress) = progress
+    {
+        note(
+            progress,
+            "The site's bot check (Cloudflare) refused yt-dlp's look-up: looked the page up again impersonating a browser, as yt-dlp suggests".into(),
+        );
+    }
     let info = serde_json::from_slice(&out.json)
         .map_err(|_| "yt-dlp gave no video information".to_owned())?;
     Ok((info, out.without_cookies))
@@ -3650,7 +3663,7 @@ fn attempt(
         }
         // Stopped while waiting for it: nothing more to do.
         None if progress.lock().unwrap().state == State::Stopped => return Attempt::Stopped,
-        None => look_up(exe, url, &cookies.args(browser)),
+        None => look_up(exe, url, &cookies.args(browser), Some(progress)),
     };
     let mut info = match page {
         Ok((v, without_cookies)) => {
@@ -4444,7 +4457,7 @@ fn relink(
     reroute: bool,
     id: &str,
 ) -> Result<serde_json::Value, String> {
-    let (mut info, _) = look_up(exe, url, browser)?;
+    let (mut info, _) = look_up(exe, url, browser, None)?;
     moved(&mut info, dead, reroute);
     let file = info_file();
     std::fs::write(&file, info.to_string())

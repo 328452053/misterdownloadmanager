@@ -11,7 +11,8 @@
 //! that file as yt-dlp's own downloaders join it ([`crate::pieces`]).
 //!
 //! What the engine can't download stays yt-dlp's to download ([`Helper`]): a live stream still
-//! being recorded, a protocol other than HTTP (RTMP, RTSP, MMS, FTP…), protected streams.
+//! being recorded, a protocol other than HTTP (RTMP, RTSP, MMS, FTP…), protected streams, and a
+//! stream whose site refuses MDM's own connection and the browser-like one too (#3370).
 //!
 //! A stream's address is signed and expires (YouTube's after six hours). The engine asks for
 //! today's one when it dies, or when a download continues after a restart, through
@@ -46,6 +47,10 @@ pub enum Helper {
     Protected,
     /// yt-dlp gave no address (or no file name) to download it from.
     NoAddress,
+    /// The site refused the stream's playlist or its first pieces to MDM's own connection and to
+    /// the browser-like one (#3370: a bot check that tells programs by their connection, which
+    /// yt-dlp's own fetch got past before 0.6.0): what was refused, in English.
+    Refused(String),
 }
 
 impl Helper {
@@ -57,6 +62,7 @@ impl Helper {
             Helper::Protocol(p) => format!("its protocol ({p})"),
             Helper::Protected => "a protected stream".into(),
             Helper::NoAddress => "yt-dlp gave no address for it".into(),
+            Helper::Refused(what) => format!("the site refused MDM's connection ({what})"),
         }
     }
 }
@@ -861,40 +867,33 @@ async fn list_pieces(
         .send()
         .await
         .map_err(|e| failed(e.to_string()))?;
-    let refused = !resp.status().is_success();
-    let (base, text, browser) = if refused
-        && browserlike::AVAILABLE
-        && browserlike::refuses_programs(resp.status(), resp.headers())
-    {
-        // Asked once more the way a browser connects, as a download's file is (#668).
-        let status = resp.status();
-        let refusal = || failed(format!("the server answered {status}"));
-        let b = Connection::new(opts, &s.url, &headers).map_err(|_| refusal())?;
-        let cancel = CancellationToken::new();
-        let mut answer = b
-            .get(s.url.clone(), headers, &cancel)
-            .await
-            .map_err(|_| refusal())?;
-        if !answer.status.is_success() {
-            return Err(refusal());
-        }
-        let mut body = Vec::new();
-        while let Some(chunk) = answer.chunk().await.map_err(|e| failed(e.to_string()))? {
-            body.extend_from_slice(&chunk);
-        }
-        let text = String::from_utf8_lossy(&body).into_owned();
-        (answer.url.clone(), text, Some(b))
-    } else if refused {
-        return Err(failed(format!("the server answered {}", resp.status())));
-    } else {
+    let status = resp.status();
+    // Ok: the playlist; Err: refused the way a site's bot check refuses a program's connection.
+    let own = if status.is_success() {
         // Its pieces' addresses are taken from where it ended up, as hlsnative takes them.
         let base = resp.url().clone();
+        let page = web_page(resp.headers());
         // Sent compressed though MDM's connection asks for no coding (#3430): uncompressed.
         let codings = mdm_engine::coding::codings(resp.headers()).unwrap_or_default();
         let body = resp.bytes().await.map_err(|e| failed(e.to_string()))?;
         let body = crate::pieces::uncoded(body.to_vec(), &codings, PLAYLIST_MOST)
             .map_err(|e| failed(format!("it {e}")))?;
-        (base, String::from_utf8_lossy(&body).into_owned(), None)
+        let text = String::from_utf8_lossy(&body).into_owned();
+        match page && !is_playlist(&text) {
+            true => Err(format!("the server answered {status} with a web page")),
+            false => Ok((base, text)),
+        }
+    } else if refused_as_program(status, resp.headers()) {
+        Err(format!("the server answered {status}"))
+    } else {
+        return Err(failed(format!("the server answered {status}")));
+    };
+    let (base, text, browser) = match own {
+        Ok((base, text)) => (base, text, None),
+        Err(why) => {
+            let (base, text, b) = browser_playlist(s, opts, headers, &why).await?;
+            (base, text, Some(b))
+        }
     };
     let pieces = crate::pieces::hls(&text, &base, extra, extra_key).map_err(|e| match e {
         U::Live => Unlisted::Helper(Helper::Live),
@@ -903,6 +902,76 @@ async fn list_pieces(
         U::BadIv => Unlisted::Failed("the playlist gives a key a malformed IV".into()),
     })?;
     Ok((pieces, browser))
+}
+
+/// Whether `status` is how a site's bot check may refuse a program's connection to a stream
+/// (#3370): Cloudflare's challenge, Akamai's page, a 412 (`refuses_programs`), or a plain 403
+/// that says nothing of itself. Anything else (404, 500) is no bot check.
+fn refused_as_program(status: reqwest::StatusCode, headers: &HeaderMap) -> bool {
+    status == reqwest::StatusCode::FORBIDDEN || browserlike::refuses_programs(status, headers)
+}
+
+/// An answer that is a web page (a bot check's challenge served as 200), by its type.
+fn web_page(headers: &HeaderMap) -> bool {
+    headers
+        .get(reqwest::header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|t| t.trim_start().to_ascii_lowercase().starts_with("text/html"))
+}
+
+/// Whether `text` is an HLS playlist (its first line `#EXTM3U`, as hlsnative checks it).
+fn is_playlist(text: &str) -> bool {
+    text.trim_start_matches('\u{feff}')
+        .trim_start()
+        .starts_with("#EXTM3U")
+}
+
+/// The playlist MDM's own connection was refused (`why`), asked once more the way a browser
+/// connects, as a download's file is (#668, #3370): where it ended up, its text, and that
+/// connection, which its pieces then go on. Refused that way too, or no such connection in this
+/// build (Windows 7's): the stream is yt-dlp's to download, as every stream was before MDM's
+/// engine took them ([`Helper::Refused`]).
+async fn browser_playlist(
+    s: &Stream,
+    opts: &mdm_engine::Options,
+    headers: HeaderMap,
+    why: &str,
+) -> Result<(Url, String, Connection), Unlisted> {
+    let refused =
+        |more: &str| Unlisted::Helper(Helper::Refused(format!("the playlist: {why}{more}")));
+    if !browserlike::AVAILABLE {
+        return Err(refused(""));
+    }
+    let as_browser = |e: mdm_engine::Error| refused(&format!("; the way a browser connects: {e}"));
+    let b = Connection::new(opts, &s.url, &headers).map_err(as_browser)?;
+    let cancel = CancellationToken::new();
+    let mut answer = b
+        .get(s.url.clone(), headers, &cancel)
+        .await
+        .map_err(as_browser)?;
+    if !answer.status.is_success() {
+        return Err(refused(&format!(
+            "; the way a browser connects too ({})",
+            answer.status
+        )));
+    }
+    let page = web_page(&answer.headers);
+    let mut body = Vec::new();
+    while let Some(chunk) = answer
+        .chunk()
+        .await
+        .map_err(|e| Unlisted::Failed(format!("the playlist: {e}")))?
+    {
+        body.extend_from_slice(&chunk);
+        if body.len() > PLAYLIST_MOST {
+            return Err(Unlisted::Failed("the playlist is too large".into()));
+        }
+    }
+    let text = String::from_utf8_lossy(&body).into_owned();
+    if page && !is_playlist(&text) {
+        return Err(refused("; a web page the way a browser connects too"));
+    }
+    Ok((answer.url.clone(), text, b))
 }
 
 /// Stream `i` of `plan`, in pieces: listed, downloaded several at once into its pieces' folder
@@ -1032,6 +1101,8 @@ fn fetch_pieces(
         }
         Ok(crate::pieces::Ended::Stopped) => Fetched::Stopped,
         Ok(crate::pieces::Ended::Failed(e)) => Fetched::Failed(e),
+        // Its first pieces refused both ways (#3370): yt-dlp's, as before 0.6.0.
+        Ok(crate::pieces::Ended::Refused(e)) => Fetched::Helper(Helper::Refused(e)),
         Err(_) => Fetched::Failed("the pieces stopped on an internal error".into()),
     }
 }
@@ -1383,6 +1454,69 @@ mod tests {
         );
         assert!(!wait_until(None, &|n| said.borrow_mut().push(n), &|| false));
         assert_eq!(said.borrow().len(), 1);
+    }
+
+    /// #3370: a playlist refused to MDM's own connection with a plain 403 (no Cloudflare header
+    /// to tell a bot check by) is asked the way a browser connects, and its pieces go on that
+    /// connection; refused that way too, the stream is yt-dlp's. A playlist that isn't there
+    /// (404) is no bot check: it fails as before.
+    #[test]
+    fn a_playlist_a_bot_check_refuses_is_asked_as_a_browser_then_left_to_yt_dlp() {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let lab = rt
+            .block_on(mdm_labserver::LabServer::start(Default::default()))
+            .unwrap();
+        let opts = mdm_engine::Options::default();
+        let list = |path: &str| {
+            let s = Stream {
+                format_id: "hls-720p".into(),
+                path: PathBuf::from("v.mp4"),
+                size: None,
+                exact: false,
+                url: Url::parse(&lab.url(path)).unwrap(),
+                headers: Vec::new(),
+                kind: Kind::Hls {
+                    extra: None,
+                    extra_key: None,
+                },
+                available_at: None,
+            };
+            match rt.block_on(list_pieces(&s, &opts)) {
+                Ok((pieces, browser)) => {
+                    format!(
+                        "{} pieces, browser-like {}",
+                        pieces.len(),
+                        browser.is_some()
+                    )
+                }
+                Err(Unlisted::Helper(h)) => format!("yt-dlp's: {h:?}"),
+                Err(Unlisted::Failed(e)) => format!("failed: {e}"),
+            }
+        };
+        let got = list("/hls/720p/index.m3u8?refuse_programs=403");
+        if browserlike::AVAILABLE {
+            assert_eq!(got, "3 pieces, browser-like true");
+        } else {
+            assert!(got.starts_with("yt-dlp's: Refused("), "{got}");
+        }
+        let got = list("/hls/720p/index.m3u8?refuse=403");
+        assert!(
+            got.starts_with("yt-dlp's: Refused(\"the playlist: the server answered 403 Forbidden"),
+            "{got}"
+        );
+        // The lab's refusal kept to one client's address (the Linux test machine's yt-dlp is let
+        // through): MDM's, here 127.0.0.1, is refused only when it is that address.
+        let got = list("/hls/720p/index.m3u8?refuse=403&refuse_from=127.0.0.1");
+        assert!(got.starts_with("yt-dlp's: Refused("), "{got}");
+        assert_eq!(
+            list("/hls/720p/index.m3u8?refuse=403&refuse_from=127.0.0.2"),
+            "3 pieces, browser-like false"
+        );
+        assert_eq!(
+            list("/hls/720p/gone.m3u8"),
+            "failed: the playlist: the server answered 404 Not Found"
+        );
+        assert_eq!(list("/hls/720p/index.m3u8"), "3 pieces, browser-like false");
     }
 
     #[test]

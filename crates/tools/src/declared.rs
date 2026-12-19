@@ -496,6 +496,7 @@ mod tests {
             LookedUp {
                 json: json.as_bytes().to_vec(),
                 without_cookies: false,
+                impersonated: false,
                 warnings: warnings.iter().map(|w| (*w).to_owned()).collect(),
             },
         ))

@@ -137,7 +137,8 @@ Some videos yt-dlp still downloads by itself, over its own connection, and the p
 
 - a live stream still being recorded ([Recording a live stream](#recording-a-live-stream));
 - a stream sent over RTMP, RTSP, MMS or FTP;
-- the rare streams in pieces of other kinds (Adobe's HDS, Microsoft's Smooth Streaming), and one whose key the site hands yt-dlp directly.
+- the rare streams in pieces of other kinds (Adobe's HDS, Microsoft's Smooth Streaming), and one whose key the site hands yt-dlp directly;
+- a stream whose site refuses MDM's own connection (its bot check answers its playlist with 403 or with a web page, or its first pieces with 403) and then the [browser-like connection](guide-site-lets-only-browsers-through.md) too. MDM first asks again the way a browser connects, without any setting; only if that is refused as well does yt-dlp take the video, and the download's log says why. When yt-dlp's own look-up meets Cloudflare's check and suggests impersonating a browser, MDM looks the page up once more that way.
 
 For those, a new speed limit starts the download again with it, from where it was ([Speed limits](#speed-limits)); a live stream that is recording takes it the next time it starts.
 

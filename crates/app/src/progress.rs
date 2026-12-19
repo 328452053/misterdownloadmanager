@@ -3077,6 +3077,11 @@ fn helper_line(why: &mdm_tools::streams::Helper) -> String {
         }
         // i18n: progress window, a video's line: the helper program yt-dlp gave no address MDM's own downloader could use
         Helper::NoAddress => crate::i18n::t("yt-dlp downloads it itself").to_owned(),
+        Helper::Refused(_) => {
+            // i18n: progress window, a video's line: the video site's bot check refused MDM's own downloader (and its browser-like connection), so the helper program yt-dlp downloads the video itself
+            crate::i18n::t("yt-dlp downloads it itself: the site refused MDM's connection")
+                .to_owned()
+        }
     }
 }
 

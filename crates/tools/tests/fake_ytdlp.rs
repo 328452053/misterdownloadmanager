@@ -38,6 +38,13 @@ fn main() -> ExitCode {
         return fake_ffprobe();
     }
     if std::env::var_os("MDM_SUBS_RETRY_SECS").is_some() {
+        // `MDM_FAKE_ONLY=bot_check`: only the bot check's checks (#3370), a minute instead of
+        // the whole run.
+        if std::env::var_os("MDM_FAKE_ONLY").is_some_and(|o| o == "bot_check") {
+            bot_check_alone(&me);
+            println!("fake_ytdlp: the bot check's checks ok");
+            return ExitCode::SUCCESS;
+        }
         private_cookie_checks(&me);
         proxy_checks(&me);
         held_output_checks(&me);
@@ -216,6 +223,17 @@ fn fake_ytdlp() -> ExitCode {
         eprint!(
             "{}",
             include_str!("fixtures/ytdlp-refusals/bot-check.stderr")
+        );
+        return ExitCode::FAILURE;
+    }
+    // #3370: `cloudflare` beside the fake: the page behind Cloudflare's bot check, which yt-dlp's
+    // generic extractor gets past only impersonating a browser, in its own words.
+    if has("-J")
+        && home.join("cloudflare").exists()
+        && !args.iter().any(|a| a == "generic:impersonate")
+    {
+        eprintln!(
+            "ERROR: [generic] Got HTTP Error 403 caused by Cloudflare anti-bot challenge; try again with  --extractor-args \"generic:impersonate\""
         );
         return ExitCode::FAILURE;
     }
@@ -2709,6 +2727,7 @@ fn engine_checks(me: &Path) {
     );
     signed_in_checks(me, &lab, &engine);
     pieces_checks(me, &rt, &lab, &engine, &expected_audio());
+    bot_check_checks(me, &lab, &engine);
     println!("fake_ytdlp: the engine's checks ok");
 }
 
@@ -4620,6 +4639,185 @@ fn pieces_checks(
     assert!(
         log.iter()
             .any(|t| t == "Format dash-exp: Asking yt-dlp for the pieces' new addresses"),
+        "{log:?}"
+    );
+}
+
+/// [`bot_check_checks`] with a lab and an engine of their own.
+fn bot_check_alone(me: &Path) {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let lab = rt
+        .block_on(mdm_labserver::LabServer::start(Default::default()))
+        .unwrap();
+    let engine = |connections: u32| mdm_tools::streams::Engine {
+        handle: rt.handle().clone(),
+        opts: mdm_engine::Options {
+            max_connections: connections,
+            retry_delay: Duration::from_millis(50),
+            ..Default::default()
+        },
+    };
+    bot_check_checks(me, &lab, &engine);
+}
+
+/// #3370: a video behind a site's bot check that refuses MDM's own connection with a plain 403
+/// (no Cloudflare header to tell it by), after yt-dlp's look-up worked. Its playlist, or its
+/// first pieces, are asked again the way a browser connects (the lab's `refuse_programs=403`
+/// lets that connection through), and the engine downloads them; refused that way too
+/// (`refuse=403`), yt-dlp downloads the video itself, as before 0.6.0, and the log says why.
+fn bot_check_checks(
+    me: &Path,
+    lab: &mdm_labserver::LabServer,
+    engine: &dyn Fn(u32) -> mdm_tools::streams::Engine,
+) {
+    let browser_like = mdm_engine::browserlike::AVAILABLE;
+    let audio = format!(
+        r#"{{"format_id": "140", "ext": "m4a", "protocol": "https", "filesize": {},
+          "vcodec": "none", "acodec": "mp4a", "url": "{}"}}"#,
+        1 << 20,
+        lab.url("/gen/1M/a.m4a?seed=2")
+    );
+    let run_as = |video: String, cloudflare: bool| {
+        let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        std::fs::write(
+            tools.path().join("page.json"),
+            format!(
+                r#"{{"id": "talk", "title": "Talk", "ext": "mp4", "formats": [{video}, {audio}]}}"#
+            ),
+        )
+        .unwrap();
+        if cloudflare {
+            std::fs::write(tools.path().join("cloudflare"), "").unwrap();
+        }
+        let exe = fake_in(me, tools.path());
+        let job = VideoJob::start(
+            &exe,
+            "https://video.example/talk",
+            "bv*+ba/b",
+            out.path(),
+            "Talk",
+            None,
+            None,
+            None,
+            &Default::default(),
+            &Subs::default(),
+            Some(engine(2)),
+        )
+        .expect("started");
+        let end = Instant::now() + Duration::from_secs(180);
+        let p = loop {
+            let p = job.progress();
+            if p.state != State::Running {
+                break p;
+            }
+            assert!(Instant::now() < end, "still running: {:?}", log_of(&p));
+            // sleep-ok: a poll interval; the loop waits for the job's state, with a deadline.
+            std::thread::sleep(Duration::from_millis(50));
+        };
+        // The folder holds the video only, the engine's or yt-dlp's after a hand-over: no
+        // empty part file, no pieces' folder left behind (the fake's own notes aside).
+        let notes = ["format.txt", "loaded.txt", "tries.txt"];
+        if let State::Done(file) = &p.state {
+            let mut held: Vec<String> = std::fs::read_dir(out.path())
+                .unwrap()
+                .filter_map(Result::ok)
+                .map(|e| e.file_name().to_string_lossy().into_owned())
+                .filter(|n| !notes.contains(&n.as_str()))
+                .collect();
+            held.sort();
+            let video = file.file_name().unwrap().to_string_lossy().into_owned();
+            assert!(held == [video], "left behind: {held:?}: {:?}", log_of(&p));
+        }
+        p
+    };
+    let run = |video: String| run_as(video, false);
+    let hls = |playlist: &str| {
+        format!(
+            r#"{{"format_id": "hls-720p", "ext": "mp4", "protocol": "m3u8_native",
+              "vcodec": "avc1", "acodec": "none", "url": "{}"}}"#,
+            lab.url(playlist)
+        )
+    };
+    let dash = |query: &str| {
+        let pieces: Vec<String> = (1..=3)
+            .map(|i| {
+                format!(
+                    r#"{{"url": "{}"}}"#,
+                    lab.url(&format!("/gen/64K/b{i}?seed={}&{query}", 40 + i))
+                )
+            })
+            .collect();
+        format!(
+            r#"{{"format_id": "dash-bot", "ext": "mp4", "protocol": "http_dash_segments",
+              "vcodec": "avc1", "acodec": "none", "url": "{}", "fragments": [{}]}}"#,
+            lab.url("/dash/manifest.mpd"),
+            pieces.join(", ")
+        )
+    };
+    let handed_over = |p: &mdm_tools::video::Progress, what: &str| {
+        let log = log_of(p);
+        assert!(
+            matches!(p.state, State::Done(_)),
+            "{what}: {:?}: {log:?}",
+            p.state
+        );
+        let why = p.helper.as_ref().map(|h| h.english()).unwrap_or_default();
+        assert!(why.contains("refuse"), "{what}: {:?}: {log:?}", p.helper);
+        assert!(
+            log.iter()
+                .any(|t| t.starts_with("yt-dlp downloads this video itself: ")
+                    && t.contains("refuse")),
+            "{what}: {log:?}"
+        );
+    };
+
+    // The playlist refused to MDM's own connection only.
+    let p = run(hls("/hls/720p/index.m3u8?refuse_programs=403"));
+    let log = log_of(&p);
+    if browser_like {
+        assert!(matches!(p.state, State::Done(_)), "{:?}: {log:?}", p.state);
+        assert!(p.helper.is_none(), "the engine's: {:?}: {log:?}", p.helper);
+        assert!(
+            log.iter().any(|t| t
+                .to_lowercase()
+                .contains("the pieces go on the way a browser connects")),
+            "{log:?}"
+        );
+    } else {
+        handed_over(&p, "a playlist refused, no browser-like connection");
+    }
+    // Refused that way too: yt-dlp's.
+    handed_over(
+        &run(hls("/hls/720p/index.m3u8?refuse=403")),
+        "a playlist refused both ways",
+    );
+
+    // The first pieces refused to MDM's own connection only (yt-dlp's new list too).
+    let p = run(dash("refuse_programs=403"));
+    let log = log_of(&p);
+    if browser_like {
+        assert!(matches!(p.state, State::Done(_)), "{:?}: {log:?}", p.state);
+        assert!(p.helper.is_none(), "the engine's: {:?}: {log:?}", p.helper);
+        assert!(
+            log.iter().any(|t| t
+                .to_lowercase()
+                .contains("the pieces go on the way a browser connects")),
+            "{log:?}"
+        );
+    } else {
+        handed_over(&p, "pieces refused, no browser-like connection");
+    }
+    // Refused that way too: yt-dlp's.
+    handed_over(&run(dash("refuse=403")), "pieces refused both ways");
+
+    // The page itself behind Cloudflare's check: yt-dlp's look-up says to impersonate a
+    // browser, and the page is looked up once more so; the log says so.
+    let p = run_as(hls("/hls/720p/index.m3u8"), true);
+    let log = log_of(&p);
+    assert!(matches!(p.state, State::Done(_)), "{:?}: {log:?}", p.state);
+    assert!(p.helper.is_none(), "the engine's: {:?}: {log:?}", p.helper);
+    assert!(
+        log.iter().any(|t| t.contains("impersonating a browser")),
         "{log:?}"
     );
 }

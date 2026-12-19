@@ -851,6 +851,9 @@ pub enum Ended {
     Done(u64),
     Stopped,
     Failed(String),
+    /// The site refused the first pieces to MDM's own connection and to the browser-like one,
+    /// before any piece came (#3370): the stream is yt-dlp's to download. What was refused.
+    Refused(String),
 }
 
 /// Asks yt-dlp again for the stream's pieces (a refused piece: their addresses expired).
@@ -858,7 +861,11 @@ pub type Relist = Arc<dyn Fn() -> Result<Vec<Piece>, String> + Send + Sync>;
 
 /// A refused piece: its address is dead (401, 403), as against one to try again.
 enum PieceError {
+    /// The piece can't be had from this list (its key refused, it can't be decrypted).
     Dead(String),
+    /// 401 or 403: its address expired, or the site refuses MDM's own connection (a bot check
+    /// that says nothing of itself, #3370).
+    Forbidden(String),
     /// 404 or 410: the address is dead, or the piece gone for good from the server (#3285).
     Gone(String),
     Again(String),
@@ -906,6 +913,8 @@ struct Run {
     joined_before: usize,
     /// A piece couldn't be joined as it came (the log said so once).
     join_failed: AtomicBool,
+    /// A piece came in this run (#3370): a refusal after that is no longer of the first pieces.
+    came: AtomicBool,
     limiter: Arc<Limiter>,
     global: Option<Arc<Limiter>>,
     cancel: CancellationToken,
@@ -1056,6 +1065,7 @@ pub async fn download(
         joiner: joiner.map(|j| Arc::new(Mutex::new(j))),
         joined_before,
         join_failed: AtomicBool::new(false),
+        came: AtomicBool::new(false),
         limiter,
         global: opts.global.clone(),
         cancel,
@@ -1085,8 +1095,20 @@ pub async fn download(
     }
     match failure {
         Some(PieceError::Stopped) => return Ended::Stopped,
+        // Refused both ways before any piece came (#3370): yt-dlp's to download.
+        Some(PieceError::Refused(e)) if !run.came.load(Ordering::SeqCst) => {
+            // Nothing of it in the user's folder then: no empty part file, no pieces' folder
+            // (yt-dlp makes the file its own way).
+            if let (Some(path), Some(joiner), 0) = (&path, &run.joiner, had) {
+                joiner.lock().unwrap().out = None;
+                let _ = std::fs::remove_file(mdm_engine::naming::part_path(path));
+                let _ = std::fs::remove_dir_all(&dir);
+            }
+            return Ended::Refused(e);
+        }
         Some(
             PieceError::Dead(e)
+            | PieceError::Forbidden(e)
             | PieceError::Gone(e)
             | PieceError::Again(e)
             | PieceError::Down(e)
@@ -1178,8 +1200,9 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
         }
         let mut failures = 0u32;
         let mut down_since = None;
-        // The list in which the piece was first gone (404, 410).
+        // The list in which the piece was first gone (404, 410), or first refused (401, 403).
         let mut gone_in = None;
+        let mut forbidden_in = None;
         loop {
             if run.cancel.is_cancelled() {
                 return Err(PieceError::Stopped);
@@ -1188,6 +1211,8 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
             let piece = run.pieces.lock().unwrap()[i].clone();
             set_conn(&run, c, |v| v.status = ConnStatus::Connecting);
             let last_try = failures >= run.max_retries;
+            // Asked on the browser-like connection (#3370: a refusal there isn't MDM's own).
+            let on_browser = run.browser().is_some();
             let got = fetch_piece(&run, c, i, &piece, last_try).await;
             if matches!(got, Err(PieceError::Down(_))) {
                 down_since.get_or_insert_with(Instant::now);
@@ -1213,9 +1238,12 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
                 }
                 Err(PieceError::Stopped) => return Err(PieceError::Stopped),
                 // A gallery's file that can't be had is left for gallery-dl.
-                Err(PieceError::Dead(e) | PieceError::Gone(e) | PieceError::Refused(e))
-                    if run.files.is_some() =>
-                {
+                Err(
+                    PieceError::Dead(e)
+                    | PieceError::Forbidden(e)
+                    | PieceError::Gone(e)
+                    | PieceError::Refused(e),
+                ) if run.files.is_some() => {
                     run.shared
                         .note(format!("File {}: {e}; left for gallery-dl", i + 1));
                     break;
@@ -1281,6 +1309,36 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
                     if !relist(&run, generation).await {
                         return Err(PieceError::Dead(e));
                     }
+                }
+                // Refused (401, 403): its address expired, and a new list is asked for. Before
+                // any piece came, refused in the new list too, or with no new list to be had, it
+                // is the site refusing MDM's own connection (#3370): the pieces go on the way a
+                // browser connects.
+                Err(PieceError::Forbidden(e)) => {
+                    run.shared.note(format!("Piece {}: {e}", i + 1));
+                    let listed_again = forbidden_in.is_some_and(|g| generation > g);
+                    forbidden_in.get_or_insert(generation);
+                    // Refused before any piece came, not on the browser-like connection: a bot
+                    // check (#3370) rather than an address that expired, once a new list didn't
+                    // help. Asked the way a browser connects; with no such connection (a build
+                    // without it, Windows 7), yt-dlp's to download.
+                    let first = !on_browser && !run.came.load(Ordering::SeqCst);
+                    if listed_again && first {
+                        if run.first_refused(on_browser, &piece.url, &e) {
+                            continue;
+                        }
+                        return Err(PieceError::Refused(format!("piece {}: {e}", i + 1)));
+                    }
+                    if relist(&run, generation).await {
+                        continue;
+                    }
+                    if first {
+                        if run.first_refused(on_browser, &piece.url, &e) {
+                            continue;
+                        }
+                        return Err(PieceError::Refused(format!("piece {}: {e}", i + 1)));
+                    }
+                    return Err(PieceError::Dead(e));
                 }
                 // Gone: its address expired, or the piece is gone for good (#3285). A new list
                 // is asked for, as for an expired one; still gone in it, or none to be had, the
@@ -1459,7 +1517,7 @@ async fn key_of(run: &Run, uri: &Url) -> Result<[u8; 16], PieceError> {
 fn dead_or_again(status: u16, what: &str, retry_after: Option<Duration>) -> PieceError {
     let e = format!("{what}: the server answered {status}");
     match status {
-        401 | 403 => PieceError::Dead(e),
+        401 | 403 => PieceError::Forbidden(e),
         404 | 410 => PieceError::Gone(e),
         429 | 503 => PieceError::Busy(e, retry_after),
         500 | 502 | 504 | 520..=524 | 530 => PieceError::Down(e),
@@ -1518,6 +1576,30 @@ impl Answer {
 impl Run {
     fn browser(&self) -> Option<Connection> {
         self.browser.lock().unwrap().clone()
+    }
+
+    /// A first piece (at `url`) refused (`e`, 401 or 403) before any piece came, on MDM's own
+    /// connection (#3370): the browser-like connection from now on, when this build has one.
+    /// True too when another connection made it meanwhile: the piece goes on it. False: refused
+    /// on that connection (`on_browser`), a piece came already (its address expired), or none
+    /// can be made: the refusal stands.
+    fn first_refused(&self, on_browser: bool, url: &Url, e: &str) -> bool {
+        if on_browser {
+            return false;
+        }
+        if self.browser().is_some() {
+            return true;
+        }
+        if self.came.load(Ordering::SeqCst) {
+            return false;
+        }
+        let made = self.browser_for(url, "the first pieces", 403).is_some();
+        if made {
+            self.shared.note(format!(
+                "Refused before any piece came ({e}): not an address that expired"
+            ));
+        }
+        made
     }
 
     /// The browser-like connection, made the first time a piece (at `url`) needs it, when this
@@ -1588,9 +1670,12 @@ async fn ask(
         Err(mdm_engine::Error::Cancelled) => return Err(PieceError::Stopped),
         Err(e) => return Err(PieceError::Again(format!("{what}: {e}"))),
     };
-    if browserlike::refuses_programs(answer.status, &answer.headers) {
+    // Before any piece came, a 401 or 403 there too is the site refusing (#3370), not an
+    // address that expired.
+    let first = !run.came.load(Ordering::SeqCst) && matches!(answer.status.as_u16(), 401 | 403);
+    if first || browserlike::refuses_programs(answer.status, &answer.headers) {
         return Err(PieceError::Refused(format!(
-            "{what}: the site's bot check refused it ({}), the way a browser connects too",
+            "{what}: the site refused it ({}), the way a browser connects too",
             answer.status.as_u16()
         )));
     }
@@ -1777,6 +1862,7 @@ async fn fetch_piece(
     }
     run.shared.whole_bytes.fetch_add(size, Ordering::Relaxed);
     run.shared.whole.fetch_add(1, Ordering::Relaxed);
+    run.came.store(true, Ordering::SeqCst);
     join_whole(run).await;
     Ok(())
 }
@@ -1803,7 +1889,7 @@ mod tests {
         ));
         assert!(matches!(
             dead_or_again(403, "the piece", None),
-            PieceError::Dead(_)
+            PieceError::Forbidden(_)
         ));
         assert!(matches!(
             dead_or_again(503, "the piece", None),
@@ -2740,6 +2826,68 @@ mod tests {
         assert_eq!(relisted, 1, "{notes:?}");
         rt.block_on(lab.settled());
         assert!(lab.log().iter().all(|e| e.sec_fetch_mode.is_none()));
+    }
+
+    /// #3370: the first pieces refused to MDM's own connection with a plain 403 (no Cloudflare
+    /// header to tell a bot check by: the lab's `refuse_programs=403`), in a new list too or with
+    /// no new list to be had, come the way a browser connects; refused that way too (`refuse`),
+    /// before any piece came, they are yt-dlp's to download (`Ended::Refused`).
+    #[test]
+    fn first_pieces_refused_come_the_way_a_browser_connects_or_go_to_yt_dlp() {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let lab = rt
+            .block_on(mdm_labserver::LabServer::start(Default::default()))
+            .unwrap();
+        // Handed to yt-dlp, nothing of the stream is left in the folder: no empty part file, no
+        // pieces' folder.
+        let left = |dir: &Path| -> Vec<String> {
+            std::fs::read_dir(dir)
+                .unwrap()
+                .filter_map(Result::ok)
+                .map(|e| e.file_name().to_string_lossy().into_owned())
+                .collect()
+        };
+        if !browserlike::AVAILABLE {
+            // No browser-like connection in this build (Windows 7): yt-dlp's at once.
+            let (list, _) = lab_playlist(&lab, 4, "refuse_programs=403");
+            let dir = tempfile::tempdir().unwrap();
+            let (ended, notes, _) = pieces_of(list.clone(), dir.path(), 2, Some(list));
+            assert!(matches!(ended, Ended::Refused(_)), "{ended:?} {notes:?}");
+            assert_eq!(left(dir.path()), Vec::<String>::new(), "{notes:?}");
+            return;
+        }
+        // In a new list too.
+        let (list, whole) = lab_playlist(&lab, 4, "refuse_programs=403");
+        let dir = tempfile::tempdir().unwrap();
+        let (ended, notes, relisted) = pieces_of(list.clone(), dir.path(), 2, Some(list));
+        assert!(matches!(ended, Ended::Done(_)), "{ended:?} {notes:?}");
+        assert!(std::fs::read(dir.path().join("v.ts")).unwrap() == whole);
+        assert_eq!(relisted, 1, "{notes:?}");
+        assert!(
+            notes
+                .iter()
+                .any(|n| n.contains("not an address that expired")),
+            "{notes:?}"
+        );
+        rt.block_on(lab.settled());
+        let through: Vec<_> = lab.log().into_iter().filter(|e| e.status == 200).collect();
+        assert_eq!(through.len(), 4, "{through:?}");
+        assert!(through.iter().all(|e| e.sec_fetch_mode.is_some()));
+        // No new list to be had.
+        let (list, whole) = lab_playlist(&lab, 4, "refuse_programs=403&rate=8M");
+        let dir = tempfile::tempdir().unwrap();
+        let (ended, notes, _) = pieces_of(list, dir.path(), 2, None);
+        assert!(matches!(ended, Ended::Done(_)), "{ended:?} {notes:?}");
+        assert!(std::fs::read(dir.path().join("v.ts")).unwrap() == whole);
+        // Refused the way a browser connects too: yt-dlp's.
+        let (list, _) = lab_playlist(&lab, 4, "refuse=403");
+        let dir = tempfile::tempdir().unwrap();
+        let (ended, notes, _) = pieces_of(list, dir.path(), 2, None);
+        match ended {
+            Ended::Refused(e) => assert!(e.contains("the way a browser connects too"), "{e}"),
+            other => panic!("{other:?} {notes:?}"),
+        }
+        assert_eq!(left(dir.path()), Vec::<String>::new(), "{notes:?}");
     }
 
     /// `list`'s piece `i` (of [`lab_playlist`]) gone for good: the lab answers it with `status`.

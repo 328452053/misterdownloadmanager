@@ -1692,6 +1692,7 @@ mod tests {
                 Some(mdm_tools::proc::LookedUp {
                     json: STREAM.as_bytes().to_vec(),
                     without_cookies: false,
+                    impersonated: false,
                     warnings: Vec::new(),
                 }),
             )

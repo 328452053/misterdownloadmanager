@@ -1044,7 +1044,12 @@ GET /hls/{720p,360p,audio}/long.m3u8  one track five minutes long (seg0..74.ts),
     Preview while it downloads under a rate limit (#2541); longenc.m3u8 the same, AES-128
     (enc.m3u8: the three pieces so, with key.bin). Any of these files with coding=gzip|deflate
     comes compressed so, with Content-Encoding (#3430); enc.m3u8 and longenc.m3u8 hand
-    key_coding=C to their key's address and seg_coding=C to their pieces' (?coding=C)
+    key_coding=C to their key's address and seg_coding=C to their pieces' (?coding=C).
+    refuse_programs=STATUS: STATUS (empty, no cf-mitigated) unless the request carries a
+    browser's Sec-Fetch-Mode (a bot check that lets the browser-like connection through, #3370);
+    refuse=STATUS: STATUS to every request (only that file: its pieces' addresses don't carry it);
+    refuse_from=ADDRESS: either one only to a client at that address (the Linux test machine's
+    yt-dlp, sent from 127.0.0.2 with --source-address, let through where MDM isn't)
 GET /hls/broken-audio.m3u8  the same, its sound /hls/audio/broken.m3u8 -> broken0..2.ts: seeded
     bytes, no MPEG-TS, so ffmpeg can't join it with a picture (a video's failed merge)
 GET /dash/manifest.mpd  (application/dash+xml) the same tracks as Representations with a
