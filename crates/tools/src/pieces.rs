@@ -28,6 +28,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use mdm_engine::browserlike::{self, Connection};
+use mdm_engine::coding::{self, Coding};
 use mdm_engine::download::{ConnStatus, ConnView, SegmentView};
 use mdm_engine::limiter::Limiter;
 use reqwest::header::{HeaderMap, HeaderValue, RANGE};
@@ -293,6 +294,29 @@ pub fn decrypt(data: &[u8], key: &[u8; 16], iv: &[u8; 16]) -> Option<Vec<u8>> {
 /// The most a piece reserves for its body up front, whatever length an answer announces (the
 /// body still grows to the piece's real size).
 const PIECE_RESERVE: u64 = 1 << 20;
+
+/// The most a piece sent compressed may uncompress to ([`uncoded`]): a piece is seconds of a
+/// video, never this much.
+const PIECE_MOST: usize = 512 << 20;
+
+/// The most a key sent compressed may uncompress to; more is no AES-128 key.
+const KEY_MOST: usize = 1 << 10;
+
+/// `body`, an answer held whole, as it was before the server compressed it for the way with
+/// `codings` (its `Content-Encoding`, #3430). MDM's own connection asks for no coding and leaves
+/// one as it came (a download's file is decoded by the engine, `mdm_engine::coding`), yet some
+/// servers compress a small answer anyway: a key's 16 bytes came as a 36-byte gzip stream. The
+/// browser-like connection undoes its own codings, its answer then without the header. Err:
+/// what's wrong with it, as "came compressed (gzip): <why>".
+pub(crate) fn uncoded(body: Vec<u8>, codings: &[Coding], most: usize) -> Result<Vec<u8>, String> {
+    if codings.is_empty() {
+        return Ok(body);
+    }
+    coding::decode_bytes(&body, codings, most).map_err(|e| match e {
+        coding::DecodeError::Data(c, why) => format!("came compressed ({c}): {why}"),
+        coding::DecodeError::Io(e) => format!("came compressed: {e}"),
+    })
+}
 
 /// The most files of a gallery downloaded at once (#769): Wikimedia's servers answer 429 Too
 /// Many Requests to more (measured: 8 at once, 2 of them refused, again and again).
@@ -1248,6 +1272,8 @@ async fn key_of(run: &Run, uri: &Url) -> Result<[u8; 16], PieceError> {
             retry_after(resp.headers()),
         ));
     }
+    // A coding MDM doesn't know leaves it as it came: the length below then says what's wrong.
+    let codings = coding::codings(resp.headers()).unwrap_or_default();
     let mut body = Vec::new();
     loop {
         let chunk = tokio::select! {
@@ -1260,6 +1286,8 @@ async fn key_of(run: &Run, uri: &Url) -> Result<[u8; 16], PieceError> {
             Err(e) => return Err(PieceError::Again(format!("the key: {e}"))),
         }
     }
+    let body =
+        uncoded(body, &codings, KEY_MOST).map_err(|e| PieceError::Again(format!("the key {e}")))?;
     let key: [u8; 16] = body
         .as_slice()
         .try_into()
@@ -1451,6 +1479,20 @@ async fn fetch_piece(
         Some((_, part)) => Some(part),
         None => resp.content_length(),
     };
+    // Its coding, undone once it's all in (#3430); its length and the bytes counted are the
+    // coded ones, as they come. A part asked by its range is a range of the coded bytes: left as
+    // it came. A gallery's file compressed itself (a `.gz`) stays so, as the engine keeps one.
+    let codings = match piece.range {
+        Some(_) => Vec::new(),
+        None => {
+            let name = run.file(i);
+            let name = name.file_name().unwrap_or_default().to_string_lossy();
+            match coding::plan(resp.headers(), &name) {
+                coding::Plan::Decode(list) => list,
+                _ => Vec::new(),
+            }
+        }
+    };
     // The announced length is a hint for the reservation only.
     let mut body = Vec::with_capacity(len.unwrap_or(0).min(PIECE_RESERVE) as usize);
     run.shared.each.lock().unwrap()[i] = (0, len);
@@ -1522,6 +1564,13 @@ async fn fetch_piece(
         undo(got);
         return Err(PieceError::Again(format!("{} came short", run.one())));
     }
+    let body = match uncoded(body, &codings, PIECE_MOST) {
+        Ok(b) => b,
+        Err(e) => {
+            undo(got);
+            return Err(PieceError::Again(format!("{} {e}", run.one())));
+        }
+    };
     // No length said: a connection closed early looks like the end. A gallery's file is
     // gallery-dl's to check.
     if len.is_none()

@@ -4495,6 +4495,22 @@ fn pieces_checks(
     let (saved, log, _) = run(hls("/hls/720p/enc.m3u8", ""), 3);
     assert!(saved == plain, "decrypted as the plain pieces: {log:?}");
 
+    // #3430: the key sent gzip-compressed (Content-Encoding, though MDM's connection asks for
+    // none) is the 16 bytes inside it, not "36 bytes, not 16"; the playlist and the pieces sent
+    // compressed are their bytes inside too.
+    for (case, playlist) in [
+        ("the key", "/hls/720p/enc.m3u8?key_coding=gzip"),
+        ("the pieces", "/hls/720p/enc.m3u8?seg_coding=gzip"),
+        ("the playlist", "/hls/720p/enc.m3u8?coding=gzip"),
+        (
+            "the playlist, the key and the pieces",
+            "/hls/720p/enc.m3u8?coding=deflate&key_coding=deflate&seg_coding=deflate",
+        ),
+    ] {
+        let (saved, log, _) = run(hls(playlist, ""), 3);
+        assert!(saved == plain, "{case} compressed: {log:?}");
+    }
+
     // DASH: yt-dlp's list (an init section and three pieces, from its base address).
     let dash = format!(
         r#"{{"format_id": "dash-720p", "ext": "mp4", "protocol": "http_dash_segments",
