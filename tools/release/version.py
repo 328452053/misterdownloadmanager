@@ -199,9 +199,18 @@ def set_version(root: Path, new: str, *, lock: bool = True) -> str:
     m = LINE.search(text)
     if not m:
         raise SystemExit("no [workspace.package] version in Cargo.toml")
-    path.write_bytes((text[: m.start(1)] + v.display + text[m.end(1):]).encode("utf-8"))
+    updated = (text[: m.start(1)] + v.display + text[m.end(1):]).encode("utf-8")
+    path.write_bytes(updated)
     if lock:
-        subprocess.run(["cargo", "update", "--workspace", "--offline"], cwd=root, check=True)
+        try:
+            subprocess.run(["cargo", "update", "--workspace", "--offline"], cwd=root, check=True)
+        except (OSError, subprocess.CalledProcessError, KeyboardInterrupt):
+            # Undo only our own write. A local edit made while Cargo ran must survive.
+            if path.is_file() and path.read_bytes() == updated:
+                path.write_bytes(text.encode("utf-8"))
+            else:
+                print("warning: Cargo.toml changed during the update. Check its version.", file=sys.stderr)
+            raise
     return v.display
 
 
