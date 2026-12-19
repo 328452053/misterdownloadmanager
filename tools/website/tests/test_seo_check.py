@@ -52,6 +52,7 @@ class Site:
             "/404.html": page("/404.html", noindex=True),
         }
         self.listed = ["/", "/help/"]
+        self.lastmod = "2026-12-01"
         self.robots = f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n"
 
     def write(self) -> Path:
@@ -60,7 +61,7 @@ class Site:
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(doc, "utf-8")
         (self.root / "social.png").write_bytes(b"png")
-        urls = "".join(f"<url><loc>{SITE}{p}</loc><lastmod>2026-12-01</lastmod></url>" for p in self.listed)
+        urls = "".join(f"<url><loc>{SITE}{p}</loc><lastmod>{self.lastmod}</lastmod></url>" for p in self.listed)
         (self.root / "sitemap-en.xml").write_text(
             f'<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', "utf-8")
         (self.root / "sitemap.xml").write_text(
@@ -109,6 +110,23 @@ class SeoCheckTest(unittest.TestCase):
     def test_sitemap_lists_a_noindex_page(self) -> None:
         self.site.listed.append("/404.html")
         self.assertIn("sitemap lists only built, indexable pages", self.failed())
+
+    def test_invalid_dates_are_reported_in_sitemaps_and_structured_data(self) -> None:
+        for date in ("2025-02-29", "2026-04-31", "2026-01-01T25:00:00Z", "2026-01-01T12:00+01:60"):
+            with self.subTest(date=date):
+                self.site.lastmod = date
+                self.site.pages["/"] = page("/", ld=[{**APP, "datePublished": date}])
+                failed = self.failed()
+                self.assertIn("sitemaps: readable, each address on the site, dates valid", failed)
+                self.assertIn("JSON-LD: valid, with what its type needs", failed)
+
+    def test_leap_day_and_timestamp_formats(self) -> None:
+        for date in ("2024-02-29", "2024-02-29T12:30Z", "2024-02-29T12:30:00.123+03:00",
+                     "2024-02-29 12:30:00-0500"):
+            with self.subTest(date=date):
+                self.site.lastmod = date
+                self.site.pages["/"] = page("/", ld=[{**APP, "dateModified": date}])
+                self.assertEqual(self.failed(), [])
 
     def test_jsonld_not_json(self) -> None:
         self.site.pages["/help/"] = page("/help/", raw_ld='{"@context": "https://schema.org", "@type": ')
