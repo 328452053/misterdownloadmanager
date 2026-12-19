@@ -271,7 +271,7 @@ The Android app, Send to, and the remote.
 
 ### An Android app {#f34}
 
-MDM on your phone: downloads that keep going in the background, video, torrents, queues and a browser, laid out for a finger. Not released yet. Comes with 0.6.0; Android 8.0 or later.
+MDM on your phone: downloads that keep going in the background, video, torrents, queues and a browser, laid out for a finger. Android 8.0 or later.
 
 *Coming in 0.6* · Android · [Android](/android.html)
 

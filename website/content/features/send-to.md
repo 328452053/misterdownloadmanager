@@ -56,8 +56,8 @@ To unpair, select the device in **Send to devices...** and click **Remove**.
 
 - **Same network only.** Send to works between devices on the same local network. It is not
   made for reaching your home from far away.
-- **The phone side comes with the Android app**, which is [coming with version 0.6](/android.html).
-  Until then, send from one computer to another.
+- **The phone side is [the Android app](/android.html).** Without it, send from one computer to
+  another.
 - **Two editions on the phone.** The Google Play edition never downloads from YouTube, so when
   you send it a YouTube link, your computer downloads the video itself and hands the file over.
   The phone never contacts YouTube.

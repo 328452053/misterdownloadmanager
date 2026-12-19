@@ -3841,6 +3841,10 @@ These ship in a later version, when they're ready.
   bot check refuses is made once more as yt-dlp suggests, impersonating a browser
   ([#3370](https://github.com/anefzaoui/misterdownloadmanager/issues/3370), in
   [#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
+- ✅ Website: every page in all 21 languages for 0.6.1, the download rows, the thanks to
+  contributors and the Android page included; the pages no longer say the Android app is still
+  to come, and a release now checks that every language has every text of the site
+  ([#3154](https://github.com/anefzaoui/misterdownloadmanager/issues/3154))
 
 ### Bugs being looked into
 

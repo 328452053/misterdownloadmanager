@@ -70,6 +70,20 @@ jobs:
       - name: Every text is translated
         run: python3 tools/i18n/complete_check.py
 
+      # Every language of the website has every text its English pages show, today's and release
+      # day's (RELEASING.md: translate_site.py --all on main first). The English site is built to
+      # know them (about 5 minutes); GitHub is read with this run's token, as without one the
+      # build leaves the contributors and the download rows out and the check fails.
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Every text of the website is translated
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pip install --require-hashes -r tools/website/requirements.txt
+          python tools/website/site_complete_check.py
+
   geo:
     needs: version
     # Where a download's server is (#140): this month's IP-to-country table (DB-IP's IP to Country

@@ -43,9 +43,9 @@ Without ffmpeg you still get the qualities that come with their sound.
 Videos protected with DRM, as most paid streaming services use, can't be downloaded, and MDM
 doesn't try. Downloading may be against some sites' terms: checking that is up to you.
 
-Sites change often, and a newer yt-dlp usually fixes a video that stopped working. Until version 0.6, MDM doesn't
-update yt-dlp on its own; [the help](video.md#if-a-video-wont-download) shows how to get the
-newest one.
+Sites change often, and a newer yt-dlp usually fixes a video that stopped working. MDM keeps its
+own yt-dlp up to date by itself; [the help](video.md#if-a-video-wont-download) shows how to get the
+newest one at once.
 
 ## Playlists, subtitles and MP3
 

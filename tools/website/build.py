@@ -133,12 +133,23 @@ def latest_tag_from_web() -> dict:
 # MDM_SITE_RELEASED=1: the site as it will be the day Cargo.toml's version is released (its
 # banner says "is here", every file of the release counts as published; no release is read from GitHub).
 # For a local look and for translating that day's words before it (translate_site.py); never
-# deployed: on GitHub's runners the build refuses it.
+# deployed: on GitHub's runners the build refuses it, unless MDM_SITE_NOT_DEPLOYED=1 says the
+# pages are only read (translate_site.py's English builds, as the release workflow's
+# site_complete_check.py makes them).
 RELEASE_PREVIEW = os.environ.get("MDM_SITE_RELEASED") == "1"
-if RELEASE_PREVIEW and os.environ.get("GITHUB_ACTIONS"):
+if RELEASE_PREVIEW and os.environ.get("GITHUB_ACTIONS") and os.environ.get("MDM_SITE_NOT_DEPLOYED") != "1":
     sys.exit("error: MDM_SITE_RELEASED=1 is a local preview of a release that isn't out; never deployed")
 LATEST = ({"tag_name": f"v{mdm_version.current().base}", "assets": []} if RELEASE_PREVIEW else
           github(f"repos/{REPO.split('github.com/')[1]}/releases/latest") or latest_tag_from_web())
+
+# What this build couldn't read from GitHub, by name: each one leaves words off the pages (the
+# download rows of files not known to be published, the contributors' sections, the
+# maintainer's links). MDM_SITE_GAPS=<file> (translate_site.py, tools/website/site_complete_check.py)
+# gets them as a JSON list: a build with gaps doesn't show every text the site has, so it never
+# decides which translations are unused or complete.
+GAPS: list[str] = []
+if not RELEASE_PREVIEW and not LATEST.get("assets"):
+    GAPS.append("the latest release's files")
 
 
 def published_version() -> str:
@@ -369,6 +380,18 @@ def load_crew() -> None:
     if CREW is None:
         print("warning: the contributors couldn't be read from GitHub; the site is built without "
               "them (set GITHUB_TOKEN if the rate limit ran out)", file=sys.stderr)
+        GAPS.append("the contributors")
+    elif CREW_RELEASES is None:
+        # The people read but not the releases: the News page's thanks and "since version" go.
+        GAPS.append("the releases list")
+    if LEAD is None:
+        GAPS.append("the maintainer's profile")
+
+
+def write_gaps() -> None:
+    """GAPS into the file MDM_SITE_GAPS names, if it names one."""
+    if os.environ.get("MDM_SITE_GAPS"):
+        Path(os.environ["MDM_SITE_GAPS"]).write_text(json.dumps(GAPS), "utf-8")
 
 
 def face(p: dict, size: int, href: str = "") -> str:
@@ -1434,12 +1457,16 @@ def cta_band(text: str = "Free, open source, no ads, no trial.") -> str:
 def waybill_fields() -> str:
     """The release's facts in the label's field grammar (the home page's waybill and the
     download page): what the visitor gets, for what, at what postage."""
-    size = f' <small>{SETUP_SIZE}</small>' if SETUP_SIZE else ""
+    # The version and the size's figure are kept whole (translate="no"), so the sentence is the
+    # same from one release to the next; the unit is translated ("MB", "МБ", "Mo") and the figure
+    # written the page language's way (num(): "33,6" in German).
+    figure, _, unit = SETUP_SIZE.partition(" ")
+    size = f' <small>{num(float(figure), 1)} {unit}</small>' if SETUP_SIZE else ""
     return (f'<dl class="fields">'
             f'<div><dt>Postage</dt><dd>Free</dd></div>'
             f'<div><dt>Delivery</dt><dd><a href="/benchmark.html">1 GiB in 1.0 s</a> <small>IDM: 5.5 s</small> <small class="wb-note">local test server</small></dd></div>'
             f'<div><dt>System</dt><dd>Windows 10 and 11</dd></div>'
-            f'<div><dt>Version</dt><dd><a href="/news.html">{VERSION}</a>{size}</dd></div></dl>')
+            f'<div><dt>Version</dt><dd><a href="/news.html" translate="no">{VERSION}</a>{size}</dd></div></dl>')
 
 
 SOFTWARE_LD = {
@@ -2494,7 +2521,12 @@ def build_content_pages() -> None:
         if f.name == "faq.md":
             continue
         raw = f.read_text("utf-8").replace("{{VERSION}}", VERSION).replace("{{REPO}}", REPO)
-        meta, text = front(raw.replace("{{TODAY}}", TODAY))
+        meta, text = front(raw)
+        # The day under the title as a date kept whole (translate="no"): the sentence around it
+        # is then the same text every day, and its translations stay in use.
+        meta = {k: v.replace("{{TODAY}}", f'<time datetime="{TODAY}" translate="no">{TODAY}</time>'
+                             if k == "fine" else TODAY) for k, v in meta.items()}
+        text = text.replace("{{TODAY}}", TODAY)
         if "{{THIRD_PARTY}}" in text:
             text = text.replace("{{THIRD_PARTY}}", third_party_table())
         path = f"/{f.stem}.html"
@@ -3119,6 +3151,7 @@ def main() -> None:
     DOWNLOADS.update(tallies.downloads())
     RATINGS.update(tallies.ratings(RATINGS_API, save=RATINGS_API == RATINGS_API_LIVE))
     load_crew()
+    write_gaps()
     copy_static()
     build_templated("index.html", "/", "home", "1.0")
     build_templated("download.html", "/download.html", "download", "0.9")

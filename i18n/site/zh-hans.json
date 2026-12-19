@@ -58,6 +58,10 @@
    "source": "When yt-dlp, ffmpeg or gallery-dl can't be downloaded, MDM says which server it couldn't reach and why, instead of a bare \"network error\": its name wasn't found, the connection was refused or cut, it didn't answer in time, the secure connection failed (an antivirus's web filter or a proxy reading HTTPS), it turned the request away (GitHub's limit on requests from one network, 403 or 429), or the download was cut short. It also says what to do: set your proxy in <g1>Options → Proxy / Socks</g1>, try again later, or download the program yourself and choose it in <g2>Helpers → Use another program</g2>. The helpers' release lists and checksum lists, and those of <g3>Update now</g3>, now go through the proxy set in <g4>Options → Proxy / Socks</g4>, as the downloads themselves did; they went through Windows' proxy settings instead (<g5>#816</g5>).",
    "text": "无法下载 yt-dlp、ffmpeg 或 gallery-dl 时，MDM 不再只显示模糊的“网络错误”，而是明确提示无法连接的服务器及原因：未找到主机名、连接被拒绝或中断、响应超时、安全连接失败（杀毒软件的网络过滤或代理拦截解析 HTTPS）、请求被拒绝（GitHub 对同一网络的请求次数限制，403 或 429），或下载意外中断。同时还会提示解决办法：在<g1>选项 → 代理/SOCKS</g1>中设置代理、稍后重试，或自行下载该程序并在<g2>帮助程序 → 使用其他程序</g2>中选取。帮助程序以及<g3>立即更新</g3>的版本列表和校验和列表，现在也会像下载任务本身一样通过<g4>选项 → 代理/SOCKS</g4>中设置的代理访问；此前它们走的是 Windows 的代理设置（<g5>#816</g5>）。"
   },
+  "007953fc645d3771": {
+   "source": "<g1>A damaged download list is told at the start</g1>: when the list was cut short or couldn't be read, MDM opened an earlier copy or started empty without a word, and downloads seemed to vanish. A notice now says which it was and where the damaged file is kept.",
+   "text": "<g1>启动时提示下载列表损坏</g1>：当下载列表文件被截断或无法读取时，MDM 此前会静默打开历史备份或显示为空白列表启动，导致下载任务看似凭空消失。现在会弹出通知，明确说明读取情况以及损坏文件的存放位置。"
+  },
   "009f4ca734a52165": {
    "source": "Open Options, go to the Connection page and raise Default max. conn. number (8 by default, up to 32; up to 128 after ticking Allow more than 32 connections). Click OK. More connections help only when the server sends each one at a limited speed and allows that many from one address. For a download that is already running, change Number of connections: in its progress window, on the Speed Limiter tab.",
    "text": "打开“选项”，前往“连接”页面，调高“默认最大连接数”（默认为 8，最高可达 32；勾选“允许超过 32 个连接”后最高可达 128）。点击“确定”。仅当服务器对每个连接限速且允许单地址发起多连接时，增加连接数才有效。对于正在进行的下载，请在其进度窗口的“限速器”标签页中修改“连接数：”。"
@@ -714,6 +718,10 @@
    "source": "Don't make MDM reachable from the internet (a router's port forwarding): the remote control is made for your home network. To reach it while away, use a VPN to your home network instead (WireGuard, Tailscale): with Tailscale, choose its address in <g1>Listen on</g1>.",
    "text": "不要让 MDM 可以从互联网访问（路由器的端口转发）：远程控制是为您的家庭网络设计的。要在外出时访问它，请使用 VPN 连接到您的家庭网络（WireGuard、Tailscale）：使用 Tailscale 时，请在<g1>监听</g1>中选择其地址。"
   },
+  "0505d808fc05b1d6": {
+   "source": "a stream whose site refuses MDM's own connection (its bot check answers its playlist with 403 or with a web page, or its first pieces with 403) and then the <g1>browser-like connection</g1> too. MDM first asks again the way a browser connects, without any setting; only if that is refused as well does yt-dlp take the video, and the download's log says why. When yt-dlp's own look-up meets Cloudflare's check and suggests impersonating a browser, MDM looks the page up once more that way.",
+   "text": "目标网站拒绝 MDM 本地连接（机器人验证机制对播放列表返回 403 或网页内容，或对初始分块返回 403），且随后亦拒绝<g1>模拟浏览器连接</g1>的流媒体。MDM 会先在无需额外设置的情况下以浏览器的连接方式再次尝试；仅在再次被拒时，才会交由 yt-dlp 接管下载，并在下载日志中记录具体原因。当 yt-dlp 自身查询触发 Cloudflare 验证并提示模拟浏览器时，MDM 会以该方式重新查询页面。"
+  },
   "050988a5d66f5eb1": {
    "source": "A big fixes release: YouTube and video downloads, crashes and freezes, downloads on slow disks, the Mac helper, plus a Safari extension, far more file types and a few new columns and options.",
    "text": "此版本主要修复了错误：包括 YouTube 和视频下载、崩溃和卡顿、慢速磁盘上的下载、Mac 辅助程序，以及 Safari 扩展、更多文件类型和一些新列与选项。"
@@ -737,6 +745,10 @@
   "053290a93d543424": {
    "source": "Names and categories come over",
    "text": "保留名称与分类"
+  },
+  "053293259aee031e": {
+   "source": "<g1>Videos behind a site's bot check download again</g1> (<g2>#3370</g2>): since 0.6.0 such a video failed at once with \"the playlist: the server answered 403 Forbidden\". A playlist or first pieces the site refuses to MDM's own connection are now asked again the way a browser connects; refused that way too (or with no such connection, as on Windows 7), yt-dlp downloads the video itself, as it did before 0.6.0, and the download's log says why. A look-up the site's bot check refuses is made once more as yt-dlp suggests, impersonating a browser.",
+   "text": "<g1>受网站人机验证拦截的视频已恢复下载</g1>（<g2>#3370</g2>）：自 0.6.0 起，此类视频会立即报错“播放列表：服务器响应 403 Forbidden”。现在，若网站拒绝了 MDM 自身的连接，程序会尝试以浏览器的方式重新请求播放列表或前几个分片；若同样被拒（或无法以此方式连接，如 Windows 7），yt-dlp 会像 0.6.0 之前一样自行下载视频，并在下载日志中说明原因。因网站人机验证受阻的查找，也会按 yt-dlp 的建议模拟浏览器再次尝试。"
   },
   "0533acda9da6cbfb": {
    "source": "<g1>Help → Report a problem</g1> filled the form's System and Installed with only for a moment; they stay filled now.",
@@ -941,6 +953,10 @@
   "06963b667716f236": {
    "source": "Control your downloads from an AI assistant (MCP server)",
    "text": "通过 AI 助手（MCP 服务器）控制下载"
+  },
+  "069bab5f8e5e656f": {
+   "source": "<g1>Help: more questions in the words people search with</g1> (<g2>#3154</g2>): sequential torrent downloads, a black or blank window, Google Drive, a whole FTP folder or \"Index of\" page, Instagram and Facebook videos, and Open folder's file manager on Linux, in <g3>the how-to guides</g3>; and that MDM's own motion stops while Windows' Animation effects are off, in <g4>Keyboard shortcuts</g4>.",
+   "text": "<g1>帮助：解答更多常见搜索疑问</g1>（<g2>#3154</g2>）：在<g3>使用指南</g3>中补充了种子按顺序下载、窗口显示黑屏或空白、Google Drive、下载整个 FTP 文件夹或“Index of”页面、Instagram 和 Facebook 视频，以及 Linux 上“打开文件夹”所用文件管理器的相关内容；并在<g4>键盘快捷键</g4>中注明 Windows 关闭“动画效果”时 MDM 自带的动效也会随之停止。"
   },
   "069ec2858561531e": {
    "source": "<g1><g2>Not listed</g2></g1><g3>not stated</g3>",
@@ -1361,6 +1377,10 @@
   "095bca31538b4ab7": {
    "source": "Download only the sound (MP3, M4A, Opus, FLAC)",
    "text": "仅下载声音（MP3、M4A、Opus、FLAC）"
+  },
+  "096f100c7ce02929": {
+   "source": "Version 0.6.1 · free and open source · no ads, no spyware, nothing bundled. <g1>What's new</g1> · <g2>Get it safely</g2>",
+   "text": "版本 0.6.1 · 免费且开源 · 无广告、无间谍软件、无捆绑软件。<g1>更新日志</g1> · <g2>安全获取</g2>"
   },
   "096fd3030faf74c9": {
    "source": "If a newer version is out, read what is new, and click <g1>Update now</g1>.",
@@ -2093,6 +2113,10 @@
   "0e3593bc92a84680": {
    "source": "Reading a page: an element's text ends at its own closing tag, not at a longer tag that starts the same way (a <x1/> in <x2/>) (thanks to <g3>@riyazalsodie</g3>).",
    "text": "读取页面：元素的文本在其自身的闭合标签处结束，而不是在以相同方式开头的更长标签处结束（如 <x2/> 中的 <x1/>）（感谢 <g3>@riyazalsodie</g3>）。"
+  },
+  "0e37b014aecf86eb": {
+   "source": "<g1>Release preparation</g1> restores the original <x2/> if Cargo fails to update the lock file. An edit made while Cargo was running is kept and the command warns about it.",
+   "text": "<g1>版本发布准备</g1>在 Cargo 未能更新锁文件时会恢复原始的 <x2/>。Cargo 运行期间所做的修改会被保留，命令也会对此发出警告。"
   },
   "0e3a6d4472043764": {
    "source": "Each link opens its own window, so you can compare and start them side by side, with the free space shown.",
@@ -3102,6 +3126,10 @@
    "source": "An unknown question or action is answered <x1/>, as is a question while the API is off (then with <x2/>, for programs to check: the error text may change). A wrong token is answered <x3/>. When MDM is already handling as many requests as it takes at once, it answers <x4/>: nothing was done, and the line can be sent again a moment later.",
    "text": "当 API 关闭时（此时会附带 <x2/>，供程序检查：错误文本可能会更改），未知的问题或操作会得到 <x1/> 的回复。错误的令牌会得到 <x3/> 的回复。当 MDM 正在处理的请求数量已达到上限时，它会回复 <x4/>：此时未执行任何操作，稍后可以再次发送该行。"
   },
+  "159aadb34017703f": {
+   "source": "<g1>Chinese: the extension's \"Take downloads from this browser\" switch no longer reads backwards</g1> (<g2>#3305</g2>): the Simplified (<x3/>) and Traditional (<x4/>) texts began with <x5/>/<x6/>, which Chinese also reads as the adverb \"from now on\", so <x7/> + 「浏览器接管下载任务」 parsed as \"from now on the browser takes the downloads\" — the opposite of the switch. They now read <x8/> and <x9/>.",
+   "text": "<g1>中文：修复扩展中“接管此浏览器的下载任务”开关的语意歧义问题</g1>（<g2>#3305</g2>）：原简体（<x3/>）与繁体（<x4/>）文本以 <x5/>/<x6/> 开头，在中文里也可理解为副词“从此以后”，导致 <x7/> + “浏览器接管下载任务”被理解为“从此浏览器接管下载任务”——与开关的实际含义相反。现已分别修改为 <x8/> 和 <x9/>。"
+  },
   "15a3eebb1d793de6": {
    "source": "Download list backup",
    "text": "备份下载列表"
@@ -3290,6 +3318,14 @@
    "source": "Download Mister Download Manager",
    "text": "下载 Mister Download Manager"
   },
+  "16db990372fc482e": {
+   "source": "The real app, version 0.6.1 on Windows 11 · every screenshot on this site is unretouched.",
+   "text": "真实程序界面，Windows 11 上的 0.6.1 版本 · 本站所有屏幕截图均未作任何修图处理。"
+  },
+  "16e70dc9b064034a": {
+   "source": "<g1>Downloads started together no longer outgrow the free space</g1> (<g2>#2736</g2>): each download's space check counts what the downloads already under way on the same drive still need. A playlist's videos (or a queue's files) started together each saw the whole free space, so 4 GB of videos could start with 2 GB free; now the ones that can't fit stop at once with \"not enough disk space\".",
+   "text": "<g1>同时开始的多个下载不再超出剩余可用空间</g1>（<g2>#2736</g2>）：每个下载在检查空间时，都会计入同一驱动器上正在进行的下载所需的空间。此前同时启动播放列表中的视频（或队列中的文件）时，每个任务都独立核算全部可用空间，导致在仅剩 2 GB 空间时可能同时开始 4 GB 的视频下载；现在超出空间容量的任务会立即停止并提示“磁盘空间不足”。"
+  },
   "16eb2e3593831c87": {
    "source": "In MDM, click Add URL on the toolbar (or press Ctrl+N). The address is already filled in.",
    "text": "在 MDM 中，点击工具栏上的“添加 URL”（或按 Ctrl+N）。地址已自动填入。"
@@ -3337,6 +3373,10 @@
   "1777ec4563260032": {
    "source": "<g1><g2>sitemap.xml</g2></g1>: every page, in every language.",
    "text": "<g1><g2>sitemap.xml</g2></g1>：所有语言的每个页面。"
+  },
+  "1780bd42696671ed": {
+   "source": "<g1>Android: Helpers no longer offers Node.js, whose install could only fail</g1> (<g2>#3359</g2>): Node.js has no build for Android, and Android runs no program an app downloads; video pages run their JavaScript with the QuickJS the app carries.",
+   "text": "<g1>Android：“帮助程序”中不再显示必定安装失败的 Node.js</g1>（<g2>#3359</g2>）：Node.js 没有可用的 Android 版本，且 Android 不允许运行应用下载的可执行程序；视频网页会通过应用内置的 QuickJS 来运行其 JavaScript 代码。"
   },
   "1783052717b1c1fc": {
    "source": "MDM remembers the columns, their widths and the sort order. A list from an earlier version gets <g1>Save To</g1> at its end (shown), and <g2>Download duration</g2> after <g3>Time left</g3> and <g4>Average speed</g4> after it (both hidden by default); right-click any column title or open <g5>Columns...</g5> to show or hide them.",
@@ -3521,6 +3561,10 @@
   "18db0a7c3a9ac76d": {
    "source": "In one browser only, the add-on's popup has <g1>Settings → Take downloads from this browser</g1>: off, every download stays with that browser until you turn it on again.",
    "text": "若仅针对单个浏览器，可在扩展弹窗中选择<g1>设置 → 从此浏览器接管下载任务</g1>：将其关闭后，该浏览器的所有下载都将由其自行处理，直到您重新开启。"
+  },
+  "18de47f9420dd562": {
+   "source": "<g1>Download windows open where you last moved them</g1> (<g2>#2728</g2>): since 0.6.0 every progress window and Download complete window opened in the stack in the corner of the screen, even after you had moved the last one to the middle. Each kind of window now remembers where you last moved one and the next one opens there, kept inside the screen (a step further for each one already there), with the stack on or off, after a restart too. A kind you never moved still opens in the stack. Turning \"Stack download windows\" on or off in Options forgets those places, so one accidental drag doesn't stay for good.",
+   "text": "<g1>下载窗口在上次移动到的位置打开</g1>（<g2>#2728</g2>）：自 0.6.0 起，即使您已将上一个窗口移至屏幕中央，每个进度窗口和“下载完成”窗口仍会在屏幕角落重叠弹出。现在，每类窗口都会记住上次移动到的位置，并在该处打开后续窗口，同时限制在屏幕范围内（每多一个已在位置的窗口，就按步长错开一定距离）；无论是否启用重叠排列，重启后依然有效。从未移动过的窗口类型仍按原样重叠打开。在“选项”中开启或关闭“重叠显示下载窗口”会清除这些保存的位置，避免误拖动后长期保留。"
   },
   "18deff7d5c448ab9": {
    "source": "Statistics: what MDM did for you",
@@ -3822,6 +3866,10 @@
    "source": "Jump to the item that starts with it, in a list or a drop-down",
    "text": "在列表或下拉列表中，跳转到以该字母开头的项目"
   },
+  "1b3f7ae4790808c5": {
+   "source": "<g1>Dialogs on a monitor with another display scale:</g1> with the laptop's screen at 125 % and a second monitor at 100 %, <g2>Options</g2>, <g3>Scheduler</g3> and the other windows opened from the main window on the 100 % monitor showed nowhere: the window was there (its button in the taskbar) but out of sight, as its place was read at the laptop's scale. Windows now open centred on the main window, on its monitor, at that monitor's scale, whatever the scales of the others; and a window that would open on no screen at all is brought onto the main window's (<g4>#1311</g4>).",
+   "text": "<g1>不同缩放比例显示器上的对话框问题：</g1>当笔记本屏幕缩放为 125 %，外接显示器缩放为 100 % 时，如果在 100 % 显示器的主窗口中打开<g2>选项</g2>、<g3>计划任务</g3>等其他窗口，这些窗口会完全无法显示：窗口虽已生成（任务栏中有对应图标），但由于其位置按笔记本的缩放比例读取，导致显示在视野之外。现在，无论其他屏幕缩放比例如何，新窗口都会在主窗口所在显示器上居中打开，并采用该显示器的缩放比例；若窗口出现位置不在任何屏幕内，也会自动移至主窗口所在的屏幕（<g4>#1311</g4>）。"
+  },
   "1b3f954132679636": {
    "source": "<g1>Download File Info's errors are worded in the interface language</g1>, as the list's are.",
    "text": "<g1>“下载文件信息”的错误信息以界面语言显示</g1>，与列表中的错误信息一致。"
@@ -4034,6 +4082,10 @@
    "source": "The category also shows in the main window's categories tree, where right-click → <g1>Properties</g1> changes it later. See <g2>Categories</g2>.",
    "text": "该类别也会显示在主窗口的类别树中，之后可通过右键菜单 → <g1>属性</g1>进行更改。请参阅<g2>类别</g2>。"
   },
+  "1c5d2fedd3f6c7f0": {
+   "source": "<g1>Videos: a stream whose key comes compressed downloads again</g1> (<g2>#3430</g2>): an encrypted HLS stream whose server sent its key compressed (gzip or deflate) stopped with \"the key is 36 bytes, not 16\". The key, and a playlist or pieces sent the same way, are now uncompressed first, as browsers and yt-dlp do.",
+   "text": "<g1>视频：密钥经压缩传输的视频流已恢复正常下载</g1>（<g2>#3430</g2>）：此前若加密 HLS 视频流的服务器发送了经压缩（gzip 或 deflate）的密钥，下载会因报错“密钥为 36 字节，非 16 字节”而中断。现在程序会像浏览器和 yt-dlp 一样，先解压密钥以及以相同方式传输的播放列表或分片。"
+  },
   "1c5f1bf427c1cf81": {
    "source": "Can it resume broken downloads?",
    "text": "它能续传中断的下载吗？"
@@ -4169,6 +4221,10 @@
   "1d4ee2f96c724f0f": {
    "source": "A torrent: what it sends to peers, while it runs.",
    "text": "一个种子：运行时发送给对等点的数据。"
+  },
+  "1d52856a77709b19": {
+   "source": "<g1>Your system's copy:</g1> where MDM has a gallery-dl of its own (Windows and Linux x86-64), it uses that one, and a gallery-dl on your computer only if you pick it with <g2>Use another program...</g2> in <g3>Helpers...</g3>. On macOS and Linux on ARM, where it has none, MDM finds one on your <x4/> and in the usual package-manager folders, including Homebrew's, and your package manager keeps it up to date.",
+   "text": "<g1>系统自带版本：</g1>在 MDM 自带 gallery-dl 的平台上（Windows 与 Linux x86-64），它会优先使用该自带版本；只有在<g3>帮助程序…</g3>中通过<g2>使用其他程序…</g2>指定时，才会使用计算机上的版本。在未自带该程序的平台（macOS 以及 ARM 架构的 Linux）上，MDM 会在 <x4/> 和常见的包管理器文件夹（包括 Homebrew）中查找，并由包管理器负责保持更新。"
   },
   "1d553552662b145f": {
    "source": "<g1>Import from clipboard and Export to clipboard in Tasks</g1>: <g2>Tasks → Import → From clipboard</g2> reads copied download links or <x3/> blocks straight into <g4>Link grabber</g4> without saving a text file first, and <g5>Tasks → Export → To clipboard</g5> copies every download address in the list (one per line) to the clipboard.",
@@ -4762,6 +4818,10 @@
    "source": "Why does Windows Firewall ask about MDM when a torrent starts?",
    "text": "为什么种子开始下载时 Windows 防火墙会提示 MDM？"
   },
+  "21b6c470fba5bea4": {
+   "source": "<g1>Android: MDM is offered for Firefox's downloads again</g1> (<g2>#3233</g2>): with Firefox for Android set to use an external download manager, its list of apps for a download shows MDM once more. It had dropped MDM since MDM became a browser too.",
+   "text": "<g1>Android：恢复在 Firefox 的下载菜单中提供 MDM</g1>（<g2>#3233</g2>）：当 Firefox for Android 设置为使用外部下载管理器时，其下载应用列表中重新显示 MDM。此前因 MDM 同时具备浏览器属性而曾被其移除。"
+  },
   "21bc1db419022796": {
    "source": "<g1>Statcounter</g1> counts visits so we know which pages people read and where they come from. Its script records the page you open, the page that linked to it, your browser, system and screen size, and your approximate location from your IP address, and sets a cookie to tell new visitors from returning ones. We see these as statistics in Statcounter's dashboard; we don't use them to identify you, and we don't sell or share them. See <g2>Statcounter's privacy policy</g2>. Blocking cookies or scripts for statcounter.com in your browser, or a content blocker, keeps you out of the count; the site works the same.",
    "text": "<g1>Statcounter</g1> 统计访问量，以便我们了解人们阅读了哪些页面以及他们来自何处。其脚本会记录您打开的页面、链接到该页面的页面、您的浏览器、系统和屏幕尺寸，以及根据您的 IP 地址推断的大致位置，并设置一个 Cookie 来区分新访客和回访者。我们在 Statcounter 的控制面板中将这些信息视为统计数据；我们不会使用它们来识别您的身份，也不会出售或分享它们。请参阅 <g2>Statcounter 的隐私政策</g2>。在您的浏览器中阻止 statcounter.com 的 Cookie 或脚本，或使用内容拦截器，可以使您不被计入统计；网站功能保持不变。"
@@ -5222,6 +5282,10 @@
    "source": "<g1>Folders shared with your account only.</g1> Sign in to Google in your browser, right-click the folder's link there and choose <g2>Download with Mister Download Manager</g2>: the browser add-on passes your Google sign-in with it, and MDM uses it for the folder's pages and its files, on Google Drive only. Pasted without one, the folder's row says <g3>Needs a sign-in</g3>.",
    "text": "<g1>仅与您的帐户共享的文件夹。</g1> 在浏览器中登录 Google，右键点击其中的文件夹链接并选择<g2>使用 Mister Download Manager 下载</g2>：浏览器附加组件会随之传递您的 Google 登录信息，MDM 将使用它来访问文件夹页面及其文件，仅限于 Google 云端硬盘。如果未登录而粘贴，文件夹行会显示<g3>需要登录</g3>。"
   },
+  "24f9267bc040c7c7": {
+   "source": "<g1>\"No proxy/socks\" connects directly</g1> (<g2>discussion #3214</g2>, <g3>#2730</g3>): with \"Use proxy/socks from a browser's request if there are download errors\" ticked, as it is by default, choosing No proxy/socks still sent downloads through the system's proxy. No proxy/socks now goes directly for everything: downloads, MDM's own requests (crash reports too), torrents' HTTP trackers, and video pages and galleries (yt-dlp, gallery-dl and the ffmpeg they start), never through the system's proxy or the <x4/> / <x5/> / <x6/> variables. The default is now <g7>Use system settings</g7>, which is how the old default behaved: updating switches a No proxy/socks that went through the system's proxy to Use system settings once (settings exported from an earlier version too), so nothing changes for you. If you want direct connections, choose No proxy/socks again.",
+   "text": "<g1>“无代理/SOCKS”改为直接连接</g1>（<g2>讨论 #3214</g2>、<g3>#2730</g3>）：此前在勾选默认选项“下载出错时使用浏览器请求中的代理/SOCKS”的情况下，选择“无代理/SOCKS”仍会通过系统代理发送下载请求。现在选择“无代理/SOCKS”后，所有流量均直接连接：包括下载、MDM 自身请求（含崩溃报告）、种子 HTTP Tracker，以及视频页面与图集解析（yt-dlp、gallery-dl 及其调用的 ffmpeg），绝不经过系统代理或 <x4/> / <x5/> / <x6/> 环境变量。当前默认选项已调整为<g7>使用系统设置</g7>，与原默认行为一致：更新软件时，原先通过系统代理连接的“无代理/SOCKS”配置会自动迁移至“使用系统设置”一次（自旧版本导出的设置同理），无需改变使用习惯。若需要直连，请重新选择“无代理/SOCKS”。"
+  },
   "24fd327a01fbb7a5": {
    "source": "An old torrent whose trackers went quiet can sit at zero peers. Turn on <g1>Add the trackers of this public list to public torrents</g1> in <g2>Tasks → Torrent settings...</g2>, and your public torrents, those already in your list and each one you add, also ask the trackers of <g3>ngosang/trackerslist</g3>'s best list, or of a list at an address you choose. MDM fetches the list once a day, through your proxy and network adapter, and keeps the last good copy, so adding a torrent never waits for it. Private torrents never get them: they may only ask their own trackers. The command line's <x4/> follows the same switch.",
    "text": "如果一个旧种子的追踪器已失效，它可能会停留在零对等点。在<g2>任务 → 种子设置...</g2>中开启<g1>将此公共列表中的追踪器添加到公共种子</g1>，您列表中的公共种子以及您添加的每个公共种子，都会向<g3>ngosang/trackerslist</g3>的最佳列表或您选择的地址处的列表请求追踪器。MDM 每天通过您的代理和网络适配器获取一次列表，并保留最新的良好副本，因此添加种子时无需等待。私有种子永远不会获取这些追踪器：它们只能请求自己的追踪器。命令行中的<x4/>遵循相同的开关设置。"
@@ -5229,10 +5293,6 @@
   "250b3682ac5f2ad7": {
    "source": "Closed",
    "text": "闭源"
-  },
-  "25178dc9fdce05ab": {
-   "source": "On Linux and macOS, MDM finds yt-dlp, ffmpeg and gallery-dl on your <x1/> and in the usual package-manager folders, including Homebrew's. A program you selected yourself takes priority, followed by MDM's own installed copy. The system copy is used when neither is present, and your package manager keeps it up to date: MDM never downloads over it on its own. If your distribution's yt-dlp or ffmpeg is old, <g2>Use MDM's own copy</g2> in Helpers downloads MDM's, which keeps itself current and is used from then on. In a Flatpak, ffmpeg comes with its runtime and MDM offers no copy of its own.",
-   "text": "在 Linux 和 macOS 上，MDM 会在 <x1/> 以及常用包管理器目录（包括 Homebrew）中查找 yt-dlp、ffmpeg 和 gallery-dl。手动指定的程序优先级最高，其次是 MDM 自行安装的副本。若两者皆无，则使用系统副本，并由包管理器负责更新：MDM 绝不会擅自覆盖下载。若发行版自带的 yt-dlp 或 ffmpeg 版本过旧，可在“帮助程序”中选择<g2>使用 MDM 自带的副本</g2>下载 MDM 版本，该版本会自动保持最新并在之后优先使用。在 Flatpak 环境中，ffmpeg 随运行时一同提供，MDM 不再额外提供自有副本。"
   },
   "251d114981dfc785": {
    "source": "Right-click it in the list and choose <g1>Move/Rename</g1>. See <g2>How do I rename a download, or move it to another folder?</g2>",
@@ -5618,10 +5678,6 @@
    "source": "What the page does",
    "text": "页面功能"
   },
-  "278efae7472c5c89": {
-   "source": "the rare streams in pieces of other kinds (Adobe's HDS, Microsoft's Smooth Streaming), and one whose key the site hands yt-dlp directly.",
-   "text": "其他类型（Adobe 的 HDS、Microsoft 的 Smooth Streaming）的稀有分块流，以及网站直接将密钥交给 yt-dlp 的流。"
-  },
   "279917f920570b70": {
    "source": "Point at the video and click <g1>Download video</g1> on MDM's button above it.",
    "text": "将鼠标悬停在视频上，点击上方 MDM 按钮中的<g1>下载视频</g1>。"
@@ -5977,6 +6033,10 @@
   "2a6ff2c6c070bf78": {
    "source": "MDM comes with an MCP server, misterdownloadmanager-mcp, so an AI assistant that supports MCP (Claude Desktop, Claude Code, Cursor, VS Code and others) can…",
    "text": "MDM 附带一个 MCP 服务器 misterdownloadmanager-mcp，因此支持 MCP 的 AI 助手（Claude Desktop、Claude Code、Cursor、VS Code 及其他）可以…"
+  },
+  "2a719db4156973b5": {
+   "source": "<g1>Mister Download Manager 0.6.1</g1><g2>The free IDM alternative</g2>",
+   "text": "<g1>Mister Download Manager 0.6.1</g1><g2>免费的 IDM 替代软件</g2>"
   },
   "2a737f9f3c493f67": {
    "source": "Machine translations in all 85 languages were checked again against the English and corrected.",
@@ -6602,6 +6662,10 @@
    "source": "<g1>A failed download says why in MDM's log too</g1> (<x2/>), not only in its progress window: the site's name and the reason, such as yt-dlp's for a video (<g3>HTTP Error 414: URI Too Long</g3>). Addresses in the reason keep no query (<x4/>), as those often carry a sign-in token, so the log can be attached to a report as it is (<g5>#1262</g5>).",
    "text": "<g1>下载失败时也会在 MDM 的日志中记录原因</g1>（<x2/>），而不仅显示在进度窗口中：包含网站名称和具体原因，例如视频下载时 yt-dlp 报错（<g3>HTTP Error 414: URI Too Long</g3>）。原因中的网址已去除查询参数（<x4/>），因为这些参数通常包含登录凭据，这样日志就可以直接附在反馈中（<g5>#1262</g5>）。"
   },
+  "2f1433ed4d4be279": {
+   "source": "<g1>Use system settings</g1>, the default, takes the proxy set in Windows. <g2>No proxy/socks</g2> connects directly, around any proxy of the system's, for video pages too. <g3>Manual proxy/socks configuration</g3> takes the proxy's address and <g4>Port</g4>, a <g5>UserName</g5> and <g6>Password</g6> if it needs them, and the protocols it is for. Write a SOCKS proxy as <x7/>. <g8>Get System</g8> fills the fields in from Windows' settings, to adjust from there.",
+   "text": "默认选项<g1>使用系统设置</g1>采用 Windows 中设置的代理。<g2>无代理/SOCKS</g2>绕过系统的所有代理直接连接，对视频页面同样有效。<g3>手动代理/SOCKS 配置</g3>可填写代理地址和<g4>端口</g4>，如需身份验证还可填写<g5>用户名</g5>与<g6>密码</g6>，并指定其适用的协议。SOCKS 代理请写作 <x7/>。<g8>从系统获取</g8>会读取 Windows 设置并填入这些字段，方便在此基础上进行调整。"
+  },
   "2f165cd363bc55e2": {
    "source": "<g1>AI assistants</g1>: <x2/>, an MCP server that comes with MDM, lets Claude, Cursor, VS Code and other MCP assistants list, add, pause, resume and remove the running app's downloads and start its queue, through the automation API (<g3>how to set it up</g3>).",
    "text": "<g1>AI 助手</g1>：<x2/>，一个随 MDM 提供的 MCP 服务器，允许 Claude、Cursor、VS Code 和其他 MCP 助手通过自动化 API 列出、添加、暂停、恢复和删除正在运行的应用的下载，并启动其队列（<g3>如何设置</g3>）。"
@@ -6757,6 +6821,10 @@
   "2fe0c976fe735d9b": {
    "source": "<g1>Translators: a reviewed translation is never replaced by machine translation.</g1> A row whose <x2/> line a person deleted is kept by <x3/> in every case (<x4/> included; a check it fails is printed for the person to decide), and CI fails a pull request that drops such a row or marks it <x5/> again (<x6/>). The first reviewed catalog is Italian (<g7>#150</g7>).",
    "text": "<g1>翻译人员须知：人工审阅过的翻译绝不会被机器翻译取代。</g1> 凡是人工删除 <x2/> 行的条目，<x3/> 都会保留（包括 <x4/>；如果检查失败，会打印出来供人工决定），并且 CI 会拒绝删除此类条目或再次将其标记为 <x5/>（<x6/>）的拉取请求。第一个经过审阅的目录是意大利语（<g7>#150</g7>）。"
+  },
+  "2fe1e87dacfb9533": {
+   "source": "<g1>Safari</g1> The extension now recognises file types in links such as Report%2Ezip and respects the setting for files Safari can open itself.",
+   "text": "<g1>Safari</g1> 扩展现在可正确识别形如 Report%2Ezip 的链接文件类型，并遵循针对 Safari 可直接打开的文件的相关设置。"
   },
   "2fe5fdd952f3a4cd": {
    "source": "A file name that would land outside the torrent's folder (<x1/>) stops the download, and nothing is written.",
@@ -7214,6 +7282,10 @@
    "source": "When you need it",
    "text": "适用场景"
   },
+  "33d47c1e98a87aa7": {
+   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9.",
+   "text": "修复了 0.6.0 发布以来报告的最严重问题：打开“下载完成”窗口时程序卡死、通过站点人机验证的视频下载失败、回退到旧版本后下载列表丢失、已完成的种子重新下载已删除的文件、“无代理”未能直接连接，以及 Android 应用无法在 Android 8 和 9 上启动。"
+  },
   "33d7f9590bf4cc4c": {
    "source": "Command line and automation: an MDM busy for a moment answers that it timed out, instead of being taken for an MDM that isn't running (thanks to <g1>@riyazalsodie</g1>).",
    "text": "命令行与自动化：暂时繁忙的 MDM 会回复超时，而不再被误判为 MDM 未运行（感谢 <g1>@riyazalsodie</g1>）。"
@@ -7506,6 +7578,10 @@
    "source": "Open <g1>Downloads → Options</g1> (or <g2>Options</g2> on the toolbar) and go to the <g3>Save to</g3> page.",
    "text": "打开<g1>下载 → 选项</g1>（或工具栏上的<g2>选项</g2>），然后转到<g3>保存到</g3>页面。"
   },
+  "36b3c77dc595f487": {
+   "source": "<g1>No proxy/socks</g1> connects directly, and nothing else: no proxy of the system's (Windows' settings, macOS' settings, a proxy program such as Clash or v2rayN that sets itself as the system's proxy), and none from the <x2/> / <x3/> / <x4/> variables. That holds for downloads, MDM's own requests (looking a link up, the update check, crash reports, the network check), torrents' HTTP trackers (unless Torrent settings send torrents through a SOCKS5 proxy), and video pages and image galleries: yt-dlp, gallery-dl and the ffmpeg they start are kept off every proxy too. <g5>Use proxy/socks from a browser's request…</g5> doesn't change it; it only hands over a proxy the browser really used for a download (a VPN or proxy extension's, <g6>below</g6>).",
+   "text": "<g1>无代理/SOCKS</g1>仅进行直连：不使用任何系统代理（Windows 设置、macOS 设置，或 Clash、v2rayN 等将自身设为系统代理的代理软件），也不使用来自 <x2/> / <x3/> / <x4/> 环境变量的代理。该规则适用于下载任务、MDM 自身的请求（解析链接、检查更新、崩溃报告、网络检查）、种子的 HTTP Tracker（除非在“种子设置”中让种子通过 SOCKS5 代理传输），以及视频页面与图库：yt-dlp、gallery-dl 及其调用的 ffmpeg 也同样不会使用任何代理。<g5>使用浏览器请求中的代理/SOCKS…</g5>不会改变这一点；它仅会传递浏览器在下载时实际使用的代理（如 VPN 或代理扩展的代理，见<g6>下文</g6>）。"
+  },
   "36b50b082aa81155": {
    "source": "Add a download from your phone, or from another computer at home, and watch it run on the computer where MDM is: paste a link or a magnet link, send a…",
    "text": "从手机或家中另一台电脑添加下载，并在运行 MDM 的电脑上查看其运行情况：粘贴链接或磁力链接，发送…"
@@ -7573,6 +7649,10 @@
   "3715f35d869db6c7": {
    "source": "The file's name, after its type's icon: your system's own (Windows Explorer's, macOS Finder's, your Linux desktop's icon theme), or MDM's where the system has none.",
    "text": "文件名称，其前是文件类型图标：这图标来自您的系统（Windows 资源管理器、macOS Finder 或您的 Linux 桌面图标主题），如果系统没有，则使用 MDM 的图标。"
+  },
+  "371a26f588fb3997": {
+   "source": "<g1>Android: Download later's sheet no longer shows the download in the list before you choose</g1> (<g2>#2736</g2>): the download appeared as waiting behind the sheet, then left the list when Back closed it (Back cancels the add). It is now listed once a queue is chosen.",
+   "text": "<g1>Android：“稍后下载”面板不再在做出选择前将任务显示在列表中</g1>（<g2>#2736</g2>）：此前下载任务会显示在面板后方呈等待状态，点击“上一步”关闭面板时又从列表中移除（“上一步”会取消添加）。现在仅在选定队列后才会加入列表。"
   },
   "371ee9a2cb4941fc": {
    "source": "Tooltips' text",
@@ -7902,6 +7982,10 @@
    "source": "Click <g1>OK</g1>.",
    "text": "点击<g1>确定</g1>。"
   },
+  "39cab6f5823e16b4": {
+   "source": "MDM on your phone: downloads that keep going in the background, video, torrents, queues and a browser, laid out for a finger. Android 8.0 or later.",
+   "text": "手机上的 MDM：支持后台持续下载、视频提取、种子下载、下载队列以及内置浏览器，专为触控操作设计。支持 Android 8.0 及更高版本。"
+  },
   "39d007c214979796": {
    "source": "If you want <g1>Internet Download Manager (IDM)</g1>'s layout without its price, the free alternative is <g2>Mister Download Manager (MDM)</g2>: a free, open-source download manager for Windows 10 and 11, Linux and macOS. It looks and works like IDM, imports your IDM download list, downloaded a 1 GiB file 5.4 times faster than IDM 6.42 in <g3>our published benchmark</g3> (a loopback test, from a server on the same PC), and downloads torrents, magnet links and videos too.",
    "text": "如果您想要 <g1>Internet Download Manager (IDM)</g1> 的界面布局却不想付费，这款免费的替代方案便是 <g2>Mister Download Manager (MDM)</g2>：一款适用于 Windows 10/11、Linux 和 macOS 的免费开源下载管理器。它外观与使用方式与 IDM 类似，可导入 IDM 下载列表，在<g3>我们公开的基准测试</g3>（同一台电脑上的本地回环服务器测试）中下载 1 GiB 文件的速度比 IDM 6.42 快 5.4 倍，并且还支持下载种子、磁力链接与视频。"
@@ -8025,6 +8109,10 @@
   "3b1375cf2165155e": {
    "source": "The full guide is in the <g1>contributing guide</g1>, and <g2>Languages</g2> in the help explains the picker and right-to-left layouts.",
    "text": "完整指南请参阅<g1>贡献指南</g1>，帮助中的<g2>语言</g2>部分解释了语言选择器和从右到左的布局。"
+  },
+  "3b28e82bc4c5cefb": {
+   "source": "<g1>Android: downloads to an SD card or a USB drive</g1> (<g2>#3243</g2>): a download folder picked on a removable drive failed with \"Permission denied\" on Android 11 and later. MDM now writes there through the access you give the folder in the picker, and keeps that access after a restart. A file of the same name that is already there is never overwritten: the download gets a numbered name, as elsewhere. A folder picked on such a drive with an earlier version needs to be picked again once. Not yet in such a folder: video downloads (yt-dlp and ffmpeg), torrents, moving or renaming a finished download, and Repair; \"Replace existing\" saves a numbered copy there instead of replacing the file.",
+   "text": "<g1>Android：支持下载至 SD 卡或 USB 存储设备</g1>（<g2>#3243</g2>）：在 Android 11 及更高版本上，将下载文件夹设为可移动存储设备时此前会报错“Permission denied”。MDM 现在使用在选择器中授予该文件夹的访问权限写入数据，重启后依然保留该权限。若目标位置已存在同名文件，绝不会直接覆盖，而是与其他位置一样按序号命名新下载。在旧版本中选取的此类文件夹需重新选择一次。此类文件夹暂不支持：视频下载（yt-dlp 和 ffmpeg）、种子下载、移动或重命名已完成的下载，以及修复功能；“替换现有文件”在此类文件夹中会保存带编号的副本而非覆盖原文件。"
   },
   "3b2a82d357778526": {
    "source": "1 the queues, 2 Download limits, 3 the queue's schedule, 4 its files.",
@@ -8214,6 +8302,10 @@
    "source": "<g1><x2/></g1> — single colour roles (such as <x3/>, <x4/> or <x5/>) on both sides; <g6><x7/></g6> and <g8><x9/></g8> on one side only. A colour is <x10/>, or <x11/> with transparency. The roles a file sets win over its seeds.",
    "text": "<g1><x2/></g1> — 两侧的单一颜色角色（例如<x3/>、<x4/>或<x5/>）；<g6><x7/></g6>和<g8><x9/></g8>仅在一侧。颜色是<x10/>，或带有透明度的<x11/>。文件设置的角色优先于其种子。"
   },
+  "3c6be7573e0da2ab": {
+   "source": "Get Mister Download Manager 0.6.1",
+   "text": "获取 Mister Download Manager 0.6.1"
+  },
   "3c6ca87ecec502a9": {
    "source": "SOCKS5",
    "text": "SOCKS5"
@@ -8257,10 +8349,6 @@
   "3cc4f48aaeb666b9": {
    "source": "Steps",
    "text": "步骤"
-  },
-  "3ccaf5a331b1edd2": {
-   "source": "A stopped torrent keeps none of its files open: you can move, rename or delete them, or open them in another program, while it waits. When you start it again, MDM opens them where they are; a file that was moved away or deleted meanwhile is made again and its pieces downloaded again. A finished torrent that is shared (<g1>Keep sharing torrents after they finish</g1>, in Torrent settings) keeps its files open only to read them: other programs can open, copy, run, move or rename them meanwhile.",
-   "text": "一个已停止的种子不会保持任何文件打开：您可以在它等待时移动、重命名或删除它们，或在其他程序中打开它们。当您再次启动它时，MDM 会在它们所在的位置打开它们；在此期间被移动或删除的文件会重新创建并重新下载其片段。一个已完成并正在做种的种子（在“种子设置”中，<g1>下载完成后继续做种</g1>）只会保持其文件打开以供读取：其他程序可以在此期间打开、复制、运行、移动或重命名它们。"
   },
   "3cd06de0c90d3e8f": {
    "source": "Open Tasks → Torrent settings... and tick Leave magnet links to another program, then click OK. Magnet links you click in the browser, or that other programs open, then go to your other torrent program. MDM still opens .torrent files as before, and a magnet link you paste into Add URL yourself still opens in MDM.",
@@ -8349,6 +8437,10 @@
   "3d836c21b68654f0": {
    "source": "When a download finishes",
    "text": "下载完成时"
+  },
+  "3d8516dc8a5917c0": {
+   "source": "<g1>MCP: a video's page opens Download video</g1> (<g2>#3163</g2>): <x3/> given a video's page (YouTube, Vimeo, ...) opens the Download video window, with the folder, file name and sign-in it was given, for you to pick the quality, instead of saving the page as a file and saying Complete. MDM started without its window says it can't.",
+   "text": "<g1>MCP：视频页面可直接打开“下载视频”窗口</g1>（<g2>#3163</g2>）：向 <x3/> 提供视频页面（YouTube、Vimeo 等）时，会打开“下载视频”窗口并带入指定的文件夹、文件名与登录信息，供您选择画质，而不是将网页存为文件并提示“已完成”。若 MDM 启动时未显示主窗口，则会提示无法执行。"
   },
   "3d851d3f6081d283": {
    "source": "<g1>No content of its own.</g1> MDM doesn't host, index, search for or recommend anything to download. What it downloads comes from the addresses you give it.",
@@ -8997,10 +9089,6 @@
   "42e1293edb63f891": {
    "source": "<g1>Language and dark mode</g1> — the language, dark mode, the theme and the size.",
    "text": "<g1>语言和深色模式</g1> — 语言、深色模式、主题和界面缩放。"
-  },
-  "42f13ba00e15c0ff": {
-   "source": "<g1>No proxy/socks</g1> connects directly; it is the default. <g2>Use system settings</g2> takes the proxy set in Windows. <g3>Manual proxy/socks configuration</g3> takes the proxy's address and <g4>Port</g4>, a <g5>UserName</g5> and <g6>Password</g6> if it needs them, and the protocols it is for. Write a SOCKS proxy as <x7/>. <g8>Get System</g8> fills the fields in from Windows' settings, to adjust from there.",
-   "text": "<g1>无代理/SOCKS</g1> 表示直接连接，这是默认设置。<g2>使用系统设置</g2> 采用 Windows 中设置的代理。<g3>手动代理/SOCKS 配置</g3> 允许您输入代理地址和<g4>端口</g4>，如果需要，还可以输入<g5>用户名</g5>和<g6>密码</g6>，以及适用的协议。SOCKS 代理的格式为 <x7/>。<g8>从系统获取</g8> 会从 Windows 设置中填充这些字段，以便您在此基础上进行调整。"
   },
   "42f4f0619ff54504": {
    "source": "Tick <g1>Save every download in \"General\" category's folder</g1> and click <g2>OK</g2>.",
@@ -9878,6 +9966,10 @@
    "source": "YouTube: a video from the browser's button that failed with <g1>HTTP Error 403: Forbidden</g1> where a private window, or the same address in <g2>Add URL</g2>, downloaded it (<g3>#686</g3>). The button sends MDM the page's cookies, so a private or a members' video downloads as it plays in the browser; signed in that way, yt-dlp asks YouTube as a signed-in viewer, and YouTube refuses those more often (it wants proofs from them yt-dlp can't give): its servers answered the video's streams with 403, or the look-up with its bot check. When YouTube refuses a video that way with the cookies, MDM now looks it up once more without them, as a private window would, and downloads it from there; that video's later look-ups (a new address, another try) go without them too, and the progress window's log says which way worked. A video only signed-in viewers may watch (private, members', age-restricted) keeps the cookies, and other sites are as before.",
    "text": "YouTube：修复了点击浏览器扩展按钮下载时报错 <g1>HTTP Error 403: Forbidden</g1>，而在无痕窗口或直接将相同地址粘贴到<g2>添加 URL</g2>中却能正常下载的问题（<g3>#686</g3>）。扩展按钮会将页面的 Cookie 传递给 MDM，以便下载在浏览器中正在播放的私享或会员视频；但在使用该登录凭据时，yt-dlp 会以登录用户的身份请求 YouTube，而 YouTube 对此限制更严格（需要 yt-dlp 无法提供的验证凭据）：其服务器会对视频流返回 403 错误，或在解析时弹出人机验证。现在当 YouTube 对携带 Cookie 的请求返回此类错误时，MDM 会像无痕窗口一样在不带 Cookie 的情况下重新解析并下载；该视频后续的解析（更换新地址或重试）也会在不带 Cookie 的情况下进行，进度窗口的日志中会注明最终生效的方式。仅限登录用户观看的视频（私享、会员专享、年龄限制）依然保留 Cookie，其他网站的处理机制保持不变。"
   },
+  "499abfa4a832480d": {
+   "source": "Downloads can go to a folder on an SD card or a USB drive: choose it with the folder button and allow MDM to use it when Android asks. MDM keeps that permission after a restart; a folder on such a drive that was chosen before MDM could do this needs to be chosen again once. Not yet in such a folder: video downloads (they need yt-dlp and ffmpeg), torrents, moving or renaming a finished download, and <g1>Repair</g1>; and <g2>Replace existing</g2> saves a numbered copy there instead of replacing the file.",
+   "text": "下载文件可保存至 SD 卡或 USB 驱动器上的文件夹：点击文件夹按钮进行选择，并在 Android 系统提示时允许 MDM 访问。MDM 在重启后仍会保留该权限；在 MDM 支持该功能前选择的此类驱动器文件夹，需要重新选择一次。目前此类文件夹暂不支持：视频下载（需要 yt-dlp 和 ffmpeg）、种子下载、移动或重命名已完成的下载，以及<g1>修复</g1>；选择<g2>替换现有文件</g2>时，会在该位置保存带有编号的副本，而不是直接替换文件。"
+  },
   "499bdc1bfed9df4b": {
    "source": "<g1>A download too big for the drive is refused on a busy computer too</g1> (<g2>#224</g2>): before a download starts, MDM checks the drive has room for it. It gave up checking after 5 seconds (a network drive that no longer answers can hang), counted from when it asked; on a very busy computer the check could wait longer than that just to start, and a download too big for its drive started anyway. The 5 seconds now count from when the check runs, and it asks only the folder's own drive instead of listing every drive, which takes well under a millisecond. A shared network folder (<x3/>) is checked too, which it wasn't before, and a folder that doesn't exist yet is checked on the drive it will be made on.",
    "text": "<g1>对于驱动器空间不足的下载，在繁忙的电脑上也会被拒绝</g1>（<g2>#224</g2>）：在下载开始之前，MDM 会检查驱动器是否有足够的空间。它在 5 秒后放弃检查（无响应的网络驱动器可能会挂起），从它请求时开始计时；在非常繁忙的电脑上，检查可能需要等待更长时间才能开始，而对于驱动器来说太大的下载仍然会开始。现在，这 5 秒从检查运行时开始计时，并且它只询问文件夹自己的驱动器，而不是列出所有驱动器，这花费的时间远少于一毫秒。共享网络文件夹（<x3/>）也会被检查，而以前不会，并且尚未存在的文件夹会在它将要创建的驱动器上进行检查。"
@@ -10134,6 +10226,10 @@
    "source": "Sign in to <g1>Mega-Debrid</g1> or <g2>TorBox</g2>, and their unlocked file-host links, torrents and magnets download through your account. Both are experimental: they were built from the services' public documentation. Mega-Debrid doesn't handle torrents yet.",
    "text": "登录 <g1>Mega-Debrid</g1> 或 <g2>TorBox</g2> 后，已解析的网盘链接、种子和磁力链接将通过您的账户下载。两项功能均为实验性功能：基于相应服务的公开文档构建。Mega-Debrid 目前尚不支持种子。"
   },
+  "4b9e25f34ce0f604": {
+   "source": "<g1>All files and checksums</g1><g2>Version 0.6.1 on GitHub Releases, with SHA256SUMS.txt</g2>",
+   "text": "<g1>所有文件及校验和</g1><g2>GitHub Releases 上的 0.6.1 版本，附带 SHA256SUMS.txt</g2>"
+  },
   "4ba6679ca9b7841a": {
    "source": "Linux on X11 and XWayland with Mesa's drivers (Intel, AMD, nouveau, llvmpipe, a virtual machine's): MDM's windows no longer each wait for the screen's refresh, for the main window lagging as it's moved and the download dialog not answering clicks (<g1>#347</g1>). MDM draws all its windows in one pass, and each window's frame waited for the refresh on its own, so every open window (a progress window, a dialog, a menu) could add a refresh to the wait, and a window the system wasn't showing (minimized, or covered) could hold the pass far longer. Starting MDM with <x2/> made the lag rare; MDM now does the same by itself. On X11 only the main window waits for the refresh, while it shows, so it doesn't tear; the others draw at once. Under XWayland (MDM's default in a Wayland session) no window waits, with every driver, and MDM spaces its frames itself, 60 a second at most, as it already did with NVIDIA's driver (the log says which). Vulkan (<g3>View → Draw with</g3>) does the same on X11 and XWayland. Windows, macOS and Wayland's own windows are unchanged.",
    "text": "Linux（X11 及 XWayland 环境，使用 Mesa 驱动，如 Intel、AMD、nouveau、llvmpipe 及虚拟机驱动）：MDM 窗口不再因各自等待屏幕刷新而导致拖动主窗口时卡顿以及下载对话框无响应点击（<g1>#347</g1>）。MDM 采用单批次绘制所有窗口，此前每个窗口的帧都会独立等待刷新，因此每个打开的窗口（进度窗口、对话框、菜单）都会叠加刷新等待时间，而系统未显示的窗口（最小化或被遮挡）会显著拖慢整个绘制批次。此前使用 <x2/> 启动 MDM 可减少卡顿；现在 MDM 已默认内置该机制。在 X11 上，仅主窗口在显示时等待刷新以防止撕裂；其他窗口立即绘制。在 XWayland 下（Wayland 会话中 MDM 的默认模式），使用任何驱动时均无窗口等待刷新，MDM 会自行控制帧间隔，最高每秒 60 帧，与 NVIDIA 驱动下的机制一致（日志会记录具体驱动）。Vulkan（<g3>查看 → 绘制方式</g3>）在 X11 和 XWayland 下的表现相同。Windows、macOS 以及原生 Wayland 窗口不受影响。"
@@ -10357,6 +10453,10 @@
   "4d49f22536306434": {
    "source": "<g1>Version 0.6</g1> <g2>and later</g2>",
    "text": "<g1>0.6 版本</g1><g2>及更高版本</g2>"
+  },
+  "4d4c02086cc85a5a": {
+   "source": "<g1>Download video: a playlist that lists only part of its videos says why</g1> (<g2>#2731</g2>): when yt-dlp gave up on the site's next page without an error (YouTube's \"Incomplete data received. Giving up after 3 retries\"), the list stopped short of the size the site gives with nothing said, and List the rest came back the same. The window now says after how many videos it stopped and shows yt-dlp's warning, and List the rest stays offered; <x3/> prints the warning too.",
+   "text": "<g1>下载视频：播放列表仅列出部分视频时会说明原因</g1>（<g2>#2731</g2>）：当 yt-dlp 未报错却放弃抓取下一页时（例如 YouTube 返回“Incomplete data received. Giving up after 3 retries”），列表此前会在未达到网站总数时无提示中断，点击“列出其余部分”结果相同。现在窗口会说明在抓取多少个视频后停止，并显示 yt-dlp 的警告信息，同时继续保留“列出其余部分”按钮；<x3/> 中也会输出该警告。"
   },
   "4d550058927147d3": {
    "source": "An accent button's bottom edge",
@@ -10882,6 +10982,10 @@
    "source": "<g1>The toolbar's buttons work again</g1>: Add URL, Add Torrent, Delete Completed, Options, Scheduler, Start Queue and the others did nothing when clicked in 0.2.3; their drop-down arrows did.",
    "text": "<g1>工具栏按钮已恢复正常</g1>：在 0.2.3 版中，点击“添加 URL”“添加 Torrent”“删除已完成”“选项”“计划程序”“启动队列”等按钮都没有反应，只有下拉箭头有效。"
   },
+  "5169978b1a773564": {
+   "source": "The assistant can list your downloads with their status, size, progress and speed, and filter them by status or by name. It can add an http, https, ftp or ftps address and start it or only queue it, in the folder and under the name you say. A magnet link opens <g1>Add torrent</g1> in MDM, for you to choose the files. A video's page, such as a YouTube or Vimeo video, opens MDM's <g2>Download video</g2> window instead, in the folder you said, for you to pick the quality and start it. It can pause, resume and remove downloads, deleting the files only when asked, and start the main download queue.",
+   "text": "助手可以列出您的下载任务及其状态、大小、进度和速度，并按状态或名称进行筛选。它可以添加 http、https、ftp 或 ftps 地址，按您指定的文件夹和文件名开始下载或仅加入队列。磁力链接会在 MDM 中打开<g1>添加种子</g1>窗口供您选择文件。视频页面（例如 YouTube 或 Vimeo 视频）则会在 MDM 中打开<g2>下载视频</g2>窗口并定位到您指定的文件夹，供您选择画质并开始下载。它还可以暂停、恢复和移除下载任务（仅在收到要求时删除文件），以及启动主下载队列。"
+  },
   "516c64704a14b921": {
    "source": "Type",
    "text": "类型"
@@ -10913,6 +11017,10 @@
   "51a9156ec9109466": {
    "source": "IDM takes about three seconds to accept a download from its command line before it sends anything; downloads caught by its browser extension skip that step. That is why \"Transfer\" is the fair engine-to-engine view. \"End to end\" is here too.",
    "text": "IDM 从命令行接收下载任务后，约需 3 秒才开始发送数据；通过浏览器扩展捕获的下载则会跳过这一步。因此，“传输”更适合公平地比较两款软件的下载引擎。“端到端”的数据也列在这里。"
+  },
+  "51a9b2d053d8383e": {
+   "source": "<g1>The log no longer fills with the FTP library's \"transfer stream dropped\" notice</g1>: every stopped part of an FTP download wrote it at warning level, drowning the lines that matter. The FTP library now logs errors only.",
+   "text": "<g1>日志不再被 FTP 库的“传输流已中断”提示刷屏</g1>：此前 FTP 下载停止的每个分块都会生成一条警告日志，遮盖重要信息。现在该 FTP 库仅记录错误。"
   },
   "51be75ab69d3028b": {
    "source": "A scroll bar's thumb and arrows",
@@ -11242,6 +11350,10 @@
    "source": "The free alternative to Internet Download Manager",
    "text": "Internet Download Manager 的免费替代品"
   },
+  "545edd168483b66a": {
+   "source": "<g1>Android browser: room for the page with the phone on its side</g1> (<g2>#2736</g2>): MDM's pages move to a rail along the side and the browser's buttons into its address bar, as in the app, so the page is no longer left a third of the screen.",
+   "text": "<g1>Android 浏览器：手机横屏时为页面留出充足空间</g1>（<g2>#2736</g2>）：MDM 的各个页面改为侧边导航栏，浏览器按钮移至地址栏中，与应用中的布局一致，页面不再被挤占到仅剩屏幕的三分之一。"
+  },
   "5462fd259f03e081": {
    "source": "<g1>Check for updates and the helpers' downloads behind a shared internet address:</g1> <g2>Help → Check for updates</g2> said <g3>Updates could not be checked: HTTP status client error (403 rate limit exceeded)</g3>, and installing yt-dlp failed the same way. GitHub's API answers 60 requests an hour for each internet address, and on a network many people share (a mobile or home internet provider that puts many customers behind one address, a campus, an office) others use them up. When the API refuses for that limit, MDM now reads the release from github.com's own release pages: the latest version from where its <g4>releases/latest</g4> page leads, and the files at their usual download addresses. For MDM's own updates, the release notes and date come from the changelog at that version. What is downloaded is checked exactly as before: yt-dlp's and MDM's checksum lists must carry their publisher's signature, and every file must match its checksum. ffmpeg comes from its builder's <g5>latest</g5> release, checked against that release's checksum list. When GitHub refuses both, MDM says <g6>api.github.com refused the request (403 Forbidden): too many requests from your network for now</g6> instead of the raw error (<g7>#1337</g7>).",
    "text": "<g1>优化共享 IP 地址下的检查更新和组件下载：</g1>在共享网络下，<g2>帮助 → 检查更新</g2>有时会提示 <g3>Updates could not be checked: HTTP status client error (403 rate limit exceeded)</g3>，安装 yt-dlp 时也会遇到同样的失败。GitHub API 对每个 IP 地址限制每小时 60 次请求，在多人共享网络（如多位宽带/移动用户共用公网 IP、校园网或公司内网）中很容易被耗尽。遇到该限流被 API 拒绝时，MDM 现在会直接读取 github.com 的网页版发布页面：从其 <g4>releases/latest</g4> 页面解析最新版本，并从常规下载地址获取文件。对于 MDM 自身的更新，更新日志和日期则直接从对应版本的更新说明中读取。下载内容的校验流程保持不变：yt-dlp 和 MDM 的校验和列表必须带有发布者的签名，且每个文件都必须匹配其校验和。ffmpeg 则从构建者的 <g5>latest</g5> 发布中获取，并对照该发布的校验和列表进行校验。当 GitHub 对两种请求均拒绝时，MDM 会显示 <g6>api.github.com refused the request (403 Forbidden): too many requests from your network for now</g6>，而非原始错误（<g7>#1337</g7>）。"
@@ -11358,6 +11470,10 @@
    "source": "Click <g1>Yes</g1> to delete, or <g2>No</g2> to keep everything.",
    "text": "单击<g1>是</g1>删除，或<g2>否</g2>保留所有。"
   },
+  "55729f1294769686": {
+   "source": "MDM uses the yt-dlp, ffmpeg and gallery-dl it downloads and keeps up to date, on every system where it has a copy of its own to offer. A copy that happens to be on your computer (on your <x1/>, from pip, a package manager or Homebrew) is not used on its own: an old one there would make every video fail, and MDM couldn't update it. To use yours anyway, pick it with <g2>Use another program...</g2> (below). Only where MDM has no copy of its own for your system or processor (gallery-dl on macOS and on Linux on ARM, ffmpeg in a Flatpak, which comes with its runtime) does it use the one it finds on your <x3/> and in the usual package-manager folders, which your package manager keeps up to date.",
+   "text": "凡是 MDM 能提供独立版本支持的系统，都会默认使用由其自行下载并维护更新的 yt-dlp、ffmpeg 和 gallery-dl。即便计算机中已有对应软件（位于系统 <x1/>、通过 pip、包管理器或 Homebrew 安装），MDM 也不会直接使用：因为残留的旧版本会导致所有视频解析失败，且 MDM 无法对其进行更新。若仍需使用自带的版本，可通过下方的<g2>使用其他程序…</g2>进行选择。仅当 MDM 未针对当前系统或处理器架构提供独立版本时（例如 macOS 以及 ARM 架构 Linux 上的 gallery-dl，或自带运行时的 Flatpak 版 ffmpeg），MDM 才会调用在系统 <x3/> 及常见包管理器目录下找到并由包管理器维护更新的版本。"
+  },
   "5574eb71be4cbc57": {
    "source": "Set Download [N] files at the same time to 1 (four is the default).",
    "text": "将“同时下载 [N] 个文件”设置为 1（默认值为 4）。"
@@ -11365,10 +11481,6 @@
   "557accf0aacea5ac": {
    "source": "Link grabber listing the links of a page in packages, with their names, sizes and whether they are online",
    "text": "链接抓取器列出页面中的链接包，包括它们的名称、大小以及是否在线"
-  },
-  "558472156817aafd": {
-   "source": "MDM for Android is coming with version 0.6 (Android 8.0 or later). Send a download from your computer to your phone, or control MDM from your phone's browser.",
-   "text": "Android 版 MDM 即将随 0.6 版本推出（支持 Android 8.0 或更高版本）。可将电脑上的下载任务发送至手机，或通过手机浏览器远程控制 MDM。"
   },
   "5586e9c27d735100": {
    "source": "How AI assistants, agents and search tools can read misterdownloadmanager.com: every page in Markdown, llms.txt, what the site allows, its API catalog, MDM's own MCP server, and how the site's star ratings work.",
@@ -11978,6 +12090,10 @@
    "source": "<g1>Extract in place with HatchZip</g1> (<g2>#37</g2>): when <g3>HatchZip</g3> is installed (its command line program, <x4/>), <g5>Options → Archives → Extract in place with HatchZip</g5> removes the archive while its files come out, so a large download on a nearly full disk needs room for its files only. Off by default. HatchZip checks that everything fits and proves a password before it changes anything; when it stops partway, the files extracted so far stay in a folder beside the archive and <g6>Extract</g6> continues (only a run MDM started: a HatchZip progress file that comes with a download starts nothing). Nothing HatchZip extracted is ever deleted: entries left out, or files a failed move couldn't put in place, stay in that folder and the log says where. 7z and RAR archives still need 7-Zip unless the option is on.",
    "text": "<g1>使用 HatchZip 就地解压</g1>（<g2>#37</g2>）：安装 <g3>HatchZip</g3>（其命令行程序 <x4/>）后，开启<g5>选项 → 压缩包 → 使用 HatchZip 就地解压</g5>可在解压文件的同时删除压缩包，因此在磁盘空间不足时，下载大文件只需预留解压后文件所需的空间。此选项默认关闭。HatchZip 会在修改任何文件前确认空间充足并验证密码；若解压意外中断，已解压的文件将保存在压缩包旁的文件夹中，点击<g6>解压</g6>即可继续（仅限 MDM 发起的任务：随下载文件附带的 HatchZip 进度文件不会自动执行）。HatchZip 已解压的内容绝不会被删除：未完全处理的项目或因移动失败而未能归位的文件均会保留在该文件夹中，日志会说明其具体路径。除非开启此选项，否则 7z 和 RAR 压缩包仍需要 7-Zip。"
   },
+  "59d92838ca7aa891": {
+   "source": "<g1>Linux:</g1> a video from the browser's button that MDM had to start no longer ends with \"yt-dlp said it saved the file, but it isn't there\". Vivaldi starts everything with its own copy of a video library preloaded (<x2/>), MDM inherited it, and the system ffmpeg crashed when joining the video and its sound. MDM now starts without the browser's preloaded libraries (#3212).",
+   "text": "<g1>Linux：</g1>通过浏览器浮动条按钮让 MDM 启动下载的视频，不再提示“yt-dlp 显示文件已保存，但文件不存在”。Vivaldi 启动所有进程时都会预加载自带的视频库（<x2/>），MDM 继承了该库，导致系统 ffmpeg 在合并音视频时崩溃。MDM 现已不再加载浏览器预加载的库（#3212）。"
+  },
   "59e8942a9af19309": {
    "source": "Open the torrent: click <g1>Add Torrent</g1> on the toolbar to choose a <x2/> file, or click the arrow next to it and choose <g3>Add magnet link...</g3>. A magnet link clicked in the browser opens the same window.",
    "text": "打开种子：点击工具栏上的<g1>添加种子</g1>选择 <x2/> 文件，或点击旁边的箭头并选择<g3>添加磁力链接…</g3>。在浏览器中点击磁力链接也会打开同一窗口。"
@@ -12194,6 +12310,10 @@
    "source": "While a full-screen game, a film or a presentation is on, or the screen is locked, <g1>Download complete</g1> and MDM's other windows that come up by themselves wait. The download finishes as usual; its window shows when you're back, and several show one after the other, in the order they came. The tray icon's tip says how many wait. A link you click in the browser still opens at once. To have them show at once anyway, untick <g2>Don't show pop-ups while a full-screen app or presentation is running</g2> in <g3>Options → Downloads</g3>.",
    "text": "当您在玩全屏游戏、看电影或进行演示时，或者屏幕被锁定时，“<g1>下载完成</g1>”以及 MDM 其他自动弹出的窗口会等待。下载会照常完成；当您返回时，其窗口会显示，多个窗口会按出现的顺序依次显示。托盘图标的提示会显示有多少个窗口在等待。您在浏览器中点击的链接仍然会立即打开。如果希望它们立即显示，请在<g3>选项 → 下载</g3>中取消勾选“<g2>全屏应用或演示运行时不显示弹出窗口</g2>”。"
   },
+  "5b8f2053241fb2b1": {
+   "source": "<g1>Delivery options</g1><g2>Version 0.6.1 · free for everyone</g2>",
+   "text": "<g1>下载方式</g1><g2>版本 0.6.1 · 所有人均可免费使用</g2>"
+  },
   "5b9b7183f61c50e3": {
    "source": "<g1>The browser add-on's Download video button works before the video plays</g1> (<g2>#1826</g2>, thanks <g3>@zahef</g3>): on a site yt-dlp has no reader for, the button only found a video once it had started, since the tab had loaded no stream for it yet. Many pages write their stream's address (an HLS or DASH playlist) into the page for their player; the button now reads it from the page's scripts and its player's attributes and looks it up, so the qualities show and <g4>Download video</g4> works without playing the video first. Of several, it takes the master playlist, else the best quality the page names. Only addresses the page names are asked for, only on a page with one video, and within the look-up's one minute.",
    "text": "<g1>浏览器扩展的“下载视频”按钮可在视频播放前生效</g1>（<g2>#1826</g2>，感谢 <g3>@zahef</g3>）：在 yt-dlp 不支持的网站上，由于标签页尚未加载视频流，该按钮此前只有在视频开始播放后才能检测到视频。许多网页会在播放器脚本中直接写入视频流地址（HLS 或 DASH 播放列表）；该按钮现在可直接从页面脚本和播放器属性中提取并解析地址，无需先播放视频即可显示可用画质并正常使用<g4>下载视频</g4>。若存在多个地址，优先选择主播放列表（master playlist），否则取页面标注的最佳画质。此功能仅请求页面内声明的地址，仅在单视频页面生效，且解析超时时间为一分钟。"
@@ -12286,9 +12406,17 @@
    "source": "The button over a video names its best quality. Click it and it downloads. Open its menu to pick another quality, with its size, and only a small progress window shows: MDM's main window stays where it is. On many sites it works before you press play, and it can be smaller, moved or switched off for chosen sites. See <g1>The video button</g1>.",
    "text": "视频上方的按钮会显示最佳画质。点击即可开始下载。打开其菜单可选择其他画质及对应大小，下载时仅显示小型进度窗口，MDM 主窗口不会弹出打扰。在许多网站上，无需点击播放即可检测到视频；该按钮还可以调小、移动位置，或在指定网站上关闭。详见<g1>视频下载按钮</g1>。"
   },
+  "5c52df35c34c2358": {
+   "source": "\"Download this YouTube video to D:\\Videos.\" (MDM opens <g1>Download video</g1> for you to pick the quality.)",
+   "text": "“将此 YouTube 视频下载到 D:\\Videos。”（MDM 会打开<g1>下载视频</g1>窗口供您选择画质。）"
+  },
   "5c5347c29ed999a9": {
    "source": "The download list, settings, helpers for video and galleries (yt-dlp, ffmpeg, gallery-dl; the zip's own ffmpeg, in its <x1/> folder, is put there at the first start), torrent data, your <g2>theme files</g2> (<x3/>) and the logs are kept in <x4/>, not in your Windows profile.",
    "text": "下载列表、设置、视频和图库辅助工具（yt-dlp、ffmpeg、gallery-dl；zip 自带的 ffmpeg 位于其 <x1/> 文件夹中，会在首次启动时放入此处）、torrent 数据、您的<g2>主题文件</g2>（<x3/>）以及日志均保存在 <x4/> 中，而不是保存在 Windows 个人资料文件夹中。"
+  },
+  "5c54fca29fc75fa6": {
+   "source": "<g1>Android browser: no more flicker near the bottom of a page a little taller than the screen</g1> (<g2>#3248</g2>): the bottom bars no longer hide when the page has less left below than their own height, which made them and the page jump back and forth (Google's home page, scrolled to its end).",
+   "text": "<g1>Android 浏览器：略高于屏幕高度的页面底部不再闪烁</g1>（<g2>#3248</g2>）：当页面底部剩余内容少于底栏自身高度时，底栏不再隐藏；此前这种隐藏会导致底栏和页面来回跳动（如滚动到最底部的 Google 首页）。"
   },
   "5c57ede4ef1cce64": {
    "source": "A paired phone handles downloads and queues, nothing more: it can't change settings, open windows on the computer or see your folders.",
@@ -12565,6 +12693,10 @@
   "5e2b599e5502fd7a": {
    "source": "Release page and files on GitHub",
    "text": "GitHub 上的发布页面和文件"
+  },
+  "5e30d005ba63788c": {
+   "source": "Download Mister Download Manager 0.6.1 — free for Windows, macOS and Linux",
+   "text": "下载 Mister Download Manager 0.6.1 — 适用于 Windows、macOS 和 Linux 的免费软件"
   },
   "5e45fe8471670a6c": {
    "source": "The divider's highlight",
@@ -13162,6 +13294,10 @@
    "source": "The command line's <x1/> and <x2/> support it via <x3/>.",
    "text": "命令行中的<x1/>和<x2/>通过<x3/>支持此功能。"
   },
+  "62a3cafc480ded50": {
+   "source": "<g1>Browser add-on</g1> Wildcards such as <x2/> and <x3/> in File types now work for PDFs, music and videos when <g4>Also take files the browser would open</g4> is on.",
+   "text": "<g1>浏览器扩展：</g1>当开启<g4>同时接管浏览器可打开的文件</g4>时，文件类型中的通配符（如 <x2/> 和 <x3/>）现已对 PDF、音频和视频生效。"
+  },
   "62a614348ddae013": {
    "source": "Adds a download (http, https, ftp, ftps) or a magnet link; with several addresses, MDM downloads from the first.",
    "text": "添加下载任务（http、https、ftp、ftps）或磁力链接；如果有多个地址，MDM 会从第一个地址下载。"
@@ -13658,10 +13794,6 @@
    "source": "Everything except downloads from YouTube; coming soon",
    "text": "支持除 YouTube 下载外的所有功能；即将推出"
   },
-  "6705947109ff8a1b": {
-   "source": "MDM on your phone: downloads that keep going in the background, video, torrents, queues and a browser, laid out for a finger. Not released yet. Comes with 0.6.0; Android 8.0 or later.",
-   "text": "手机上的 MDM：后台持续下载、视频、种子、下载队列以及专为触控设计的内置浏览器。尚未发布。将随 0.6.0 版本推出；支持 Android 8.0 或更高版本。"
-  },
   "670bb10cde757ad1": {
    "source": "MDM never writes the token to its event log, crash reports, the automation API or the command line's output.",
    "text": "MDM 绝不会将令牌写入其事件日志、崩溃报告、自动化 API 或命令行输出。"
@@ -13881,6 +14013,10 @@
   "68a4ceb65babc872": {
    "source": "MDM extracts safely. A name that would lead outside the folder is left out, and so is a link to somewhere else on the disk. An archive that would write far more than its size, or more than the disk has room for, stops before it fills it. When something goes wrong, nothing but the archive is left behind.",
    "text": "MDM 会安全地提取文件。可能导致文件被写入文件夹之外的路径会被忽略，指向磁盘其他位置的链接也会被忽略。如果存档会写入远超自身大小的数据，或超出磁盘可用空间，提取会在磁盘写满前停止。如果提取出错，除了存档外不会留下任何文件。"
+  },
+  "68a84782cd4123e5": {
+   "source": "<g1>Lab menu screenshots</g1> (<g2>#2916</g2>) now wait for the requested menu or submenu. If it never opens, the script names the failed shot and stops.",
+   "text": "<g1>Lab 菜单截图</g1>（<g2>#2916</g2>）现在会等待请求的菜单或子菜单打开。若始终未能打开，脚本会标明失败的截图并停止运行。"
   },
   "68b88047fcca2939": {
    "source": "Queue downloads for later →",
@@ -14318,6 +14454,10 @@
    "source": "For now the colours are read for the <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/> and <x7/> buttons; the other looks' colours are still MDM's own, and the log says so if a theme sets them. On a round button (<x8/>, <x9/> and <x10/>) the face is the circle: <x11/> at rest shows only the glyph until the pointer is over it, as KDE's. In <x12/>, a face is shaded toward the theme's <x13/> in two halves, as Windows 7's buttons are; in <x14/>, from its top, as Windows XP's are; in <x15/>, as Mac OS X's gel buttons are: a bright top, a darker middle, light coming back at the bottom.",
    "text": "目前会读取 <x1/>、<x2/>、<x3/>、<x4/>、<x5/>、<x6/> 和 <x7/> 按钮的颜色；其他外观的颜色仍采用 MDM 自有配色，若主题设置了这些颜色，日志中会进行说明。在圆形按钮（<x8/>、<x9/> 和 <x10/>）上，按钮表面即为该圆形：在静止状态下，<x11/> 仅显示图标符号，直到指针悬停其上才会显示底色，与 KDE 的风格一致。在 <x12/> 中，表面分为上下两半向主题的 <x13/> 渐变阴影，如同 Windows 7 的按钮；在 <x14/> 中，自顶部向下渐变，如同 Windows XP；在 <x15/> 中，则与 Mac OS X 的果冻按钮一致：顶部明亮，中部较深，底部再次泛光。"
   },
+  "6c14949054e4f264": {
+   "source": "<g1>Android: a download deleted just before leaving MDM stays deleted</g1>: it no longer comes back when MDM is closed from the recent apps while its Undo is still offered.",
+   "text": "<g1>Android：退出 MDM 前刚删除的下载保持删除状态</g1>：在“撤消”提示仍然有效时从最近任务栏关闭 MDM，已删除的任务不再重新出现。"
+  },
   "6c1c0e309b290a29": {
    "source": "<g1>The secret on disk</g1> is kept in the system's keychain (Windows Credential Manager, the Secret Service, the macOS keychain), as MDM's other passwords. A server without a window that made its own keeps it in <x2/> in its data folder, readable by its user only.",
    "text": "<g1>磁盘上的秘密</g1>保存在系统的密钥链中（Windows 凭据管理器、Secret Service、macOS 密钥链），与 MDM 的其他密码一样。没有窗口的服务器如果自行创建，则将其保存在其数据文件夹中的<x2/>中，仅供其用户读取。"
@@ -14449,6 +14589,10 @@
   "6d03cfd4d56383f1": {
    "source": "A text that hasn't been translated yet shows in English. Most translations were written by machine and are waiting for a native speaker to check them, so some wording may sound wrong.",
    "text": "尚未翻译的文本会显示为英文。大多数翻译由机器生成，尚待母语人士校对，因此有些措辞可能不自然。"
+  },
+  "6d0d50302050ca2d": {
+   "source": "<g1>MCP <x2/> tool:</g1> an AI assistant can open MDM's <g3>Download video</g3> window for the video on any web page, also one <x4/> doesn't know as a video's page, where you pick the quality and start it (#3163).",
+   "text": "<g1>MCP <x2/> 工具：</g1>AI 助手可打开 MDM 的<g3>下载视频</g3>窗口来下载任意网页中的视频，即使是 <x4/> 无法识别为视频页的页面也能支持，供您挑选画质并启动下载（#3163）。"
   },
   "6d0f7f45f8191505": {
    "source": "When it last ran.",
@@ -14593,6 +14737,10 @@
   "6e409093f697abac": {
    "source": "Batch download numbered files and lists of links — Mister Download Manager",
    "text": "批量下载编号文件和链接列表 — Mister Download Manager"
+  },
+  "6e430cbc05e8da30": {
+   "source": "<g1>Android browser: the shield's count and the address follow the page</g1> (<g2>#2736</g2>): on a site that moves to its next page without loading one, the shield counted on from the page before and the address bar kept the old address; a fast page's first requests could be left out of its count, or the last ones of the page before counted in; after Close private tabs the address bar was empty over the page shown.",
+   "text": "<g1>Android 浏览器：防护计数与地址栏跟随页面同步更新</g1>（<g2>#2736</g2>）：在无需重新加载即可切换到下一页的网站上，防护盾计数此前会延续上一页累计，地址栏也停留在旧网址；快速加载的页面最开始的请求可能漏计，或上一页最后的请求被计入其中；执行“关闭无痕标签页”后，当前页面上方的地址栏曾出现空白。"
   },
   "6e4856d6fc6c97d7": {
    "source": "Settings from an older MDM change only what they hold. Settings from a newer one are read as far as this version understands them, and the rest are kept for when MDM is updated.",
@@ -15122,6 +15270,10 @@
    "source": "Each download keeps its file name, and its folder when that folder is on this computer: finished downloads point at their files there. A download whose folder isn't on this computer saves to its category's folder here instead (put finished files there to find them again). So does one whose folder in the file isn't one downloads may go to: a system folder, a startup folder, a network share, a name Windows keeps for devices such as <x1/>, or a path with <x2/> in it. The import window says how many go to their category's folder. The backup holds the list, not the downloaded data.",
    "text": "每个下载任务都会保留其文件名；若其保存文件夹位于此电脑上，也会保留该文件夹，已完成的下载会直接指向那里的文件。若文件夹不在此电脑上，则会改为保存到此处的对应分类文件夹中（可将已完成的文件移至此处以便查找）。如果文件中记录的文件夹属于禁止下载保存的位置（例如系统文件夹、启动文件夹、网络共享、Windows 预留的设备名称如 <x1/>，或包含 <x2/> 的路径），处理方式也是如此。导入窗口会显示有多少个任务被转入分类文件夹。备份文件仅保存列表，不包含已下载的数据。"
   },
+  "71bea452fe73580c": {
+   "source": "The default is <g1>Use system settings</g1> (<g2>below</g2>). In versions before 0.6.1, <g3>No proxy/socks</g3> with <g4>Use proxy/socks from a browser's request…</g4> ticked (the default) went through the system's proxy all the same; updating keeps that: such a setting is switched to <g5>Use system settings</g5> once, so nothing changes for you. Settings exported from those versions, and their download list backups, come in switched the same way. If you want direct connections, choose <g6>No proxy/socks</g6> again: it now really goes direct. The command line's <x7/> is direct the same way.",
+   "text": "默认设置为<g1>使用系统设置</g1>（见<g2>下文</g2>）。在 0.6.1 之前的版本中，若选择<g3>无代理/SOCKS</g3>并勾选了<g4>使用浏览器请求中的代理/SOCKS…</g4>（默认状态），仍会通过系统代理连接；更新后会保留该行为：此类配置会被一次性切换为<g5>使用系统设置</g5>，因此对您的实际使用没有任何影响。从这些旧版本导出的设置及其下载列表备份在导入时也会按相同方式转换。如果您希望直接连接，请重新选择<g6>无代理/SOCKS</g6>：现在它会真正进行直连。命令行参数 <x7/> 也同样以此方式直连。"
+  },
   "71cdb318bbd7d713": {
    "source": "<g1>Google Drive support:</g1> links now download the actual file instead of Drive's web page.",
    "text": "<g1>Google Drive 支持：</g1> 链接现在下载的是实际文件，而不是 Drive 的网页。"
@@ -15169,6 +15321,10 @@
   "7245ff310e79465b": {
    "source": "The command line's <x1/> and <x2/> use the same accounts, and say <x3/>; <x4/> downloads the address itself (<g5>command line</g5>).",
    "text": "命令行中的 <x1/> 和 <x2/> 使用相同的账户，并显示 <x3/>；<x4/> 下载地址本身（<g5>命令行</g5>）。"
+  },
+  "7248d85dd14e0476": {
+   "source": "<g1>The Statistics window, torrents, the link grabber and the delete options now appear in your language</g1> (<g2>#3256</g2>): the texts added for 0.6 were still in English in every language. They are translated now (machine translations, marked for review).",
+   "text": "<g1>统计信息窗口、种子、链接抓取器和删除选项现已支持您的语言</g1>（<g2>#3256</g2>）：0.6 版本新增的文本此前在所有语言中均为英文。现已全部翻译（机器翻译，已标记待审核）。"
   },
   "7253386d6cdbc23f": {
    "source": "Cap each file instead",
@@ -15442,10 +15598,6 @@
    "source": "Send to",
    "text": "发送到"
   },
-  "743483ed1a2011f3": {
-   "source": "The assistant can list your downloads with their status, size, progress and speed, and filter them by status or by name. It can add an http, https, ftp or ftps address and start it or only queue it, in the folder and under the name you say. A magnet link opens <g1>Add torrent</g1> in MDM, for you to choose the files. It can pause, resume and remove downloads, deleting the files only when asked, and start the main download queue.",
-   "text": "助手可以列出您的下载任务，包括它们的状态、大小、进度和速度，并按状态或名称进行筛选。它可以添加 http、https、ftp 或 ftps 地址，并立即开始下载或仅将其排队，下载到您指定的文件夹和名称。磁力链接会在 MDM 中打开<g1>添加种子</g1>，供您选择文件。它可以暂停、恢复和删除下载，仅在请求时删除文件，并启动主下载队列。"
-  },
   "743dc22192909507": {
    "source": "Click Apply, then Close. Leave MDM running. Closing the main window is fine: MDM keeps going in the tray. Don't use Tasks → Exit. Make sure the computer doesn't go to sleep before the start time. Once the downloads are running, MDM keeps the computer from going to sleep by itself until they're done; the screen still turns off as usual. At the start time the queue starts on its own. In the morning, the finished files are under Finished in the categories.",
    "text": "点击“应用”，然后点击“关闭”。保持 MDM 运行。关闭主窗口即可：MDM 会继续在系统托盘中运行。不要使用“任务”→“退出”。请确保计算机在开始时间之前不会进入睡眠状态。下载开始后，MDM 会自动防止计算机休眠，直至任务完成；屏幕仍会按常理关闭。到达设定的开始时间时，队列会自动启动。到了早晨，已下载完成的文件会出现在分类下的“已完成”中。"
@@ -15457,6 +15609,10 @@
   "745e7368f94c6a7a": {
    "source": "Press <g1>Shift+Delete</g1>, or right-click and choose <g2>Remove with files</g2>.",
    "text": "按 <g1>Shift+Delete</g1>，或右键点击并选择<g2>删除任务及文件</g2>。"
+  },
+  "745ed81a75bfd4ae": {
+   "source": "Download Mister Download Manager 0.6.1",
+   "text": "下载 Mister Download Manager 0.6.1"
   },
   "746280a2de6abd9d": {
    "source": "How-to guides",
@@ -15565,6 +15721,10 @@
   "7537997de54b70e3": {
    "source": "Once it is set up, a download link goes like this:",
    "text": "设置完成后，点击下载链接时会发生以下情况："
+  },
+  "7545421a3f1b1372": {
+   "source": "MDM 0.6.1",
+   "text": "MDM 0.6.1"
   },
   "754a0b88e268a777": {
    "source": "Secondary text: notes, sizes, versions",
@@ -15966,10 +16126,6 @@
    "source": "<g1>Redownload</g1> downloads a file again from the start, one download at a time. A finished file stays as it is while the new copy comes in, and the new copy takes its place, under the same name, only once it is complete: if the new download fails or you stop it, you still have your file. If another program has the file open at that moment (on Windows), MDM keeps both, saves the new copy beside it with a number (<x2/>) and tells you. Torrents, videos and image galleries don't have it: a torrent's <g3>Recheck files</g3> finds and fetches its damaged pieces, and a finished gallery's <g4>Resume Download</g4> fetches the files it is missing.",
    "text": "<g1>重新下载</g1>会从头开始再次下载文件，每次一个。新副本下载时，已完成的文件会保持不变，并且只有在新副本完成后，它才会取代原文件，使用相同的名称：如果新下载失败或您停止下载，您仍然拥有原文件。如果此时有其他程序打开该文件（在 Windows 上），MDM 会保留两者，将新副本保存到旁边并加上数字（<x2/>），并通知您。种子、视频和图片库没有此功能：种子的<g3>重新校验文件</g3>会查找并获取损坏的部分，而已完成的图片库的<g4>续传</g4>会获取缺失的文件。"
   },
-  "78569f9aba7d6a53": {
-   "source": "Last updated 2026-12-14 · applies to the app, the browser extension and misterdownloadmanager.com",
-   "text": "最近更新于 2026-12-14 · 适用于本应用程序、浏览器扩展及 misterdownloadmanager.com"
-  },
   "785864276f8d6c6e": {
    "source": "<g1>No more reconnecting in waves:</g1> connections that share your line are no longer dropped as \"much slower than the other connections\" and reconnected together every few seconds. A connection was measured against the speed the first one reached while it had the line to itself, before the others opened; once the line was shared, every one of them fell under that bar. Now it is measured against its share of what the connections bring together, and one that crawls on a bad path is still replaced. Downloading a GitHub release (352 MB) on a 50 Mbit/s line, 56 to 72 reconnects became none; against a test server whose line 8 connections share, 20 became none (<g2>#896</g2>, found by <g3>@mhmdeve</g3>).",
    "text": "<g1>不再出现成波次的重新连接：</g1>共享线路的连接不再因“远慢于其他连接”而被断开并每隔几秒集体重连。此前连接速度是与首个连接在独占线路时达到的速度进行比较；一旦多条连接共享线路，所有连接的速度都会低于该基准。现在连接速度将与其在总带宽中应占的份额进行比较，在较差路径上严重卡顿的连接仍会被替换。在 50 Mbit/s 的网络中下载 GitHub 发布文件（352 MB）时，重连次数从 56 至 72 次降为 0 次；在 8 条连接共享带宽的测试服务器上，重连次数从 20 次降为 0 次（<g2>#896</g2>，由 <g3>@mhmdeve</g3> 发现）。"
@@ -16270,6 +16426,10 @@
    "source": "Give the video's page address to <g1>Add URL</g1> (<g2>Ctrl+N</g2>). MDM recognises video pages and opens the video window, already looking the page up.",
    "text": "将视频页面地址输入<g1>添加 URL</g1>（<g2>Ctrl+N</g2>）。MDM 会识别视频页面并打开视频窗口，同时开始查找该页面。"
   },
+  "7aeedfc209d773ee": {
+   "source": "MDM for Android is out as an APK (Android 8.0 or later). Send a download from your computer to your phone, or control MDM from your phone's browser.",
+   "text": "MDM Android 版已发布 APK 安装包（支持 Android 8.0 或更高版本）。您可以将下载任务从电脑发送到手机，也可以通过手机浏览器控制 MDM。"
+  },
   "7af5ca6faf28c4f5": {
    "source": "Translated from Italian",
    "text": "译自意大利文"
@@ -16418,10 +16578,6 @@
    "source": "Sign in one of these ways: - <g1>Sign in in the browser</g1> (Real-Debrid, AllDebrid and TorBox): MDM shows a code (<g2>Copy code</g2> copies it) and <g3>Open the page</g3> opens the service's page. Type the code there and allow MDM; the window notices on its own. - <g4>User name</g4> and <g5>Password</g5>, then <g6>Sign in</g6> (Mega-Debrid). After a few wrong passwords the service blocks the connection for some minutes. - Or paste your API token or key, then <g7>Use the token</g7>. <g8>Find my token</g8> opens the service's page that shows it. Premiumize signs in this way only.",
    "text": "通过以下方式之一登录：- <g1>在浏览器中登录</g1>（Real-Debrid、AllDebrid 和 TorBox）：MDM 会显示配对码（点击<g2>复制代码</g2>复制），点击<g3>打开页面</g3>访问服务网站。在网页中输入配对码并授权 MDM；窗口会自动检测登录状态。- 输入<g4>用户名</g4>和<g5>密码</g5>，然后点击<g6>登录</g6>（Mega-Debrid）。多次输错密码后，服务会临时封禁连接数分钟。- 或直接粘贴您的 API 令牌或密钥，然后点击<g7>使用令牌</g7>。<g8>查看我的令牌</g8>可打开显示该令牌的服务页面。Premiumize 仅支持此登录方式。"
   },
-  "7c13b99aeb6bd7c5": {
-   "source": "A playlist is listed whole, as its videos come in: the line above the list says how far it is (\"Listing the videos: 1,200 of 6,000\"). <g1>Stop listing</g1> keeps the ones listed so far, and <g2>List the rest</g2> carries on from there. If the site stops answering part-way (YouTube may, when it's asked too often), the window says after how many videos and why, and <g3>List the rest</g3> tries again from there.",
-   "text": "播放列表会逐步列出其中的视频：列表上方会显示进度（“正在列出视频：6,000 个中的 1,200 个”）。<g1>停止列出</g1>会保留已列出的视频，<g2>列出其余部分</g2>会从那里继续。如果网站中途停止响应（YouTube 在请求过于频繁时可能会这样），窗口会显示已列出多少个视频以及原因，然后<g3>列出其余部分</g3>会从那里继续尝试。"
-  },
   "7c1d1b5172af3e2c": {
    "source": "Delete",
    "text": "Delete"
@@ -16453,6 +16609,10 @@
   "7c650ccb36c283ad": {
    "source": "Open <g1>Properties → Connection...</g1> and write the other addresses in <g2>Mirrors</g2>, one a line.",
    "text": "打开 <g1>属性 → 连接…</g1>，在 <g2>镜像</g2> 中输入其他地址，每行一个。"
+  },
+  "7c8a6cd858d2c8db": {
+   "source": "<g1>Mister Download Manager 0.6.1</g1><g2>The facts</g2>",
+   "text": "<g1>Mister Download Manager 0.6.1</g1><g2>基本信息</g2>"
   },
   "7c8f22ab1a99da0f": {
    "source": "Press Shift+Delete, or right-click and choose Remove with files.",
@@ -18086,6 +18246,10 @@
    "source": "The Scheduler: the queues on the left with Download limits, the selected queue's Schedule tab on the right",
    "text": "计划程序：左侧是队列和下载限制，右侧是所选队列的“计划”选项卡"
   },
+  "8858d08f0cee41a4": {
+   "source": "A stopped torrent keeps none of its files open: you can move, rename or delete them, or open them in another program, while it waits. When you start it again (<g1>Resume</g1>), MDM opens them where they are; a file that was moved away or deleted meanwhile is made again and its pieces downloaded again. A finished torrent that is shared (<g2>Keep sharing torrents after they finish</g2>, in Torrent settings) keeps its files open only to read them: other programs can open, copy, run, move or rename them meanwhile.",
+   "text": "已停止的种子不会保持占用任何文件：在停止期间，您可以移动、重命名或删除这些文件，也可以在其他程序中打开它们。当再次启动时（<g1>续传</g1>），MDM 会在当前位置打开它们；在此期间被移走或删除的文件会被重新创建，其分块也会被重新下载。正在做种的已完成种子（位于“种子设置”中的<g2>下载完成后继续做种</g2>）仅以只读方式打开其文件：在此期间，其他程序仍可打开、复制、运行、移动或重命名这些文件。"
+  },
   "886265d0b60e8070": {
    "source": "<g1>How pairing proves who's who.</g1> The code is never sent over the network. Both MDMs run SPAKE2, a password-authenticated key exchange, over it: each side gets the same key only if it used the same code, and each proves it holds that key with a check over the whole exchange, which names the certificate the receiving MDM serves and the one the sending MDM saw. So someone else on the network who doesn't know the code gets one guess per try (and the tries are limited as for a typed code), and someone relaying between the two, with a certificate of its own, is found out: the check names the wrong certificate, and nothing is paired. Once paired, the sending MDM keeps the other's certificate and checks it on every connection: if it ever changes, nothing is sent and MDM says so; pair again only if you trust it. A device that moved to another address (a new DHCP lease) is found again on the network by itself, recognised by that certificate.",
    "text": "<g1>配对如何证明身份。</g1>代码绝不会通过网络发送。两台 MDM 都通过它运行 SPAKE2（一种密码认证密钥交换）：只有使用相同代码，双方才能获得相同的密钥，并且双方都通过对整个交换的检查来证明自己持有该密钥，该检查会命名接收 MDM 提供的证书和发送 MDM 看到的证书。因此，网络上不知道代码的其他人每次尝试只有一次猜测机会（并且尝试次数与输入代码一样受到限制），而使用自己证书在两者之间进行中继的人会被发现：检查会命名错误的证书，并且不会进行配对。一旦配对，发送 MDM 会保留对方的证书并在每次连接时进行检查：如果它发生变化，则不会发送任何内容，MDM 会发出提示；只有在您信任它时才重新配对。移动到另一个地址（新的 DHCP 租约）的设备会通过该证书在网络上自行重新找到并识别。"
@@ -18341,6 +18505,10 @@
   "89e8c8a38dad4d2c": {
    "source": "The phone app is read aloud by TalkBack and its text follows the system font size.",
    "text": "手机应用支持通过 TalkBack 朗读，文字大小随系统字体设置缩放。"
+  },
+  "89ee7805169b375f": {
+   "source": "<g1>Browser add-on</g1> A link to an address used by a recent form now downloads the file without submitting the form again. Refresh download address opens the page where the new download started.",
+   "text": "<g1>浏览器扩展</g1> 最近提交表单所用地址的链接现在会直接下载文件，无需再次提交表单。“刷新下载地址”会打开新下载发起的页面。"
   },
   "89f549746c4017f3": {
    "source": "<g1>Built by GitHub Actions</g1><g2>never on someone's laptop</g2>",
@@ -18818,6 +18986,10 @@
    "source": "<g1>Over several connections</g1>: as many as <g2>Options → Connection</g2> gives a file. The progress window's connections table shows each one, and the segment map shows the video and then its sound.",
    "text": "<g1>通过多个连接</g1>：与<g2>选项 → 连接</g2>中为文件设置的连接数相同。进度窗口的连接表会显示每个连接，分段图会显示视频及其音频。"
   },
+  "8dc36e39d499d476": {
+   "source": "<g1>A video with a piece gone from the site downloads, as yt-dlp downloads it</g1> (<g2>#3285</g2>): when one piece of an HLS or DASH video answered 404 for good, MDM asked for a new list of pieces and, when that failed too (a playlist whose link works only a few times), the whole download failed at that piece, again on every try. Such a piece is now skipped as yt-dlp skips it, and the download's log says which one; the video plays its full length with those few seconds missing. The first piece, or several gone one after another, still stop the download.",
+   "text": "<g1>部分分片在站点失效的视频现可正常下载，与 yt-dlp 行为一致</g1>（<g2>#3285</g2>）：当 HLS 或 DASH 视频的某个分片持续返回 404 时，MDM 此前会请求新的分片列表；如果该请求同样失败（如链接仅支持请求数次的播放列表），整个下载就会卡在该分片处，且每次重试都会失败。现在程序会像 yt-dlp 一样跳过该分片，并在下载日志中记明具体分片；视频将保留完整时长，仅缺失对应数秒的内容。首个分片缺失或连续多个分片失效仍会中止下载。"
+  },
   "8dd172f00bd75694": {
    "source": "On 64-bit Windows 10 and 11, MDM is the stable, recommended build. The <g1>download page</g1> offers three files:",
    "text": "在 64 位 Windows 10 和 11 上，MDM 是稳定且推荐的构建版本。<g1>下载页面</g1>提供三种文件："
@@ -18897,6 +19069,10 @@
   "8e4c4a984da7391d": {
    "source": "Check that the Speed Limiter is off: <g1>Downloads → Speed Limiter → Turn off</g1>. Also look at <g2>Downloads → Speed Limiter → Settings... → Limit all downloads together to</g2>, which applies even with the limiter off.",
    "text": "检查速度限制器是否已关闭：<g1>下载 → 速度限制器 → 关闭</g1>。还要查看<g2>下载 → 速度限制器 → 设置... → 将所有下载总计限制为</g2>；即使关闭速度限制器，此设置仍然生效。"
+  },
+  "8e574df88ed75fcd": {
+   "source": "<g1>Translation imports</g1> now stop and name the affected file and entry when a translation field is missing. An incomplete PO file could erase a translation or mark a broken plural as reviewed.",
+   "text": "<g1>导入翻译</g1>现在若发现缺少翻译字段，会停止处理并指出受影响的文件与词条。不完整的 PO 文件此前可能会抹掉已有翻译，或将损坏的复数形式标记为已审核。"
   },
   "8e69c7274e0aeb90": {
    "source": "By default MDM asks what to do when you add an address it already has. When a browser captures two different file names from the same download address, MDM adds each file separately. Capturing the same name again follows your duplicate setting, even if you renamed its local copy. You can choose a fixed answer in <g1>Options → Downloads → If a duplicate download link is added</g1>:",
@@ -19142,10 +19318,6 @@
    "source": "<g1>Whole folders in one go</g1>: FTP and web server folders, Google Drive shared folders, Hugging Face models and datasets, and GitHub releases, listed in Link grabber.",
    "text": "<g1>整文件夹批量抓取</g1>：支持 FTP 和 Web 服务器目录、Google Drive 共享文件夹、Hugging Face 模型与数据集，以及 GitHub Releases，直接列入链接抓取器。"
   },
-  "90a9823a50f8a074": {
-   "source": "Sites change often, and a newer yt-dlp usually fixes a video that stopped working. Until version 0.6, MDM doesn't update yt-dlp on its own; <g1>the help</g1> shows how to get the newest one.",
-   "text": "网站经常调整，较新版本的 yt-dlp 通常能解决此前失效的视频下载问题。在 0.6 版本之前，MDM 不会自动更新 yt-dlp；<g1>帮助</g1>中说明了如何获取最新版本。"
-  },
   "90b3e4ba23d3ab6b": {
    "source": "The <x1/> copy has no installer, but you can register the helper yourself. Open a command prompt in MDM's folder and run:",
    "text": "此 <x1/> 版本没有安装程序，但您可以自行注册辅助程序。在 MDM 文件夹中打开命令提示符并运行："
@@ -19389,6 +19561,10 @@
   "924459f1594756a8": {
    "source": "Pick another folder in <g1>Download File Info</g1> and, by default, it becomes the category's folder from then on. <g2>Options → Save to</g2> shows each category's file types and folder in one place.",
    "text": "在<g1>下载文件信息</g1>中选择其他文件夹后，该文件夹将默认成为该类别此后的保存位置。<g2>选项 → 保存到</g2>可在一个地方查看每个类别的文件类型和文件夹。"
+  },
+  "92607f0bb5847077": {
+   "source": "Going back to an older version: MDM 0.5.2 and older can't read a list that holds something added after them (a debrid account of a service they don't know, for one). They put it aside (<x1/>) and start an empty list. This version keeps a copy of its own list that older versions never touch (<x2/>). When it starts again after an older one that couldn't read its list, it brings that list back, settings included (or, if a version in between such as 0.6.0 went on with the list after that, the list that version left), adds the downloads the older version added meanwhile, and keeps the older version's list beside it (<x3/>, the newest three). If the older version went on from an earlier copy of the list it could read, the downloads you removed there stay removed. A list from 0.6.0 had no such copy: its downloads come back from the copy the older version put aside, if that was in the last 30 days (the settings stay as they are now). A list the older version could read and went on with is kept as that version left it, with the downloads it removed still gone.",
+   "text": "回退到旧版本：MDM 0.5.2 及更早版本无法读取包含后续新增内容的列表（例如其未支持的 debrid 账户等）。旧版本会将其搁置备份（<x1/>）并创建一个空列表。当前版本会保留一份旧版本不会修改的自身列表副本（<x2/>）。在无法读取该列表的旧版本之后重新启动当前版本时，它会恢复该列表及其设置（如果其间有 0.6.0 等版本在此之后继续使用过该列表，则恢复该版本保留的内容），合并旧版本在此期间新增的下载任务，并将旧版本的列表备份在旁（<x3/>，保留最新的三份）。如果旧版本是从其能够读取的早期副本继续运行的，您在其中删除的下载任务仍将保持删除状态。0.6.0 版本的列表没有此类副本：如果在过去 30 天内有旧版本搁置的备份，其下载任务会从中恢复（设置保持现状）。旧版本能够读取并继续使用的列表将按该版本保留的状态维持，其删除的下载任务不会恢复。"
   },
   "92670ed7435746ae": {
    "source": "You can also paste a magnet link into <g1>Add URL</g1>, or drop a magnet link or a <x2/> file on the drop target (<g3>Tasks → Show drop target</g3>). If a torrent is already in the list (finished ones too), MDM says so instead of adding it twice. When the new <x4/> file or magnet link lists trackers the list's torrent doesn't have, <g5>Add torrent</g5> asks whether to add them: <g6>Add trackers</g6> gives them to the torrent in the list (its <g7>Trackers</g7> tab shows them and its event log says how many), <g8>Cancel</g8> leaves it as it is. A magnet link of a torrent in the list is recognised at once, without asking peers for its files. Trackers on your computer or your local network are never offered (<g9>why</g9>).",
@@ -19690,6 +19866,10 @@
    "source": "Forum post on <g1><x2/></g1>, <x3/>",
    "text": "<g1><x2/></g1> 上的论坛帖子，<x3/>"
   },
+  "947def9267fecd77": {
+   "source": "the rare streams in pieces of other kinds (Adobe's HDS, Microsoft's Smooth Streaming), and one whose key the site hands yt-dlp directly;",
+   "text": "极少数采用其他分块格式的流媒体（如 Adobe 的 HDS、Microsoft 的 Smooth Streaming），以及网站直接向 yt-dlp 提供解密密钥的流媒体；"
+  },
   "948b3826142be87f": {
    "source": "<g1>Ctrl+A</g1> selects all.",
    "text": "<g1>Ctrl+A</g1>可全选。"
@@ -19894,6 +20074,10 @@
    "source": "Download File Info for a ZIP file: its address, the Compressed category, the folder it goes to, its size, and the Download Later, Start Download and Cancel buttons",
    "text": "ZIP文件的下载文件信息：其地址、压缩文件类别、保存文件夹、大小，以及稍后下载、开始下载和取消按钮"
   },
+  "961fb1e25d57624b": {
+   "source": "What's new in version 0.6.1 <g1>2026-12-19</g1>",
+   "text": "0.6.1 版更新内容 <g1>2026-12-19</g1>"
+  },
   "96213037f232186b": {
    "source": "\"The site sent a web page instead of the file\"",
    "text": "“站点发送了网页而非文件”"
@@ -20097,6 +20281,10 @@
   "9726eab35581e2e5": {
    "source": "The browser extension for Firefox",
    "text": "适用于 Firefox 的浏览器扩展"
+  },
+  "97293b6dd0372be1": {
+   "source": "<g1>Website checks</g1> report invalid calendar dates and times in sitemaps and structured data. A date such as 31 April could stop the check before it produced a report.",
+   "text": "<g1>网站检查</g1>可报告站点地图和结构化数据中无效的日历日期与时间。形如 4月31日 的日期此前可能导致检查在生成报告前意外中断。"
   },
   "97408a3a460ac468": {
    "source": "Untick what you don't want, then Download Now.",
@@ -20682,6 +20870,10 @@
    "source": "A connection that fails is retried on its own. The progress window's table shows <g1>Retrying</g1> and the reason.",
    "text": "连接失败时会自动重试。进度窗口的表格会显示<g1>正在重试</g1>和重试原因。"
   },
+  "9b74e7214151c0c8": {
+   "source": "<g1>Website</g1> The build accepts links to a parent folder and catches broken links to the site that start with <x2/>.",
+   "text": "<g1>网站</g1> 构建支持指向父文件夹的链接，并能检测出以 <x2/> 开头的站点死链。"
+  },
   "9b7bbff7b7e2f80b": {
    "source": "System",
    "text": "系统"
@@ -21081,10 +21273,6 @@
   "9e583f3f6cc8d5af": {
    "source": "<g1>Update now finds the Linux and macOS files by either name</g1>: a release's AppImage, .deb, .rpm, .tar.gz and .dmg were named <x2/>; MDM now looks for the name without it first and still takes the older one, so Update now keeps working whichever a release uses.",
    "text": "<g1>“立即更新”现在可以通过任一名称找到 Linux 和 macOS 文件</g1>：发布的 AppImage、.deb、.rpm、.tar.gz 和 .dmg 文件都命名为 <x2/>；MDM 现在会首先查找没有它的名称，并且仍然接受旧名称，因此无论发布使用哪个名称，“立即更新”都能继续工作。"
-  },
-  "9e5d5af3ede9886f": {
-   "source": "<g1>0.6.0</g1> <g2>33.6 MB</g2>",
-   "text": "<g1>0.6.0</g1> <g2>33.6 MB</g2>"
   },
   "9e5d8a0e755a745b": {
    "source": "Torrents through the proxy",
@@ -21966,6 +22154,10 @@
    "source": "Mister Download Manager for Android",
    "text": "Mister Download Manager Android 版"
   },
+  "a51131df34d3cb90": {
+   "source": "Opens MDM's <g1>Download video</g1> window for the video on any web page, also one <x2/> doesn't know as a video's page, where you pick the quality and start it.",
+   "text": "为任意网页上的视频打开 MDM 的<g1>下载视频</g1>窗口（即使 <x2/> 未将其识别为视频网页亦可），供您选择画质并开始下载。"
+  },
   "a51b37558abe6a60": {
    "source": "The app talks to <g1>the servers you download from</g1>, to <g2>GitHub</g2> to check for updates when it starts (you can turn that off), and to GitHub again for <g3>yt-dlp and ffmpeg</g3> if you download videos.",
    "text": "此应用会与<g1>您下载文件的服务器</g1>通信；启动时会与<g2>GitHub</g2>通信以检查更新（您可以关闭此功能）；如果您下载视频，还会再次与GitHub通信以获取<g3>yt-dlp和ffmpeg</g3>。"
@@ -22277,6 +22469,10 @@
   "a75934827acdedbf": {
    "source": "MDM uses your browser's cookies for that site, or a cookies.txt you exported. They never leave your computer.",
    "text": "MDM 可以直接使用浏览器中该网站的 Cookie，或使用您导出的 cookies.txt 文件。这些数据绝不会离开您的电脑。"
+  },
+  "a7593643017cdeb3": {
+   "source": "To start over with an empty list, quit MDM and remove <x1/> and every <x2/> beside it, <x3/> included: with any of them there, MDM brings the list back from it.",
+   "text": "如需从空列表重新开始，请退出 MDM 并删除 <x1/> 以及旁边的所有 <x2/>（包括 <x3/>）：只要其中任一文件存在，MDM 就会从中恢复列表。"
   },
   "a75b7714fd1e69a2": {
    "source": "Files for Windows on ARM, 32-bit Windows 10 and Linux on ARM come with version 0.6.0. They are new files, not yet proven on every kind of computer, so please <g1>tell us how they go</g1>. See <g2>Windows, Mac and Linux</g2>.",
@@ -22665,6 +22861,10 @@
   "a9e931861de964cf": {
    "source": "Catch downloads from your browser",
    "text": "从浏览器捕获下载"
+  },
+  "a9f6a0ba295928e2": {
+   "source": "Sites change often, and a newer yt-dlp usually fixes a video that stopped working. MDM keeps its own yt-dlp up to date by itself; <g1>the help</g1> shows how to get the newest one at once.",
+   "text": "站点经常发生变化，更新版本的 yt-dlp 通常可以解决视频无法下载的问题。MDM 会自动保持自带的 yt-dlp 处于最新状态；<g1>帮助文档</g1>介绍了如何立即获取最新版本。"
   },
   "a9f6a1bd795629db": {
    "source": "A link to one video inside a playlist or a mix downloads just that video, not the whole list.",
@@ -23318,6 +23518,10 @@
    "source": "<g1>Pause sharing on metered connections (mobile data, hotspots)</g1> is on by default. While your connection is metered, finished torrents pause their sharing (<g2>Paused (metered)</g2> in the list), and go on once it isn't. Windows counts a phone's hotspot, mobile broadband, and a Wi-Fi or Ethernet you set as metered in its settings; Linux goes by NetworkManager; on Android, anything but Wi-Fi or Ethernet. macOS doesn't tell MDM, so nothing counts as metered there.",
    "text": "<g1>在按流量计费的连接上暂停做种（移动数据、热点）</g1>默认开启。当网络处于按流量计费状态时，已完成的种子将暂停做种（列表中显示为<g2>已暂停 (按流量计费)</g2>），恢复非计费网络后继续做种。Windows 会将手机热点、移动宽带以及在系统设置中手动设为按流量计费的 Wi-Fi 或以太网计入此类；Linux 取决于 NetworkManager；Android 上除 Wi-Fi 或以太网之外的连接均计入此类。macOS 不会向 MDM 报告网络类型，因此不会被判定为按流量计费。"
   },
+  "aeb7550b3421eb61": {
+   "source": "A playlist is listed whole, as its videos come in: the line above the list says how far it is (\"Listing the videos: 1,200 of 6,000\"). <g1>Stop listing</g1> keeps the ones listed so far, and <g2>List the rest</g2> carries on from there. If the site stops answering part-way (YouTube may, when it's asked too often), the window says after how many videos and why, and <g3>List the rest</g3> tries again from there. That includes a list yt-dlp ends early without an error: its warning is shown (for example \"Incomplete data received. Giving up after 3 retries\", when the site's next page never came).",
+   "text": "播放列表会随视频项的载入完整列出：列表上方的提示行会显示当前进度（“正在列出视频：1,200 / 6,000”）。点击<g1>停止列出</g1>可保留当前已载入的内容，点击<g2>列出其余部分</g2>则可在此基础上继续。若网站中途停止响应（例如 YouTube 在请求过于频繁时可能出现此情况），窗口会标明中断时的视频数量及具体原因，点击<g3>列出其余部分</g3>可自该断点重试。这也包括 yt-dlp 未报错但提前终止列表获取的情况：界面将显示其警告信息（例如未收到网站后续页面时提示的“Incomplete data received. Giving up after 3 retries”）。"
+  },
   "aeb93f94d6804680": {
    "source": "Downloads that wait their turn",
    "text": "等待轮次的下载"
@@ -23570,10 +23774,6 @@
    "source": "— FTP secured with TLS from the start of the session (explicit FTPS, <x1/>, usually port 21). Use it when the server says it supports TLS.",
    "text": "— 在会话开始时使用 TLS 加密的 FTP（显式 FTPS，<x1/>，通常使用端口 21）。服务器表示支持 TLS 时，请使用此方式。"
   },
-  "b0c48cfa88a9866d": {
-   "source": "<g1>Your system's copy:</g1> on Linux and macOS, MDM finds a gallery-dl on your <x2/> and in the usual package-manager folders, including Homebrew's, as it does yt-dlp. A program you chose yourself comes first, then MDM's own copy; the system's is used when neither is there, and your package manager keeps it up to date. If yours is too old for a site, <g3>Use MDM's own copy</g3> in <g4>Helpers...</g4> downloads MDM's (Windows and Linux x86-64), used from then on.",
-   "text": "<g1>您系统的副本：</g1> 在 Linux 和 macOS 上，MDM 会在您的 <x2/> 以及包括 Homebrew 在内的常用包管理器文件夹中查找 gallery-dl，就像它查找 yt-dlp 一样。您自己选择的程序优先，然后是 MDM 自己的副本；当两者都不存在时，则使用系统的副本，并且您的包管理器会使其保持最新。如果您的版本对于某个网站来说太旧，可以在<g4>帮助程序...</g4>中选择<g3>使用 MDM 自带的副本</g3>来下载 MDM 的版本（Windows 和 Linux x86-64），此后将使用该版本。"
-  },
   "b0c69399ed328758": {
    "source": "<g1>Claude Desktop</g1>: <g2>Settings → Developer → Edit Config</g2> opens <x3/>. Add the server, then restart Claude Desktop:",
    "text": "<g1>Claude Desktop</g1>：<g2>设置 → 开发者 → 编辑配置</g2>会打开<x3/>。添加服务器，然后重启 Claude Desktop："
@@ -23713,6 +23913,10 @@
   "b18bb8c53472a3b5": {
    "source": "Download video: a piece that can't be saved (a full disk, a read-only folder) is tried again a few times and then fails with the reason, instead of asking yt-dlp for the video's addresses again and again (thanks to <g1>@riyazalsodie</g1>).",
    "text": "下载视频：分块因磁盘已满或文件夹只读而无法保存时，会重试几次并在失败后说明原因，而不再反复向 yt-dlp 请求视频地址（感谢 <g1>@riyazalsodie</g1>）。"
+  },
+  "b198822fa561ceb0": {
+   "source": "<g1>Help: more answers in the words people search with</g1> (<g2>#556</g2>): how to keep every category's folder inside one folder by setting General's, why a download went to another folder or the folder box is greyed, how to rename or move a download, and how to download many links at once, in <g3>the how-to guides</g3>.",
+   "text": "<g1>帮助：按常用搜索词提供更多解答</g1>（<g2>#556</g2>）：已在<g3>使用指南</g3>中补充：如何通过设置“常规”目录将所有分类文件夹归拢于一个文件夹内、下载文件为何进入其他文件夹或文件夹选择框为何呈灰色、如何重命名或移动下载，以及如何同时下载多个链接。"
   },
   "b19be78b65cd834b": {
    "source": "The command line:",
@@ -23858,6 +24062,10 @@
    "source": "A calendar's day or arrow pressed",
    "text": "日历日期或箭头被按下时"
   },
+  "b282213dad166f70": {
+   "source": "<g1>A TikTok or Facebook share link goes to Download video</g1> (<g2>#2736</g2>): the short links TikTok's Share gives (<x3/>, <x4/>, <x5/>) and Facebook's reel and video share links (<x6/>, <x7/>, also on <x8/>), pasted in Add a link or shared to MDM, are looked up as videos instead of being downloaded as a small page or failing with \"400 Bad Request\".",
+   "text": "<g1>TikTok 或 Facebook 的分享链接可正确进入“下载视频”</g1>（<g2>#2736</g2>）：粘贴到“添加链接”或分享到 MDM 的 TikTok 分享短链（<x3/>、<x4/>、<x5/>）以及 Facebook Reels 和视频分享链接（<x6/>、<x7/>，包括 <x8/> 上的链接），现已作为视频进行解析，不再作为网页小文件下载或报错“400 Bad Request”。"
+  },
   "b28312b5fbe4c6b1": {
    "source": "Cookies never leave your computer: MDM sends them only to the video's own site, as your browser would.",
    "text": "Cookie 绝不会离开您的电脑：MDM 仅会将它们发送给视频所属站点，就像您的浏览器所做的那样。"
@@ -23925,6 +24133,10 @@
   "b2fc02b26cb8300d": {
    "source": "Install or update gallery-dl, for image galleries: its checksum list is checked against its author's signing key, the program against that list (Windows and Linux x86-64; elsewhere install it yourself).",
    "text": "安装或更新用于下载图片图库的 gallery-dl：使用作者的签名密钥验证其校验和列表，再根据该列表验证程序（适用于 Windows 和 Linux x86-64；其他系统需自行安装）。"
+  },
+  "b30a7feb7dabd853": {
+   "source": "<g1>Help: what a download's error means</g1> (<g2>#3154</g2>): 403 Forbidden, 404 Not Found, an expired link, a busy server or a missing drive, each with what to do; and why a download starts before you click Start Download, which two windows a download opens, and one Download complete window for many downloads, in <g3>the how-to guides</g3>.",
+   "text": "<g1>帮助：下载错误代码说明</g1>（<g2>#3154</g2>）：已在<g3>使用指南</g3>中说明 403 Forbidden、404 Not Found、链接已失效、服务器繁忙或驱动器丢失等错误的含义及应对方法；另补充了下载为何在点击“开始下载”前就已启动、下载会打开哪两个窗口，以及多个下载合并显示同一个“下载完成”窗口的说明。"
   },
   "b30dd2c991d1d803": {
    "source": "Open <g1>Downloads → Options</g1> (or <g2>Options</g2> on the toolbar) and go to the <g3>File types</g3> page.",
@@ -24361,6 +24573,10 @@
   "b6590db023b237f0": {
    "source": "As links arrive, MDM asks each server about its file, a few at a time. Each link then shows its real name and size, and whether it is <g1>Online</g1>, <g2>Offline (404)</g2>, <g3>Needs a login</g3> or <g4>Busy, try later</g4>. Offline links come unticked, so you don't queue what isn't there. Links to web pages are hidden by default.",
    "text": "链接到达时，MDM 会一次性向每个服务器询问其文件信息。每个链接随后会显示其真实名称和大小，以及它是<g1>在线</g1>、<g2>离线 (404)</g2>、<g3>需要登录</g3>还是<g4>繁忙，请稍后重试</g4>。离线链接默认不勾选，这样您就不会将不存在的内容加入队列。指向网页的链接默认隐藏。"
+  },
+  "b6673786bee8279b": {
+   "source": "<g1>Android: a downloaded .apk installs from MDM</g1> (<g2>#3248</g2>): Open hands it to Android's installer, which asks once to allow MDM under \"Install unknown apps\", instead of doing nothing. In the Google Play edition, which may not install apps, Open shows the file in its folder, where the Files app installs it.",
+   "text": "<g1>Android：可在 MDM 中直接安装已下载的 .apk 文件</g1>（<g2>#3248</g2>）：点击“打开”会调用 Android 安装程序，并在“安装未知应用”下请求一次对 MDM 的授权，不再毫无反应。在禁止自行安装应用的 Google Play 版本中，点击“打开”会在所在文件夹中定位该文件，以便通过“文件”应用完成安装。"
   },
   "b66e386cc2af66e1": {
    "source": "<g1>A torrent's unticked files stay out of its folder.</g1> Files you untick in <g2>Add torrent</g2> (or in a torrent's <g3>Files</g3> tab) are no longer made in the download's folder: MDM made every file of the torrent there, unticked ones empty, and small ones that share a piece with a ticked file (subtitles, <x4/> files, pictures beside a video) ended up whole, so it looked as if the whole folder had been downloaded. The parts of the pieces they share with ticked files are kept in MDM's own torrent data now, as other BitTorrent clients do, and a file ticked later gets them from there. A file of yours where an unticked one would be is no longer opened, nor asked about. Torrents added before keep the files they have.",
@@ -24942,6 +25158,10 @@
    "source": "When the video has subtitles, the <g1>Subtitles</g1> list offers them: the uploader's own languages first (and <g2>All the uploader's</g2> when there are several), then the site's automatic captions, marked <g3>automatic</g3>. Of those, only the ones in the language spoken and their translations into English and your interface language are listed; sites like YouTube offer a machine translation into every language they know.",
    "text": "视频有字幕时，<g1>字幕</g1>列表会显示可用字幕：首先是上传者提供的语言（有多种时会显示<g2>上传者所有</g2>），然后是网站自动生成的字幕，并标记为<g3>自动</g3>。自动字幕只会列出视频原声语言的字幕，以及它们的英语和界面语言翻译。YouTube 等网站还会提供机器翻译，支持其提供的所有语言。"
   },
+  "ba5a0bd1466ccfb0": {
+   "source": "<g1>YouTube: a Look up that fails on an outdated system yt-dlp says so and offers MDM's own copy</g1> (<g2>#2973</g2>): YouTube's <x3/> error (returned to outdated yt-dlp releases with signed-in browser cookies) is now recognised as an out-of-date yt-dlp failure, so MDM's own copy updates automatically. When MDM ran a system-installed yt-dlp (which MDM never updates automatically) and a Look up fails with an outdated-yt-dlp error, <g4>Download video</g4> now explains why and offers <g5>Use MDM's own copy</g5> (looking the page up again once it is installed), and the browser's video menu shows the same note with its help link.",
+   "text": "<g1>YouTube：系统 yt-dlp 过旧导致查找失败时会明确提示，并建议使用 MDM 自带副本</g1>（<g2>#2973</g2>）：YouTube 的 <x3/> 错误（针对携带已登录浏览器 Cookie 的旧版 yt-dlp 返回）现在已被识别为组件过旧所致，MDM 自带副本会自动更新。当 MDM 调用系统安装的 yt-dlp（MDM 不会自动更新该版本）且查找因组件过旧失败时，<g4>下载视频</g4>窗口会说明原因并建议<g5>使用 MDM 自带的副本</g5>（安装后会自动重新查找该页面），浏览器的视频菜单中也会显示同样的提示及帮助链接。"
+  },
   "ba5be854c2e3600d": {
    "source": "My antivirus or VirusTotal flags MDM",
    "text": "我的杀毒软件或 VirusTotal 标记 MDM"
@@ -25030,6 +25250,10 @@
    "source": "The cause, in plain words",
    "text": "通俗易懂的原因说明"
   },
+  "bb15197da0644196": {
+   "source": "<g1>No freeze when Download complete opens while the graphics card is busy</g1> (<g2>#3345</g2>): a new window (Download complete, a download's progress window, a dialog) waited for the graphics card to finish everything MDM had sent it, and a card held up by its driver or another program froze MDM's window for seconds. The window now opens once the card is done, and MDM's window keeps answering meanwhile.",
+   "text": "<g1>显卡繁忙时打开“下载完成”窗口不再卡死</g1>（<g2>#3345</g2>）：新窗口（“下载完成”、下载进度窗口、对话框）此前会等待显卡处理完 MDM 发送的所有指令，而驱动程序或其他程序导致显卡响应迟滞时，MDM 窗口会卡死数秒。现在窗口将在显卡处理完毕后正常打开，在此期间 MDM 窗口保持响应。"
+  },
   "bb1d1434f0645e44": {
    "source": "Each setting comes from the first rule in the list that names the site and sets it, so put a narrower rule (<x1/>) above a wider one (<x2/>). Use it when one site wants a particular User-Agent, an extra header, fewer connections, only browsers, or a proxy the others don't need. Every field is explained in <g3>Site rules</g3>.",
    "text": "各项设置取自列表中匹配该站点且包含该项设置的第一条规则，因此请将范围更窄的规则（<x1/>）置于范围更广的规则（<x2/>）之上。当某个站点需要特定的 User-Agent、额外标头、更少的连接数、仅限浏览器访问或特定代理时，即可使用此功能。各字段的详细说明请参见<g3>站点规则</g3>。"
@@ -25057,6 +25281,10 @@
   "bb66b5a231ef607c": {
    "source": "<g1>The time</g1> is measured from the download's own connections, as each one opens: MDM sends nothing extra to the server. It is an estimate (the time to open a connection, divided by its round trips: one for http, two for https), so it says <g2>about</g2>. The quickest connection counts.",
    "text": "<g1>时间</g1>是从下载自身的连接中测量的，每个连接打开时都会测量：MDM 不会向服务器发送任何额外数据。这是一个估算值（打开连接所需的时间，除以其往返次数：HTTP 为一次，HTTPS 为两次），因此显示<g2>约</g2>。最快的连接会被计算在内。"
+  },
+  "bb750ceb62240ab0": {
+   "source": "<g1>Firefox and Waterfox</g1> respect the minimum download size when a server sends <x2/>. Small files below the limit stay in the browser.",
+   "text": "<g1>Firefox 与 Waterfox</g1> 在服务器发送 <x2/> 时遵循最小下载大小限制。低于该限制的小文件仍保留在浏览器中处理。"
   },
   "bb7b8395813d2ca2": {
    "source": "Chips for what's downloading, unfinished or failed; a failed one says why, with <g1>Retry</g1>.",
@@ -25101,6 +25329,10 @@
   "bbcbbba34c9472d0": {
    "source": "Splitting uses stream copy without re-encoding, so it runs losslessly and near-instantly. Each cut lands on a keyframe, so a chapter can start a second or a few early (yt-dlp's <x1/> makes it exact, but re-encodes, so MDM does not turn it on by default).",
    "text": "拆分使用流复制，无需重新编码，因此无损且几乎即时完成。每个剪切点都落在关键帧上，因此章节可能会提前一秒或几秒开始（yt-dlp 的<x1/>使其精确，但会重新编码，因此 MDM 默认不启用）。"
+  },
+  "bbcd0b2e4dfa66ac": {
+   "source": "<g1>A free connection helps the part that would finish last</g1>: it used to split the part with the most bytes left in half, whatever the speeds. It now picks the part that would finish last and takes a share that matches the two connections' speeds, so both end together and the end of a download waits less for a slow connection.",
+   "text": "<g1>空闲连接优先协助预计最晚完成的分块</g1>：此前无论速度快慢，空闲连接只会直接平分剩余字节最多的分块。现在它会挑选预计耗时最长的分块，并根据两条连接的实际速度按比例分配，使两者同步完成，减少下载末期因慢速连接导致的等待。"
   },
   "bbd1168d6adb5cdd": {
    "source": "It knows where to allow MDM in Windows Security, Avast, AVG, Kaspersky, ESET, Norton, Bitdefender and McAfee on Windows, Little Snitch and LuLu on macOS, and OpenSnitch and ufw on Linux. For any other, it tells you where to look. macOS's own firewall only filters incoming connections, so it never blocks MDM.",
@@ -25393,6 +25625,10 @@
   "bd604fb4691c76aa": {
    "source": "<g1>A whole playlist or channel</g1> — every video, one quality, numbered names.",
    "text": "<g1>下载整个播放列表或频道</g1> — 包含所有视频、统一画质、按序号自动命名。"
+  },
+  "bd643c046de4a916": {
+   "source": "Last updated <x1/> · applies to the app, the browser extension and misterdownloadmanager.com",
+   "text": "最后更新于 <x1/> · 适用于本应用程序、浏览器扩展及 misterdownloadmanager.com"
   },
   "bd6e46ff15f9ded8": {
    "source": "There, MDM connects itself to your browsers at each start, has its tray icon, follows the system's light or dark look and uses the system's fonts and ffmpeg. Running downloads show their progress on MDM's icon, as on the Windows taskbar: in the macOS Dock, and in Linux docks that can show it (Ubuntu Dock, Dash to Dock, KDE Plasma's task manager). The Mac app isn't notarized by Apple yet, so macOS asks before its first start: right-click it and choose <g1>Open</g1> (on macOS 15 and later, <g2>System Settings → Privacy &amp; Security → Open Anyway</g2>). A <x3/> or <x4/> update opens in the system's installer. A few parts work only on Windows, and the help says so where it matters.",
@@ -25894,6 +26130,10 @@
    "source": "<g1>It needs ffmpeg.</g1> Without it, or when the picture can't be had, the file is saved as before, without a cover, and the download's log says why.",
    "text": "<g1>需要 ffmpeg。</g1>如果没有它，或者无法获取图片，文件将按原样保存，不带封面，下载日志会说明原因。"
   },
+  "c1bb84caeb43c35d": {
+   "source": "<g1>\"Why MDM can't connect\" no longer opens at start when nothing is downloading</g1> (<g2>#3335</g2>): with no internet yet when MDM starts (a VPN still to connect), the failed update check opened it. A failure of MDM's own request now stays in its log, and the notice opens only when one of your downloads can't connect.",
+   "text": "<g1>启动且无下载任务时不再弹出“MDM 无法连接的原因”</g1>（<g2>#3335</g2>）：此前 MDM 启动时若尚未连接互联网（如 VPN 仍在连接中），检查更新失败便会弹出此提示。现在 MDM 自身的网络请求失败仅会记入日志，只有在下载任务无法连接时才会弹出该提示。"
+  },
   "c1d77bb835bb6ef4": {
    "source": "Debrid service accounts",
    "text": "网盘服务帐户"
@@ -25981,10 +26221,6 @@
   "c27329c2429bd994": {
    "source": "<g1>A file name you type that is too long for its folder is caught as you type it</g1> (<g2>#1102</g2>): in <g3>Download video</g3>'s File name, <g4>Download File Info</g4>'s Save As and a download's <g5>Rename</g5>, the box turns red and says how much to shorten, and Download Now or Start Download waits until it fits, instead of the download failing at 0%. A download that already failed at 0% that way takes its new name from <g6>Rename</g6> when it is resumed. Thanks to <g7>@LiemFrans</g7>.",
    "text": "<g1>输入的“文件名”超出文件夹限制时会在输入时即时提示</g1>（<g2>#1102</g2>）：在<g3>下载视频</g3>的“文件名”、<g4>下载文件信息</g4>的“另存为”以及任务的<g5>重命名</g5>中，输入框会变红并显示需要缩短的字数，同时“立即下载”或“开始下载”会等待名称长度合规，避免下载在 0% 时直接失败。因此类原因已在 0% 失败的下载任务，在恢复下载时会直接采用<g6>重命名</g6>后的新名称。感谢 <g7>@LiemFrans</g7>。"
-  },
-  "c279eeb475517cdc": {
-   "source": "<g1>No proxy/socks</g1> connects directly. This is the default. Chosen here (clicked, or with <g2>Use proxy/socks from a browser's request…</g2> unticked while it's on), video pages and image galleries connect directly too: yt-dlp and gallery-dl are kept off Windows' proxy and the <x3/> / <x4/> / <x5/> variables. Left at the default, they follow the system's settings, as downloads do (below). When the browser used no proxy for a download, and <g6>No proxy/socks</g6> is chosen, MDM uses Windows' proxy settings, as browsers do.",
-   "text": "<g1>无代理/SOCKS</g1>采用直连方式。这是默认设置。在此处选择此项（点击选中，或在启用时取消勾选<g2>使用来自浏览器请求的代理/SOCKS…</g2>），视频网页和图库也会直连：yt-dlp 和 gallery-dl 不受 Windows 代理及 <x3/> / <x4/> / <x5/> 变量影响。若保持默认设置，它们与常规下载一样遵循系统设置（见下文）。当浏览器下载未走代理且选中了<g6>无代理/SOCKS</g6>时，MDM 会像浏览器一样使用 Windows 代理设置。"
   },
   "c27c225c710cb53f": {
    "source": "Windows <g1>10 and 11 · x64, ARM64 and 32-bit</g1>",
@@ -26125,6 +26361,10 @@
   "c379f0d90bf01639": {
    "source": "The progress window no longer shows scroll bars over content that fits: at an interface size above 100 % (125 %, say) the window's client comes back a pixel short of its content, which the pane read as content to scroll to, put up a horizontal bar and then a vertical one beside it (<g1>#672</g1>).",
    "text": "进度窗口在内容未超出时不复出现滚动条：此前当界面缩放比例高于 100%（例如 125%）时，窗口客户区报告的高度比实际内容少 1 像素，被面板误判为需要滚动，从而出现横向滚动条以及随之产生的纵向滚动条（<g1>#672</g1>）。"
+  },
+  "c384b9d0cdae94c1": {
+   "source": "<g1>Android: the APKs carry a v1 (JAR) signature as well as v2 and v3</g1>, for package installers that read only the oldest kind of signature. The release check makes sure all three are there.",
+   "text": "<g1>Android：APK 安装包在 v2 和 v3 签名的基础上追加了 v1 (JAR) 签名</g1>，以兼容仅支持最旧签名格式的软件包安装程序。发布检查流程会确保三种签名均已包含。"
   },
   "c39475c811938808": {
    "source": "After deleting, the next download in the list is selected, so you can press <g1>Delete</g1> again.",
@@ -26317,6 +26557,10 @@
   "c4f90bf5221911e1": {
    "source": "Batch downloads in Mister Download Manager: a numbered series of files from one address with an asterisk, or every link in a text file at once.",
    "text": "Mister Download Manager 中的批量下载：从一个带有星号的地址下载一系列编号文件，或一次性下载文本文件中的所有链接。"
+  },
+  "c4fd12c1bbdba40f": {
+   "source": "<g1>Finished torrents no longer download their deleted files again by themselves</g1> (<g2>#2732</g2>): with <g3>Keep sharing torrents after they finish</g3> on, a finished torrent whose files were deleted made them again when MDM started and downloaded them out of sight, while its row still said Complete, so <g4>Stop</g4> had nothing to stop. Now such a torrent isn't shared (<g5>Recheck</g5> shows what is missing, and <g6>Resume</g6> then downloads it); one that finds pieces missing while it is shared stops and says so in its event log, and <g7>Resume</g7> downloads them again.",
+   "text": "<g1>已完成的种子不再自动重新下载已删除的文件</g1>（<g2>#2732</g2>）：在开启<g3>下载完成后继续做种</g3>的情况下，若已完成种子的文件被删除，MDM 启动时此前会重新生成并静默下载这些文件，同时其列表状态仍显示“已完成”，导致<g4>停止</g4>无从生效。现在此类种子不会继续做种（可通过<g5>重新检查</g5>查看缺失文件，随后点击<g6>续传</g6>重新下载）；在做种期间发现分片缺失的种子会自动停止，并在事件日志中说明情况，点击<g7>续传</g7>即可重新下载。"
   },
   "c51273f7728c8c97": {
    "source": "Open Tasks → Torrent settings..., untick Keep sharing torrents after they finish and click OK. Finished torrents then stop at once instead of sharing…",
@@ -26946,6 +27190,10 @@
    "source": "<g1>Windows, macOS, Linux</g1><g2>The download list (help)<x3/></g2>",
    "text": "<g1>Windows、macOS、Linux</g1><g2>下载列表（帮助）<x3/></g2>"
   },
+  "c948c86c083ff07b": {
+   "source": "<g1>Browser add-on</g1> Links from a paused or excluded site to a separate download server stay in the browser when the page hides the referrer and the browser identifies the source site (<g2>#2741</g2>).",
+   "text": "<g1>浏览器扩展：</g1>当页面隐藏 Referrer 且浏览器能够识别来源站点时，从已暂停或已排除站点跳转到独立下载服务器的链接将保持在浏览器内下载（<g2>#2741</g2>）。"
+  },
   "c951d2391df70c41": {
    "source": "A live stream is recorded as it plays. The progress window says <g1>Recording...</g1>. Click <g2>Stop and save</g2> when you have enough: MDM makes the recording an MP4 you can keep. The last few seconds before you stopped may be missing. If an MP4 can't be made, you get a <x3/> file that most players open.",
    "text": "直播会边播放边录制。进度窗口会显示<g1>正在录制…</g1>。录制足够内容后，点击<g2>停止并保存</g2>：MDM 会将录制内容转换为可保留的 MP4 文件。停止前的最后几秒内容可能会缺失。如果无法生成 MP4，则会生成多数播放器均可打开的 <x3/> 文件。"
@@ -27053,6 +27301,10 @@
   "c9d8d3e6ae9e06e1": {
    "source": "Zip preview listing the files inside a ZIP on its server, with their file name, packed size, size and date, the first three ticked, and OK and Cancel buttons",
    "text": "ZIP 预览窗口，列出服务器上 ZIP 文件中的文件，包括文件名、压缩大小、大小和日期，前三个已勾选，并有确定和取消按钮"
+  },
+  "c9dab58ac51595e6": {
+   "source": "Adds an http, https, ftp or ftps address and starts it, or only queues it (into the main queue by default, or a designated queue). It can say which folder, file name and category to use, the checksum the finished file must have, in the same form as the command line's <x1/> (hex MD5, SHA-1, SHA-256, SHA-512 or CRC32, optionally named, e.g. <x2/>), and a custom Referer, User-Agent, or Cookie header. A magnet link opens <g3>Add torrent</g3> in MDM, for you to choose the files. A video's page (a YouTube, Vimeo, Dailymotion, TikTok, X, Instagram or other video, the ones the <g4>Add URL</g4> window sends to <g5>Download video</g5>) isn't saved as a file: it opens MDM's <g6><g7>Download video</g7></g6> window with the folder, file name and Referer, User-Agent or Cookie given, for you to pick the quality and start it. MDM has to run with its window for that: started with <x8/>, it says it can't.",
+   "text": "添加 http、https、ftp 或 ftps 地址并开始下载，或仅将其加入队列（默认进入主队列，或指定队列）。它可以指定保存文件夹、文件名和分类，以及下载完成后文件必须符合的校验和（格式与命令行的 <x1/> 相同：十六进制 MD5、SHA-1、SHA-256、SHA-512 或 CRC32，可附带算法名称，例如 <x2/>），还可以指定自定义 Referer、User-Agent 或 Cookie 请求头。磁力链接会在 MDM 中打开<g3>添加种子</g3>窗口，供您选择要下载的文件。视频网页（YouTube、Vimeo、Dailymotion、TikTok、X、Instagram 或其他视频，即<g4>添加 URL</g4>窗口会转至<g5>下载视频</g5>的链接）不会直接存为网页文件，而是会打开 MDM 的<g6><g7>下载视频</g7></g6>窗口，并带入指定的文件夹、文件名以及 Referer、User-Agent 或 Cookie，供您选择画质并开始下载。此操作需要 MDM 带有图形界面运行；若使用 <x8/> 启动，则会提示无法执行。"
   },
   "c9de754399e8b628": {
    "source": "Found a security problem? Please tell us privately first, so it can be fixed before it's public.",
@@ -27498,6 +27750,10 @@
    "source": "<g1>Less memory in the notification area</g1> (<g2>#72</g2>): closed to the tray, or minimized there (on by default), MDM gives the memory it isn't using back to Windows. Task Manager's <g3>Memory</g3> drops from about 50 MB to under 10 MB (with 500 downloads in the list, from 58 to about 14 MB). It gives it back again 2 minutes after hiding, when the clock's ticks and a one-time allocation have brought some back, then every 10 minutes while MDM stays there. After the language list (which needs a font for every script) closes, those fonts are let go: about 70 MB less than before. On Linux the heap's free memory goes back to the system the same way. <g4>MDM uses a lot of memory</g4> explains Task Manager's figures.",
    "text": "<g1>通知区域内存占用更少</g1>（<g2>#72</g2>）：关闭到托盘或最小化到托盘（默认开启）时，MDM 会将未使用的内存返还给 Windows。任务管理器的<g3>内存</g3>从约 50 MB 降至 10 MB 以下（列表中有 500 个下载时，从 58 MB 降至约 14 MB）。在隐藏 2 分钟后，当计时器滴答声和一次性分配带回一些内存后，它会再次返还内存，然后 MDM 保持在那里时每 10 分钟返还一次。语言列表（需要每种脚本的字体）关闭后，这些字体会被释放：比以前减少约 70 MB。在 Linux 上，堆的空闲内存以相同的方式返还给系统。<g4>MDM 使用大量内存</g4>解释了任务管理器的数字。"
   },
+  "cca6ea1e67fc3930": {
+   "source": "<g1>Archives:</g1> an archive downloaded again under the same name is extracted again. With \"delete the archive after extracting\" on, the new download had the path of the one extracted before, and MDM skipped it as already done, without a word (#3389).",
+   "text": "<g1>压缩包：</g1>同名重新下载的压缩包会重新解压。此前在启用“解压后删除压缩包”时，新下载与已解压的文件路径相同，MDM 会默不作声将其视为已完成并跳过（#3389）。"
+  },
   "ccac18041a0a55cb": {
    "source": "In <g1>Download File Info</g1>, click <g2>Download Later</g2>.",
    "text": "在<g1>下载文件信息</g1>中，点击<g2>稍后下载</g2>。"
@@ -27926,6 +28182,10 @@
    "source": "A greyed toolbar label",
    "text": "置灰的工具栏标签"
   },
+  "cfb10172037fbf03": {
+   "source": "Last updated <x1/>",
+   "text": "最后更新于 <x1/>"
+  },
   "cfbdfbf8de96d169": {
    "source": "Build it yourself",
    "text": "自行构建"
@@ -28054,6 +28314,10 @@
    "source": "<g1>One sound track per file.</g1> The file has the language chosen, never two.",
    "text": "<g1>每个文件一个音轨。</g1>文件只包含所选语言的音轨，不会包含两种。"
   },
+  "d0bb3897cc33c4e8": {
+   "source": "<g1>The phone side is <g2>the Android app</g2>.</g1> Without it, send from one computer to another.",
+   "text": "<g1>手机端需使用 <g2>Android 应用</g2>。</g1>若没有该应用，也可以在两台电脑之间互发。"
+  },
   "d0c34ce4f6749bce": {
    "source": "Options, Downloads, with Exit MDM when all downloads finish ringed",
    "text": "“选项”中的“下载”，其中圈出了“Exit MDM when all downloads finish”"
@@ -28177,6 +28441,10 @@
   "d1d2e4e66ad3b5b3": {
    "source": "Press the combination: two or three keys, at least one of them Ctrl, Alt, Shift (or Cmd on a Mac), such as <g1>Ctrl+Alt+D</g1>.",
    "text": "按下组合键：由两到三个按键组成，其中至少包含 Ctrl、Alt、Shift 之一（在 Mac 上为 Cmd），例如 <g1>Ctrl+Alt+D</g1>。"
+  },
+  "d1d7f3678cb2048c": {
+   "source": "Download Mister Download Manager 0.6.1, the free, open-source download manager: Windows installer and portable zip, macOS .dmg and Linux AppImage, .deb and .rpm, plus the browser extension. No ads, no bundled software.",
+   "text": "下载免费开源的下载管理器 Mister Download Manager 0.6.1：提供 Windows 安装程序与便携版 zip、macOS .dmg 以及 Linux AppImage、.deb 与 .rpm，另附浏览器扩展。无广告，无捆绑软件。"
   },
   "d1da74fa51d7a4d1": {
    "source": "The rubber band's edge",
@@ -28926,6 +29194,10 @@
    "source": "A torrent in a queue that gets no data for 5 minutes (no peers, or none that send) keeps looking for peers, but stops holding its queue's place: the queue's next download starts meanwhile, so one torrent without peers never holds up the rest. Its event log says so, and it counts again once data comes (<g1>Queues and scheduler</g1>).",
    "text": "如果队列中的某个种子连续 5 分钟没有获取到任何数据（没有用户，或连接的用户均不发送数据），它会继续寻找用户，但不再占用队列名额：队列中的下一个下载任务会在此期间开始，因此单个没有用户的种子绝不会阻塞其余任务。事件日志中会记录此情况，一旦有数据传入，它将重新计入队列名额（参见<g1>队列和计划任务</g1>）。"
   },
+  "d6e52c275346d4e6": {
+   "source": "<g1>Android browser: an \"open in app\" link MDM itself would take stays in the browser</g1> (<g2>#2736</g2>): a file's address a page handed to apps reached MDM as if another app had shared it, without the page's cookies or the tab's private mode, and left the browser for the downloads list. It now opens in the tab like any link, so the file goes through the browser's own download and you come back to the page.",
+   "text": "<g1>Android 浏览器：MDM 可接管的“在应用中打开”链接保持在浏览器内处理</g1>（<g2>#2736</g2>）：网页传递给外部应用的文件地址此前被 MDM 接收时，如同被其他应用分享一样，丢失了页面的 Cookie 和标签页的无痕模式，并跳转离开浏览器进入下载列表。现在这类链接会像普通链接一样在标签页内打开，文件走浏览器内置下载，下载后即可返回该页面。"
+  },
   "d6e7579e50d8b0d9": {
    "source": "<g1>Regular expressions</g1>, for those who want them, in the same two boxes.",
    "text": "<g1>正则表达式</g1>，适用于需要它们的用户，在相同的两个框中。"
@@ -28933,6 +29205,10 @@
   "d6e8e0aa63b8b40e": {
    "source": "<g1>The download list's progress moves at one steady pace.</g1> While a download ran, the list redrew four times a second on its own, but every movement of the mouse over the window drew a frame too: the downloaded bytes and the % raced while the pointer moved and slowed down again when it stopped, so the list looked stuck next to it. They now change on a steady clock, four times a second, whatever the mouse does, and the list redraws as that clock ticks. The speed still changes twice a second, so it can be read (<g2>#1441</g2>; thanks to <g3>@rohan-rusho</g3>).",
    "text": "<g1>下载列表进度以稳定节奏更新。</g1> 下载运行时，列表本身每秒重绘 4 次，但鼠标在窗口上移动时也会触发绘制帧：这导致光标移动时已下载字节数和百分比快速跳动，停止时又变慢，看起来就像列表在旁边卡住了一样。现在无论鼠标如何操作，数据均按每秒 4 次的稳定时钟更新，列表也随此时钟节奏重绘。下载速度仍每秒更新两次，以便于看清（<g2>#1441</g2>；感谢 <g3>@rohan-rusho</g3>）。"
+  },
+  "d6f5360e73386195": {
+   "source": "A playlist's or channel's videos, one line each as they're listed: its place, length, title and address. Then how many were listed, and yt-dlp's last warning when it gave one (a list that came short says why there: yt-dlp gave up on the site's next page).",
+   "text": "播放列表或频道的视频，按列出顺序每行一个：包含序号、时长、标题和地址。随后显示列出的视频总数，以及 yt-dlp 发出的最后一条警告（如果有；列表不完整时会在此说明原因：例如 yt-dlp 无法加载网站的下一页）。"
   },
   "d6f7e49bf7283d95": {
    "source": "It's for computers and Android phones: open this page on your computer to download it.",
@@ -29497,6 +29773,10 @@
   "db334e330a34756c": {
    "source": "<g1>Downloads → Statistics...</g1> (also in the <g2>Help</g2> menu) shows what MDM has downloaded for you: how much, how fast, from where and how reliably. Choose a period at the top: <g3>Today</g3>, <g4>Last 7 days</g4>, <g5>Last 30 days</g5>, <g6>This year</g6> or <g7>All time</g7>.",
    "text": "<g1>下载 → 统计信息…</g1>（也可在<g2>帮助</g2>菜单中找到）可查看 MDM 为您下载的历史数据：下载总量、速度表现、来源分布以及可靠性。可在顶部选择时间段：<g3>今天</g3>、<g4>最近 7 天</g4>、<g5>最近 30 天</g5>、<g6>今年</g6>或<g7>全部时间</g7>。"
+  },
+  "db465f7dcabc6af7": {
+   "source": "<g1>Going back to an older MDM and then forward again no longer loses your download list</g1> (<g2>#3043</g2>): MDM 0.5.2 can't read a list 0.6 saved with something it doesn't know (a TorBox or Mega-Debrid account), put it aside and started an empty one, and 0.6 then kept that empty list. Now MDM keeps a copy of its list that older versions never touch, and when it starts after one that couldn't read the list, it brings the list back, settings included, with the downloads added meanwhile. The downloads of a list 0.6.0 saved come back too, from the copy 0.5.2 put aside. The older version still removes the passwords and keys its own list doesn't name from the keychain, so those may need typing again.",
+   "text": "<g1>降级至旧版 MDM 后再升级，不再丢失下载列表</g1>（<g2>#3043</g2>）：MDM 0.5.2 无法读取 0.6 版保存的未知内容（如 TorBox 或 Mega-Debrid 账户），会将其移开并生成空列表，而 0.6 版随后会直接保留该空列表。现在 MDM 会单独保存一份旧版本不会改动的列表副本；在无法读取列表的版本之后启动时，MDM 会恢复原列表（含相关设置），并保留期间新添加的下载。0.6.0 保存的下载列表也会从 0.5.2 移开的副本中恢复。但由于旧版本仍会从钥匙串中删除其自身列表中未列出的密码和密钥，这些项可能需要重新输入。"
   },
   "db4c2a14ffb844bb": {
    "source": "Its styles",
@@ -30206,6 +30486,10 @@
    "source": "A running queue starts its downloads in list order, a few at a time (four by default). When one fails, it moves to the end of the queue and is tried again 30 seconds later. The queue stops when nothing is left to download.",
    "text": "队列运行时，会按列表顺序启动下载任务，每次启动几个（默认 4 个）。下载失败后会移到队列末尾，并在 30 秒后重试。没有剩余下载任务时，队列会停止。"
   },
+  "e0fe4dd8eb0feeba": {
+   "source": "<g1>macOS: every window besides the main one has its title bar again</g1> (<g2>#2735</g2>): on macOS 26 and later, Download status, Check for updates and the other dialogs showed their title and their three buttons over whatever was behind them, and the bar didn't respond properly to clicks or drags. They are opaque windows with macOS's own title bar again, as the main window is.",
+   "text": "<g1>macOS：主窗口之外的其他窗口均已恢复标题栏</g1>（<g2>#2735</g2>）：在 macOS 26 及更高版本上，“下载状态”、“检查更新”及其他对话框此前会将标题和三个控制按钮悬空显示在底层内容上方，且标题栏无法正常响应点击或拖动。现在它们与主窗口一样，恢复为带有 macOS 原生标题栏的不透明窗口。"
+  },
   "e0fefafc3ced4b15": {
    "source": "<g1>Image galleries</g1><g2>Paste a gallery's address and MDM saves all its pictures into a folder of their own.</g2>",
    "text": "<g1>图片画廊</g1><g2>粘贴画廊地址，MDM 会将所有图片保存到单独的文件夹中。</g2>"
@@ -30478,6 +30762,10 @@
    "source": "<g1>No more crash when MDM draws with OpenGL and the graphics driver can't switch between its windows for a moment.</g1> Some drivers (an Intel HD Graphics 520 under Windows 11) now and then refuse to let MDM draw in one of its windows, often while a dialog opens or closes, and MDM closed with an error (<x2/>, or <x3/>). That window's frame is now skipped and drawn again a moment later, and the other windows go on. A window that still can't be drawn after a few seconds counts as a lost graphics card: MDM starts again, and if that happens twice within 10 minutes, MDM on Windows draws with Direct3D 12 for a while instead, as when OpenGL fails as MDM starts (<g4>#1448</g4>).",
    "text": "<g1>修复了 MDM 使用 OpenGL 绘制时，显卡驱动短暂无法在其窗口间切换导致的崩溃。</g1>某些显卡驱动（如 Windows 11 下的 Intel HD Graphics 520）有时会拒绝让 MDM 在其某个窗口中绘制，通常发生在对话框打开或关闭时，导致 MDM 报错退出（<x2/> 或 <x3/>）。现在会跳过该窗口的这一帧并在片刻后重新绘制，其他窗口则继续运行。若数秒后窗口仍无法绘制，则视为显卡掉卡：MDM 会重新启动；若在 10 分钟内发生两次，Windows 上的 MDM 会暂时改用 Direct3D 12 绘制，效果与 MDM 启动时 OpenGL 失败相同（<g4>#1448</g4>）。"
   },
+  "e2fd3ebab72c00a1": {
+   "source": "<g1>Local website builds</g1> check for Git history once. In a shallow checkout the build used to start Git and print the same warning for every help page.",
+   "text": "<g1>本地网站构建</g1>仅检查一次 Git 历史。在浅克隆（shallow checkout）仓库中，构建过程此前会对每个帮助页面都启动一次 Git 并输出相同的警告。"
+  },
   "e300155917e63d97": {
    "source": "<g1>Choose the DNS</g1> (<g2>#36</g2>): <g3>Options → Connection → DNS</g3> picks who turns names into addresses for downloads, FTP, MDM's own downloads and the update check. The system's (the default), Cloudflare, Google, Quad9, AdGuard, NextDNS (with your configuration ID) or your own, asked over HTTPS (the default), TLS, or plain over TCP. <g4>Test</g4> shows how long it takes to answer. When it can't be reached, the download stops with a message naming it, unless you allow falling back to the system's DNS; your hosts file and local names stay with the system's. The command line's <x5/> takes <x6/>. Torrent trackers still use the system's DNS, and so do video pages and galleries unless a network adapter is chosen.",
    "text": "<g1>选择 DNS</g1>（<g2>#36</g2>）：<g3>选项 → 连接 → DNS</g3> 选择谁将名称转换为下载、FTP、MDM 自己的下载和更新检查的地址。系统默认、Cloudflare、Google、Quad9、AdGuard、NextDNS（带您的配置 ID）或您自己的，通过 HTTPS（默认）、TLS 或纯 TCP 查询。<g4>测试</g4> 显示响应所需的时间。当无法访问时，下载会停止并显示命名它的消息，除非您允许回退到系统的 DNS；您的 hosts 文件和本地名称仍使用系统的 DNS。<x5/> 命令行接受 <x6/>。种子跟踪器仍使用系统的 DNS，视频页面和图库也是如此，除非选择了网络适配器。"
@@ -30617,6 +30905,10 @@
   "e3e98d38d45f2e9e": {
    "source": "Every other option of aria2's own is accepted and left to MDM's settings; a name aria2 doesn't know is refused, as aria2 refuses it.",
    "text": "aria2 的所有其他选项均被接受并留给 MDM 的设置；aria2 不认识的名称将被拒绝，就像 aria2 拒绝它一样。"
+  },
+  "e3ead98b57025441": {
+   "source": "The older version removes from the system's keychain the passwords and keys its own list doesn't name, so after going back to it, the passwords of Sites Logins, the proxy and debrid accounts may need typing again.",
+   "text": "旧版本会从系统的钥匙串中移除其自身列表中未记录的密码和密钥，因此回退到旧版本后，可能需要重新输入“站点登录”、代理和 debrid 账户的密码。"
   },
   "e3eba271b7c54f2e": {
    "source": "Options → Accounts",
@@ -30998,6 +31290,10 @@
    "source": "Import lists with their names",
    "text": "导入列表并保留名称"
   },
+  "e69b956b437d5803": {
+   "source": "<g1>Android 8 and 9: the app starts again</g1> (<g2>#2736</g2>, <g3>discussion #3281</g3>): 0.6.0 stopped as it started on Android 8.0 to 9, before its first screen, while it set up what screen readers read.",
+   "text": "<g1>Android 8 和 9：应用恢复正常启动</g1>（<g2>#2736</g2>，<g3>讨论帖 #3281</g3>）：0.6.0 在 Android 8.0 至 9 上会在初始化屏幕阅读器读取内容时闪退，无法进入首屏界面。"
+  },
   "e6a274a5f0118ef4": {
    "source": "<g1>One summary, and a tray panel</g1><g2>One Downloads complete window, and every running download one click away.</g2>",
    "text": "<g1>集中汇总与托盘面板</g1><g2>合并为一个“下载已完成”窗口，所有正在进行的任务一键直达。</g2>"
@@ -31033,10 +31329,6 @@
   "e6f6fa266306e7ff": {
    "source": "When a graphics driver draws MDM wrongly",
    "text": "显卡驱动渲染 MDM 异常时"
-  },
-  "e6fb09616e0e3e04": {
-   "source": "<g1>The phone side comes with the Android app</g1>, which is <g2>coming with version 0.6</g2>. Until then, send from one computer to another.",
-   "text": "<g1>手机端需搭配 Android 应用使用</g1>，该应用<g2>将于 0.6 版本推出</g2>。在此之前，可在两台电脑之间互相发送。"
   },
   "e700b8b592a5b4c0": {
    "source": "Free forever: no trial, no ads, no key",
@@ -31870,10 +32162,6 @@
    "source": "Safari lets an extension neither see nor stop the browser's downloads, so what works differs from the other browsers:",
    "text": "Safari 不允许扩展程序查看或停止浏览器的下载，因此其工作方式与其他浏览器不同："
   },
-  "ece98002476bc0b7": {
-   "source": "Last updated 2026-12-14",
-   "text": "最后更新于 2026-12-14"
-  },
   "ece9fd24c79f10c2": {
    "source": "The windows are the ones described in this help, with the desktop's fonts, file icons and title bars:",
    "text": "窗口是本帮助中描述的那些，带有桌面字体、文件图标和标题栏："
@@ -32450,6 +32738,10 @@
    "source": "<g1>Test archives when their download completes, up to</g1> (4 GB at first), on by default, reads a ZIP, 7z or RAR archive back and checks every file in it before the download counts as done. A damaged archive is offered for <g2>Redownload</g2>.",
    "text": "<g1>下载完成后测试压缩包，上限</g1>（默认为 4 GB）默认开启，会在下载被视为完成之前重新读取 ZIP、7z 或 RAR 压缩包并检查其中的每个文件。损坏的压缩包会提示 <g2>重新下载</g2>。"
   },
+  "f08ff918f4fa3439": {
+   "source": "<g1>Downloads you paused stay paused when you add more</g1> (<g2>#2736</g2>): starting a playlist, Batch download's links or Link grabber's links resumed every download paused by hand in the same queue first, and the new ones waited behind them. Now only the new ones start; a queue's own Start still starts everything in it.",
+   "text": "<g1>手动暂停的下载在添加新任务时保持暂停</g1>（<g2>#2736</g2>）：此前开始播放列表、“批量下载”链接或“链接抓取器”链接时，会先恢复同队列中所有手动暂停的下载，导致新任务排队等待。现在仅会启动新添加的任务；队列自带的“开始”操作仍会启动其中的所有任务。"
+  },
   "f09a7e7e0cc71c2e": {
    "source": "In the system's keychain, as are Sites Logins' passwords and the proxy's. MDM's settings keep only a reference to it. <g1>Options → Accounts</g1> says where they are on your computer.",
    "text": "与“站点登录”密码和代理密码一样，都保存在系统密钥链中。MDM 的设置仅保留对其的引用。<g1>选项 → 账户</g1> 会显示它们在您计算机上的位置。"
@@ -32457,6 +32749,10 @@
   "f09d8a183f62958e": {
    "source": "The computer has to be asleep, not shut down. On Windows the power plan must allow wake timers: the Scheduler says when it doesn't, and <g1>Change</g1> opens the setting. On Linux an administrator allows it once. On macOS only an administrator can schedule a wake, so the option is greyed there. MDM never asks for an administrator's password.",
    "text": "计算机必须处于睡眠状态，而不是关机。在 Windows 上，电源计划必须允许唤醒计时器：计划程序会在不允许时提示，点击<g1>更改</g1>可以打开设置。在 Linux 上，管理员需要一次性允许。在 macOS 上，只有管理员才能安排唤醒，因此该选项会变灰。MDM 从不要求管理员密码。"
+  },
+  "f0a48195999515a5": {
+   "source": "<g1>Video helpers: MDM uses its own yt-dlp, ffmpeg and gallery-dl, not whatever it finds on the computer</g1> (<g2>#2731</g2>): a copy on the <x3/> (an old pip install, say) was used in place of MDM's own, and a yt-dlp that old made every video look-up fail (\"no such option: --no-exec\"). Wherever MDM has a copy of its own for the system, it now offers and keeps that one; a program you pick with <g4>Use another program...</g4> is still used, and the system's only where MDM has none.",
+   "text": "<g1>视频助手：MDM 使用自带的 yt-dlp、ffmpeg 和 gallery-dl，不再使用电脑中发现的任意版本</g1>（<g2>#2731</g2>）：此前电脑 <x3/> 中的副本（例如通过 pip 安装的旧版）会优先于 MDM 自带的副本被调用，而过旧的 yt-dlp 会导致所有视频查找失败（“no such option: --no-exec”）。现在，只要 MDM 为当前系统提供了自带副本，就会默认选用并保留该副本；通过<g4>使用其他程序…</g4>手动选择的程序仍会生效，且仅在 MDM 未提供副本时才会调用系统版本。"
   },
   "f0af16f8827248d2": {
    "source": "<g1>.AppImage</g1> · <g2>.deb</g2> · <g3>.rpm</g3> · <g4>.tar.gz</g4>",
@@ -32501,10 +32797,6 @@
   "f0ff5ae3081fa8a5": {
    "source": "<g1>Proxy</g1> — <g2>As in Options</g2> (the default: <g3>Options → Proxy / Socks</g3> decides), <g4>No proxy</g4> (straight to the site, whatever Options says), or <g5>This proxy:</g5> one of its own, typed as a download's own proxy is, <x6/>, <x7/>, <x8/>, <x9/> (<x10/> to have the proxy look the site's name up). <g11>Proxy user</g11> and <g12>Password</g12> are its login, if it needs one; the password is kept with MDM's other passwords (in the system's keychain), never in the settings file as it is. This replaces switching Options back and forth, or writing a proxy auto-config script, when only some sites need a proxy.",
    "text": "<g1>代理</g1> — <g2>与“选项”中设置的相同</g2>（默认：由<g3>选项 → 代理/SOCKS</g3>决定），<g4>无代理</g4>（直接连接网站，无论“选项”中如何设置），或者<g5>此代理：</g5>，即它自己的代理，输入方式与下载任务的代理相同，<x6/>、<x7/>、<x8/>、<x9/>（<x10/> 用于让代理查找网站名称）。<g11>代理用户</g11>和<g12>密码</g12>是其登录凭据（如果需要）；密码与其他 MDM 密码一起保存在系统钥匙串中，绝不会以明文形式保存在设置文件中。当只有部分网站需要代理时，这可以避免反复切换“选项”设置或编写代理自动配置脚本。"
-  },
-  "f10113695e758efd": {
-   "source": "A playlist's or channel's videos, one line each as they're listed: its place, length, title and address.",
-   "text": "列出播放列表或频道中的视频，每行一个，按列表顺序显示其位置、时长、标题和网址。"
   },
   "f1049590a0018070": {
    "source": "<g1>Started with the computer, MDM waits in the notification area</g1> (<g2>#226</g2>): with <g3>Options → General → Launch Mister Download Manager on startup</g3>, MDM no longer opens its window in front at every sign-in. It starts hidden, its icon in the notification area, with its downloads, queues, Scheduler and browser hand-overs running; its icon, or starting MDM again, shows the window as before. The same on Linux and macOS; where no notification area shows MDM's icon (some Linux desktops), it starts minimized, and the option's tooltip says so (it waits for one up to 30 seconds after its icon is made, its window hidden: a desktop's can come up after MDM at sign-in). The startup entry now passes <x4/> (new on the <g5>command line</g5>); an entry written by an earlier version or its installer is written again at the next start, and the installer writes the new one.",
@@ -32621,10 +32913,6 @@
   "f1ca1210ebccd0f8": {
    "source": "Dark mode no longer draws a bright white line under the menu bar, across the whole window, in the Classic and Native themes (<g1>#379</g1>).",
    "text": "在“经典”和“原生”主题下，深色模式不再在菜单栏下方绘制贯穿整个窗口的亮白色线条（<g1>#379</g1>）。"
-  },
-  "f1e5fd56626cd5d4": {
-   "source": "The torrent can only write into files MDM has checked, however it starts (<g1>Download Now</g1>, <g2>Resume</g2>, the Files tab, <g3>Recheck</g3>, or when MDM opens). If a file is at one of its paths and MDM did not make it (saved there after the torrent was added, replaced while the torrent was stopped, or moved to another drive by something other than MDM), MDM asks before using it. <g4>Yes</g4> lets the torrent use the file and write into it, and MDM never deletes it; <g5>No</g5> leaves it as it is and the torrent does not start. Starting it again asks again. An empty file is asked about too (a <x6/>, or a file another program has just made and is about to write). If you replace a file while its torrent is stopped, starting the torrent adds it again on the file that is there now, so what you agreed to is what it writes to. When MDM opens, finished torrents are shared again only if their files are as MDM left them; one with a file that would need your permission is left stopped, and MDM asks nothing then.",
-   "text": "种子只能写入 MDM 已检查的文件，无论它如何启动（<g1>立即下载</g1>、<g2>续传</g2>、“文件”选项卡、<g3>重新检查</g3>或 MDM 打开时）。如果文件位于其路径之一且 MDM 未创建它（在添加种子后保存到那里、在种子停止时替换或由 MDM 以外的程序移动到另一个驱动器），MDM 会在使用前询问。选择<g4>是</g4>允许种子使用该文件并写入其中，MDM 绝不会删除它；选择<g5>否</g5>会保持原样，种子不会启动。再次启动会再次询问。空文件也会被询问（<x6/>，或另一个程序刚刚创建并即将写入的文件）。如果您在种子停止时替换文件，启动种子会再次将其添加到当前文件上，因此您同意写入的内容就是它写入的内容。MDM 打开时，只有当已完成的文件的文件与 MDM 离开时相同，它们才会再次共享；如果文件需要您的许可，则会停止，MDM 不会询问任何内容。"
   },
   "f1ee92efff9ac821": {
    "source": "<g1>Menus on macOS and Linux</g1>: clicking a menu item did nothing (the click moved the focus to the menu's own window, which closed it first). The list's right-click menu and the toolbar's drop-downs had the same fault.",
@@ -32889,6 +33177,10 @@
   "f44500d2eb836716": {
    "source": "<g1>Windows, macOS, Linux, Android</g1><g2>Live streams and parts of videos<x3/></g2>",
    "text": "<g1>Windows、macOS、Linux、Android</g1><g2>直播流与视频片段<x3/></g2>"
+  },
+  "f4475e035dfe27e3": {
+   "source": "<x1/> <g2><x3/> MB</g2>",
+   "text": "<x1/> <g2><x3/> MB</g2>"
   },
   "f44a8074de6511d9": {
    "source": "<g1>Options → Archives → Archive passwords...</g1> keeps the passwords you use again and again (a site's own, say), one per line. The download's log says <g2>Trying the saved archive passwords...</g2> while MDM tries them. The one that opens an archive moves to the top of the list, so the passwords you need most are tried first. A package's password (one you typed in Link grabber, or one that came with the links) is tried first and never added to the list by itself; when it is one of your saved passwords already, it moves to the top like any other. A password typed in the <g3>Archive password</g3> window is added only with <g4>Remember it for other archives</g4> ticked, and only once it fits. The list is kept in the system's keychain, as the other passwords are (see <g5>Where the sign-in is kept</g5>).",
@@ -33254,6 +33546,10 @@
    "source": "Encryption",
    "text": "加密"
   },
+  "f7558c9279e0a2c2": {
+   "source": "<g1>Android: tapping or typing in a search box no longer risks closing the app</g1> (<g2>#2736</g2>): until the keyboard had sent any text, the app read an empty text the wrong way (Settings → Language → Find, for one).",
+   "text": "<g1>Android：点击搜索框或在其中输入不再发生闪退</g1>（<g2>#2736</g2>）：在键盘输入任何文字前，应用曾错误解析空文本状态（例如在设置 → 语言 → 查找中）。"
+  },
   "f755cffac2f4994b": {
    "source": "Leave one download to the browser",
    "text": "让浏览器接管单次下载"
@@ -33437,6 +33733,10 @@
   "f8c444517ab946e2": {
    "source": "From the plain zip",
    "text": "从普通 zip 文件安装"
+  },
+  "f8c4cbcd0e6ec49d": {
+   "source": "The torrent can only write into files MDM has checked, however it starts (<g1>Download Now</g1>, <g2>Resume</g2>, the Files tab, <g3>Recheck</g3>, or when MDM opens). If a file is at one of its paths and MDM did not make it (saved there after the torrent was added, replaced while the torrent was stopped, or moved to another drive by something other than MDM), MDM asks before using it. <g4>Yes</g4> lets the torrent use the file and write into it, and MDM never deletes it; <g5>No</g5> leaves it as it is and the torrent does not start. Starting it again asks again. An empty file is asked about too (a <x6/>, or a file another program has just made and is about to write). If you replace a file while its torrent is stopped, starting the torrent adds it again on the file that is there now, so what you agreed to is what it writes to. When MDM opens, finished torrents are shared again only if their files are as MDM left them; one with a file that would need your permission, or a file that is gone (deleted, or moved away by something other than MDM), is not shared, and MDM asks nothing then: sharing never downloads anything. <g7>Recheck</g7> shows what is missing, and <g8>Resume</g8> then downloads it. If a finished torrent finds pieces missing while it is shared, it stops and says so in its event log; <g9>Resume</g9> downloads them again.",
+   "text": "无论通过何种方式启动（<g1>立即下载</g1>、<g2>续传</g2>、“文件”标签页、<g3>重新校验</g3>，或是在 MDM 启动时），种子只能写入 MDM 已校验过的文件。如果其对应路径下存在并非由 MDM 创建的文件（在添加种子后保存到此处、在种子停止期间被替换，或是被 MDM 之外的其他程序移动到了其他驱动器），MDM 会在使用前进行询问。<g4>是</g4>允许种子使用并写入该文件，且 MDM 绝不会删除它；<g5>否</g5>则保持原样且种子不会启动。再次启动时仍会重新询问。空文件（如 <x6/>，或由其他程序刚创建正准备写入的文件）同样会进行询问。如果您在种子停止期间替换了某个文件，启动种子会重新基于当前存在的文件进行校验，确保只会写入您已同意的文件。当 MDM 启动时，仅当已完成种子的文件与 MDM 先前保存的状态一致时才会继续做种；若其中包含需要您许可的文件，或文件已丢失（被删除，或被 MDM 之外的其他程序移走），则不会做种，且 MDM 此时不会发出任何询问：做种绝不会下载任何内容。<g7>重新校验</g7>可查看缺失的内容，随后点击<g8>续传</g8>即可下载。如果已完成的种子在做种过程中发现有分块缺失，它会停止并在事件日志中说明；点击<g9>续传</g9>可重新下载这些分块。"
   },
   "f8e0a9e7ee529ff0": {
    "source": "Select <g1>Main download queue</g1> on the left. The <g2>Schedule</g2> tab opens.",
@@ -33629,10 +33929,6 @@
   "fa55ccb9217efbb9": {
    "source": "Replaces the programs in their folder (a portable copy's <x1/> folder is kept).",
    "text": "替换其文件夹中的程序（便携版副本的<x1/>文件夹会保留）。"
-  },
-  "fa576192df4bf13c": {
-   "source": "Adds an http, https, ftp or ftps address and starts it, or only queues it (into the main queue by default, or a designated queue). It can say which folder, file name and category to use, the checksum the finished file must have, in the same form as the command line's <x1/> (hex MD5, SHA-1, SHA-256, SHA-512 or CRC32, optionally named, e.g. <x2/>), and a custom Referer, User-Agent, or Cookie header. A magnet link opens <g3>Add torrent</g3> in MDM, for you to choose the files.",
-   "text": "添加一个 HTTP、HTTPS、FTP 或 FTPS 地址并开始下载，或者只将其加入队列（默认加入主队列，或指定队列）。它可以指定使用的文件夹、文件名和类别，完成文件必须具有的校验和，格式与命令行 <x1/> 相同（十六进制 MD5、SHA-1、SHA-256、SHA-512 或 CRC32，可选命名，例如 <x2/>），以及自定义的 Referer、User-Agent 或 Cookie 标头。磁力链接会在 MDM 中打开 <g3>添加种子</g3>，供您选择文件。"
   },
   "fa5983ecf8199d6b": {
    "source": "<g1>macOS</g1>: open the <g2>.dmg</g2> and drag Mister Download Manager to Applications, then right-click it and choose <g3>Open</g3> the first time.",

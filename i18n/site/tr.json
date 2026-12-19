@@ -58,6 +58,10 @@
    "source": "When yt-dlp, ffmpeg or gallery-dl can't be downloaded, MDM says which server it couldn't reach and why, instead of a bare \"network error\": its name wasn't found, the connection was refused or cut, it didn't answer in time, the secure connection failed (an antivirus's web filter or a proxy reading HTTPS), it turned the request away (GitHub's limit on requests from one network, 403 or 429), or the download was cut short. It also says what to do: set your proxy in <g1>Options → Proxy / Socks</g1>, try again later, or download the program yourself and choose it in <g2>Helpers → Use another program</g2>. The helpers' release lists and checksum lists, and those of <g3>Update now</g3>, now go through the proxy set in <g4>Options → Proxy / Socks</g4>, as the downloads themselves did; they went through Windows' proxy settings instead (<g5>#816</g5>).",
    "text": "yt-dlp, ffmpeg veya gallery-dl indirilemediğinde MDM, yalnızca \"ağ hatası\" demek yerine hangi sunucuya neden erişilemediğini belirtir: sunucu adı bulunamadı, bağlantı reddedildi veya kesildi, zamanında yanıt vermedi, güvenli bağlantı kurulamadı (bir virüsten koruma yazılımının web filtresi veya HTTPS'yi inceleyen bir proxy), istek geri çevrildi (GitHub'ın tek bir ağdan gelen isteklere uyguladığı sınır, 403 veya 429) ya da indirme yarıda kesildi. Ayrıca ne yapılması gerektiğini de gösterir: proxy ayarınızı <g1>Seçenekler → Proxy / SOCKS</g1> bölümünden yapın, daha sonra yeniden deneyin veya programı kendiniz indirip <g2>Yardımcılar → Başka bir program kullan</g2> bölümünden seçin. Yardımcıların ve <g3>Şimdi güncelle</g3> özelliğinin sürüm ile sağlama toplamı listeleri, indirmelerin kendisinde olduğu gibi artık Windows'un proxy ayarları yerine <g4>Seçenekler → Proxy / SOCKS</g4> bölümünde ayarlanan proxy üzerinden geçer (<g5>#816</g5>)."
   },
+  "007953fc645d3771": {
+   "source": "<g1>A damaged download list is told at the start</g1>: when the list was cut short or couldn't be read, MDM opened an earlier copy or started empty without a word, and downloads seemed to vanish. A notice now says which it was and where the damaged file is kept.",
+   "text": "<g1>Bozuk indirme listesi başlangıçta bildirilir</g1>: liste yarıda kesildiğinde veya okunamadığında MDM hiçbir şey söylemeden eski bir kopyayı açıyor ya da boş başlıyor, indirmeler kaybolmuş gibi görünüyordu. Artık durumun ne olduğunu ve hasarlı dosyanın nerede tutulduğunu belirten bir bildirim gösterilir."
+  },
   "009f4ca734a52165": {
    "source": "Open Options, go to the Connection page and raise Default max. conn. number (8 by default, up to 32; up to 128 after ticking Allow more than 32 connections). Click OK. More connections help only when the server sends each one at a limited speed and allows that many from one address. For a download that is already running, change Number of connections: in its progress window, on the Speed Limiter tab.",
    "text": "Seçenekler'i açın, Bağlantı sayfasına gidin ve Varsayılan maks. bağlantı sayısı değerini artırın (varsayılan olarak 8'dir, 32'ye kadar çıkabilir; 32'den fazla bağlantıya izin ver işaretlendikten sonra 128'e kadar). Tamam'a tıklayın. Daha fazla bağlantı yalnızca sunucu her birini sınırlı bir hızda gönderdiğinde ve tek bir adresten bu kadarına izin verdiğinde işe yarar. Zaten süren bir indirme için ilerleme penceresindeki Hız Sınırlayıcı sekmesinden Bağlantı sayısı: ayarını değiştirin."
@@ -714,6 +718,10 @@
    "source": "Don't make MDM reachable from the internet (a router's port forwarding): the remote control is made for your home network. To reach it while away, use a VPN to your home network instead (WireGuard, Tailscale): with Tailscale, choose its address in <g1>Listen on</g1>.",
    "text": "MDM'yi internetten erişilebilir hale getirmeyin (bir yönlendiricinin bağlantı noktası yönlendirmesi): uzaktan kumanda ev ağınız için yapılmıştır. Uzaktayken erişmek için bunun yerine ev ağınıza bir VPN kullanın (WireGuard, Tailscale): Tailscale ile <g1>Dinle</g1> bölümünde adresini seçin."
   },
+  "0505d808fc05b1d6": {
+   "source": "a stream whose site refuses MDM's own connection (its bot check answers its playlist with 403 or with a web page, or its first pieces with 403) and then the <g1>browser-like connection</g1> too. MDM first asks again the way a browser connects, without any setting; only if that is refused as well does yt-dlp take the video, and the download's log says why. When yt-dlp's own look-up meets Cloudflare's check and suggests impersonating a browser, MDM looks the page up once more that way.",
+   "text": "sitenin önce MDM'nin kendi bağlantısını (bot denetimi oynatma listesine 403 veya bir web sayfasıyla, ya da ilk parçalarına 403 ile yanıt verir), ardından <g1>tarayıcı benzeri bağlantıyı</g1> da reddettiği bir akış. MDM önce herhangi bir ayara gerek duymadan bir tarayıcının bağlandığı biçimde yeniden dener; bu da reddedilirse videoyu yt-dlp devralır ve neden devraldığı indirme günlüğünde belirtilir. yt-dlp'nin kendi araması Cloudflare denetimine takılıp bir tarayıcıyı taklit etmeyi önerdiğinde, MDM sayfayı bu yöntemle bir kez daha arar."
+  },
   "050988a5d66f5eb1": {
    "source": "A big fixes release: YouTube and video downloads, crashes and freezes, downloads on slow disks, the Mac helper, plus a Safari extension, far more file types and a few new columns and options.",
    "text": "Büyük bir hata düzeltme sürümü: YouTube ve video indirmeleri, çökmeler ve donmalar, yavaş disklerde indirmeler, Mac yardımcısı, ayrıca bir Safari uzantısı, çok daha fazla dosya türü ve birkaç yeni sütun ve seçenek."
@@ -737,6 +745,10 @@
   "053290a93d543424": {
    "source": "Names and categories come over",
    "text": "Adlar ve kategoriler aktarılır"
+  },
+  "053293259aee031e": {
+   "source": "<g1>Videos behind a site's bot check download again</g1> (<g2>#3370</g2>): since 0.6.0 such a video failed at once with \"the playlist: the server answered 403 Forbidden\". A playlist or first pieces the site refuses to MDM's own connection are now asked again the way a browser connects; refused that way too (or with no such connection, as on Windows 7), yt-dlp downloads the video itself, as it did before 0.6.0, and the download's log says why. A look-up the site's bot check refuses is made once more as yt-dlp suggests, impersonating a browser.",
+   "text": "<g1>Sitenin bot denetiminin ardında kalan videolar yeniden indirilebiliyor</g1> (<g2>#3370</g2>): 0.6.0 sürümünden bu yana böyle bir video \"the playlist: the server answered 403 Forbidden\" uyarısıyla hemen başarısız oluyordu. Sitenin MDM'nin kendi bağlantısına izin vermediği bir oynatma listesi veya ilk parçalar, artık bir tarayıcının bağlandığı biçimde yeniden isteniyor; bu şekilde de reddedilirse (veya Windows 7'de olduğu gibi böyle bir bağlantı yoksa), yt-dlp 0.6.0 öncesinde olduğu gibi videoyu kendisi indiriyor ve indirmenin günlüğü nedenini açıklıyor. Sitenin bot denetiminin reddettiği bir arama işlemi, yt-dlp'nin önerdiği gibi bir tarayıcı taklit edilerek bir kez daha yapılıyor."
   },
   "0533acda9da6cbfb": {
    "source": "<g1>Help → Report a problem</g1> filled the form's System and Installed with only for a moment; they stay filled now.",
@@ -941,6 +953,10 @@
   "06963b667716f236": {
    "source": "Control your downloads from an AI assistant (MCP server)",
    "text": "İndirmelerinizi bir yapay zeka asistanından (MCP sunucusu) kontrol edin"
+  },
+  "069bab5f8e5e656f": {
+   "source": "<g1>Help: more questions in the words people search with</g1> (<g2>#3154</g2>): sequential torrent downloads, a black or blank window, Google Drive, a whole FTP folder or \"Index of\" page, Instagram and Facebook videos, and Open folder's file manager on Linux, in <g3>the how-to guides</g3>; and that MDM's own motion stops while Windows' Animation effects are off, in <g4>Keyboard shortcuts</g4>.",
+   "text": "<g1>Yardım: aranan sözcüklerle daha fazla soru</g1> (<g2>#3154</g2>): <g3>nasıl yapılır kılavuzlarında</g3> sıralı torrent indirmeleri, siyah veya boş pencere, Google Drive, tüm FTP klasörü veya \"Index of\" sayfası, Instagram ve Facebook videoları ve Linux'ta Klasörü aç dosya yöneticisi; <g4>Klavye kısayolları</g4> bölümünde ise Windows'un Animasyon efektleri kapalıyken MDM'nin kendi hareketlerinin durması."
   },
   "069ec2858561531e": {
    "source": "<g1><g2>Not listed</g2></g1><g3>not stated</g3>",
@@ -1361,6 +1377,10 @@
   "095bca31538b4ab7": {
    "source": "Download only the sound (MP3, M4A, Opus, FLAC)",
    "text": "Yalnızca sesi indirin (MP3, M4A, Opus, FLAC)"
+  },
+  "096f100c7ce02929": {
+   "source": "Version 0.6.1 · free and open source · no ads, no spyware, nothing bundled. <g1>What's new</g1> · <g2>Get it safely</g2>",
+   "text": "Sürüm 0.6.1 · ücretsiz ve açık kaynaklı · reklam, casus yazılım veya ek paket içermez. <g1>Yenilikler</g1> · <g2>Güvenle edinin</g2>"
   },
   "096fd3030faf74c9": {
    "source": "If a newer version is out, read what is new, and click <g1>Update now</g1>.",
@@ -2093,6 +2113,10 @@
   "0e3593bc92a84680": {
    "source": "Reading a page: an element's text ends at its own closing tag, not at a longer tag that starts the same way (a <x1/> in <x2/>) (thanks to <g3>@riyazalsodie</g3>).",
    "text": "Sayfa okuma: Bir ögenin metni, aynı şekilde başlayan daha uzun bir etikette değil (<x2/> içindeki bir <x1/>), kendi kapanış etiketinde sonlanıyor (<g3>@riyazalsodie</g3> sayesinde)."
+  },
+  "0e37b014aecf86eb": {
+   "source": "<g1>Release preparation</g1> restores the original <x2/> if Cargo fails to update the lock file. An edit made while Cargo was running is kept and the command warns about it.",
+   "text": "<g1>Sürüm hazırlığı</g1>: Cargo kilit dosyasını güncelleyemezse özgün <x2/> dosyasını geri yüklüyor. Cargo çalışırken yapılan bir düzenleme korunuyor ve komut bu konuda uyarı veriyor."
   },
   "0e3a6d4472043764": {
    "source": "Each link opens its own window, so you can compare and start them side by side, with the free space shown.",
@@ -2970,6 +2994,10 @@
    "source": "Or choose <g1>Tasks → Download video from a page...</g1>, paste the address into <g2>Page address</g2> and click <g3>Look up</g3>.",
    "text": "Veya <g1>Görevler → Bir sayfadan video indir...</g1> seçeneğini seçin, adresi <g2>Sayfa adresi</g2> alanına yapıştırın ve <g3>Ara</g3>'ya tıklayın."
   },
+  "1498243a1813ec1c": {
+   "source": "Windows that stack in a corner",
+   "text": "Köşede üst üste dizilen pencereler"
+  },
   "149e0f5a36de6161": {
    "source": "Which systems does it run on? — Mister Download Manager",
    "text": "Hangi sistemlerde çalışır? — Mister Download Manager"
@@ -3097,6 +3125,10 @@
   "1599478b71f60890": {
    "source": "An unknown question or action is answered <x1/>, as is a question while the API is off (then with <x2/>, for programs to check: the error text may change). A wrong token is answered <x3/>. When MDM is already handling as many requests as it takes at once, it answers <x4/>: nothing was done, and the line can be sent again a moment later.",
    "text": "Bilinmeyen bir soru veya eylem <x1/> olarak yanıtlanır, API kapalıyken sorulan bir soru da öyle (bu durumda programların kontrol etmesi için <x2/> ile; hata metni değişebilir). Yanlış bir anahtar <x3/> olarak yanıtlanır. MDM aynı anda işleyebileceği kadar çok isteği zaten işliyorsa, <x4/> yanıtını verir: hiçbir şey yapılmamıştır ve komut bir süre sonra tekrar gönderilebilir."
+  },
+  "159aadb34017703f": {
+   "source": "<g1>Chinese: the extension's \"Take downloads from this browser\" switch no longer reads backwards</g1> (<g2>#3305</g2>): the Simplified (<x3/>) and Traditional (<x4/>) texts began with <x5/>/<x6/>, which Chinese also reads as the adverb \"from now on\", so <x7/> + 「浏览器接管下载任务」 parsed as \"from now on the browser takes the downloads\" — the opposite of the switch. They now read <x8/> and <x9/>.",
+   "text": "<g1>Çince: Eklentideki \"İndirmeleri bu tarayıcıdan al\" anahtarı artık ters anlaşılmıyor</g1> (<g2>#3305</g2>): Basitleştirilmiş (<x3/>) ve Geleneksel (<x4/>) metinler <x5/>/<x6/> ile başlıyordu; Çincede bu ifade aynı zamanda \"bundan sonra\" zarfı anlamına geldiğinden <x7/> + 「浏览器接管下载任务」 ifadesi \"bundan sonra indirmeleri tarayıcı alsın\" şeklinde anlaşılıyordu (anahtarın işlevinin tam tersi). Artık <x8/> ve <x9/> olarak görünüyor."
   },
   "15a3eebb1d793de6": {
    "source": "Download list backup",
@@ -3286,6 +3318,14 @@
    "source": "Download Mister Download Manager",
    "text": "Mister Download Manager'ı indir"
   },
+  "16db990372fc482e": {
+   "source": "The real app, version 0.6.1 on Windows 11 · every screenshot on this site is unretouched.",
+   "text": "Uygulamanın kendisi, Windows 11 üzerinde 0.6.1 sürümü · bu sitedeki tüm ekran görüntüleri üzerinde oynanmamıştır."
+  },
+  "16e70dc9b064034a": {
+   "source": "<g1>Downloads started together no longer outgrow the free space</g1> (<g2>#2736</g2>): each download's space check counts what the downloads already under way on the same drive still need. A playlist's videos (or a queue's files) started together each saw the whole free space, so 4 GB of videos could start with 2 GB free; now the ones that can't fit stop at once with \"not enough disk space\".",
+   "text": "<g1>Birlikte başlatılan indirmeler artık boş alanı aşmaz</g1> (<g2>#2736</g2>): her indirmenin alan denetimi, aynı sürücüde süren indirmelerin hâlâ gereksinim duyduğu alanı hesaba katar. Birlikte başlatılan oynatma listesi videoları (veya kuyruk dosyaları) tüm boş alanı görüyordu; bu yüzden 2 GB boş alan varken 4 GB video başlayabiliyordu. Artık sığmayanlar hemen \"yetersiz disk alanı\" ile durur."
+  },
   "16eb2e3593831c87": {
    "source": "In MDM, click Add URL on the toolbar (or press Ctrl+N). The address is already filled in.",
    "text": "MDM'de araç çubuğundaki URL Ekle düğmesine tıklayın (veya Ctrl+N tuşlarına basın). Adres otomatik olarak doldurulur."
@@ -3333,6 +3373,10 @@
   "1777ec4563260032": {
    "source": "<g1><g2>sitemap.xml</g2></g1>: every page, in every language.",
    "text": "<g1><g2>sitemap.xml</g2></g1>: her dildeki her sayfa."
+  },
+  "1780bd42696671ed": {
+   "source": "<g1>Android: Helpers no longer offers Node.js, whose install could only fail</g1> (<g2>#3359</g2>): Node.js has no build for Android, and Android runs no program an app downloads; video pages run their JavaScript with the QuickJS the app carries.",
+   "text": "<g1>Android: Yardımcılar artık yüklemesi yalnızca başarısız olabilen Node.js'yi önermez</g1> (<g2>#3359</g2>): Node.js'nin Android sürümü yoktur ve Android bir uygulamanın indirdiği hiçbir programı çalıştırmaz; video sayfaları JavaScript kodlarını uygulamanın taşıdığı QuickJS ile çalıştırır."
   },
   "1783052717b1c1fc": {
    "source": "MDM remembers the columns, their widths and the sort order. A list from an earlier version gets <g1>Save To</g1> at its end (shown), and <g2>Download duration</g2> after <g3>Time left</g3> and <g4>Average speed</g4> after it (both hidden by default); right-click any column title or open <g5>Columns...</g5> to show or hide them.",
@@ -3517,6 +3561,10 @@
   "18db0a7c3a9ac76d": {
    "source": "In one browser only, the add-on's popup has <g1>Settings → Take downloads from this browser</g1>: off, every download stays with that browser until you turn it on again.",
    "text": "Yalnızca tek bir tarayıcıda geçerli olmak üzere, eklentinin açılır penceresinde <g1>Ayarlar → İndirmeleri bu tarayıcıdan al</g1> seçeneği bulunur: Kapalıyken, siz yeniden açana kadar tüm indirmeler o tarayıcıda kalır."
+  },
+  "18de47f9420dd562": {
+   "source": "<g1>Download windows open where you last moved them</g1> (<g2>#2728</g2>): since 0.6.0 every progress window and Download complete window opened in the stack in the corner of the screen, even after you had moved the last one to the middle. Each kind of window now remembers where you last moved one and the next one opens there, kept inside the screen (a step further for each one already there), with the stack on or off, after a restart too. A kind you never moved still opens in the stack. Turning \"Stack download windows\" on or off in Options forgets those places, so one accidental drag doesn't stay for good.",
+   "text": "<g1>İndirme pencereleri en son taşındıkları yerde açılıyor</g1> (<g2>#2728</g2>): 0.6.0 sürümünden bu yana, son pencereyi ortaya taşımış olsanız bile her ilerleme penceresi ve İndirme tamamlandı penceresi ekranın köşesindeki yığında açılıyordu. Artık her pencere türü en son nereye taşıdığınızı anımsıyor; yığın açık veya kapalıyken, yeniden başlatmanın ardından da bir sonraki pencere ekrandan taşmayacak biçimde (orada bulunan her pencere için bir adım ötelenerek) orada açılıyor. Hiç taşımadığınız bir tür yine yığında açılır. Seçenekler'deki \"İndirme pencerelerini yığ\" ayarını açıp kapatmak bu konumları sıfırlar; böylece yanlışlıkla yapılan bir sürükleme kalıcı olmaz."
   },
   "18deff7d5c448ab9": {
    "source": "Statistics: what MDM did for you",
@@ -3818,6 +3866,10 @@
    "source": "Jump to the item that starts with it, in a list or a drop-down",
    "text": "Listede veya açılır listede bu harfle başlayan öğeye git"
   },
+  "1b3f7ae4790808c5": {
+   "source": "<g1>Dialogs on a monitor with another display scale:</g1> with the laptop's screen at 125 % and a second monitor at 100 %, <g2>Options</g2>, <g3>Scheduler</g3> and the other windows opened from the main window on the 100 % monitor showed nowhere: the window was there (its button in the taskbar) but out of sight, as its place was read at the laptop's scale. Windows now open centred on the main window, on its monitor, at that monitor's scale, whatever the scales of the others; and a window that would open on no screen at all is brought onto the main window's (<g4>#1311</g4>).",
+   "text": "<g1>Farklı ekran ölçeğine sahip monitördeki iletişim pencereleri:</g1> Dizüstü bilgisayar ekranı %125 ve ikinci monitör %100 ölçekteyken, ana pencereden %100 ölçekli monitörde açılan <g2>Seçenekler</g2>, <g3>Zamanlayıcı</g3> ve diğer pencereler hiçbir yerde görünmüyordu: Pencere açıktı (görev çubuğunda düğmesi vardı) ancak konumu dizüstü bilgisayarın ölçeğine göre okunduğundan ekranın dışındaydı. Artık diğer monitörlerin ölçeği ne olursa olsun pencereler, ana pencerenin bulunduğu monitörde, o monitörün ölçeğinde ve ana pencereye ortalanmış olarak açılıyor; hiçbir ekranda görünmeyecek pencereler ise ana pencerenin bulunduğu ekrana taşınıyor (<g4>#1311</g4>)."
+  },
   "1b3f954132679636": {
    "source": "<g1>Download File Info's errors are worded in the interface language</g1>, as the list's are.",
    "text": "<g1>Dosya Bilgilerini İndir'in hataları</g1>, listenin hataları gibi, arayüz dilinde ifade edilir."
@@ -4030,6 +4082,10 @@
    "source": "The category also shows in the main window's categories tree, where right-click → <g1>Properties</g1> changes it later. See <g2>Categories</g2>.",
    "text": "Kategori ana penceredeki kategoriler ağacında da görünür; daha sonra sağ tıklayıp <g1>Özellikler</g1> seçilerek değiştirilebilir. Bkz. <g2>Kategoriler</g2>."
   },
+  "1c5d2fedd3f6c7f0": {
+   "source": "<g1>Videos: a stream whose key comes compressed downloads again</g1> (<g2>#3430</g2>): an encrypted HLS stream whose server sent its key compressed (gzip or deflate) stopped with \"the key is 36 bytes, not 16\". The key, and a playlist or pieces sent the same way, are now uncompressed first, as browsers and yt-dlp do.",
+   "text": "<g1>Videolar: Anahtarı sıkıştırılmış gelen akışlar yeniden indirilebiliyor</g1> (<g2>#3430</g2>): Sunucusu anahtarı sıkıştırılmış (gzip veya deflate) gönderen şifreli bir HLS akışı \"the key is 36 bytes, not 16\" hatasıyla duruyordu. Anahtar ve aynı şekilde gönderilen oynatma listesi ya da parçalar, tıpkı tarayıcıların ve yt-dlp'nin yaptığı gibi artık önce açılıyor."
+  },
   "1c5f1bf427c1cf81": {
    "source": "Can it resume broken downloads?",
    "text": "Kesilen indirmelere devam edebilir mi?"
@@ -4165,6 +4221,10 @@
   "1d4ee2f96c724f0f": {
    "source": "A torrent: what it sends to peers, while it runs.",
    "text": "Bir torrent: çalışırken eşlere gönderdiği veri."
+  },
+  "1d52856a77709b19": {
+   "source": "<g1>Your system's copy:</g1> where MDM has a gallery-dl of its own (Windows and Linux x86-64), it uses that one, and a gallery-dl on your computer only if you pick it with <g2>Use another program...</g2> in <g3>Helpers...</g3>. On macOS and Linux on ARM, where it has none, MDM finds one on your <x4/> and in the usual package-manager folders, including Homebrew's, and your package manager keeps it up to date.",
+   "text": "<g1>Sisteminizdeki kopya:</g1> MDM'nin kendi gallery-dl sürümünün bulunduğu durumlarda (Windows ve Linux x86-64) bu sürüm kullanılır; bilgisayarınızdaki bir gallery-dl ise yalnızca <g3>Yardımcılar...</g3> altındaki <g2>Başka bir program kullan...</g2> seçeneğiyle belirlendiğinde devreye girer. Kendi sürümünün bulunmadığı macOS ve ARM tabanlı Linux'ta ise MDM, <x4/> ortamınızda ve Homebrew dahil yaygın paket yöneticisi klasörlerinde bulunan bir kopyayı bulur; güncellemeleri de paket yöneticiniz sağlar."
   },
   "1d553552662b145f": {
    "source": "<g1>Import from clipboard and Export to clipboard in Tasks</g1>: <g2>Tasks → Import → From clipboard</g2> reads copied download links or <x3/> blocks straight into <g4>Link grabber</g4> without saving a text file first, and <g5>Tasks → Export → To clipboard</g5> copies every download address in the list (one per line) to the clipboard.",
@@ -4758,6 +4818,10 @@
    "source": "Why does Windows Firewall ask about MDM when a torrent starts?",
    "text": "Torrent başladığında Windows Güvenlik Duvarı neden MDM hakkında soru sorar?"
   },
+  "21b6c470fba5bea4": {
+   "source": "<g1>Android: MDM is offered for Firefox's downloads again</g1> (<g2>#3233</g2>): with Firefox for Android set to use an external download manager, its list of apps for a download shows MDM once more. It had dropped MDM since MDM became a browser too.",
+   "text": "<g1>Android: MDM, Firefox indirmeleri için yeniden önerilir</g1> (<g2>#3233</g2>): Android için Firefox harici bir indirme yöneticisi kullanacak biçimde ayarlandığında indirme için uygulama listesinde MDM yeniden görünür. MDM tarayıcı da olduğundan bu yana listeden kalkmıştı."
+  },
   "21bc1db419022796": {
    "source": "<g1>Statcounter</g1> counts visits so we know which pages people read and where they come from. Its script records the page you open, the page that linked to it, your browser, system and screen size, and your approximate location from your IP address, and sets a cookie to tell new visitors from returning ones. We see these as statistics in Statcounter's dashboard; we don't use them to identify you, and we don't sell or share them. See <g2>Statcounter's privacy policy</g2>. Blocking cookies or scripts for statcounter.com in your browser, or a content blocker, keeps you out of the count; the site works the same.",
    "text": "<g1>Statcounter</g1> ziyaretleri sayar, böylece insanların hangi sayfaları okuduğunu ve nereden geldiklerini biliriz. Komut dosyası açtığınız sayfayı, ona bağlantı veren sayfayı, tarayıcınızı, sisteminizi ve ekran boyutunuzu, IP adresinizden yaklaşık konumunuzu kaydeder ve yeni ziyaretçileri geri dönenlerden ayırmak için bir çerez ayarlar. Bunları Statcounter'ın kontrol panelinde istatistik olarak görürüz; sizi tanımlamak için kullanmayız ve satmayız veya paylaşmayız. <g2>Statcounter'ın gizlilik politikası</g2>'na bakın. Tarayıcınızda statcounter.com için çerezleri veya komut dosyalarını engellemek veya bir içerik engelleyici kullanmak sizi sayımın dışında tutar; site aynı şekilde çalışır."
@@ -5218,6 +5282,10 @@
    "source": "<g1>Folders shared with your account only.</g1> Sign in to Google in your browser, right-click the folder's link there and choose <g2>Download with Mister Download Manager</g2>: the browser add-on passes your Google sign-in with it, and MDM uses it for the folder's pages and its files, on Google Drive only. Pasted without one, the folder's row says <g3>Needs a sign-in</g3>.",
    "text": "<g1>Yalnızca hesabınızla paylaşılan klasörler.</g1> Tarayıcınızda Google'da oturum açın, klasörün bağlantısına sağ tıklayın ve <g2>Mister Download Manager ile İndir</g2> seçeneğini belirleyin: tarayıcı eklentisi Google oturum açma bilgilerinizi bununla birlikte iletir ve MDM bunu yalnızca Google Drive'daki klasör sayfaları ve dosyaları için kullanır. Oturum açmadan yapıştırıldığında, klasörün satırında <g3>Oturum açma gerekiyor</g3> yazar."
   },
+  "24f9267bc040c7c7": {
+   "source": "<g1>\"No proxy/socks\" connects directly</g1> (<g2>discussion #3214</g2>, <g3>#2730</g3>): with \"Use proxy/socks from a browser's request if there are download errors\" ticked, as it is by default, choosing No proxy/socks still sent downloads through the system's proxy. No proxy/socks now goes directly for everything: downloads, MDM's own requests (crash reports too), torrents' HTTP trackers, and video pages and galleries (yt-dlp, gallery-dl and the ffmpeg they start), never through the system's proxy or the <x4/> / <x5/> / <x6/> variables. The default is now <g7>Use system settings</g7>, which is how the old default behaved: updating switches a No proxy/socks that went through the system's proxy to Use system settings once (settings exported from an earlier version too), so nothing changes for you. If you want direct connections, choose No proxy/socks again.",
+   "text": "<g1>\"Proxy/SOCKS yok\" doğrudan bağlanıyor</g1> (<g2>tartışma #3214</g2>, <g3>#2730</g3>): Varsayılan olarak açık olan \"İndirme hatası olduğunda tarayıcının isteğindeki proxy/SOCKS'ı kullan\" seçeneği etkinken Proxy/SOCKS yok seçilse bile indirmeler sistemin proxysi üzerinden gönderiliyordu. Proxy/SOCKS yok artık her işlemde doğrudan bağlantı kuruyor: indirmeler, MDM'nin kendi istekleri (kilitlenme raporları da dahil), torrentlerin HTTP izleyicileri, video sayfaları ve galeriler (yt-dlp, gallery-dl ve başlattıkları ffmpeg); asla sistemin proxysi veya <x4/> / <x5/> / <x6/> değişkenleri üzerinden geçmiyor. Yeni varsayılan ayar, eski varsayılanın davranışını sürdüren <g7>Sistem ayarlarını kullan</g7> oldu. Güncelleştirme sırasında sistem proxysinden geçen Proxy/SOCKS yok ayarı bir defaya mahsus Sistem ayarlarını kullan olarak değiştirilir (önceki bir sürümden dışa aktarılan ayarlar da dahil), böylece sizin için hiçbir şey değişmez. Doğrudan bağlantı istiyorsanız yeniden Proxy/SOCKS yok seçeneğini belirleyin."
+  },
   "24fd327a01fbb7a5": {
    "source": "An old torrent whose trackers went quiet can sit at zero peers. Turn on <g1>Add the trackers of this public list to public torrents</g1> in <g2>Tasks → Torrent settings...</g2>, and your public torrents, those already in your list and each one you add, also ask the trackers of <g3>ngosang/trackerslist</g3>'s best list, or of a list at an address you choose. MDM fetches the list once a day, through your proxy and network adapter, and keeps the last good copy, so adding a torrent never waits for it. Private torrents never get them: they may only ask their own trackers. The command line's <x4/> follows the same switch.",
    "text": "İzleyicileri sessizleşen eski bir torrent sıfır eşte kalabilir. <g2>Görevler → Torrent ayarları...</g2> bölümünde <g1>Bu herkese açık listenin izleyicilerini herkese açık torrentlere ekle</g1> seçeneğini açtığınızda, herkese açık torrentleriniz, yani listenizde zaten bulunanlar ve eklediğiniz her biri, <g3>ngosang/trackerslist</g3>'in en iyi listesindeki veya seçtiğiniz bir adresteki bir listedeki izleyicilere de sorar. MDM, listeyi günde bir kez, proxy'niz ve ağ bağdaştırıcınız aracılığıyla alır ve son iyi kopyayı saklar, böylece bir torrent eklemek asla onu beklemez. Özel torrentler bunları asla almaz: yalnızca kendi izleyicilerine sorabilirler. Komut satırının <x4/> anahtarı aynı anahtarı izler."
@@ -5225,10 +5293,6 @@
   "250b3682ac5f2ad7": {
    "source": "Closed",
    "text": "Kapalı kaynak"
-  },
-  "25178dc9fdce05ab": {
-   "source": "On Linux and macOS, MDM finds yt-dlp, ffmpeg and gallery-dl on your <x1/> and in the usual package-manager folders, including Homebrew's. A program you selected yourself takes priority, followed by MDM's own installed copy. The system copy is used when neither is present, and your package manager keeps it up to date: MDM never downloads over it on its own. If your distribution's yt-dlp or ffmpeg is old, <g2>Use MDM's own copy</g2> in Helpers downloads MDM's, which keeps itself current and is used from then on. In a Flatpak, ffmpeg comes with its runtime and MDM offers no copy of its own.",
-   "text": "Linux ve macOS'ta MDM; yt-dlp, ffmpeg ve gallery-dl yardımcılarını <x1/> üzerinde ve Homebrew dahil olmak üzere bilinen paket yöneticisi klasörlerinde bulur. Kendi seçtiğiniz bir program önceliklidir; ardından MDM'nin kendi kurulu kopyası gelir. İkisi de yoksa sistem kopyası kullanılır ve paket yöneticiniz bu kopyayı güncel tutar: MDM kendi başına bunun üzerine indirme yapmaz. Dağıtımınızdaki yt-dlp veya ffmpeg eskiyse, Yardımcılar penceresindeki <g2>MDM'nin kendi kopyasını kullan</g2> seçeneği MDM'nin sürümünü indirir; bu sürüm kendini güncel tutar ve bundan sonra o kullanılır. Bir Flatpak içinde ffmpeg kendi çalışma zamanı ortamıyla birlikte gelir ve MDM kendi kopyasını sunmaz."
   },
   "251d114981dfc785": {
    "source": "Right-click it in the list and choose <g1>Move/Rename</g1>. See <g2>How do I rename a download, or move it to another folder?</g2>",
@@ -5614,10 +5678,6 @@
    "source": "What the page does",
    "text": "Sayfa ne yapar"
   },
-  "278efae7472c5c89": {
-   "source": "the rare streams in pieces of other kinds (Adobe's HDS, Microsoft's Smooth Streaming), and one whose key the site hands yt-dlp directly.",
-   "text": "diğer türden parçalar halinde nadir akışlar (Adobe'un HDS'si, Microsoft'un Smooth Streaming'i) ve anahtarını sitenin doğrudan yt-dlp'ye verdiği bir akış."
-  },
   "279917f920570b70": {
    "source": "Point at the video and click <g1>Download video</g1> on MDM's button above it.",
    "text": "İşaretçiyi videonun üzerine getirin ve hemen üstündeki MDM düğmesinde <g1>Videoyu indir</g1> seçeneğine tıklayın."
@@ -5973,6 +6033,10 @@
   "2a6ff2c6c070bf78": {
    "source": "MDM comes with an MCP server, misterdownloadmanager-mcp, so an AI assistant that supports MCP (Claude Desktop, Claude Code, Cursor, VS Code and others) can…",
    "text": "MDM, bir MCP sunucusu olan misterdownloadmanager-mcp ile birlikte gelir, böylece MCP'yi destekleyen bir yapay zeka asistanı (Claude Desktop, Claude Code, Cursor, VS Code ve diğerleri) şunları yapabilir..."
+  },
+  "2a719db4156973b5": {
+   "source": "<g1>Mister Download Manager 0.6.1</g1><g2>The free IDM alternative</g2>",
+   "text": "<g1>Mister Download Manager 0.6.1</g1><g2>Ücretsiz IDM alternatifi</g2>"
   },
   "2a737f9f3c493f67": {
    "source": "Machine translations in all 85 languages were checked again against the English and corrected.",
@@ -6598,6 +6662,10 @@
    "source": "<g1>A failed download says why in MDM's log too</g1> (<x2/>), not only in its progress window: the site's name and the reason, such as yt-dlp's for a video (<g3>HTTP Error 414: URI Too Long</g3>). Addresses in the reason keep no query (<x4/>), as those often carry a sign-in token, so the log can be attached to a report as it is (<g5>#1262</g5>).",
    "text": "<g1>Başarısız olan bir indirme nedenini yalnızca ilerleme penceresinde değil, MDM günlüğünde de belirtir</g1> (<x2/>): sitenin adı ve nedeni; örneğin bir video için yt-dlp çıktısı (<g3>HTTP Error 414: URI Too Long</g3>). Neden metnindeki adresler sorgu parametresi (<x4/>) içermez; bunlar genellikle oturum açma belirteçleri barındırdığından günlük doğrudan bir hata bildirimine eklenebilir (<g5>#1262</g5>)."
   },
+  "2f1433ed4d4be279": {
+   "source": "<g1>Use system settings</g1>, the default, takes the proxy set in Windows. <g2>No proxy/socks</g2> connects directly, around any proxy of the system's, for video pages too. <g3>Manual proxy/socks configuration</g3> takes the proxy's address and <g4>Port</g4>, a <g5>UserName</g5> and <g6>Password</g6> if it needs them, and the protocols it is for. Write a SOCKS proxy as <x7/>. <g8>Get System</g8> fills the fields in from Windows' settings, to adjust from there.",
+   "text": "Varsayılan olan <g1>Sistem ayarlarını kullan</g1>, Windows'ta ayarlanan proxy'yi alır. <g2>Proxy/SOCKS yok</g2>, video sayfaları da dâhil olmak üzere sistemin herhangi bir proxy'sini atlayarak doğrudan bağlanır. <g3>Manuel proxy/socks yapılandırması</g3>; proxy adresini ve <g4>Bağlantı noktası</g4> bilgisini, gerekliyse bir <g5>Kullanıcı Adı</g5> ile <g6>Parola</g6> bilgisini ve geçerli olduğu protokolleri alır. SOCKS proxy'sini <x7/> olarak yazın. <g8>Sistem Al</g8>, üzerinde değişiklik yapabilmeniz için alanları Windows ayarlarından doldurur."
+  },
   "2f165cd363bc55e2": {
    "source": "<g1>AI assistants</g1>: <x2/>, an MCP server that comes with MDM, lets Claude, Cursor, VS Code and other MCP assistants list, add, pause, resume and remove the running app's downloads and start its queue, through the automation API (<g3>how to set it up</g3>).",
    "text": "<g1>Yapay zekâ asistanları</g1>: MDM ile birlikte gelen bir MCP sunucusu olan <x2/>, Claude, Cursor, VS Code ve diğer MCP asistanlarının otomasyon API'si aracılığıyla çalışan uygulamadaki indirmeleri listelemesine, eklemesine, duraklatmasına, sürdürmesine ve kaldırmasına ve indirme kuyruğunu başlatmasına olanak tanır (<g3>kurulum adımları</g3>)."
@@ -6753,6 +6821,10 @@
   "2fe0c976fe735d9b": {
    "source": "<g1>Translators: a reviewed translation is never replaced by machine translation.</g1> A row whose <x2/> line a person deleted is kept by <x3/> in every case (<x4/> included; a check it fails is printed for the person to decide), and CI fails a pull request that drops such a row or marks it <x5/> again (<x6/>). The first reviewed catalog is Italian (<g7>#150</g7>).",
    "text": "<g1>Çevirmenler: incelenmiş bir çeviri asla makine çevirisiyle değiştirilmez.</g1> Bir kişinin <x2/> satırını sildiği bir satır, <x3/> tarafından her durumda korunur (<x4/> dahil; başarısız olan bir kontrol, kişinin karar vermesi için yazdırılır) ve bir çekme isteği bu tür bir satırı düşürürse veya tekrar <x5/> olarak işaretlerse CI başarısız olur (<x6/>). İlk incelenen katalog İtalyanca'dır (<g7>#150</g7>)."
+  },
+  "2fe1e87dacfb9533": {
+   "source": "<g1>Safari</g1> The extension now recognises file types in links such as Report%2Ezip and respects the setting for files Safari can open itself.",
+   "text": "<g1>Safari</g1>: Uzantı artık Report%2Ezip gibi bağlantılardaki dosya türlerini tanıyor ve Safari'nin kendisinin açabildiği dosyalar için olan ayarı dikkate alıyor."
   },
   "2fe5fdd952f3a4cd": {
    "source": "A file name that would land outside the torrent's folder (<x1/>) stops the download, and nothing is written.",
@@ -7210,6 +7282,14 @@
    "source": "When you need it",
    "text": "Ne zaman gerekir?"
   },
+  "33d47c1e98a87aa7": {
+   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9.",
+   "text": "0.6.0 sürümünden bu yana bildirilen en can sıkıcı hataları düzeltir: İndirme tamamlandı penceresi açıldığında donma, sitelerin bot denetiminde takılan videoların başarısız olması, eski sürüme dönüldüğünde indirme listesinin kaybolması, tamamlanmış torrentlerin silinen dosyalarını yeniden indirmesi, Proxy yok seçeneğinin doğrudan bağlanmaması ve Android uygulamasının Android 8 ile 9'da başlamaması."
+  },
+  "33d7f9590bf4cc4c": {
+   "source": "Command line and automation: an MDM busy for a moment answers that it timed out, instead of being taken for an MDM that isn't running (thanks to <g1>@riyazalsodie</g1>).",
+   "text": "Komut satırı ve otomasyon: Kısa bir süre meşgul olan MDM, çalışmıyormuş gibi algılanmak yerine zaman aşımına uğradığını bildiriyor (<g1>@riyazalsodie</g1>'ye teşekkürler)."
+  },
   "33e74c2131bce5b0": {
    "source": "Torrents share the cap fairly",
    "text": "Torrentler sınırı adil bir şekilde paylaşır"
@@ -7498,6 +7578,10 @@
    "source": "Open <g1>Downloads → Options</g1> (or <g2>Options</g2> on the toolbar) and go to the <g3>Save to</g3> page.",
    "text": "<g1>İndirilenler → Seçenekler</g1> menüsünü (veya araç çubuğundaki <g2>Seçenekler</g2> düğmesini) açın ve <g3>Kaydedileceği yer</g3> sayfasına gidin."
   },
+  "36b3c77dc595f487": {
+   "source": "<g1>No proxy/socks</g1> connects directly, and nothing else: no proxy of the system's (Windows' settings, macOS' settings, a proxy program such as Clash or v2rayN that sets itself as the system's proxy), and none from the <x2/> / <x3/> / <x4/> variables. That holds for downloads, MDM's own requests (looking a link up, the update check, crash reports, the network check), torrents' HTTP trackers (unless Torrent settings send torrents through a SOCKS5 proxy), and video pages and image galleries: yt-dlp, gallery-dl and the ffmpeg they start are kept off every proxy too. <g5>Use proxy/socks from a browser's request…</g5> doesn't change it; it only hands over a proxy the browser really used for a download (a VPN or proxy extension's, <g6>below</g6>).",
+   "text": "<g1>Proxy/SOCKS yok</g1> seçeneği yalnızca doğrudan bağlanır: sistem proxy'si (Windows ayarları, macOS ayarları, kendini sistem proxy'si olarak ayarlayan Clash veya v2rayN gibi bir proxy programı) ve <x2/> / <x3/> / <x4/> değişkenleri kullanılmaz. Bu kural indirmeler, MDM'nin kendi istekleri (bağlantı sorgulama, güncelleştirme denetimi, kilitlenme raporları, ağ denetimi), torrent'lerin HTTP izleyicileri (Torrent ayarları torrent'leri bir SOCKS5 proxy'sine yönlendirmediği sürece) ile video sayfaları ve görsel galerileri için geçerlidir: yt-dlp, gallery-dl ve bunların başlattığı ffmpeg de her türlü proxy'den uzak tutulur. <g5>Tarayıcı isteğindeki proxy/SOCKS ayarını kullan…</g5> seçeneği bu durumu değiştirmez; yalnızca tarayıcının bir indirme için gerçekten kullandığı proxy'yi aktarır (bir VPN veya proxy uzantısının proxy'si, <g6>aşağıda</g6>)."
+  },
   "36b50b082aa81155": {
    "source": "Add a download from your phone, or from another computer at home, and watch it run on the computer where MDM is: paste a link or a magnet link, send a…",
    "text": "Telefonunuzdan veya evdeki başka bir bilgisayardan bir indirme ekleyin ve MDM'nin kurulu olduğu bilgisayarda çalışmasını izleyin: bir bağlantı veya magnet bağlantısı yapıştırın, bir…"
@@ -7565,6 +7649,10 @@
   "3715f35d869db6c7": {
    "source": "The file's name, after its type's icon: your system's own (Windows Explorer's, macOS Finder's, your Linux desktop's icon theme), or MDM's where the system has none.",
    "text": "Dosya türü simgesinden sonra dosyanın adı: sisteminizin kendi simgesi (Windows Gezgini'nin, macOS Finder'ın, Linux masaüstünüzün simge teması) veya sistemde yoksa MDM'nin simgesi."
+  },
+  "371a26f588fb3997": {
+   "source": "<g1>Android: Download later's sheet no longer shows the download in the list before you choose</g1> (<g2>#2736</g2>): the download appeared as waiting behind the sheet, then left the list when Back closed it (Back cancels the add). It is now listed once a queue is chosen.",
+   "text": "<g1>Android: Daha sonra indir sayfası artık siz seçim yapmadan indirmeyi listede göstermez</g1> (<g2>#2736</g2>): indirme, sayfanın arkasında bekliyor olarak görünüyor, ardından Geri düğmesi sayfayı kapattığında listeden çıkıyordu (Geri eklemeyi iptal eder). Artık bir kuyruk seçildiğinde listelenir."
   },
   "371ee9a2cb4941fc": {
    "source": "Tooltips' text",
@@ -7894,6 +7982,10 @@
    "source": "Click <g1>OK</g1>.",
    "text": "<g1>Tamam</g1>'a tıklayın."
   },
+  "39cab6f5823e16b4": {
+   "source": "MDM on your phone: downloads that keep going in the background, video, torrents, queues and a browser, laid out for a finger. Android 8.0 or later.",
+   "text": "MDM telefonunuzda: arka planda devam eden indirmeler, video, torrentler, kuyruklar ve parmakla kullanıma uygun bir tarayıcı. Android 8.0 veya üzeri."
+  },
   "39d007c214979796": {
    "source": "If you want <g1>Internet Download Manager (IDM)</g1>'s layout without its price, the free alternative is <g2>Mister Download Manager (MDM)</g2>: a free, open-source download manager for Windows 10 and 11, Linux and macOS. It looks and works like IDM, imports your IDM download list, downloaded a 1 GiB file 5.4 times faster than IDM 6.42 in <g3>our published benchmark</g3> (a loopback test, from a server on the same PC), and downloads torrents, magnet links and videos too.",
    "text": "<g1>Internet Download Manager (IDM)</g1> düzenini ücret ödemeden kullanmak istiyorsanız ücretsiz alternatifiniz <g2>Mister Download Manager (MDM)</g2>: Windows 10 ve 11, Linux ve macOS için ücretsiz, açık kaynaklı bir indirme yöneticisi. IDM gibi görünür ve çalışır, IDM indirme listenizi içe aktarır, <g3>yayımladığımız karşılaştırmada</g3> (aynı bilgisayardaki bir sunucudan yapılan geri döngü testinde) 1 GiB boyutundaki bir dosyayı IDM 6.42 sürümünden 5,4 kat daha hızlı indirdi; üstelik torrent'leri, magnet bağlantılarını ve videoları da indirir."
@@ -8017,6 +8109,10 @@
   "3b1375cf2165155e": {
    "source": "The full guide is in the <g1>contributing guide</g1>, and <g2>Languages</g2> in the help explains the picker and right-to-left layouts.",
    "text": "Tam kılavuz <g1>katkıda bulunma kılavuzunda</g1> yer almaktadır ve yardım bölümündeki <g2>Diller</g2> seçiciyi ve sağdan sola düzenleri açıklamaktadır."
+  },
+  "3b28e82bc4c5cefb": {
+   "source": "<g1>Android: downloads to an SD card or a USB drive</g1> (<g2>#3243</g2>): a download folder picked on a removable drive failed with \"Permission denied\" on Android 11 and later. MDM now writes there through the access you give the folder in the picker, and keeps that access after a restart. A file of the same name that is already there is never overwritten: the download gets a numbered name, as elsewhere. A folder picked on such a drive with an earlier version needs to be picked again once. Not yet in such a folder: video downloads (yt-dlp and ffmpeg), torrents, moving or renaming a finished download, and Repair; \"Replace existing\" saves a numbered copy there instead of replacing the file.",
+   "text": "<g1>Android: SD karta veya USB sürücüsüne indirmeler</g1> (<g2>#3243</g2>): çıkarılabilir sürücüde seçilen indirme klasörü, Android 11 ve sonraki sürümlerde \"Erişim engellendi\" hatası veriyordu. MDM artık seçicide klasöre verdiğiniz erişimle oraya yazar ve yeniden başlatmanın ardından bu erişimi korur. Orada zaten bulunan aynı adlı dosyanın üzerine hiçbir zaman yazılmaz: indirme, diğer yerlerde olduğu gibi numaralı bir ad alır. Eski bir sürümle böyle bir sürücüde seçilen klasörün bir kez yeniden seçilmesi gerekir. Bu tür klasörlerde henüz desteklenmeyenler: video indirmeleri (yt-dlp ve ffmpeg), torrentler, tamamlanmış indirmeyi taşıma veya yeniden adlandırma ve Onar; \"Mevcut olanla değiştir\" dosyanın üzerine yazmak yerine numaralı bir kopyasını oraya kaydeder."
   },
   "3b2a82d357778526": {
    "source": "1 the queues, 2 Download limits, 3 the queue's schedule, 4 its files.",
@@ -8206,6 +8302,10 @@
    "source": "<g1><x2/></g1> — single colour roles (such as <x3/>, <x4/> or <x5/>) on both sides; <g6><x7/></g6> and <g8><x9/></g8> on one side only. A colour is <x10/>, or <x11/> with transparency. The roles a file sets win over its seeds.",
    "text": "<g1><x2/></g1> — her iki tarafta tek renk rolleri (örneğin <x3/>, <x4/> veya <x5/>); <g6><x7/></g6> ve <g8><x9/></g8> yalnızca bir tarafta. Bir renk <x10/> veya şeffaflıkla <x11/>'dir. Bir dosyanın belirlediği roller, başlangıç renklerinden önceliklidir."
   },
+  "3c6be7573e0da2ab": {
+   "source": "Get Mister Download Manager 0.6.1",
+   "text": "Mister Download Manager 0.6.1 sürümünü edinin"
+  },
   "3c6ca87ecec502a9": {
    "source": "SOCKS5",
    "text": "SOCKS5"
@@ -8249,10 +8349,6 @@
   "3cc4f48aaeb666b9": {
    "source": "Steps",
    "text": "Adımlar"
-  },
-  "3ccaf5a331b1edd2": {
-   "source": "A stopped torrent keeps none of its files open: you can move, rename or delete them, or open them in another program, while it waits. When you start it again, MDM opens them where they are; a file that was moved away or deleted meanwhile is made again and its pieces downloaded again. A finished torrent that is shared (<g1>Keep sharing torrents after they finish</g1>, in Torrent settings) keeps its files open only to read them: other programs can open, copy, run, move or rename them meanwhile.",
-   "text": "Durdurulmuş bir torrent, dosyalarının hiçbirini açık tutmaz: beklerken onları taşıyabilir, yeniden adlandırabilir veya silebilir ya da başka bir programda açabilirsiniz. Tekrar başlattığınızda, MDM onları oldukları yerde açar; bu arada taşınan veya silinen bir dosya yeniden oluşturulur ve parçaları tekrar indirilir. Paylaşılan tamamlanmış bir torrent (<g1>Torrentleri tamamlandıktan sonra paylaşmaya devam et</g1>, Torrent ayarlarında) dosyalarını yalnızca okumak için açık tutar: diğer programlar bu arada onları açabilir, kopyalayabilir, çalıştırabilir, taşıyabilir veya yeniden adlandırabilir."
   },
   "3cd06de0c90d3e8f": {
    "source": "Open Tasks → Torrent settings... and tick Leave magnet links to another program, then click OK. Magnet links you click in the browser, or that other programs open, then go to your other torrent program. MDM still opens .torrent files as before, and a magnet link you paste into Add URL yourself still opens in MDM.",
@@ -8341,6 +8437,10 @@
   "3d836c21b68654f0": {
    "source": "When a download finishes",
    "text": "İndirme tamamlandığında"
+  },
+  "3d8516dc8a5917c0": {
+   "source": "<g1>MCP: a video's page opens Download video</g1> (<g2>#3163</g2>): <x3/> given a video's page (YouTube, Vimeo, ...) opens the Download video window, with the folder, file name and sign-in it was given, for you to pick the quality, instead of saving the page as a file and saying Complete. MDM started without its window says it can't.",
+   "text": "<g1>MCP: video sayfası Videoyu indir penceresini açar</g1> (<g2>#3163</g2>): sayfayı dosya olarak kaydedip Tamamlandı demek yerine, video sayfası (YouTube, Vimeo, ...) verilen <x3/>, kaliteyi seçmeniz için verilen klasör, dosya adı ve oturum açma bilgileriyle Videoyu indir penceresini açar. Penceresi olmadan başlatılan MDM bunu yapamadığını bildirir."
   },
   "3d851d3f6081d283": {
    "source": "<g1>No content of its own.</g1> MDM doesn't host, index, search for or recommend anything to download. What it downloads comes from the addresses you give it.",
@@ -8989,10 +9089,6 @@
   "42e1293edb63f891": {
    "source": "<g1>Language and dark mode</g1> — the language, dark mode, the theme and the size.",
    "text": "<g1>Dil ve koyu mod</g1> — dil, koyu mod, tema ve boyut."
-  },
-  "42f13ba00e15c0ff": {
-   "source": "<g1>No proxy/socks</g1> connects directly; it is the default. <g2>Use system settings</g2> takes the proxy set in Windows. <g3>Manual proxy/socks configuration</g3> takes the proxy's address and <g4>Port</g4>, a <g5>UserName</g5> and <g6>Password</g6> if it needs them, and the protocols it is for. Write a SOCKS proxy as <x7/>. <g8>Get System</g8> fills the fields in from Windows' settings, to adjust from there.",
-   "text": "<g1>Proxy/SOCKS yok</g1> doğrudan bağlanır; bu varsayılandır. <g2>Sistem ayarlarını kullan</g2> Windows'ta ayarlı olan proxy'yi alır. <g3>Manuel proxy/socks yapılandırması</g3> proxy'nin adresini ve <g4>Bağlantı noktası</g4>nı, gerekiyorsa bir <g5>Kullanıcı Adı</g5> ve <g6>Parola</g6>yı ve hangi protokoller için olduğunu alır. Bir SOCKS proxy'yi <x7/> olarak yazın. <g8>Sistem Al</g8> alanları Windows ayarlarından doldurur, oradan ayarlama yapmak için."
   },
   "42f4f0619ff54504": {
    "source": "Tick <g1>Save every download in \"General\" category's folder</g1> and click <g2>OK</g2>.",
@@ -9870,6 +9966,10 @@
    "source": "YouTube: a video from the browser's button that failed with <g1>HTTP Error 403: Forbidden</g1> where a private window, or the same address in <g2>Add URL</g2>, downloaded it (<g3>#686</g3>). The button sends MDM the page's cookies, so a private or a members' video downloads as it plays in the browser; signed in that way, yt-dlp asks YouTube as a signed-in viewer, and YouTube refuses those more often (it wants proofs from them yt-dlp can't give): its servers answered the video's streams with 403, or the look-up with its bot check. When YouTube refuses a video that way with the cookies, MDM now looks it up once more without them, as a private window would, and downloads it from there; that video's later look-ups (a new address, another try) go without them too, and the progress window's log says which way worked. A video only signed-in viewers may watch (private, members', age-restricted) keeps the cookies, and other sites are as before.",
    "text": "YouTube: Gizli bir pencerenin veya <g2>URL Ekle</g2>'deki aynı adresin indirdiği durumlarda, tarayıcı düğmesinden gelen bir video <g1>HTTP Error 403: Forbidden</g1> hatası veriyordu (<g3>#686</g3>). Düğme, sayfanın çerezlerini MDM'ye gönderir, böylece gizli veya üyelere özel bir video tarayıcıda oynatılırken indirilir; bu şekilde oturum açıldığında, yt-dlp YouTube'a oturum açmış bir izleyici olarak istek gönderir ve YouTube bunları daha sık reddeder (yt-dlp'nin sağlayamayacağı kanıtlar ister): Sunucuları videonun akışlarına 403 ile veya sorguya bot denetimiyle yanıt veriyordu. YouTube, çerezler olduğunda bir videoyu bu şekilde reddettiğinde, MDM artık gizli bir pencerenin yapacağı gibi videoyu çerezler olmadan bir kez daha arar ve oradan indirir; bu videonun sonraki aramaları da (yeni bir adres, başka bir deneme) çerezler olmadan gerçekleşir ve ilerleme penceresinin günlüğü hangi yöntemin çalıştığını belirtir. Yalnızca oturum açmış izleyicilerin izleyebileceği bir video (gizli, üyelere özel, yaş kısıtlamalı) çerezleri korur ve diğer siteler eskisi gibidir."
   },
+  "499abfa4a832480d": {
+   "source": "Downloads can go to a folder on an SD card or a USB drive: choose it with the folder button and allow MDM to use it when Android asks. MDM keeps that permission after a restart; a folder on such a drive that was chosen before MDM could do this needs to be chosen again once. Not yet in such a folder: video downloads (they need yt-dlp and ffmpeg), torrents, moving or renaming a finished download, and <g1>Repair</g1>; and <g2>Replace existing</g2> saves a numbered copy there instead of replacing the file.",
+   "text": "İndirmeler bir SD kart veya USB sürücüsündeki klasöre kaydedilebilir: klasör düğmesiyle klasörü seçin ve Android izin istediğinde MDM'ye izin verin. MDM, yeniden başlatmanın ardından bu izni korur; MDM bu desteğe sahip olmadan önce seçilmiş olan bu tür bir sürücüdeki klasörün bir defaya mahsus yeniden seçilmesi gerekir. Bu tür bir klasörde henüz desteklenmeyenler: video indirmeleri (yt-dlp ve ffmpeg gerektirir), torrentler, tamamlanan bir indirmeyi taşıma veya yeniden adlandırma ve <g1>Onar</g1>; ayrıca <g2>Mevcut olanın üzerine yaz</g2> seçeneği, dosyanın üzerine yazmak yerine oraya numaralandırılmış bir kopya kaydeder."
+  },
   "499bdc1bfed9df4b": {
    "source": "<g1>A download too big for the drive is refused on a busy computer too</g1> (<g2>#224</g2>): before a download starts, MDM checks the drive has room for it. It gave up checking after 5 seconds (a network drive that no longer answers can hang), counted from when it asked; on a very busy computer the check could wait longer than that just to start, and a download too big for its drive started anyway. The 5 seconds now count from when the check runs, and it asks only the folder's own drive instead of listing every drive, which takes well under a millisecond. A shared network folder (<x3/>) is checked too, which it wasn't before, and a folder that doesn't exist yet is checked on the drive it will be made on.",
    "text": "<g1>Sürücü için çok büyük bir indirme, yoğun bir bilgisayarda da reddedilir</g1> (<g2>#224</g2>): bir indirme başlamadan önce, MDM sürücünün buna yer olup olmadığını kontrol eder. Sorduğu andan itibaren sayılan 5 saniye sonra kontrol etmeyi bıraktı (yanıt vermeyen bir ağ sürücüsü takılabilir); çok yoğun bir bilgisayarda kontrol, başlamak için bundan daha uzun süre bekleyebilir ve sürücüsü için çok büyük bir indirme yine de başladı. 5 saniye artık kontrolün çalıştığı andan itibaren sayılır ve her sürücüyü listelemek yerine yalnızca klasörün kendi sürücüsünü sorar, bu da bir milisaniyeden çok daha az sürer. Paylaşılan bir ağ klasörü (<x3/>) da kontrol edilir, ki daha önce edilmiyordu ve henüz var olmayan bir klasör, oluşturulacağı sürücüde kontrol edilir."
@@ -10126,6 +10226,10 @@
    "source": "Sign in to <g1>Mega-Debrid</g1> or <g2>TorBox</g2>, and their unlocked file-host links, torrents and magnets download through your account. Both are experimental: they were built from the services' public documentation. Mega-Debrid doesn't handle torrents yet.",
    "text": "<g1>Mega-Debrid</g1> veya <g2>TorBox</g2> ile oturum açtığınızda kilitleri açılan dosya barındırıcı bağlantıları, torrent'ler ve magnet'ler hesabınız üzerinden indirilir. Her ikisi de deneyseldir: hizmetlerin herkese açık belgelerinden yararlanılarak geliştirilmiştir. Mega-Debrid henüz torrent'leri desteklememektedir."
   },
+  "4b9e25f34ce0f604": {
+   "source": "<g1>All files and checksums</g1><g2>Version 0.6.1 on GitHub Releases, with SHA256SUMS.txt</g2>",
+   "text": "<g1>Tüm dosyalar ve sağlama toplamları</g1><g2>SHA256SUMS.txt ile birlikte GitHub Releases üzerinde Sürüm 0.6.1</g2>"
+  },
   "4ba6679ca9b7841a": {
    "source": "Linux on X11 and XWayland with Mesa's drivers (Intel, AMD, nouveau, llvmpipe, a virtual machine's): MDM's windows no longer each wait for the screen's refresh, for the main window lagging as it's moved and the download dialog not answering clicks (<g1>#347</g1>). MDM draws all its windows in one pass, and each window's frame waited for the refresh on its own, so every open window (a progress window, a dialog, a menu) could add a refresh to the wait, and a window the system wasn't showing (minimized, or covered) could hold the pass far longer. Starting MDM with <x2/> made the lag rare; MDM now does the same by itself. On X11 only the main window waits for the refresh, while it shows, so it doesn't tear; the others draw at once. Under XWayland (MDM's default in a Wayland session) no window waits, with every driver, and MDM spaces its frames itself, 60 a second at most, as it already did with NVIDIA's driver (the log says which). Vulkan (<g3>View → Draw with</g3>) does the same on X11 and XWayland. Windows, macOS and Wayland's own windows are unchanged.",
    "text": "Mesa sürücülerini kullanan X11 ve XWayland üzerindeki Linux (Intel, AMD, nouveau, llvmpipe, sanal makine sürücüleri): Ana pencerenin taşınırken gecikmesine ve indirme iletişim kutusunun tıklamalara yanıt vermemesine neden olan, her MDM penceresinin ekran yenilemesini bekleme sorunu giderildi (<g1>#347</g1>). MDM tüm pencerelerini tek geçişte çizer ve her pencerenin karesi yenilemeyi ayrı ayrı beklerdi; bu nedenle açık olan her pencere (ilerleme penceresi, iletişim kutusu, menü) bekleme süresine bir yenileme ekleyebiliyor ve sistemin göstermediği (simge durumuna küçültülmüş veya üzeri örtülü) bir pencere geçişi çok daha uzun süre durdurabiliyordu. MDM'yi <x2/> ile başlatmak gecikmeyi azaltıyordu; MDM artık bunu kendiliğinden yapıyor. X11'de yalnızca ana pencere görüntülenirken yırtılmayı önlemek için yenilemeyi bekliyor; diğer pencereler hemen çiziliyor. XWayland altında (Wayland oturumunda MDM'nin varsayılanı) hiçbir sürücüde hiçbir pencere beklemiyor ve MDM, NVIDIA sürücüsünde olduğu gibi karelerini saniyede en çok 60 kare olacak şekilde kendisi aralıklandırıyor (hangisi olduğu günlükte belirtilir). Vulkan (<g3>Görüntüle → Şununla çiz</g3>) X11 ve XWayland üzerinde aynı şekilde çalışıyor. Windows, macOS ve Wayland'in kendi pencerelerinde bir değişiklik bulunmuyor."
@@ -10349,6 +10453,10 @@
   "4d49f22536306434": {
    "source": "<g1>Version 0.6</g1> <g2>and later</g2>",
    "text": "<g1>Sürüm 0.6</g1> <g2>ve sonrası</g2>"
+  },
+  "4d4c02086cc85a5a": {
+   "source": "<g1>Download video: a playlist that lists only part of its videos says why</g1> (<g2>#2731</g2>): when yt-dlp gave up on the site's next page without an error (YouTube's \"Incomplete data received. Giving up after 3 retries\"), the list stopped short of the size the site gives with nothing said, and List the rest came back the same. The window now says after how many videos it stopped and shows yt-dlp's warning, and List the rest stays offered; <x3/> prints the warning too.",
+   "text": "<g1>Videoyu indir: Videolarının yalnızca bir kısmını listeleyen oynatma listesi nedenini belirtiyor</g1> (<g2>#2731</g2>): yt-dlp sitenin sonraki sayfasını hata vermeden bıraktığında (YouTube'un \"Incomplete data received. Giving up after 3 retries\" uyarısı), liste hiçbir açıklama yapılmadan sitenin bildirdiği boyutun altında kalıyor ve Kalanları listele seçeneği de aynı sonucu veriyordu. Pencere artık kaç videodan sonra durduğunu belirtiyor ve yt-dlp'nin uyarısını gösteriyor; Kalanları listele seçeneği de sunulmaya devam ediyor; <x3/> da uyarıyı yazdırıyor."
   },
   "4d550058927147d3": {
    "source": "An accent button's bottom edge",
@@ -10874,6 +10982,10 @@
    "source": "<g1>The toolbar's buttons work again</g1>: Add URL, Add Torrent, Delete Completed, Options, Scheduler, Start Queue and the others did nothing when clicked in 0.2.3; their drop-down arrows did.",
    "text": "<g1>Araç çubuğu düğmeleri yeniden çalışıyor</g1>: URL Ekle, Torrent Ekle, Tamamlananları Sil, Seçenekler, Zamanlayıcı, Kuyruğu Başlat ve diğer düğmeler 0.2.3 sürümünde tıklandığında çalışmıyordu; açılır okları çalışıyordu."
   },
+  "5169978b1a773564": {
+   "source": "The assistant can list your downloads with their status, size, progress and speed, and filter them by status or by name. It can add an http, https, ftp or ftps address and start it or only queue it, in the folder and under the name you say. A magnet link opens <g1>Add torrent</g1> in MDM, for you to choose the files. A video's page, such as a YouTube or Vimeo video, opens MDM's <g2>Download video</g2> window instead, in the folder you said, for you to pick the quality and start it. It can pause, resume and remove downloads, deleting the files only when asked, and start the main download queue.",
+   "text": "Asistan indirmelerinizi durum, boyut, ilerleme ve hız bilgileriyle listeleyebilir; duruma veya ada göre filtreleyebilir. Bir http, https, ftp veya ftps adresi ekleyebilir ve belirttiğiniz klasörde, belirttiğiniz adla indirmeyi başlatabilir ya da yalnızca kuyruğa alabilir. Magnet bağlantıları, dosyaları seçebilmeniz için MDM'de <g1>Torrent ekle</g1> penceresini açar. YouTube veya Vimeo gibi bir video sayfası ise kaliteyi seçip indirmeyi başlatabilmeniz için belirttiğiniz klasörde MDM'nin <g2>Videoyu indir</g2> penceresini açar. İndirmeleri duraklatabilir, sürdürebilir, yalnızca istendiğinde dosyaları silerek kaldırabilir ve ana indirme kuyruğunu başlatabilir."
+  },
   "516c64704a14b921": {
    "source": "Type",
    "text": "Tür"
@@ -10905,6 +11017,10 @@
   "51a9156ec9109466": {
    "source": "IDM takes about three seconds to accept a download from its command line before it sends anything; downloads caught by its browser extension skip that step. That is why \"Transfer\" is the fair engine-to-engine view. \"End to end\" is here too.",
    "text": "IDM, herhangi bir veri göndermeden önce komut satırından gelen indirme isteğini kabul etmek için yaklaşık üç saniye bekler; tarayıcı uzantısının yakaladığı indirmelerde bu adım atlanır. Bu nedenle “Aktarım”, indirme motorlarını karşılaştırmanın adil yoludur. “Uçtan uca” süre de burada gösterilir."
+  },
+  "51a9b2d053d8383e": {
+   "source": "<g1>The log no longer fills with the FTP library's \"transfer stream dropped\" notice</g1>: every stopped part of an FTP download wrote it at warning level, drowning the lines that matter. The FTP library now logs errors only.",
+   "text": "<g1>Günlük artık FTP kütüphanesinin \"transfer stream dropped\" bildirimleriyle dolmuyor</g1>: Bir FTP indirmesinin durdurulan her parçası bu uyarıyı yazıyor ve önemli satırları görünmez kılıyordu. FTP kütüphanesi artık yalnızca hataları günlüğe kaydediyor."
   },
   "51be75ab69d3028b": {
    "source": "A scroll bar's thumb and arrows",
@@ -11234,6 +11350,10 @@
    "source": "The free alternative to Internet Download Manager",
    "text": "Internet Download Manager'a ücretsiz alternatif"
   },
+  "545edd168483b66a": {
+   "source": "<g1>Android browser: room for the page with the phone on its side</g1> (<g2>#2736</g2>): MDM's pages move to a rail along the side and the browser's buttons into its address bar, as in the app, so the page is no longer left a third of the screen.",
+   "text": "<g1>Android tarayıcı: telefon yan çevrildiğinde sayfaya yer kalır</g1> (<g2>#2736</g2>): uygulamada olduğu gibi MDM sayfaları kenardaki çubuğa, tarayıcı düğmeleri de adres çubuğuna geçer; böylece sayfa ekranın üçte birine sıkışıp kalmaz."
+  },
   "5462fd259f03e081": {
    "source": "<g1>Check for updates and the helpers' downloads behind a shared internet address:</g1> <g2>Help → Check for updates</g2> said <g3>Updates could not be checked: HTTP status client error (403 rate limit exceeded)</g3>, and installing yt-dlp failed the same way. GitHub's API answers 60 requests an hour for each internet address, and on a network many people share (a mobile or home internet provider that puts many customers behind one address, a campus, an office) others use them up. When the API refuses for that limit, MDM now reads the release from github.com's own release pages: the latest version from where its <g4>releases/latest</g4> page leads, and the files at their usual download addresses. For MDM's own updates, the release notes and date come from the changelog at that version. What is downloaded is checked exactly as before: yt-dlp's and MDM's checksum lists must carry their publisher's signature, and every file must match its checksum. ffmpeg comes from its builder's <g5>latest</g5> release, checked against that release's checksum list. When GitHub refuses both, MDM says <g6>api.github.com refused the request (403 Forbidden): too many requests from your network for now</g6> instead of the raw error (<g7>#1337</g7>).",
    "text": "<g1>Güncelleştirmeleri denetleme ve paylaşılan bir internet adresinin arkasındaki yardımcı araçların indirilmesi:</g1> <g2>Yardım → Güncelleştirmeleri denetle</g2> seçeneği <g3>Updates could not be checked: HTTP status client error (403 rate limit exceeded)</g3> hatası veriyordu ve yt-dlp kurulumu da aynı şekilde başarısız oluyordu. GitHub'ın API'si her internet adresi için saatte 60 isteğe yanıt verir; birçok kişinin paylaştığı bir ağda (birçok müşteriyi tek bir adresin arkasına yerleştiren mobil veya ev internet sağlayıcısı, kampüs, ofis) diğer kullanıcılar bu hakkı tüketir. API bu sınır nedeniyle reddettiğinde, MDM artık sürümü doğrudan github.com'un kendi sürüm sayfalarından okur: en son sürümü <g4>releases/latest</g4> sayfasının yönlendirdiği yerden ve dosyaları alışılmış indirme adreslerinden alır. MDM'nin kendi güncelleştirmelerinde sürüm notları ve tarih, o sürümdeki değişiklik günlüğünden gelir. İndirilenler tamamen önceki gibi doğrulanır: yt-dlp ve MDM sağlama toplamı listeleri yayıncılarının imzasını taşımalı ve her dosya sağlama toplamıyla eşleşmelidir. ffmpeg, derleyicisinin <g5>latest</g5> sürümünden alınır ve bu sürümün sağlama toplamı listesiyle doğrulanır. GitHub her ikisini de reddettiğinde, MDM ham hata yerine <g6>api.github.com refused the request (403 Forbidden): too many requests from your network for now</g6> uyarısını gösterir (<g7>#1337</g7>)."
@@ -11350,6 +11470,10 @@
    "source": "Click <g1>Yes</g1> to delete, or <g2>No</g2> to keep everything.",
    "text": "Silmek için <g1>Evet</g1>'e, her şeyi korumak için <g2>Hayır</g2>'a tıklayın."
   },
+  "55729f1294769686": {
+   "source": "MDM uses the yt-dlp, ffmpeg and gallery-dl it downloads and keeps up to date, on every system where it has a copy of its own to offer. A copy that happens to be on your computer (on your <x1/>, from pip, a package manager or Homebrew) is not used on its own: an old one there would make every video fail, and MDM couldn't update it. To use yours anyway, pick it with <g2>Use another program...</g2> (below). Only where MDM has no copy of its own for your system or processor (gallery-dl on macOS and on Linux on ARM, ffmpeg in a Flatpak, which comes with its runtime) does it use the one it finds on your <x3/> and in the usual package-manager folders, which your package manager keeps up to date.",
+   "text": "MDM, sunabileceği kendi kopyasının bulunduğu her sistemde, bizzat indirip güncel tuttuğu yt-dlp, ffmpeg ve gallery-dl programlarını kullanır. Bilgisayarınızda zaten bulunan bir kopya (<x1/> üzerinde, pip, bir paket yöneticisi veya Homebrew ile kurulmuş) kendiliğinden kullanılmaz: oradaki eski bir sürüm tüm videoların başarısız olmasına yol açar ve MDM bunu güncelleyemez. Yine de kendi kopyanızı kullanmak için aşağıdaki <g2>Başka bir program kullan...</g2> seçeneğiyle belirleyin. Yalnızca sisteminiz veya işlemciniz için MDM'nin kendi kopyası bulunmadığında (macOS ve ARM üzerinde Linux için gallery-dl; kendi çalışma zamanıyla gelen Flatpak içindeki ffmpeg) <x3/> üzerinde ve paket yöneticinizin güncel tuttuğu olağan paket yöneticisi klasörlerinde bulduğu kopyayı kullanır."
+  },
   "5574eb71be4cbc57": {
    "source": "Set Download [N] files at the same time to 1 (four is the default).",
    "text": "Aynı anda [N] dosya indir ayarını 1 yapın (varsayılan değer dörttür)."
@@ -11357,10 +11481,6 @@
   "557accf0aacea5ac": {
    "source": "Link grabber listing the links of a page in packages, with their names, sizes and whether they are online",
    "text": "Bir sayfanın bağlantılarını paketler halinde, adları, boyutları ve çevrimiçi olup olmadıklarıyla listeleyen bağlantı yakalayıcı"
-  },
-  "558472156817aafd": {
-   "source": "MDM for Android is coming with version 0.6 (Android 8.0 or later). Send a download from your computer to your phone, or control MDM from your phone's browser.",
-   "text": "Android için MDM, 0.6 sürümüyle geliyor (Android 8.0 veya üzeri). Bilgisayarınızdan telefonunuza indirme gönderin veya MDM'yi telefonunuzun tarayıcısından yönetin."
   },
   "5586e9c27d735100": {
    "source": "How AI assistants, agents and search tools can read misterdownloadmanager.com: every page in Markdown, llms.txt, what the site allows, its API catalog, MDM's own MCP server, and how the site's star ratings work.",
@@ -11970,6 +12090,10 @@
    "source": "<g1>Extract in place with HatchZip</g1> (<g2>#37</g2>): when <g3>HatchZip</g3> is installed (its command line program, <x4/>), <g5>Options → Archives → Extract in place with HatchZip</g5> removes the archive while its files come out, so a large download on a nearly full disk needs room for its files only. Off by default. HatchZip checks that everything fits and proves a password before it changes anything; when it stops partway, the files extracted so far stay in a folder beside the archive and <g6>Extract</g6> continues (only a run MDM started: a HatchZip progress file that comes with a download starts nothing). Nothing HatchZip extracted is ever deleted: entries left out, or files a failed move couldn't put in place, stay in that folder and the log says where. 7z and RAR archives still need 7-Zip unless the option is on.",
    "text": "<g1>HatchZip ile yerinde çıkar</g1> (<g2>#37</g2>): <g3>HatchZip</g3> (komut satırı programı, <x4/>) kurulu olduğunda, <g5>Seçenekler → Arşivler → HatchZip ile yerinde çıkar</g5> seçeneği dosyalar çıkarılırken arşivi siler; böylece neredeyse dolu bir diskteki büyük bir indirme için yalnızca dosyaların sığacağı kadar yer gerekir. Varsayılan olarak kapalıdır. HatchZip herhangi bir değişiklik yapmadan önce her şeyin sığacağını doğrular ve parolayı dener; işlem yarıda kesilirse, o ana kadar çıkarılan dosyalar arşivin yanındaki bir klasörde kalır ve <g6>Çıkar</g6> işlemine devam eder (yalnızca MDM'nin başlattığı bir işlemde: indirmeyle gelen bir HatchZip ilerleme dosyası hiçbir şey başlatmaz). HatchZip'in çıkardığı hiçbir dosya silinmez: çıkarılmayan ögeler veya başarısız bir taşıma nedeniyle yerine yerleştirilemeyen dosyalar o klasörde kalır ve günlükte konumu belirtilir. Bu seçenek açık olmadıkça 7z ve RAR arşivleri yine 7-Zip gerektirir."
   },
+  "59d92838ca7aa891": {
+   "source": "<g1>Linux:</g1> a video from the browser's button that MDM had to start no longer ends with \"yt-dlp said it saved the file, but it isn't there\". Vivaldi starts everything with its own copy of a video library preloaded (<x2/>), MDM inherited it, and the system ffmpeg crashed when joining the video and its sound. MDM now starts without the browser's preloaded libraries (#3212).",
+   "text": "<g1>Linux:</g1> Tarayıcı düğmesinden MDM'nin başlatması gereken bir video artık \"yt-dlp dosyanın kaydedildiğini bildirdi ancak dosya bulunamadı\" hatasıyla sonuçlanmıyor. Vivaldi her şeyi kendi video kitaplığı kopyasını önceden yükleyerek (<x2/>) başlatıyor, MDM de bunu devralıyordu ve sistemdeki ffmpeg video ile sesi birleştirirken çöküyordu. MDM artık tarayıcının önceden yüklenmiş kitaplıkları olmadan başlıyor (#3212)."
+  },
   "59e8942a9af19309": {
    "source": "Open the torrent: click <g1>Add Torrent</g1> on the toolbar to choose a <x2/> file, or click the arrow next to it and choose <g3>Add magnet link...</g3>. A magnet link clicked in the browser opens the same window.",
    "text": "Torrenti açın: bir <x2/> dosyası seçmek için araç çubuğundaki <g1>Torrent Ekle</g1> düğmesine tıklayın veya yanındaki oka tıklayıp <g3>Magnet bağlantısı ekle...</g3> seçeneğini belirleyin. Tarayıcıda tıklanan bir magnet bağlantısı da aynı pencereyi açar."
@@ -12186,6 +12310,10 @@
    "source": "While a full-screen game, a film or a presentation is on, or the screen is locked, <g1>Download complete</g1> and MDM's other windows that come up by themselves wait. The download finishes as usual; its window shows when you're back, and several show one after the other, in the order they came. The tray icon's tip says how many wait. A link you click in the browser still opens at once. To have them show at once anyway, untick <g2>Don't show pop-ups while a full-screen app or presentation is running</g2> in <g3>Options → Downloads</g3>.",
    "text": "Tam ekran bir oyun, film veya sunum açıkken ya da ekran kilitliyken, <g1>İndirme tamamlandı</g1> ve MDM'nin kendiliğinden açılan diğer pencereleri bekler. İndirme her zamanki gibi biter; penceresi siz geri döndüğünüzde görünür ve birkaçı sırayla, geldikleri düzende art arda gösterilir. Tepsi simgesinin ipucu kaç tane beklediğini söyler. Tarayıcıda tıkladığınız bir bağlantı yine hemen açılır. Bunların yine de hemen görünmesini sağlamak için <g3>Seçenekler → İndirilenler</g3> bölümündeki <g2>Tam ekran uygulama veya sunum çalışırken açılır pencereleri gösterme</g2> seçeneğinin işaretini kaldırın."
   },
+  "5b8f2053241fb2b1": {
+   "source": "<g1>Delivery options</g1><g2>Version 0.6.1 · free for everyone</g2>",
+   "text": "<g1>İndirme seçenekleri</g1><g2>Sürüm 0.6.1 · herkes için ücretsiz</g2>"
+  },
   "5b9b7183f61c50e3": {
    "source": "<g1>The browser add-on's Download video button works before the video plays</g1> (<g2>#1826</g2>, thanks <g3>@zahef</g3>): on a site yt-dlp has no reader for, the button only found a video once it had started, since the tab had loaded no stream for it yet. Many pages write their stream's address (an HLS or DASH playlist) into the page for their player; the button now reads it from the page's scripts and its player's attributes and looks it up, so the qualities show and <g4>Download video</g4> works without playing the video first. Of several, it takes the master playlist, else the best quality the page names. Only addresses the page names are asked for, only on a page with one video, and within the look-up's one minute.",
    "text": "<g1>Tarayıcı eklentisinin Videoyu indir düğmesi, video oynatılmadan önce de çalışır</g1> (<g2>#1826</g2>, <g3>@zahef</g3>'e teşekkürler): yt-dlp'nin okuyucusu bulunmayan bir sitede düğme, sekme henüz video için bir akış yüklemediğinden videoyu ancak başlatıldıktan sonra bulabiliyordu. Birçok sayfa, akış adresini (bir HLS veya DASH oynatma listesi) oynatıcıları için sayfaya yazar; düğme artık bu adresi sayfanın betiklerinden ve oynatıcısının özniteliklerinden okuyup denetler. Böylece kaliteler gösterilir ve video önce oynatılmadan da <g4>Videoyu indir</g4> çalışır. Birden fazla adres varsa ana oynatma listesini, yoksa sayfanın belirttiği en iyi kaliteyi alır. Yalnızca sayfanın adlandırdığı adresler, yalnızca tek bir video içeren sayfalarda ve aramanın bir dakikalık süresi içinde sorgulanır."
@@ -12278,9 +12406,17 @@
    "source": "The button over a video names its best quality. Click it and it downloads. Open its menu to pick another quality, with its size, and only a small progress window shows: MDM's main window stays where it is. On many sites it works before you press play, and it can be smaller, moved or switched off for chosen sites. See <g1>The video button</g1>.",
    "text": "Videonun üzerindeki düğmede en iyi kalite gösterilir. Tıkladığınızda indirme başlar. Başka bir kaliteyi boyutuyla birlikte seçmek için menüsünü açın; yalnızca küçük bir ilerleme penceresi görünür, MDM'nin ana penceresi açılmaz. Birçok sitede oynatmaya basmadan önce de çalışır; düğme küçültülebilir, taşınabilir veya seçilen siteler için kapatılabilir. Bkz. <g1>Video düğmesi</g1>."
   },
+  "5c52df35c34c2358": {
+   "source": "\"Download this YouTube video to D:\\Videos.\" (MDM opens <g1>Download video</g1> for you to pick the quality.)",
+   "text": "“Bu YouTube videosunu D:\\Videos konumuna indir.” (MDM, kaliteyi seçmeniz için <g1>Videoyu indir</g1> penceresini açar.)"
+  },
   "5c5347c29ed999a9": {
    "source": "The download list, settings, helpers for video and galleries (yt-dlp, ffmpeg, gallery-dl; the zip's own ffmpeg, in its <x1/> folder, is put there at the first start), torrent data, your <g2>theme files</g2> (<x3/>) and the logs are kept in <x4/>, not in your Windows profile.",
    "text": "İndirme listesi, ayarlar, video ve galeri yardımcıları (yt-dlp, ffmpeg, gallery-dl; zip dosyasındaki <x1/> klasöründe bulunan ffmpeg, ilk başlatmada buraya yerleştirilir), torrent verileri, <g2>tema dosyalarınız</g2> (<x3/>) ve günlükler Windows profilinizde değil, <x4/> içinde tutulur."
+  },
+  "5c54fca29fc75fa6": {
+   "source": "<g1>Android browser: no more flicker near the bottom of a page a little taller than the screen</g1> (<g2>#3248</g2>): the bottom bars no longer hide when the page has less left below than their own height, which made them and the page jump back and forth (Google's home page, scrolled to its end).",
+   "text": "<g1>Android tarayıcı: ekrandan biraz daha uzun sayfanın altındaki titreme giderildi</g1> (<g2>#3248</g2>): sayfanın altında kendi yüksekliklerinden daha az boşluk kaldığında alt çubuklar artık gizlenmez; bu durum çubukların ve sayfanın ileri geri sıçramasına yol açıyordu (sonuna kadar kaydırılan Google ana sayfası)."
   },
   "5c57ede4ef1cce64": {
    "source": "A paired phone handles downloads and queues, nothing more: it can't change settings, open windows on the computer or see your folders.",
@@ -12557,6 +12693,10 @@
   "5e2b599e5502fd7a": {
    "source": "Release page and files on GitHub",
    "text": "GitHub'daki sürüm sayfası ve dosyaları"
+  },
+  "5e30d005ba63788c": {
+   "source": "Download Mister Download Manager 0.6.1 — free for Windows, macOS and Linux",
+   "text": "Mister Download Manager 0.6.1 sürümünü indirin — Windows, macOS ve Linux için ücretsiz"
   },
   "5e45fe8471670a6c": {
    "source": "The divider's highlight",
@@ -13154,6 +13294,10 @@
    "source": "The command line's <x1/> and <x2/> support it via <x3/>.",
    "text": "Komut satırının <x1/> ve <x2/> seçenekleri <x3/> aracılığıyla bunu destekler."
   },
+  "62a3cafc480ded50": {
+   "source": "<g1>Browser add-on</g1> Wildcards such as <x2/> and <x3/> in File types now work for PDFs, music and videos when <g4>Also take files the browser would open</g4> is on.",
+   "text": "<g1>Tarayıcı eklentisi</g1> <g4>Tarayıcının açacağı dosyaları da al</g4> açıkken Dosya türleri ayarındaki <x2/> ve <x3/> gibi joker karakterler artık PDF'ler, müzikler ve videolar için çalışıyor."
+  },
   "62a614348ddae013": {
    "source": "Adds a download (http, https, ftp, ftps) or a magnet link; with several addresses, MDM downloads from the first.",
    "text": "Bir indirme (http, https, ftp, ftps) veya bir magnet bağlantısı ekler; birden fazla adresle MDM ilk adresten indirir."
@@ -13650,10 +13794,6 @@
    "source": "Everything except downloads from YouTube; coming soon",
    "text": "YouTube indirmeleri dışındaki her şey; çok yakında"
   },
-  "6705947109ff8a1b": {
-   "source": "MDM on your phone: downloads that keep going in the background, video, torrents, queues and a browser, laid out for a finger. Not released yet. Comes with 0.6.0; Android 8.0 or later.",
-   "text": "Telefonunuzda MDM: arka planda süren indirmeler, video, torrentler, kuyruklar ve parmakla kullanıma uygun bir tarayıcı. Henüz yayımlanmadı. 0.6.0 sürümüyle geliyor; Android 8.0 veya üzeri."
-  },
   "670bb10cde757ad1": {
    "source": "MDM never writes the token to its event log, crash reports, the automation API or the command line's output.",
    "text": "MDM, belirteci asla olay günlüğüne, çökme raporlarına, otomasyon API'sine veya komut satırı çıktısına yazmaz."
@@ -13873,6 +14013,10 @@
   "68a4ceb65babc872": {
    "source": "MDM extracts safely. A name that would lead outside the folder is left out, and so is a link to somewhere else on the disk. An archive that would write far more than its size, or more than the disk has room for, stops before it fills it. When something goes wrong, nothing but the archive is left behind.",
    "text": "MDM arşivleri güvenli bir şekilde çıkarır. Klasörün dışına çıkan bir ada izin verilmez; diskteki başka bir yere bağlantı da aynı şekilde engellenir. Boyutundan çok daha fazla veri yazacak veya diskteki boş alanı aşacak bir arşiv, diski doldurmadan durdurulur. Bir sorun çıkarsa geride yalnızca arşiv kalır."
+  },
+  "68a84782cd4123e5": {
+   "source": "<g1>Lab menu screenshots</g1> (<g2>#2916</g2>) now wait for the requested menu or submenu. If it never opens, the script names the failed shot and stops.",
+   "text": "<g1>Laboratuvar menüsü ekran görüntüleri</g1> (<g2>#2916</g2>) artık istenen menüyü veya alt menüyü bekliyor. Menü açılmazsa betik, alınamayan görüntünün adını belirtip duruyor."
   },
   "68b88047fcca2939": {
    "source": "Queue downloads for later →",
@@ -14310,6 +14454,10 @@
    "source": "For now the colours are read for the <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/> and <x7/> buttons; the other looks' colours are still MDM's own, and the log says so if a theme sets them. On a round button (<x8/>, <x9/> and <x10/>) the face is the circle: <x11/> at rest shows only the glyph until the pointer is over it, as KDE's. In <x12/>, a face is shaded toward the theme's <x13/> in two halves, as Windows 7's buttons are; in <x14/>, from its top, as Windows XP's are; in <x15/>, as Mac OS X's gel buttons are: a bright top, a darker middle, light coming back at the bottom.",
    "text": "Şimdilik renkler <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/> ve <x7/> düğmeleri için okunur; diğer görünümlerin renkleri hâlâ MDM'nin kendi renkleridir ve bir tema bunları ayarlarsa günlükte belirtilir. Yuvarlak bir düğmede (<x8/>, <x9/> ve <x10/>) düğmenin yüzü dairedir: <x11/> boştayken, KDE'de olduğu gibi imleç üzerine gelene kadar yalnızca simgeyi gösterir. <x12/> içinde bir yüz, Windows 7'nin düğmelerinde olduğu gibi iki yarı hâlinde temanın <x13/> değerine doğru gölgelenir; <x14/> içinde, Windows XP'de olduğu gibi üstten; <x15/> içinde ise Mac OS X'in jel düğmelerinde olduğu gibi gölgelenir: parlak bir üst kısım, daha koyu bir orta kısım ve altta yeniden beliren ışık."
   },
+  "6c14949054e4f264": {
+   "source": "<g1>Android: a download deleted just before leaving MDM stays deleted</g1>: it no longer comes back when MDM is closed from the recent apps while its Undo is still offered.",
+   "text": "<g1>Android: MDM'den çıkmadan hemen önce silinen indirme silinmiş kalır</g1>: Geri Al seçeneği hâlâ sunulurken MDM son uygulamalardan kapatıldığında artık geri gelmez."
+  },
   "6c1c0e309b290a29": {
    "source": "<g1>The secret on disk</g1> is kept in the system's keychain (Windows Credential Manager, the Secret Service, the macOS keychain), as MDM's other passwords. A server without a window that made its own keeps it in <x2/> in its data folder, readable by its user only.",
    "text": "<g1>Diskteki gizli anahtar</g1>, MDM'nin diğer parolaları gibi sistemin anahtar zincirinde (Windows Kimlik Bilgisi Yöneticisi, Gizli Servis, macOS anahtar zinciri) saklanır. Kendi penceresi olmayan bir sunucu, onu veri klasöründeki <x2/> içinde, yalnızca kullanıcısı tarafından okunabilir şekilde saklar."
@@ -14441,6 +14589,10 @@
   "6d03cfd4d56383f1": {
    "source": "A text that hasn't been translated yet shows in English. Most translations were written by machine and are waiting for a native speaker to check them, so some wording may sound wrong.",
    "text": "Henüz çevrilmemiş metinler İngilizce gösterilir. Çevirilerin çoğu makine tarafından yapılmıştır ve ana dili Türkçe olan birinin kontrol etmesi beklenmektedir. Bu nedenle bazı ifadeler kulağa tuhaf gelebilir."
+  },
+  "6d0d50302050ca2d": {
+   "source": "<g1>MCP <x2/> tool:</g1> an AI assistant can open MDM's <g3>Download video</g3> window for the video on any web page, also one <x4/> doesn't know as a video's page, where you pick the quality and start it (#3163).",
+   "text": "<g1>MCP <x2/> aracı:</g1> yapay zekâ yardımcısı, herhangi bir web sayfasındaki video için (videolu sayfa olarak tanınmayan <x4/> sayfaları da dahil) kaliteyi seçip başlatabileceğiniz MDM <g3>Videoyu indir</g3> penceresini açabilir (#3163)."
   },
   "6d0f7f45f8191505": {
    "source": "When it last ran.",
@@ -14585,6 +14737,10 @@
   "6e409093f697abac": {
    "source": "Batch download numbered files and lists of links — Mister Download Manager",
    "text": "Numaralı dosyaları ve bağlantı listelerini toplu indir — Mister Download Manager"
+  },
+  "6e430cbc05e8da30": {
+   "source": "<g1>Android browser: the shield's count and the address follow the page</g1> (<g2>#2736</g2>): on a site that moves to its next page without loading one, the shield counted on from the page before and the address bar kept the old address; a fast page's first requests could be left out of its count, or the last ones of the page before counted in; after Close private tabs the address bar was empty over the page shown.",
+   "text": "<g1>Android tarayıcı: kalkan sayacı ve adres sayfayı izler</g1> (<g2>#2736</g2>): sayfa yüklemeden sonraki sayfaya geçen sitelerde kalkan önceki sayfadan saymayı sürdürüyor, adres çubuğu eski adresi tutuyordu; hızlı bir sayfanın ilk istekleri sayımın dışında kalabiliyor veya önceki sayfanın son istekleri dahil edilebiliyordu; Gizli sekmeleri kapat sonrasında adres çubuğu gösterilen sayfanın üzerinde boş kalıyordu."
   },
   "6e4856d6fc6c97d7": {
    "source": "Settings from an older MDM change only what they hold. Settings from a newer one are read as far as this version understands them, and the rest are kept for when MDM is updated.",
@@ -15114,6 +15270,10 @@
    "source": "Each download keeps its file name, and its folder when that folder is on this computer: finished downloads point at their files there. A download whose folder isn't on this computer saves to its category's folder here instead (put finished files there to find them again). So does one whose folder in the file isn't one downloads may go to: a system folder, a startup folder, a network share, a name Windows keeps for devices such as <x1/>, or a path with <x2/> in it. The import window says how many go to their category's folder. The backup holds the list, not the downloaded data.",
    "text": "Her indirme kendi dosya adını ve klasör bu bilgisayarda bulunuyorsa o klasörü korur: Tamamlanan indirmeler oradaki dosyalarına yönlendirir. Klasörü bu bilgisayarda bulunmayan bir indirme ise bunun yerine buradaki kategori klasörüne kaydedilir (dosyaları yeniden bulmak için tamamlanan dosyaları oraya koyun). Dosyadaki klasörü indirmelerin kaydedilemeyeceği bir yer olanlar da buraya kaydedilir: Bir sistem klasörü, bir başlangıç klasörü, bir ağ paylaşımı, Windows'un <x1/> gibi aygıtlar için ayırdığı bir ad veya içinde <x2/> bulunan bir yol. İçe aktarma penceresi kaç indirmenin kategori klasörüne gittiğini belirtir. Yedek, indirilen verileri değil, listeyi içerir."
   },
+  "71bea452fe73580c": {
+   "source": "The default is <g1>Use system settings</g1> (<g2>below</g2>). In versions before 0.6.1, <g3>No proxy/socks</g3> with <g4>Use proxy/socks from a browser's request…</g4> ticked (the default) went through the system's proxy all the same; updating keeps that: such a setting is switched to <g5>Use system settings</g5> once, so nothing changes for you. Settings exported from those versions, and their download list backups, come in switched the same way. If you want direct connections, choose <g6>No proxy/socks</g6> again: it now really goes direct. The command line's <x7/> is direct the same way.",
+   "text": "Saptanmış seçenek <g1>Sistem ayarlarını kullan</g1> (<g2>aşağıda</g2>) şeklindedir. 0.6.1 öncesi sürümlerde, <g4>Tarayıcı isteğindeki proxy/SOCKS ayarını kullan…</g4> işaretliyken (saptanmış durum) <g3>Proxy/SOCKS yok</g3> seçilse bile bağlantılar yine de sistem proxy'si üzerinden yapılıyordu; güncelleştirme bu durumu korur: böyle bir ayar bir defaya mahsus <g5>Sistem ayarlarını kullan</g5> olarak değiştirilir, böylece sizin için hiçbir şey değişmez. Bu sürümlerden dışa aktarılan ayarlar ve indirme listesi yedekleri de aynı şekilde dönüştürülerek içe aktarılır. Doğrudan bağlantı istiyorsanız <g6>Proxy/SOCKS yok</g6> seçeneğini yeniden seçin: artık gerçekten doğrudan bağlanır. Komut satırındaki <x7/> seçeneği de aynı şekilde doğrudan bağlanır."
+  },
   "71cdb318bbd7d713": {
    "source": "<g1>Google Drive support:</g1> links now download the actual file instead of Drive's web page.",
    "text": "<g1>Google Drive desteği:</g1> bağlantılar artık Drive'ın web sayfası yerine gerçek dosyayı indiriyor."
@@ -15161,6 +15321,10 @@
   "7245ff310e79465b": {
    "source": "The command line's <x1/> and <x2/> use the same accounts, and say <x3/>; <x4/> downloads the address itself (<g5>command line</g5>).",
    "text": "Komut satırındaki <x1/> ve <x2/> aynı hesapları kullanır ve <x3/> yazar; <x4/> adresi doğrudan indirir (<g5>komut satırı</g5>)."
+  },
+  "7248d85dd14e0476": {
+   "source": "<g1>The Statistics window, torrents, the link grabber and the delete options now appear in your language</g1> (<g2>#3256</g2>): the texts added for 0.6 were still in English in every language. They are translated now (machine translations, marked for review).",
+   "text": "<g1>İstatistikler penceresi, torrentler, bağlantı yakalayıcı ve silme seçenekleri artık kendi dilinizde görünüyor</g1> (<g2>#3256</g2>): 0.6 sürümünde eklenen metinler tüm dillerde hâlâ İngilizceydi. Artık çevrildiler (makine çevirisi, incelenmek üzere işaretlendi)."
   },
   "7253386d6cdbc23f": {
    "source": "Cap each file instead",
@@ -15434,10 +15598,6 @@
    "source": "Send to",
    "text": "Şuraya gönder"
   },
-  "743483ed1a2011f3": {
-   "source": "The assistant can list your downloads with their status, size, progress and speed, and filter them by status or by name. It can add an http, https, ftp or ftps address and start it or only queue it, in the folder and under the name you say. A magnet link opens <g1>Add torrent</g1> in MDM, for you to choose the files. It can pause, resume and remove downloads, deleting the files only when asked, and start the main download queue.",
-   "text": "Asistan, indirmelerinizi durumları, boyutları, ilerlemeleri ve hızlarıyla listeleyebilir ve bunları duruma veya ada göre filtreleyebilir. Bir http, https, ftp veya ftps adresini ekleyebilir ve belirttiğiniz klasöre ve adla başlatabilir veya sadece sıraya alabilir. Bir magnet bağlantısı, MDM'de <g1>Torrent ekle</g1> penceresini açar, böylece dosyaları seçebilirsiniz. İndirmeleri duraklatabilir, devam ettirebilir ve kaldırabilir, dosyaları yalnızca istendiğinde silebilir ve ana indirme kuyruğunu başlatabilir."
-  },
   "743dc22192909507": {
    "source": "Click Apply, then Close. Leave MDM running. Closing the main window is fine: MDM keeps going in the tray. Don't use Tasks → Exit. Make sure the computer doesn't go to sleep before the start time. Once the downloads are running, MDM keeps the computer from going to sleep by itself until they're done; the screen still turns off as usual. At the start time the queue starts on its own. In the morning, the finished files are under Finished in the categories.",
    "text": "Uygula'ya, ardından Kapat'a tıklayın. MDM'yi çalışır durumda bırakın. Ana pencereyi kapatabilirsiniz: MDM sistem tepsisinde çalışmaya devam eder. Görevler → Çıkış yolunu kullanmayın. Bilgisayarın başlangıç saatinden önce uyku moduna geçmediğinden emin olun. İndirmeler başladığında MDM, işlemler bitene kadar bilgisayarın kendiliğinden uyku moduna girmesini engeller; ekran ise her zamanki gibi kapanır. Başlangıç saati geldiğinde kuyruk kendiliğinden başlar. Sabah, tamamlanan dosyalar kategorilerdeki Tamamlandı bölümünde yer alır."
@@ -15449,6 +15609,10 @@
   "745e7368f94c6a7a": {
    "source": "Press <g1>Shift+Delete</g1>, or right-click and choose <g2>Remove with files</g2>.",
    "text": "<g1>Shift+Delete</g1> tuşlarına basın veya sağ tıklayıp <g2>Dosyalarla birlikte kaldır</g2> seçeneğini belirleyin."
+  },
+  "745ed81a75bfd4ae": {
+   "source": "Download Mister Download Manager 0.6.1",
+   "text": "Mister Download Manager 0.6.1 sürümünü indirin"
   },
   "746280a2de6abd9d": {
    "source": "How-to guides",
@@ -15557,6 +15721,10 @@
   "7537997de54b70e3": {
    "source": "Once it is set up, a download link goes like this:",
    "text": "Ayarladıktan sonra, indirme bağlantısı şöyle çalışır:"
+  },
+  "7545421a3f1b1372": {
+   "source": "MDM 0.6.1",
+   "text": "MDM 0.6.1"
   },
   "754a0b88e268a777": {
    "source": "Secondary text: notes, sizes, versions",
@@ -15958,10 +16126,6 @@
    "source": "<g1>Redownload</g1> downloads a file again from the start, one download at a time. A finished file stays as it is while the new copy comes in, and the new copy takes its place, under the same name, only once it is complete: if the new download fails or you stop it, you still have your file. If another program has the file open at that moment (on Windows), MDM keeps both, saves the new copy beside it with a number (<x2/>) and tells you. Torrents, videos and image galleries don't have it: a torrent's <g3>Recheck files</g3> finds and fetches its damaged pieces, and a finished gallery's <g4>Resume Download</g4> fetches the files it is missing.",
    "text": "<g1>Yeniden indir</g1>, bir dosyayı baştan, tek seferde yeniden indirir. Yeni kopya gelirken bitmiş dosya olduğu gibi kalır ve yeni kopya, ancak tamamlandığında aynı adla onun yerini alır: yeni indirme başarısız olursa veya siz durdurursanız, dosyanız sizde kalır. Başka bir program o anda dosyayı açık tutuyorsa (Windows'ta), MDM her ikisini de saklar, yeni kopyayı yanına bir numara (<x2/>) ile kaydeder ve size bildirir. Torrentler, videolar ve resim galerileri bu özelliğe sahip değildir: bir torrentin <g3>Dosyaları yeniden denetle</g3> seçeneği bozuk parçalarını bulur ve getirir, bitmiş bir galerinin <g4>İndirmeye Devam Et</g4> seçeneği ise eksik dosyalarını getirir."
   },
-  "78569f9aba7d6a53": {
-   "source": "Last updated 2026-12-14 · applies to the app, the browser extension and misterdownloadmanager.com",
-   "text": "Son güncelleme: 14.12.2026 · Uygulama, tarayıcı uzantısı ve misterdownloadmanager.com için geçerlidir"
-  },
   "785864276f8d6c6e": {
    "source": "<g1>No more reconnecting in waves:</g1> connections that share your line are no longer dropped as \"much slower than the other connections\" and reconnected together every few seconds. A connection was measured against the speed the first one reached while it had the line to itself, before the others opened; once the line was shared, every one of them fell under that bar. Now it is measured against its share of what the connections bring together, and one that crawls on a bad path is still replaced. Downloading a GitHub release (352 MB) on a 50 Mbit/s line, 56 to 72 reconnects became none; against a test server whose line 8 connections share, 20 became none (<g2>#896</g2>, found by <g3>@mhmdeve</g3>).",
    "text": "<g1>Dalgalar hâlinde yeniden bağlanma sorunu giderildi:</g1> Hattınızı paylaşan bağlantılar artık \"diğer bağlantılardan çok daha yavaş\" denilerek kesilmiyor ve birkaç saniyede bir topluca yeniden bağlanmıyor. Bir bağlantı, diğerleri açılmadan önce hattı tek başına kullanırken ilk bağlantının ulaştığı hıza göre ölçülüyordu; hat paylaşıldığında hepsi bu sınırın altında kalıyordu. Artık bağlantıların birlikte getirdiği verideki payına göre ölçülüyor ve kötü bir yolda çok yavaşlayan bağlantılar yine yenisiyle değiştiriliyor. 50 Mbit/s hatta bir GitHub sürümü (352 MB) indirilirken 56 ila 72 olan yeniden bağlanma sayısı sıfıra indi; hattı 8 bağlantının paylaştığı bir test sunucusunda ise 20'den sıfıra düştü (<g2>#896</g2>, <g3>@mhmdeve</g3> tarafından tespit edildi)."
@@ -16262,6 +16426,10 @@
    "source": "Give the video's page address to <g1>Add URL</g1> (<g2>Ctrl+N</g2>). MDM recognises video pages and opens the video window, already looking the page up.",
    "text": "Videonun sayfa adresini <g1>URL Ekle</g1> (<g2>Ctrl+N</g2>) alanına girin. MDM video sayfalarını tanır ve sayfayı aramaya hazır video penceresini açar."
   },
+  "7aeedfc209d773ee": {
+   "source": "MDM for Android is out as an APK (Android 8.0 or later). Send a download from your computer to your phone, or control MDM from your phone's browser.",
+   "text": "Android için MDM, APK olarak kullanıma sunuldu (Android 8.0 veya üzeri). İndirmeyi bilgisayarınızdan telefonunuza gönderin veya MDM'yi telefonunuzun tarayıcısından denetleyin."
+  },
   "7af5ca6faf28c4f5": {
    "source": "Translated from Italian",
    "text": "İtalyancadan çevrildi"
@@ -16410,10 +16578,6 @@
    "source": "Sign in one of these ways: - <g1>Sign in in the browser</g1> (Real-Debrid, AllDebrid and TorBox): MDM shows a code (<g2>Copy code</g2> copies it) and <g3>Open the page</g3> opens the service's page. Type the code there and allow MDM; the window notices on its own. - <g4>User name</g4> and <g5>Password</g5>, then <g6>Sign in</g6> (Mega-Debrid). After a few wrong passwords the service blocks the connection for some minutes. - Or paste your API token or key, then <g7>Use the token</g7>. <g8>Find my token</g8> opens the service's page that shows it. Premiumize signs in this way only.",
    "text": "Şu yollardan biriyle oturum açın: - <g1>Tarayıcıda oturum aç</g1> (Real-Debrid, AllDebrid ve TorBox): MDM bir kod gösterir (<g2>Kodu kopyala</g2> kodu kopyalar) ve <g3>Sayfayı aç</g3> hizmetin sayfasını açar. Kodu oraya girin ve MDM'ye izin verin; pencere durumu kendiliğinden algılar. - <g4>Kullanıcı adı</g4> ve <g5>Parola</g5>, ardından <g6>Oturum aç</g6> (Mega-Debrid). Birkaç yanlış paroladan sonra hizmet bağlantıyı birkaç dakikalığına engeller. - Ya da API belirtecinizi veya anahtarınızı yapıştırıp ardından <g7>Belirteci kullan</g7> düğmesine tıklayın. <g8>Belirteci bul</g8> bunu gösteren hizmet sayfasını açar. Premiumize yalnızca bu yolla oturum açar."
   },
-  "7c13b99aeb6bd7c5": {
-   "source": "A playlist is listed whole, as its videos come in: the line above the list says how far it is (\"Listing the videos: 1,200 of 6,000\"). <g1>Stop listing</g1> keeps the ones listed so far, and <g2>List the rest</g2> carries on from there. If the site stops answering part-way (YouTube may, when it's asked too often), the window says after how many videos and why, and <g3>List the rest</g3> tries again from there.",
-   "text": "Bir oynatma listesindeki videolar geldikçe tüm liste gösterilir. Listenin üzerindeki satır, listenin ne kadarının yüklendiğini belirtir (\"Videolar listeleniyor: 6.000 videodan 1.200'ü\"). <g1>Listelemeyi durdur</g1>, o ana kadar listelenen videoları tutar. <g2>Kalanı listele</g2> ise kaldığı yerden devam eder. Site listeleme sırasında yanıt vermeyi keserse (YouTube'a çok sık istek gönderildiğinde bu olabilir), pencere kaç videodan sonra ve neden durduğunu belirtir. <g3>Kalanı listele</g3> kaldığı yerden yeniden dener."
-  },
   "7c1d1b5172af3e2c": {
    "source": "Delete",
    "text": "Delete"
@@ -16445,6 +16609,10 @@
   "7c650ccb36c283ad": {
    "source": "Open <g1>Properties → Connection...</g1> and write the other addresses in <g2>Mirrors</g2>, one a line.",
    "text": "<g1>Özellikler → Bağlantı...</g1> penceresini açın ve diğer adresleri her satıra bir tane gelecek biçimde <g2>Yansılar</g2> alanına yazın."
+  },
+  "7c8a6cd858d2c8db": {
+   "source": "<g1>Mister Download Manager 0.6.1</g1><g2>The facts</g2>",
+   "text": "<g1>Mister Download Manager 0.6.1</g1><g2>Öne çıkanlar</g2>"
   },
   "7c8f22ab1a99da0f": {
    "source": "Press Shift+Delete, or right-click and choose Remove with files.",
@@ -18078,6 +18246,10 @@
    "source": "The Scheduler: the queues on the left with Download limits, the selected queue's Schedule tab on the right",
    "text": "Zamanlayıcı: solda İndirme sınırları ile kuyruklar, sağda seçili kuyruğun Zamanlama sekmesi"
   },
+  "8858d08f0cee41a4": {
+   "source": "A stopped torrent keeps none of its files open: you can move, rename or delete them, or open them in another program, while it waits. When you start it again (<g1>Resume</g1>), MDM opens them where they are; a file that was moved away or deleted meanwhile is made again and its pieces downloaded again. A finished torrent that is shared (<g2>Keep sharing torrents after they finish</g2>, in Torrent settings) keeps its files open only to read them: other programs can open, copy, run, move or rename them meanwhile.",
+   "text": "Durdurulan bir torrent hiçbir dosyasını açık tutmaz: torrent beklerken dosyaları taşıyabilir, yeniden adlandırabilir, silebilir veya başka bir programda açabilirsiniz. Torrenti yeniden başlattığınızda (<g1>Sürdür</g1>) MDM dosyaları bulundukları yerde açar; bu sırada taşınmış veya silinmiş bir dosya yeniden oluşturulur ve parçaları tekrar indirilir. Paylaşılan tamamlanmış bir torrent (Torrent ayarları içindeki <g2>Torrentleri tamamlandıktan sonra paylaşmaya devam et</g2>), dosyalarını yalnızca okumak için açık tutar: diğer programlar bu sırada dosyaları açabilir, kopyalayabilir, çalıştırabilir, taşıyabilir veya yeniden adlandırabilir."
+  },
   "886265d0b60e8070": {
    "source": "<g1>How pairing proves who's who.</g1> The code is never sent over the network. Both MDMs run SPAKE2, a password-authenticated key exchange, over it: each side gets the same key only if it used the same code, and each proves it holds that key with a check over the whole exchange, which names the certificate the receiving MDM serves and the one the sending MDM saw. So someone else on the network who doesn't know the code gets one guess per try (and the tries are limited as for a typed code), and someone relaying between the two, with a certificate of its own, is found out: the check names the wrong certificate, and nothing is paired. Once paired, the sending MDM keeps the other's certificate and checks it on every connection: if it ever changes, nothing is sent and MDM says so; pair again only if you trust it. A device that moved to another address (a new DHCP lease) is found again on the network by itself, recognised by that certificate.",
    "text": "<g1>Eşleştirme kimin kim olduğunu nasıl kanıtlar?</g1> Kod asla ağ üzerinden gönderilmez. Her iki MDM de üzerinde SPAKE2 (parola ile kimlik doğrulamalı anahtar değişimi) çalıştırır: her iki taraf da aynı anahtarı yalnızca aynı kodu kullanmışsa alır ve her biri, alıcı MDM'nin sunduğu sertifikayı ve gönderen MDM'nin gördüğü sertifikayı adlandıran tüm değişim üzerinde bir kontrolle bu anahtarı tuttuğunu kanıtlar. Böylece, kodu bilmeyen ağdaki başka biri deneme başına bir tahmin hakkı alır (ve denemeler yazılan bir kod gibi sınırlıdır) ve ikisi arasında kendi sertifikasıyla röle yapan biri ortaya çıkar: kontrol yanlış sertifikayı adlandırır ve hiçbir şey eşleşmez. Eşleştirildikten sonra, gönderen MDM diğerinin sertifikasını saklar ve her bağlantıda kontrol eder: eğer değişirse, hiçbir şey gönderilmez ve MDM bunu bildirir; yalnızca güveniyorsanız tekrar eşleştirin. Başka bir adrese taşınan bir cihaz (yeni bir DHCP kiralaması) ağda kendi kendine bulunur, bu sertifika ile tanınır."
@@ -18333,6 +18505,10 @@
   "89e8c8a38dad4d2c": {
    "source": "The phone app is read aloud by TalkBack and its text follows the system font size.",
    "text": "Telefon uygulaması TalkBack ile sesli okunur ve metinleri sistem yazı tipi boyutuna uyum sağlar."
+  },
+  "89ee7805169b375f": {
+   "source": "<g1>Browser add-on</g1> A link to an address used by a recent form now downloads the file without submitting the form again. Refresh download address opens the page where the new download started.",
+   "text": "<g1>Tarayıcı eklentisi</g1>: Yakın zamanda kullanılan bir formun adresine yönlendiren bir bağlantı, artık formu yeniden göndermeden dosyayı indiriyor. İndirme adresini yenile, yeni indirme işleminin başladığı sayfayı açıyor."
   },
   "89f549746c4017f3": {
    "source": "<g1>Built by GitHub Actions</g1><g2>never on someone's laptop</g2>",
@@ -18810,6 +18986,10 @@
    "source": "<g1>Over several connections</g1>: as many as <g2>Options → Connection</g2> gives a file. The progress window's connections table shows each one, and the segment map shows the video and then its sound.",
    "text": "<g1>Birden fazla bağlantı üzerinden</g1>: <g2>Seçenekler → Bağlantı</g2> seçeneğinin bir dosyaya verdiği kadar. İlerleme penceresinin bağlantılar tablosu her birini gösterir ve segment haritası önce videoyu, sonra sesini gösterir."
   },
+  "8dc36e39d499d476": {
+   "source": "<g1>A video with a piece gone from the site downloads, as yt-dlp downloads it</g1> (<g2>#3285</g2>): when one piece of an HLS or DASH video answered 404 for good, MDM asked for a new list of pieces and, when that failed too (a playlist whose link works only a few times), the whole download failed at that piece, again on every try. Such a piece is now skipped as yt-dlp skips it, and the download's log says which one; the video plays its full length with those few seconds missing. The first piece, or several gone one after another, still stop the download.",
+   "text": "<g1>Siteden bir parçası silinmiş video, yt-dlp'nin indirdiği gibi indiriliyor</g1> (<g2>#3285</g2>): Bir HLS veya DASH videosunun bir parçası kalıcı olarak 404 yanıtı verdiğinde, MDM yeni bir parça listesi istiyor ve bu da başarısız olduğunda (bağlantısı yalnızca birkaç kez çalışan bir oynatma listesi), tüm indirme o parçada kalıyor ve her denemede yine başarısız oluyordu. Böyle bir parça artık yt-dlp'nin atladığı gibi atlanıyor ve indirmenin günlüğü hangisinin atlandığını belirtiyor; video, eksik kalan birkaç saniyesiyle birlikte tam uzunluğunda oynatılıyor. İlk parçanın veya peş peşe birkaç parçanın silinmiş olması indirmeyi durdurmaya devam eder."
+  },
   "8dd172f00bd75694": {
    "source": "On 64-bit Windows 10 and 11, MDM is the stable, recommended build. The <g1>download page</g1> offers three files:",
    "text": "64 bit Windows 10 ve 11'de MDM, kararlı ve önerilen sürümdür. <g1>İndirme sayfası</g1> üç dosya sunar:"
@@ -18889,6 +19069,10 @@
   "8e4c4a984da7391d": {
    "source": "Check that the Speed Limiter is off: <g1>Downloads → Speed Limiter → Turn off</g1>. Also look at <g2>Downloads → Speed Limiter → Settings... → Limit all downloads together to</g2>, which applies even with the limiter off.",
    "text": "Hız Sınırlayıcı'nın kapalı olduğundan emin olun: <g1>İndirilenler → Hız Sınırlayıcı → Kapat</g1>. Ayrıca <g2>İndirilenler → Hız Sınırlayıcı → Ayarlar... → Tüm indirmeleri birlikte şuna sınırla</g2> seçeneğine de bakın, bu sınırlayıcı kapalı olsa bile geçerlidir."
+  },
+  "8e574df88ed75fcd": {
+   "source": "<g1>Translation imports</g1> now stop and name the affected file and entry when a translation field is missing. An incomplete PO file could erase a translation or mark a broken plural as reviewed.",
+   "text": "<g1>Çeviri içe aktarmaları</g1>, bir çeviri alanı eksik olduğunda artık işlemi durduruyor ve etkilenen dosya ile girdinin adını bildiriyor. Eksik bir PO dosyası bir çeviriyi silebiliyor veya bozuk bir çoğul biçimi incelenmiş olarak işaretleyebiliyordu."
   },
   "8e69c7274e0aeb90": {
    "source": "By default MDM asks what to do when you add an address it already has. When a browser captures two different file names from the same download address, MDM adds each file separately. Capturing the same name again follows your duplicate setting, even if you renamed its local copy. You can choose a fixed answer in <g1>Options → Downloads → If a duplicate download link is added</g1>:",
@@ -19134,10 +19318,6 @@
    "source": "<g1>Whole folders in one go</g1>: FTP and web server folders, Google Drive shared folders, Hugging Face models and datasets, and GitHub releases, listed in Link grabber.",
    "text": "<g1>Tüm klasörler tek seferde</g1>: FTP ve web sunucusu klasörleri, Google Drive paylaşılan klasörleri, Hugging Face modelleri ve veri kümeleri ile GitHub sürümleri Bağlantı yakalayıcı'da listelenir."
   },
-  "90a9823a50f8a074": {
-   "source": "Sites change often, and a newer yt-dlp usually fixes a video that stopped working. Until version 0.6, MDM doesn't update yt-dlp on its own; <g1>the help</g1> shows how to get the newest one.",
-   "text": "Siteler sıkça değişir; çalışmayan bir videoyu genellikle daha yeni bir yt-dlp sürümü çözer. 0.6 sürümüne kadar MDM yt-dlp'yi kendiliğinden güncellemez; <g1>yardım</g1> bölümü en son sürümün nasıl alınacağını gösterir."
-  },
   "90b3e4ba23d3ab6b": {
    "source": "The <x1/> copy has no installer, but you can register the helper yourself. Open a command prompt in MDM's folder and run:",
    "text": "<x1/> kopyasında yükleyici yoktur, ancak yardımcı programı kendiniz kaydedebilirsiniz. MDM'nin klasöründe bir komut istemi açın ve şunu çalıştırın:"
@@ -19381,6 +19561,10 @@
   "924459f1594756a8": {
    "source": "Pick another folder in <g1>Download File Info</g1> and, by default, it becomes the category's folder from then on. <g2>Options → Save to</g2> shows each category's file types and folder in one place.",
    "text": "<g1>Dosya Bilgilerini İndir</g1> bölümünde başka bir klasör seçerseniz, varsayılan olarak o klasör, o kategorinin klasörü olur. <g2>Seçenekler → Kaydedileceği yer</g2> her kategorinin dosya türlerini ve klasörünü tek bir yerde gösterir."
+  },
+  "92607f0bb5847077": {
+   "source": "Going back to an older version: MDM 0.5.2 and older can't read a list that holds something added after them (a debrid account of a service they don't know, for one). They put it aside (<x1/>) and start an empty list. This version keeps a copy of its own list that older versions never touch (<x2/>). When it starts again after an older one that couldn't read its list, it brings that list back, settings included (or, if a version in between such as 0.6.0 went on with the list after that, the list that version left), adds the downloads the older version added meanwhile, and keeps the older version's list beside it (<x3/>, the newest three). If the older version went on from an earlier copy of the list it could read, the downloads you removed there stay removed. A list from 0.6.0 had no such copy: its downloads come back from the copy the older version put aside, if that was in the last 30 days (the settings stay as they are now). A list the older version could read and went on with is kept as that version left it, with the downloads it removed still gone.",
+   "text": "Daha eski bir sürüme dönme: MDM 0.5.2 ve daha eski sürümler, kendilerinden sonra eklenmiş bir öğeyi (örneğin tanımadıkları bir servise ait debrid hesabını) içeren listeleri okuyamaz. Bu listeyi kenara ayırır (<x1/>) ve boş bir liste başlatırlar. Bu sürüm ise eski sürümlerin hiç dokunmadığı kendi listesinin bir kopyasını saklar (<x2/>). Listesini okuyamayan daha eski bir sürümün ardından yeniden başlatıldığında, ayarlar da dâhil olmak üzere bu listeyi geri getirir (veya aradaki 0.6.0 gibi bir sürüm daha sonra listeyle devam ettiyse, o sürümün bıraktığı listeyi alır), bu sırada eski sürümün eklediği indirmeleri ekler ve eski sürümün listesini yanında saklar (<x3/>, en yeni üç tanesi). Eski sürüm okuyabildiği daha önceki bir liste kopyasından devam ettiyse, orada kaldırdığınız indirmeler kaldırılmış olarak kalır. 0.6.0 sürümündeki bir listenin böyle bir kopyası yoktu: indirmeleri, son 30 gün içindeyse eski sürümün kenara ayırdığı kopyadan geri gelir (ayarlar şimdiki hâliyle kalır). Eski sürümün okuyabildiği ve devam ettiği bir liste ise o sürümün bıraktığı hâliyle korunur; kaldırdığı indirmeler silinmiş kalmaya devam eder."
   },
   "92670ed7435746ae": {
    "source": "You can also paste a magnet link into <g1>Add URL</g1>, or drop a magnet link or a <x2/> file on the drop target (<g3>Tasks → Show drop target</g3>). If a torrent is already in the list (finished ones too), MDM says so instead of adding it twice. When the new <x4/> file or magnet link lists trackers the list's torrent doesn't have, <g5>Add torrent</g5> asks whether to add them: <g6>Add trackers</g6> gives them to the torrent in the list (its <g7>Trackers</g7> tab shows them and its event log says how many), <g8>Cancel</g8> leaves it as it is. A magnet link of a torrent in the list is recognised at once, without asking peers for its files. Trackers on your computer or your local network are never offered (<g9>why</g9>).",
@@ -19682,6 +19866,10 @@
    "source": "Forum post on <g1><x2/></g1>, <x3/>",
    "text": "<g1><x2/></g1> üzerindeki forum gönderisi, <x3/>"
   },
+  "947def9267fecd77": {
+   "source": "the rare streams in pieces of other kinds (Adobe's HDS, Microsoft's Smooth Streaming), and one whose key the site hands yt-dlp directly;",
+   "text": "başka tür parçalardan oluşan nadir akışlar (Adobe'un HDS'si, Microsoft'un Smooth Streaming'i) ve anahtarını sitenin doğrudan yt-dlp'ye verdiği akışlar;"
+  },
   "948b3826142be87f": {
    "source": "<g1>Ctrl+A</g1> selects all.",
    "text": "<g1>Ctrl+A</g1> tümünü seçer."
@@ -19886,6 +20074,10 @@
    "source": "Download File Info for a ZIP file: its address, the Compressed category, the folder it goes to, its size, and the Download Later, Start Download and Cancel buttons",
    "text": "Bir ZIP dosyasının Dosya Bilgilerini İndir penceresi: adresi, Sıkıştırılmış kategorisi, kaydedileceği klasör, boyutu ve Daha Sonra İndir, İndirmeyi Başlat ve İptal düğmeleri"
   },
+  "961fb1e25d57624b": {
+   "source": "What's new in version 0.6.1 <g1>2026-12-19</g1>",
+   "text": "Sürüm 0.6.1'deki yenilikler <g1>2026-12-19</g1>"
+  },
   "96213037f232186b": {
    "source": "\"The site sent a web page instead of the file\"",
    "text": "“Site dosya yerine bir web sayfası gönderdi”"
@@ -20089,6 +20281,10 @@
   "9726eab35581e2e5": {
    "source": "The browser extension for Firefox",
    "text": "Firefox için tarayıcı uzantısı"
+  },
+  "97293b6dd0372be1": {
+   "source": "<g1>Website checks</g1> report invalid calendar dates and times in sitemaps and structured data. A date such as 31 April could stop the check before it produced a report.",
+   "text": "<g1>Web sitesi denetimleri</g1>, site haritalarındaki ve yapılandırılmış verilerdeki geçersiz takvim tarihlerini ve saatlerini bildiriyor. 31 Nisan gibi bir tarih, denetimi rapor oluşturamadan durdurabiliyordu."
   },
   "97408a3a460ac468": {
    "source": "Untick what you don't want, then Download Now.",
@@ -20674,6 +20870,10 @@
    "source": "A connection that fails is retried on its own. The progress window's table shows <g1>Retrying</g1> and the reason.",
    "text": "Başarısız olan bir bağlantı otomatik olarak yeniden denenir. İlerleme penceresindeki tablo <g1>Yeniden deneniyor</g1> ve nedeni gösterir."
   },
+  "9b74e7214151c0c8": {
+   "source": "<g1>Website</g1> The build accepts links to a parent folder and catches broken links to the site that start with <x2/>.",
+   "text": "<g1>Web sitesi</g1>: Derleme işlemi üst klasöre giden bağlantıları kabul ediyor ve sitedeki <x2/> ile başlayan bozuk bağlantıları yakalıyor."
+  },
   "9b7bbff7b7e2f80b": {
    "source": "System",
    "text": "Sistem"
@@ -21073,10 +21273,6 @@
   "9e583f3f6cc8d5af": {
    "source": "<g1>Update now finds the Linux and macOS files by either name</g1>: a release's AppImage, .deb, .rpm, .tar.gz and .dmg were named <x2/>; MDM now looks for the name without it first and still takes the older one, so Update now keeps working whichever a release uses.",
    "text": "<g1>Şimdi güncelle, Linux ve macOS dosyalarını her iki adla da bulur</g1>: bir sürümün AppImage, .deb, .rpm, .tar.gz ve .dmg'si <x2/> olarak adlandırıldı; MDM artık önce onsuz adı arar ve yine de eski olanı alır, böylece Şimdi güncelle, bir sürüm hangisini kullanırsa kullansın çalışmaya devam eder."
-  },
-  "9e5d5af3ede9886f": {
-   "source": "<g1>0.6.0</g1> <g2>33.6 MB</g2>",
-   "text": "<g1>0.6.0</g1> <g2>33.6 MB</g2>"
   },
   "9e5d8a0e755a745b": {
    "source": "Torrents through the proxy",
@@ -21958,6 +22154,10 @@
    "source": "Mister Download Manager for Android",
    "text": "Android için Mister Download Manager"
   },
+  "a51131df34d3cb90": {
+   "source": "Opens MDM's <g1>Download video</g1> window for the video on any web page, also one <x2/> doesn't know as a video's page, where you pick the quality and start it.",
+   "text": "Herhangi bir web sayfasındaki video için (ayrıca <x2/> tarafından video sayfası olarak tanınmayanlar dahil) MDM'nin <g1>Videoyu indir</g1> penceresini açar; buradan kaliteyi seçip indirmeyi başlatabilirsiniz."
+  },
   "a51b37558abe6a60": {
    "source": "The app talks to <g1>the servers you download from</g1>, to <g2>GitHub</g2> to check for updates when it starts (you can turn that off), and to GitHub again for <g3>yt-dlp and ffmpeg</g3> if you download videos.",
    "text": "Uygulama, <g1>indirme yaptığınız sunucularla</g1>, başlangıçta güncelleştirmeleri denetlemek için <g2>GitHub</g2> ile (bunu kapatabilirsiniz) ve video indiriyorsanız <g3>yt-dlp ve ffmpeg</g3> için tekrar GitHub ile iletişim kurar."
@@ -22269,6 +22469,10 @@
   "a75934827acdedbf": {
    "source": "MDM uses your browser's cookies for that site, or a cookies.txt you exported. They never leave your computer.",
    "text": "MDM, ilgili site için tarayıcınızın çerezlerini veya dışa aktardığınız bir cookies.txt dosyasını kullanır. Çerezleriniz hiçbir zaman bilgisayarınızın dışına çıkmaz."
+  },
+  "a7593643017cdeb3": {
+   "source": "To start over with an empty list, quit MDM and remove <x1/> and every <x2/> beside it, <x3/> included: with any of them there, MDM brings the list back from it.",
+   "text": "Boş bir listeyle baştan başlamak için MDM'den çıkın; <x1/> dosyasını ve <x3/> dâhil yanındaki her <x2/> dosyasını silin: bunlardan herhangi biri durduğu sürece MDM listeyi oradan geri getirir."
   },
   "a75b7714fd1e69a2": {
    "source": "Files for Windows on ARM, 32-bit Windows 10 and Linux on ARM come with version 0.6.0. They are new files, not yet proven on every kind of computer, so please <g1>tell us how they go</g1>. See <g2>Windows, Mac and Linux</g2>.",
@@ -22657,6 +22861,10 @@
   "a9e931861de964cf": {
    "source": "Catch downloads from your browser",
    "text": "Tarayıcınızdan indirmeleri yakalayın"
+  },
+  "a9f6a0ba295928e2": {
+   "source": "Sites change often, and a newer yt-dlp usually fixes a video that stopped working. MDM keeps its own yt-dlp up to date by itself; <g1>the help</g1> shows how to get the newest one at once.",
+   "text": "Siteler sık sık değişir ve daha yeni bir yt-dlp sürümü genellikle çalışmayı durduran bir videoyu düzeltir. MDM kendi yt-dlp sürümünü kendiliğinden güncel tutar; <g1>yardım bölümü</g1> en yeni sürümü hemen nasıl edineceğinizi gösterir."
   },
   "a9f6a1bd795629db": {
    "source": "A link to one video inside a playlist or a mix downloads just that video, not the whole list.",
@@ -23310,6 +23518,10 @@
    "source": "<g1>Pause sharing on metered connections (mobile data, hotspots)</g1> is on by default. While your connection is metered, finished torrents pause their sharing (<g2>Paused (metered)</g2> in the list), and go on once it isn't. Windows counts a phone's hotspot, mobile broadband, and a Wi-Fi or Ethernet you set as metered in its settings; Linux goes by NetworkManager; on Android, anything but Wi-Fi or Ethernet. macOS doesn't tell MDM, so nothing counts as metered there.",
    "text": "<g1>Tarifeli bağlantılarda paylaşımı duraklat (mobil veri, ortak erişim noktaları)</g1> saptanmış olarak etkindir. Bağlantınız kotalı olduğu sürece tamamlanmış torrentler paylaşımlarını duraklatır (listede <g2>Duraklatıldı (kotalı)</g2>) ve bağlantı kotalı olmadığında devam eder. Windows; telefonun kişisel erişim noktasını, mobil geniş bantı ve ayarlarında tarifeli olarak belirlediğiniz Wi-Fi veya Ethernet'i kotalı sayar; Linux, NetworkManager'a göre hareket eder; Android'de ise Wi-Fi veya Ethernet dışındaki her şey kotalı sayılır. macOS bu bilgiyi MDM'ye bildirmez, bu nedenle orada hiçbir bağlantı tarifeli sayılmaz."
   },
+  "aeb7550b3421eb61": {
+   "source": "A playlist is listed whole, as its videos come in: the line above the list says how far it is (\"Listing the videos: 1,200 of 6,000\"). <g1>Stop listing</g1> keeps the ones listed so far, and <g2>List the rest</g2> carries on from there. If the site stops answering part-way (YouTube may, when it's asked too often), the window says after how many videos and why, and <g3>List the rest</g3> tries again from there. That includes a list yt-dlp ends early without an error: its warning is shown (for example \"Incomplete data received. Giving up after 3 retries\", when the site's next page never came).",
+   "text": "Bir oynatma listesi, videoları geldikçe bütünüyle listelenir: listenin üstündeki satır ne kadar ilerlendiğini gösterir (\"Videolar listeleniyor: 1.200 / 6.000\"). <g1>Listelemeyi durdur</g1> o ana kadar listelenenleri korur, <g2>Kalanları listele</g2> ise kaldığı yerden sürdürür. Site yarı yolda yanıt vermeyi keserse (çok sık istek gönderildiğinde YouTube bunu yapabilir), pencere kaç videodan sonra ve neden kesildiğini belirtir; <g3>Kalanları listele</g3> buradan yeniden dener. yt-dlp'nin bir hata vermeden erken bitirdiği listeler de buna dahildir: uyarısı gösterilir (örneğin sitenin bir sonraki sayfası hiç gelmediğinde \"Eksik veri alındı. 3 yeniden denemenin ardından vazgeçiliyor\")."
+  },
   "aeb93f94d6804680": {
    "source": "Downloads that wait their turn",
    "text": "Sırasını bekleyen indirmeler"
@@ -23562,10 +23774,6 @@
    "source": "— FTP secured with TLS from the start of the session (explicit FTPS, <x1/>, usually port 21). Use it when the server says it supports TLS.",
    "text": "— oturumun başından itibaren TLS ile güvence altına alınan FTP (açık FTPS, <x1/>, genellikle 21 numaralı bağlantı noktası). Sunucu TLS'yi desteklediğini belirtiyorsa kullanın."
   },
-  "b0c48cfa88a9866d": {
-   "source": "<g1>Your system's copy:</g1> on Linux and macOS, MDM finds a gallery-dl on your <x2/> and in the usual package-manager folders, including Homebrew's, as it does yt-dlp. A program you chose yourself comes first, then MDM's own copy; the system's is used when neither is there, and your package manager keeps it up to date. If yours is too old for a site, <g3>Use MDM's own copy</g3> in <g4>Helpers...</g4> downloads MDM's (Windows and Linux x86-64), used from then on.",
-   "text": "<g1>Sisteminizin kopyası:</g1> Linux ve macOS'ta MDM, yt-dlp'de olduğu gibi <x2/> dizininizde ve Homebrew'unki de dahil olmak üzere olağan paket yöneticisi klasörlerinde bir gallery-dl bulur. Kendi seçtiğiniz bir program önce gelir, ardından MDM'nin kendi kopyası gelir; ikisi de yoksa sisteminki kullanılır ve paket yöneticiniz onu güncel tutar. Sizinki bir site için çok eskiyse, <g4>Yardımcılar...</g4> içindeki <g3>MDM'nin kendi kopyasını kullan</g3> seçeneği MDM'ninkini (Windows ve Linux x86-64) indirir ve o andan itibaren kullanılır."
-  },
   "b0c69399ed328758": {
    "source": "<g1>Claude Desktop</g1>: <g2>Settings → Developer → Edit Config</g2> opens <x3/>. Add the server, then restart Claude Desktop:",
    "text": "<g1>Claude Desktop</g1>: <g2>Ayarlar → Geliştirici → Yapılandırmayı Düzenle</g2> <x3/> dosyasını açar. Sunucuyu ekleyin, ardından Claude Desktop'ı yeniden başlatın:"
@@ -23705,6 +23913,10 @@
   "b18bb8c53472a3b5": {
    "source": "Download video: a piece that can't be saved (a full disk, a read-only folder) is tried again a few times and then fails with the reason, instead of asking yt-dlp for the video's addresses again and again (thanks to <g1>@riyazalsodie</g1>).",
    "text": "Videoyu indir: Kaydedilemeyen bir parça (dolu disk, salt okunur klasör), yt-dlp'den videonun adreslerini tekrar tekrar istemek yerine birkaç kez daha denenip ardından nedeni belirtilerek başarısız oluyor (<g1>@riyazalsodie</g1> sayesinde)."
+  },
+  "b198822fa561ceb0": {
+   "source": "<g1>Help: more answers in the words people search with</g1> (<g2>#556</g2>): how to keep every category's folder inside one folder by setting General's, why a download went to another folder or the folder box is greyed, how to rename or move a download, and how to download many links at once, in <g3>the how-to guides</g3>.",
+   "text": "<g1>Yardım: aranan sözcüklerle daha fazla yanıt</g1> (<g2>#556</g2>): <g3>nasıl yapılır kılavuzlarında</g3> her kategorinin klasörünü Genel ayarlarından tek bir klasörde toplama, bir indirmenin neden başka bir klasöre gittiği veya klasör kutusunun neden soluk olduğu, indirmeyi yeniden adlandırma veya taşıma ve aynı anda birçok bağlantıyı indirme."
   },
   "b19be78b65cd834b": {
    "source": "The command line:",
@@ -23850,6 +24062,10 @@
    "source": "A calendar's day or arrow pressed",
    "text": "Basılmış bir takvim günü veya oku"
   },
+  "b282213dad166f70": {
+   "source": "<g1>A TikTok or Facebook share link goes to Download video</g1> (<g2>#2736</g2>): the short links TikTok's Share gives (<x3/>, <x4/>, <x5/>) and Facebook's reel and video share links (<x6/>, <x7/>, also on <x8/>), pasted in Add a link or shared to MDM, are looked up as videos instead of being downloaded as a small page or failing with \"400 Bad Request\".",
+   "text": "<g1>TikTok veya Facebook paylaşım bağlantısı Videoyu indir'e gider</g1> (<g2>#2736</g2>): Bağlantı ekle bölümüne yapıştırılan veya MDM ile paylaşılan TikTok Paylaş kısa bağlantıları (<x3/>, <x4/>, <x5/>) ile Facebook reels ve video paylaşım bağlantıları (<x6/>, <x7/>, ayrıca <x8/> üzerinde), küçük bir sayfa olarak indirilmek ya da \"400 Bad Request\" hatası vermek yerine video olarak aranır."
+  },
   "b28312b5fbe4c6b1": {
    "source": "Cookies never leave your computer: MDM sends them only to the video's own site, as your browser would.",
    "text": "Çerezler bilgisayarınızdan asla dışarı çıkmaz: MDM bunları, tıpkı tarayıcınızın yapacağı gibi, yalnızca videonun kendi sitesine gönderir."
@@ -23917,6 +24133,10 @@
   "b2fc02b26cb8300d": {
    "source": "Install or update gallery-dl, for image galleries: its checksum list is checked against its author's signing key, the program against that list (Windows and Linux x86-64; elsewhere install it yourself).",
    "text": "Resim galerileri için gallery-dl'yi kurun veya güncelleyin: sağlama toplamı listesi yazarının imzalama anahtarıyla, program da o listeyle kontrol edilir (Windows ve Linux x86-64; diğer yerlerde kendiniz kurun)."
+  },
+  "b30a7feb7dabd853": {
+   "source": "<g1>Help: what a download's error means</g1> (<g2>#3154</g2>): 403 Forbidden, 404 Not Found, an expired link, a busy server or a missing drive, each with what to do; and why a download starts before you click Start Download, which two windows a download opens, and one Download complete window for many downloads, in <g3>the how-to guides</g3>.",
+   "text": "<g1>Yardım: indirme hatasının anlamı</g1> (<g2>#3154</g2>): <g3>nasıl yapılır kılavuzlarında</g3> her biri için yapılacaklarla birlikte 403 Forbidden, 404 Not Found, süresi dolmuş bağlantı, meşgul sunucu veya bulunamayan sürücü; ayrıca İndirmeyi Başlat'a tıklamadan önce indirmenin neden başladığı, indirmenin hangi iki pencereyi açtığı ve birden çok indirme için tek bir İndirme tamamlandı penceresi."
   },
   "b30dd2c991d1d803": {
    "source": "Open <g1>Downloads → Options</g1> (or <g2>Options</g2> on the toolbar) and go to the <g3>File types</g3> page.",
@@ -24353,6 +24573,10 @@
   "b6590db023b237f0": {
    "source": "As links arrive, MDM asks each server about its file, a few at a time. Each link then shows its real name and size, and whether it is <g1>Online</g1>, <g2>Offline (404)</g2>, <g3>Needs a login</g3> or <g4>Busy, try later</g4>. Offline links come unticked, so you don't queue what isn't there. Links to web pages are hidden by default.",
    "text": "Bağlantılar geldikçe, MDM her sunucuya dosya hakkında birkaç tane birden sorar. Her bağlantı daha sonra gerçek adını ve boyutunu, ayrıca <g1>Çevrimiçi</g1>, <g2>Çevrimdışı (404)</g2>, <g3>Giriş gerekiyor</g3> veya <g4>Meşgul, daha sonra deneyin</g4> olup olmadığını gösterir. Çevrimdışı bağlantılar işaretlenmemiş olarak gelir, böylece mevcut olmayanları sıraya koymazsınız. Web sayfalarına giden bağlantılar varsayılan olarak gizlidir."
+  },
+  "b6673786bee8279b": {
+   "source": "<g1>Android: a downloaded .apk installs from MDM</g1> (<g2>#3248</g2>): Open hands it to Android's installer, which asks once to allow MDM under \"Install unknown apps\", instead of doing nothing. In the Google Play edition, which may not install apps, Open shows the file in its folder, where the Files app installs it.",
+   "text": "<g1>Android: indirilen .apk dosyası MDM'den yüklenir</g1> (<g2>#3248</g2>): Aç, hiçbir şey yapmamak yerine dosyayı Android yükleyicisine iletir; yükleyici \"Bilinmeyen uygulamaları yükle\" altında bir kez MDM'ye izin verilmesini ister. Uygulama yükleyemeyen Google Play sürümünde Aç, dosyayı Dosyalar uygulamasının yükleme yaptığı klasöründe gösterir."
   },
   "b66e386cc2af66e1": {
    "source": "<g1>A torrent's unticked files stay out of its folder.</g1> Files you untick in <g2>Add torrent</g2> (or in a torrent's <g3>Files</g3> tab) are no longer made in the download's folder: MDM made every file of the torrent there, unticked ones empty, and small ones that share a piece with a ticked file (subtitles, <x4/> files, pictures beside a video) ended up whole, so it looked as if the whole folder had been downloaded. The parts of the pieces they share with ticked files are kept in MDM's own torrent data now, as other BitTorrent clients do, and a file ticked later gets them from there. A file of yours where an unticked one would be is no longer opened, nor asked about. Torrents added before keep the files they have.",
@@ -24934,6 +25158,10 @@
    "source": "When the video has subtitles, the <g1>Subtitles</g1> list offers them: the uploader's own languages first (and <g2>All the uploader's</g2> when there are several), then the site's automatic captions, marked <g3>automatic</g3>. Of those, only the ones in the language spoken and their translations into English and your interface language are listed; sites like YouTube offer a machine translation into every language they know.",
    "text": "Videoda altyazı varsa <g1>Altyazılar</g1> listesinde görünür: önce yükleyicinin eklediği diller (birden fazla varsa <g2>Yükleyicinin tümü</g2> seçeneği), ardından <g3>otomatik</g3> olarak işaretlenmiş sitenin otomatik altyazıları. Otomatik altyazılardan yalnızca konuşulan dildeki altyazılar ile bunların İngilizceye ve arayüz dilinize çevirileri listelenir. YouTube gibi siteler, bildikleri her dile makine çevirisi sunar."
   },
+  "ba5a0bd1466ccfb0": {
+   "source": "<g1>YouTube: a Look up that fails on an outdated system yt-dlp says so and offers MDM's own copy</g1> (<g2>#2973</g2>): YouTube's <x3/> error (returned to outdated yt-dlp releases with signed-in browser cookies) is now recognised as an out-of-date yt-dlp failure, so MDM's own copy updates automatically. When MDM ran a system-installed yt-dlp (which MDM never updates automatically) and a Look up fails with an outdated-yt-dlp error, <g4>Download video</g4> now explains why and offers <g5>Use MDM's own copy</g5> (looking the page up again once it is installed), and the browser's video menu shows the same note with its help link.",
+   "text": "<g1>YouTube: Güncel olmayan bir sistem yt-dlp sürümünde başarısız olan Ara işlemi durumu bildiriyor ve MDM'nin kendi kopyasını öneriyor</g1> (<g2>#2973</g2>): YouTube'un <x3/> hatası (oturum açılmış tarayıcı çerezleriyle çalışan güncel olmayan yt-dlp sürümlerine döndürülür) artık güncel olmayan yt-dlp hatası olarak tanınıyor; böylece MDM'nin kendi kopyası otomatik güncelleniyor. MDM sistemde kurulu bir yt-dlp (MDM bunu asla otomatik güncellemez) çalıştırdığında ve Ara işlemi eski yt-dlp hatasıyla başarısız olduğunda, <g4>Videoyu indir</g4> artık nedenini açıklıyor ve <g5>MDM'nin kendi kopyasını kullan</g5> seçeneğini sunuyor (kurulduktan sonra sayfayı yeniden arar). Tarayıcının video menüsü de aynı notu yardım bağlantısıyla birlikte gösteriyor."
+  },
   "ba5be854c2e3600d": {
    "source": "My antivirus or VirusTotal flags MDM",
    "text": "Antivirüsüm veya VirusTotal MDM'yi işaretliyor"
@@ -25022,6 +25250,10 @@
    "source": "The cause, in plain words",
    "text": "Nedeni, yalın sözcüklerle"
   },
+  "bb15197da0644196": {
+   "source": "<g1>No freeze when Download complete opens while the graphics card is busy</g1> (<g2>#3345</g2>): a new window (Download complete, a download's progress window, a dialog) waited for the graphics card to finish everything MDM had sent it, and a card held up by its driver or another program froze MDM's window for seconds. The window now opens once the card is done, and MDM's window keeps answering meanwhile.",
+   "text": "<g1>Ekran kartı meşgulken İndirme tamamlandı açıldığında donma olmaz</g1> (<g2>#3345</g2>): yeni bir pencere (İndirme tamamlandı, bir indirmenin ilerleme penceresi, bir iletişim kutusu), ekran kartının MDM'nin gönderdiği her şeyi bitirmesini bekliyor ve sürücüsü ya da başka bir program yüzünden meşgul olan kart, MDM penceresini saniyelerce donduruyordu. Pencere artık kart işini bitirdiğinde açılır ve bu sırada MDM penceresi yanıt vermeyi sürdürür."
+  },
   "bb1d1434f0645e44": {
    "source": "Each setting comes from the first rule in the list that names the site and sets it, so put a narrower rule (<x1/>) above a wider one (<x2/>). Use it when one site wants a particular User-Agent, an extra header, fewer connections, only browsers, or a proxy the others don't need. Every field is explained in <g3>Site rules</g3>.",
    "text": "Her ayar, listede siteyi içeren ve ayarı tanımlayan ilk kuraldan alınır; bu nedenle daha dar kapsamlı bir kuralı (<x1/>) daha geniş kapsamlı olanın (<x2/>) üzerine yerleştirin. Bir site belirli bir User-Agent, ek bir üstbilgi, daha az bağlantı, yalnızca tarayıcı bağlantısı veya diğer sitelerin gerek duymadığı bir proxy istediğinde bu kuralı kullanın. Tüm alanlar <g3>Site kuralları</g3> bölümünde açıklanmıştır."
@@ -25049,6 +25281,10 @@
   "bb66b5a231ef607c": {
    "source": "<g1>The time</g1> is measured from the download's own connections, as each one opens: MDM sends nothing extra to the server. It is an estimate (the time to open a connection, divided by its round trips: one for http, two for https), so it says <g2>about</g2>. The quickest connection counts.",
    "text": "<g1>Süre</g1>, her bağlantı açıldığında indirme işleminin kendi bağlantılarından ölçülür: MDM sunucuya fazladan hiçbir şey göndermez. Bu bir tahmindir (bir bağlantıyı açma süresi, gidiş dönüş sayısına bölünür: http için bir, https için iki), bu yüzden <g2>yaklaşık</g2> der. En hızlı bağlantı sayılır."
+  },
+  "bb750ceb62240ab0": {
+   "source": "<g1>Firefox and Waterfox</g1> respect the minimum download size when a server sends <x2/>. Small files below the limit stay in the browser.",
+   "text": "<g1>Firefox ve Waterfox</g1>, bir sunucu <x2/> gönderdiğinde en küçük indirme boyutunu dikkate alıyor. Sınırın altındaki küçük dosyalar tarayıcıda kalıyor."
   },
   "bb7b8395813d2ca2": {
    "source": "Chips for what's downloading, unfinished or failed; a failed one says why, with <g1>Retry</g1>.",
@@ -25093,6 +25329,10 @@
   "bbcbbba34c9472d0": {
    "source": "Splitting uses stream copy without re-encoding, so it runs losslessly and near-instantly. Each cut lands on a keyframe, so a chapter can start a second or a few early (yt-dlp's <x1/> makes it exact, but re-encodes, so MDM does not turn it on by default).",
    "text": "Bölme, yeniden kodlama yapmadan akış kopyalamayı kullanır, bu nedenle kayıpsız ve neredeyse anında çalışır. Her kesim bir ana kareye denk gelir, bu nedenle bir bölüm bir saniye veya birkaç saniye erken başlayabilir (yt-dlp'nin <x1/> seçeneği bunu tam yapar, ancak yeniden kodlar, bu nedenle MDM bunu varsayılan olarak açmaz)."
+  },
+  "bbcd0b2e4dfa66ac": {
+   "source": "<g1>A free connection helps the part that would finish last</g1>: it used to split the part with the most bytes left in half, whatever the speeds. It now picks the part that would finish last and takes a share that matches the two connections' speeds, so both end together and the end of a download waits less for a slow connection.",
+   "text": "<g1>Boştaki bağlantı en son tamamlanacak parçaya yardım ediyor</g1>: Eskiden hızlara bakılmaksızın en çok baytı kalan parça ikiye bölünüyordu. Artık en son tamamlanacak parçayı seçiyor ve iki bağlantının hızına uygun bir pay alıyor; böylece her ikisi birlikte bitiyor ve indirmenin tamamlanması yavaş bir bağlantıyı daha az bekliyor."
   },
   "bbd1168d6adb5cdd": {
    "source": "It knows where to allow MDM in Windows Security, Avast, AVG, Kaspersky, ESET, Norton, Bitdefender and McAfee on Windows, Little Snitch and LuLu on macOS, and OpenSnitch and ufw on Linux. For any other, it tells you where to look. macOS's own firewall only filters incoming connections, so it never blocks MDM.",
@@ -25385,6 +25625,10 @@
   "bd604fb4691c76aa": {
    "source": "<g1>A whole playlist or channel</g1> — every video, one quality, numbered names.",
    "text": "<g1>Tüm bir oynatma listesi veya kanal</g1> — her video, tek bir kalite, numaralandırılmış adlar."
+  },
+  "bd643c046de4a916": {
+   "source": "Last updated <x1/> · applies to the app, the browser extension and misterdownloadmanager.com",
+   "text": "Son güncelleme: <x1/> · uygulama, tarayıcı uzantısı ve misterdownloadmanager.com için geçerlidir"
   },
   "bd6e46ff15f9ded8": {
    "source": "There, MDM connects itself to your browsers at each start, has its tray icon, follows the system's light or dark look and uses the system's fonts and ffmpeg. Running downloads show their progress on MDM's icon, as on the Windows taskbar: in the macOS Dock, and in Linux docks that can show it (Ubuntu Dock, Dash to Dock, KDE Plasma's task manager). The Mac app isn't notarized by Apple yet, so macOS asks before its first start: right-click it and choose <g1>Open</g1> (on macOS 15 and later, <g2>System Settings → Privacy &amp; Security → Open Anyway</g2>). A <x3/> or <x4/> update opens in the system's installer. A few parts work only on Windows, and the help says so where it matters.",
@@ -25886,6 +26130,10 @@
    "source": "<g1>It needs ffmpeg.</g1> Without it, or when the picture can't be had, the file is saved as before, without a cover, and the download's log says why.",
    "text": "<g1>ffmpeg gereklidir.</g1> Onsuz veya resim alınamadığında, dosya eskisi gibi, kapaksız kaydedilir ve indirme günlüğü nedenini belirtir."
   },
+  "c1bb84caeb43c35d": {
+   "source": "<g1>\"Why MDM can't connect\" no longer opens at start when nothing is downloading</g1> (<g2>#3335</g2>): with no internet yet when MDM starts (a VPN still to connect), the failed update check opened it. A failure of MDM's own request now stays in its log, and the notice opens only when one of your downloads can't connect.",
+   "text": "<g1>Hiçbir indirme yokken açılışta \"MDM neden bağlanamıyor\" penceresi artık açılmıyor</g1> (<g2>#3335</g2>): MDM başladığında henüz internet bağlantısı yokken (VPN henüz bağlanmamışken), başarısız güncelleştirme denetimi bu pencereyi açıyordu. MDM'nin kendi isteğinin başarısızlığı artık günlüğünde kalıyor ve bildirim yalnızca indirmelerinizden biri bağlanamadığında açılıyor."
+  },
   "c1d77bb835bb6ef4": {
    "source": "Debrid service accounts",
    "text": "Debrid hizmeti hesapları"
@@ -25973,10 +26221,6 @@
   "c27329c2429bd994": {
    "source": "<g1>A file name you type that is too long for its folder is caught as you type it</g1> (<g2>#1102</g2>): in <g3>Download video</g3>'s File name, <g4>Download File Info</g4>'s Save As and a download's <g5>Rename</g5>, the box turns red and says how much to shorten, and Download Now or Start Download waits until it fits, instead of the download failing at 0%. A download that already failed at 0% that way takes its new name from <g6>Rename</g6> when it is resumed. Thanks to <g7>@LiemFrans</g7>.",
    "text": "<g1>Klasörü için fazla uzun olan dosya adı yazılırken yakalanır</g1> (<g2>#1102</g2>): <g3>Videoyu indir</g3> penceresindeki Dosya adı, <g4>Dosya Bilgilerini İndir</g4> penceresindeki Farklı Kaydet ve indirme işlemindeki <g5>Yeniden adlandır</g5> alanlarında kutu kırmızıya döner ve ne kadar kısaltılması gerektiğini bildirir; indirme işleminin %0 düzeyinde başarısız olması yerine Şimdi İndir veya İndirmeyi Başlat sığana kadar bekler. Bu nedenle daha önce %0 düzeyinde başarısız olmuş bir indirme sürdürüldüğünde yeni adını <g6>Yeniden adlandır</g6> alanından alır. <g7>@LiemFrans</g7>'a teşekkürler."
-  },
-  "c279eeb475517cdc": {
-   "source": "<g1>No proxy/socks</g1> connects directly. This is the default. Chosen here (clicked, or with <g2>Use proxy/socks from a browser's request…</g2> unticked while it's on), video pages and image galleries connect directly too: yt-dlp and gallery-dl are kept off Windows' proxy and the <x3/> / <x4/> / <x5/> variables. Left at the default, they follow the system's settings, as downloads do (below). When the browser used no proxy for a download, and <g6>No proxy/socks</g6> is chosen, MDM uses Windows' proxy settings, as browsers do.",
-   "text": "<g1>Proxy/SOCKS yok</g1> seçeneği doğrudan bağlanır. Varsayılan ayar budur. Buradan seçildiğinde (tıklanarak veya etkinken <g2>Tarayıcının isteğindeki proxy/socks ayarını kullan…</g2> seçeneğinin işareti kaldırılarak), video sayfaları ve resim galerileri de doğrudan bağlanır: yt-dlp ve gallery-dl, Windows proxy'sinden ve <x3/> / <x4/> / <x5/> değişkenlerinden uzak tutulur. Varsayılanda bırakıldığında, indirmelerde olduğu gibi sistem ayarlarını izlerler (aşağıda). Tarayıcı bir indirme için proxy kullanmadığında ve <g6>Proxy/SOCKS yok</g6> seçildiğinde, MDM tarayıcılar gibi Windows'un proxy ayarlarını kullanır."
   },
   "c27c225c710cb53f": {
    "source": "Windows <g1>10 and 11 · x64, ARM64 and 32-bit</g1>",
@@ -26117,6 +26361,10 @@
   "c379f0d90bf01639": {
    "source": "The progress window no longer shows scroll bars over content that fits: at an interface size above 100 % (125 %, say) the window's client comes back a pixel short of its content, which the pane read as content to scroll to, put up a horizontal bar and then a vertical one beside it (<g1>#672</g1>).",
    "text": "İlerleme penceresi artık sığan içeriklerde kaydırma çubuğu göstermiyor: %100'ün üzerindeki bir arayüz ölçeğinde (örneğin %125) pencere istemci alanı içerikten bir piksel kısa kalıyordu; bölme bunu kaydırılacak içerik sayıp önce yatay, ardından yanına dikey bir kaydırma çubuğu yerleştiriyordu (<g1>#672</g1>)."
+  },
+  "c384b9d0cdae94c1": {
+   "source": "<g1>Android: the APKs carry a v1 (JAR) signature as well as v2 and v3</g1>, for package installers that read only the oldest kind of signature. The release check makes sure all three are there.",
+   "text": "<g1>Android: APK'ler v2 ve v3'ün yanı sıra v1 (JAR) imzası da taşır</g1>; bu, yalnızca en eski imza türünü okuyan paket yükleyicileri içindir. Sürüm denetimi her üç imzanın da bulunduğundan emin olur."
   },
   "c39475c811938808": {
    "source": "After deleting, the next download in the list is selected, so you can press <g1>Delete</g1> again.",
@@ -26309,6 +26557,10 @@
   "c4f90bf5221911e1": {
    "source": "Batch downloads in Mister Download Manager: a numbered series of files from one address with an asterisk, or every link in a text file at once.",
    "text": "Mister Download Manager'da toplu indirmeler: tek bir adresten yıldız işaretiyle numaralandırılmış bir dosya serisi veya bir metin dosyasındaki her bağlantı aynı anda."
+  },
+  "c4fd12c1bbdba40f": {
+   "source": "<g1>Finished torrents no longer download their deleted files again by themselves</g1> (<g2>#2732</g2>): with <g3>Keep sharing torrents after they finish</g3> on, a finished torrent whose files were deleted made them again when MDM started and downloaded them out of sight, while its row still said Complete, so <g4>Stop</g4> had nothing to stop. Now such a torrent isn't shared (<g5>Recheck</g5> shows what is missing, and <g6>Resume</g6> then downloads it); one that finds pieces missing while it is shared stops and says so in its event log, and <g7>Resume</g7> downloads them again.",
+   "text": "<g1>Tamamlanan torrentler silinen dosyalarını artık kendi kendine yeniden indirmiyor</g1> (<g2>#2732</g2>): <g3>Torrentleri tamamlandıktan sonra paylaşmaya devam et</g3> açıkken, dosyaları silinmiş tamamlanmış bir torrent MDM başladığında bu dosyaları yeniden oluşturuyor ve arka planda indiriyordu; satırında Tamamlandı yazmaya devam ettiği için <g4>Dur</g4> düğmesinin durduracağı bir işlem olmuyordu. Artık böyle bir torrent paylaşılmıyor (<g5>Yeniden denetle</g5> neyin eksik olduğunu gösterir, ardından <g6>Sürdür</g6> indirir); paylaşım sürerken parçaların eksildiğini fark eden bir torrent duruyor ve bunu olay günlüğünde belirtiyor; <g7>Sürdür</g7> ise bunları yeniden indiriyor."
   },
   "c51273f7728c8c97": {
    "source": "Open Tasks → Torrent settings..., untick Keep sharing torrents after they finish and click OK. Finished torrents then stop at once instead of sharing…",
@@ -26938,6 +27190,10 @@
    "source": "<g1>Windows, macOS, Linux</g1><g2>The download list (help)<x3/></g2>",
    "text": "<g1>Windows, macOS, Linux</g1><g2>İndirme listesi (yardım)<x3/></g2>"
   },
+  "c948c86c083ff07b": {
+   "source": "<g1>Browser add-on</g1> Links from a paused or excluded site to a separate download server stay in the browser when the page hides the referrer and the browser identifies the source site (<g2>#2741</g2>).",
+   "text": "<g1>Tarayıcı eklentisi</g1> Sayfa yönlendireni gizlediğinde ve tarayıcı kaynak siteyi tanıdığında, duraklatılmış veya hariç tutulmuş bir siteden ayrı bir indirme sunucusuna giden bağlantılar tarayıcıda kalır (<g2>#2741</g2>)."
+  },
   "c951d2391df70c41": {
    "source": "A live stream is recorded as it plays. The progress window says <g1>Recording...</g1>. Click <g2>Stop and save</g2> when you have enough: MDM makes the recording an MP4 you can keep. The last few seconds before you stopped may be missing. If an MP4 can't be made, you get a <x3/> file that most players open.",
    "text": "Canlı yayın oynatıldıkça kaydedilir. İlerleme penceresinde <g1>Kaydediliyor…</g1> yazar. Yeterli olduğunda <g2>Durdur ve kaydet</g2> düğmesine tıklayın: MDM kaydı saklayabileceğiniz bir MP4 dosyasına dönüştürür. Durdurmadan önceki son birkaç saniye eksik kalabilir. MP4 oluşturulamazsa çoğu oynatıcının açabildiği bir <x3/> dosyası elde edilir."
@@ -27045,6 +27301,10 @@
   "c9d8d3e6ae9e06e1": {
    "source": "Zip preview listing the files inside a ZIP on its server, with their file name, packed size, size and date, the first three ticked, and OK and Cancel buttons",
    "text": "ZIP sunucusundaki bir ZIP'in içindeki dosyaları, dosya adı, paketlenmiş boyutu, boyutu ve tarihi ile listeleyen ZIP önizlemesi, ilk üçü işaretli ve Tamam ve İptal düğmeleri"
+  },
+  "c9dab58ac51595e6": {
+   "source": "Adds an http, https, ftp or ftps address and starts it, or only queues it (into the main queue by default, or a designated queue). It can say which folder, file name and category to use, the checksum the finished file must have, in the same form as the command line's <x1/> (hex MD5, SHA-1, SHA-256, SHA-512 or CRC32, optionally named, e.g. <x2/>), and a custom Referer, User-Agent, or Cookie header. A magnet link opens <g3>Add torrent</g3> in MDM, for you to choose the files. A video's page (a YouTube, Vimeo, Dailymotion, TikTok, X, Instagram or other video, the ones the <g4>Add URL</g4> window sends to <g5>Download video</g5>) isn't saved as a file: it opens MDM's <g6><g7>Download video</g7></g6> window with the folder, file name and Referer, User-Agent or Cookie given, for you to pick the quality and start it. MDM has to run with its window for that: started with <x8/>, it says it can't.",
+   "text": "Bir http, https, ftp veya ftps adresi ekleyip indirmeyi başlatır ya da yalnızca kuyruğa alır (varsayılan olarak ana kuyruğa veya belirlenen bir kuyruğa). Komut satırındaki <x1/> ile aynı biçimde (onaltılık MD5, SHA-1, SHA-256, SHA-512 veya isteğe bağlı adlandırılmış CRC32, ör. <x2/>) hangi klasörün, dosya adının ve kategorinin kullanılacağını, tamamlanan dosyanın sağlaması gereken denetim toplamını ve özel bir Referer, User-Agent veya Cookie üstbilgisini belirtebilir. Bir magnet bağlantısı, dosyaları seçebilmeniz için MDM'de <g3>Torrent ekle</g3> penceresini açar. Bir video sayfası (YouTube, Vimeo, Dailymotion, TikTok, X, Instagram veya diğer videolar; <g4>URL Ekle</g4> penceresinin <g5>Videoyu indir</g5> kısmına yönlendirdikleri) dosya olarak kaydedilmez: Kaliteyi seçip indirmeyi başlatabilmeniz için belirtilen klasör, dosya adı ve Referer, User-Agent veya Cookie ile birlikte MDM'nin <g6><g7>Videoyu indir</g7></g6> penceresini açar. Bunun için MDM'nin arayüz penceresiyle çalışıyor olması gerekir: <x8/> ile başlatıldığında bunu yapamayacağını bildirir."
   },
   "c9de754399e8b628": {
    "source": "Found a security problem? Please tell us privately first, so it can be fixed before it's public.",
@@ -27490,6 +27750,10 @@
    "source": "<g1>Less memory in the notification area</g1> (<g2>#72</g2>): closed to the tray, or minimized there (on by default), MDM gives the memory it isn't using back to Windows. Task Manager's <g3>Memory</g3> drops from about 50 MB to under 10 MB (with 500 downloads in the list, from 58 to about 14 MB). It gives it back again 2 minutes after hiding, when the clock's ticks and a one-time allocation have brought some back, then every 10 minutes while MDM stays there. After the language list (which needs a font for every script) closes, those fonts are let go: about 70 MB less than before. On Linux the heap's free memory goes back to the system the same way. <g4>MDM uses a lot of memory</g4> explains Task Manager's figures.",
    "text": "<g1>Bildirim alanında daha az bellek</g1> (<g2>#72</g2>): tepsiye kapatıldığında veya orada küçültüldüğünde (varsayılan olarak açık), MDM kullanmadığı belleği Windows'a geri verir. Görev Yöneticisi'nin <g3>Bellek</g3> yaklaşık 50 MB'tan 10 MB'ın altına düşer (listede 500 indirme ile 58'den yaklaşık 14 MB'a). Gizlendikten 2 dakika sonra, saatin tikleri ve bir kerelik bir tahsis birazını geri getirdiğinde, sonra MDM orada kaldığı sürece her 10 dakikada bir geri verir. Dil listesi (her betik için bir yazı tipi gerektirir) kapandıktan sonra, bu yazı tipleri serbest bırakılır: eskisinden yaklaşık 70 MB daha az. Linux'ta yığının boş belleği aynı şekilde sisteme geri döner. <g4>MDM çok fazla bellek kullanıyor</g4> Görev Yöneticisi'nin rakamlarını açıklar."
   },
+  "cca6ea1e67fc3930": {
+   "source": "<g1>Archives:</g1> an archive downloaded again under the same name is extracted again. With \"delete the archive after extracting\" on, the new download had the path of the one extracted before, and MDM skipped it as already done, without a word (#3389).",
+   "text": "<g1>Arşivler:</g1> aynı adla yeniden indirilen arşiv yeniden ayıklanır. \"Ayıkladıktan sonra arşivi sil\" açıkken yeni indirme önceden ayıklananın yolunu alıyor ve MDM hiçbir şey söylemeden bunu yapılmış sayıp atlıyordu (#3389)."
+  },
   "ccac18041a0a55cb": {
    "source": "In <g1>Download File Info</g1>, click <g2>Download Later</g2>.",
    "text": "<g1>Dosya Bilgilerini İndir</g1> penceresinde <g2>Daha Sonra İndir</g2>'e tıklayın."
@@ -27918,6 +28182,10 @@
    "source": "A greyed toolbar label",
    "text": "Soluk bir araç çubuğu etiketi"
   },
+  "cfb10172037fbf03": {
+   "source": "Last updated <x1/>",
+   "text": "Son güncelleme: <x1/>"
+  },
   "cfbdfbf8de96d169": {
    "source": "Build it yourself",
    "text": "Kendiniz derleyin"
@@ -28046,6 +28314,10 @@
    "source": "<g1>One sound track per file.</g1> The file has the language chosen, never two.",
    "text": "<g1>Dosya başına bir ses parçası.</g1> Dosya seçilen dili içerir, asla iki dil içermez."
   },
+  "d0bb3897cc33c4e8": {
+   "source": "<g1>The phone side is <g2>the Android app</g2>.</g1> Without it, send from one computer to another.",
+   "text": "<g1>Telefon tarafı için <g2>Android uygulaması</g2> gerekir.</g1> Uygulama olmadan yalnızca bir bilgisayardan diğerine gönderebilirsiniz."
+  },
   "d0c34ce4f6749bce": {
    "source": "Options, Downloads, with Exit MDM when all downloads finish ringed",
    "text": "Seçenekler, İndirilenler bölümünde Tüm indirmeler bittiğinde MDM'den çık seçeneği daire içine alınmış"
@@ -28169,6 +28441,10 @@
   "d1d2e4e66ad3b5b3": {
    "source": "Press the combination: two or three keys, at least one of them Ctrl, Alt, Shift (or Cmd on a Mac), such as <g1>Ctrl+Alt+D</g1>.",
    "text": "Kombinasyona basın: en az biri Ctrl, Alt, Shift (veya Mac'te Cmd) olmak üzere iki ya da üç tuş, örneğin <g1>Ctrl+Alt+D</g1>."
+  },
+  "d1d7f3678cb2048c": {
+   "source": "Download Mister Download Manager 0.6.1, the free, open-source download manager: Windows installer and portable zip, macOS .dmg and Linux AppImage, .deb and .rpm, plus the browser extension. No ads, no bundled software.",
+   "text": "Ücretsiz ve açık kaynaklı indirme yöneticisi Mister Download Manager 0.6.1 sürümünü indirin: Windows yükleyicisi ve taşınabilir zip, macOS .dmg ve Linux AppImage, .deb ve .rpm ile tarayıcı uzantısı. Reklam veya ek yazılım içermez."
   },
   "d1da74fa51d7a4d1": {
    "source": "The rubber band's edge",
@@ -28918,6 +29194,10 @@
    "source": "A torrent in a queue that gets no data for 5 minutes (no peers, or none that send) keeps looking for peers, but stops holding its queue's place: the queue's next download starts meanwhile, so one torrent without peers never holds up the rest. Its event log says so, and it counts again once data comes (<g1>Queues and scheduler</g1>).",
    "text": "Kuyruktaki bir torrent 5 dakika boyunca veri alamazsa (eş yoksa veya gönderen yoksa) eş aramayı sürdürür ancak kuyruktaki yerini tutmayı bırakır: Eşsiz bir torrentin diğerlerini engellememesi için bu sırada kuyruğun sıradaki indirmesi başlar. Olay günlüğünde bu durum belirtilir ve veri geldiğinde yeniden sayılır (<g1>Kuyruklar ve zamanlayıcı</g1>)."
   },
+  "d6e52c275346d4e6": {
+   "source": "<g1>Android browser: an \"open in app\" link MDM itself would take stays in the browser</g1> (<g2>#2736</g2>): a file's address a page handed to apps reached MDM as if another app had shared it, without the page's cookies or the tab's private mode, and left the browser for the downloads list. It now opens in the tab like any link, so the file goes through the browser's own download and you come back to the page.",
+   "text": "<g1>Android tarayıcı: MDM'nin alacağı \"uygulamada aç\" bağlantısı tarayıcıda kalır</g1> (<g2>#2736</g2>): bir sayfanın uygulamalara ilettiği dosya adresi, sayfa çerezleri veya sekmenin gizli modu olmadan, başka bir uygulama paylaşmış gibi MDM'ye ulaşıyor ve tarayıcıdan çıkıp indirme listesine gidiyordu. Artık diğer bağlantılar gibi sekmede açılır; böylece dosya tarayıcının kendi indirmesinden geçer ve sayfaya dönersiniz."
+  },
   "d6e7579e50d8b0d9": {
    "source": "<g1>Regular expressions</g1>, for those who want them, in the same two boxes.",
    "text": "<g1>Normal ifadeler</g1>, isteyenler için, aynı iki kutuda."
@@ -28925,6 +29205,10 @@
   "d6e8e0aa63b8b40e": {
    "source": "<g1>The download list's progress moves at one steady pace.</g1> While a download ran, the list redrew four times a second on its own, but every movement of the mouse over the window drew a frame too: the downloaded bytes and the % raced while the pointer moved and slowed down again when it stopped, so the list looked stuck next to it. They now change on a steady clock, four times a second, whatever the mouse does, and the list redraws as that clock ticks. The speed still changes twice a second, so it can be read (<g2>#1441</g2>; thanks to <g3>@rohan-rusho</g3>).",
    "text": "<g1>İndirme listesinin ilerleme hızı sabit bir tempoda ilerler.</g1> Bir indirme sürerken liste kendi kendine saniyede dört kez yeniden çiziliyordu; ancak farenin pencere üzerindeki her hareketi de fazladan kare çiziyordu: İşaretçi hareket ederken indirilen bayt miktarı ve % değeri hızlanıyor, durduğunda ise yavaşlıyordu; bu yüzden liste işaretçinin yanında takılmış gibi görünüyordu. Artık farenin hareketinden bağımsız olarak saniyede dört kez sabit bir zamanlayıcıyla güncellenir ve liste bu aralıklarla yeniden çizilir. Hız bilgisi okunabilmesi için eskisi gibi saniyede iki kez değişir (<g2>#1441</g2>; <g3>@rohan-rusho</g3>'ya teşekkürler)."
+  },
+  "d6f5360e73386195": {
+   "source": "A playlist's or channel's videos, one line each as they're listed: its place, length, title and address. Then how many were listed, and yt-dlp's last warning when it gave one (a list that came short says why there: yt-dlp gave up on the site's next page).",
+   "text": "Bir oynatma listesindeki veya kanaldaki videolar, listedeki sıralarıyla her satırda bir video olacak biçimde: konumu, süresi, başlığı ve adresi. Ardından kaç videonun listelendiği ve varsa yt-dlp'nin son uyarısı (eksik kalan bir listenin nedeni burada belirtilir: yt-dlp sitenin sonraki sayfasından vazgeçti)."
   },
   "d6f7e49bf7283d95": {
    "source": "It's for computers and Android phones: open this page on your computer to download it.",
@@ -29489,6 +29773,10 @@
   "db334e330a34756c": {
    "source": "<g1>Downloads → Statistics...</g1> (also in the <g2>Help</g2> menu) shows what MDM has downloaded for you: how much, how fast, from where and how reliably. Choose a period at the top: <g3>Today</g3>, <g4>Last 7 days</g4>, <g5>Last 30 days</g5>, <g6>This year</g6> or <g7>All time</g7>.",
    "text": "<g1>İndirilenler → İstatistikler...</g1> (<g2>Yardım</g2> menüsünde de bulunur), MDM'nin sizin için neleri indirdiğini gösterir: Ne kadar, ne hızda, nereden ve ne kadar güvenilir biçimde. Üst kısımdan bir dönem seçin: <g3>Bugün</g3>, <g4>Son 7 gün</g4>, <g5>Son 30 gün</g5>, <g6>Bu yıl</g6> veya <g7>Tüm zamanlar</g7>."
+  },
+  "db465f7dcabc6af7": {
+   "source": "<g1>Going back to an older MDM and then forward again no longer loses your download list</g1> (<g2>#3043</g2>): MDM 0.5.2 can't read a list 0.6 saved with something it doesn't know (a TorBox or Mega-Debrid account), put it aside and started an empty one, and 0.6 then kept that empty list. Now MDM keeps a copy of its list that older versions never touch, and when it starts after one that couldn't read the list, it brings the list back, settings included, with the downloads added meanwhile. The downloads of a list 0.6.0 saved come back too, from the copy 0.5.2 put aside. The older version still removes the passwords and keys its own list doesn't name from the keychain, so those may need typing again.",
+   "text": "<g1>Eski bir MDM sürümüne dönüp ardından yeniden yeni sürüme geçmek indirme listenizi kaybettirmiyor</g1> (<g2>#3043</g2>): MDM 0.5.2, 0.6 sürümünün bilmediği bir özellikle (TorBox veya Mega-Debrid hesabı gibi) kaydettiği bir listeyi okuyamıyor, kenara ayırıp boş bir liste başlatıyordu; 0.6 sürümü de bu boş listeyi saklıyordu. Artık MDM, eski sürümlerin dokunmadığı bir liste kopyası tutuyor; listeyi okuyamayan bir sürümden sonra başlatıldığında, bu arada eklenen indirmelerle birlikte ayarlar da dahil olmak üzere listeyi geri yüklüyor. 0.6.0 sürümünün kaydettiği bir listenin indirmeleri de 0.5.2'nin kenara ayırdığı kopyadan geri geliyor. Eski sürüm, kendi listesinde bulunmayan parola ve anahtarları anahtarlıktan silmeye devam eder; bu nedenle bunların yeniden yazılması gerekebilir."
   },
   "db4c2a14ffb844bb": {
    "source": "Its styles",
@@ -30198,6 +30486,10 @@
    "source": "A running queue starts its downloads in list order, a few at a time (four by default). When one fails, it moves to the end of the queue and is tried again 30 seconds later. The queue stops when nothing is left to download.",
    "text": "Çalışan bir kuyruk, indirmeleri listedeki sırayla ve aynı anda birkaç tane (varsayılan olarak dört tane) başlatır. Bir indirme başarısız olursa kuyruğun sonuna taşınır ve 30 saniye sonra yeniden denenir. İndirilecek dosya kalmadığında kuyruk durur."
   },
+  "e0fe4dd8eb0feeba": {
+   "source": "<g1>macOS: every window besides the main one has its title bar again</g1> (<g2>#2735</g2>): on macOS 26 and later, Download status, Check for updates and the other dialogs showed their title and their three buttons over whatever was behind them, and the bar didn't respond properly to clicks or drags. They are opaque windows with macOS's own title bar again, as the main window is.",
+   "text": "<g1>macOS: Ana pencere dışındaki tüm pencerelerin başlık çubuğu geri geldi</g1> (<g2>#2735</g2>): macOS 26 ve sonraki sürümlerde İndirme durumu, Güncelleştirmeleri denetle ve diğer iletişim pencereleri, başlıklarını ve üç düğmesini arkalarındaki içeriğin üzerinde gösteriyor, çubuk da tıklamalara veya sürüklemelere düzgün yanıt vermiyordu. Tıpkı ana pencerede olduğu gibi, artık bu pencereler de macOS'in kendi başlık çubuğuna sahip opak pencerelerdir."
+  },
   "e0fefafc3ced4b15": {
    "source": "<g1>Image galleries</g1><g2>Paste a gallery's address and MDM saves all its pictures into a folder of their own.</g2>",
    "text": "<g1>Resim galerileri</g1><g2>Bir galerinin adresini yapıştırın, MDM tüm resimlerini kendi klasörüne kaydetsin.</g2>"
@@ -30470,6 +30762,10 @@
    "source": "<g1>No more crash when MDM draws with OpenGL and the graphics driver can't switch between its windows for a moment.</g1> Some drivers (an Intel HD Graphics 520 under Windows 11) now and then refuse to let MDM draw in one of its windows, often while a dialog opens or closes, and MDM closed with an error (<x2/>, or <x3/>). That window's frame is now skipped and drawn again a moment later, and the other windows go on. A window that still can't be drawn after a few seconds counts as a lost graphics card: MDM starts again, and if that happens twice within 10 minutes, MDM on Windows draws with Direct3D 12 for a while instead, as when OpenGL fails as MDM starts (<g4>#1448</g4>).",
    "text": "<g1>MDM OpenGL ile çizerken grafik sürücüsü pencereleri arasında bir anlığına geçiş yapamadığında artık kilitlenme yaşanmaz.</g1> Bazı sürücüler (Windows 11 altındaki bir Intel HD Graphics 520) zaman zaman, genellikle bir iletişim kutusu açılırken veya kapanırken MDM'nin pencerelerinden birinde çizim yapmasına izin vermiyor ve MDM bir hatayla kapanıyordu (<x2/> veya <x3/>). O pencerenin karesi artık atlanır ve bir süre sonra yeniden çizilir, diğer pencereler ise çalışmaya devam eder. Birkaç saniye sonra hâlâ çizilemeyen bir pencere kayıp grafik kartı sayılır: MDM yeniden başlar ve bu durum 10 dakika içinde iki kez gerçekleşirse, tıpkı MDM başlarken OpenGL başarısız olduğunda olduğu gibi, Windows'taki MDM bir süre Direct3D 12 ile çizer (<g4>#1448</g4>)."
   },
+  "e2fd3ebab72c00a1": {
+   "source": "<g1>Local website builds</g1> check for Git history once. In a shallow checkout the build used to start Git and print the same warning for every help page.",
+   "text": "<g1>Yerel web sitesi derlemeleri</g1> Git geçmişini bir kez denetler. Sığ bir kopyada derleme, her yardım sayfası için Git'i başlatıyor ve aynı uyarıyı yazdırıyordu."
+  },
   "e300155917e63d97": {
    "source": "<g1>Choose the DNS</g1> (<g2>#36</g2>): <g3>Options → Connection → DNS</g3> picks who turns names into addresses for downloads, FTP, MDM's own downloads and the update check. The system's (the default), Cloudflare, Google, Quad9, AdGuard, NextDNS (with your configuration ID) or your own, asked over HTTPS (the default), TLS, or plain over TCP. <g4>Test</g4> shows how long it takes to answer. When it can't be reached, the download stops with a message naming it, unless you allow falling back to the system's DNS; your hosts file and local names stay with the system's. The command line's <x5/> takes <x6/>. Torrent trackers still use the system's DNS, and so do video pages and galleries unless a network adapter is chosen.",
    "text": "<g1>DNS'i seçin</g1> (<g2>#36</g2>): <g3>Seçenekler → Bağlantı → DNS</g3>, indirmeler, FTP, MDM'nin kendi indirmeleri ve güncelleme kontrolü için adları adreslere kimin çevireceğini seçer. Sistemin (varsayılan), Cloudflare, Google, Quad9, AdGuard, NextDNS (yapılandırma kimliğinizle) veya kendi sunucunuz, HTTPS (varsayılan), TLS veya düz TCP üzerinden sorgulanır. <g4>Test</g4> yanıt vermenin ne kadar sürdüğünü gösterir. Ulaşılamadığında, sistemin DNS'ine geri dönmeye izin vermediğiniz sürece, indirme adını belirten bir mesajla durur; hosts dosyanız ve yerel adlar sistemin DNS'inde kalır. Komut satırındaki <x5/>, <x6/> alır. Torrent izleyicileri hala sistemin DNS'ini kullanır, video sayfaları ve galeriler de bir ağ bağdaştırıcısı seçilmediği sürece."
@@ -30609,6 +30905,10 @@
   "e3e98d38d45f2e9e": {
    "source": "Every other option of aria2's own is accepted and left to MDM's settings; a name aria2 doesn't know is refused, as aria2 refuses it.",
    "text": "aria2'nin diğer tüm seçenekleri kabul edilir ve MDM'nin ayarlarına bırakılır; aria2'nin bilmediği bir ad, aria2'nin reddettiği gibi reddedilir."
+  },
+  "e3ead98b57025441": {
+   "source": "The older version removes from the system's keychain the passwords and keys its own list doesn't name, so after going back to it, the passwords of Sites Logins, the proxy and debrid accounts may need typing again.",
+   "text": "Eski sürüm, kendi listesinde adı geçmeyen parola ve anahtarları sistemin anahtar zincirinden kaldırır; bu nedenle eski sürüme döndükten sonra Site oturum açma bilgileri, proxy ve debrid hesaplarının parolalarını yeniden yazmanız gerekebilir."
   },
   "e3eba271b7c54f2e": {
    "source": "Options → Accounts",
@@ -30990,6 +31290,10 @@
    "source": "Import lists with their names",
    "text": "Listeleri adlarıyla içe aktar"
   },
+  "e69b956b437d5803": {
+   "source": "<g1>Android 8 and 9: the app starts again</g1> (<g2>#2736</g2>, <g3>discussion #3281</g3>): 0.6.0 stopped as it started on Android 8.0 to 9, before its first screen, while it set up what screen readers read.",
+   "text": "<g1>Android 8 ve 9: uygulama yeniden başlar</g1> (<g2>#2736</g2>, <g3>tartışma #3281</g3>): 0.6.0 sürümü, ekran okuyucuların ne okuyacağını ayarlarken Android 8.0 ile 9'da ilk ekranından önce açılır açılmaz kapanıyordu."
+  },
   "e6a274a5f0118ef4": {
    "source": "<g1>One summary, and a tray panel</g1><g2>One Downloads complete window, and every running download one click away.</g2>",
    "text": "<g1>Tek bir özet ve sistem tepsisi paneli</g1><g2>Tek bir İndirmeler tamamlandı penceresi ve çalışan her indirmeye tek tıkla erişim.</g2>"
@@ -31025,10 +31329,6 @@
   "e6f6fa266306e7ff": {
    "source": "When a graphics driver draws MDM wrongly",
    "text": "Grafik sürücüsü MDM'yi yanlış çizdiğinde"
-  },
-  "e6fb09616e0e3e04": {
-   "source": "<g1>The phone side comes with the Android app</g1>, which is <g2>coming with version 0.6</g2>. Until then, send from one computer to another.",
-   "text": "<g1>Telefon desteği Android uygulamasıyla gelir</g1>; bu uygulama <g2>0.6 sürümüyle sunulacaktır</g2>. O zamana kadar bir bilgisayardan diğerine gönderebilirsiniz."
   },
   "e700b8b592a5b4c0": {
    "source": "Free forever: no trial, no ads, no key",
@@ -31862,10 +32162,6 @@
    "source": "Safari lets an extension neither see nor stop the browser's downloads, so what works differs from the other browsers:",
    "text": "Safari, bir uzantının tarayıcının indirmelerini görmesine veya durdurmasına izin vermez, bu nedenle diğer tarayıcılardan farklı çalışır:"
   },
-  "ece98002476bc0b7": {
-   "source": "Last updated 2026-12-14",
-   "text": "Son güncelleme: 14.12.2026"
-  },
   "ece9fd24c79f10c2": {
    "source": "The windows are the ones described in this help, with the desktop's fonts, file icons and title bars:",
    "text": "Pencereler, masaüstünün yazı tipleri, dosya simgeleri ve başlık çubuklarıyla bu yardımda açıklananlardır:"
@@ -32442,6 +32738,10 @@
    "source": "<g1>Test archives when their download completes, up to</g1> (4 GB at first), on by default, reads a ZIP, 7z or RAR archive back and checks every file in it before the download counts as done. A damaged archive is offered for <g2>Redownload</g2>.",
    "text": "Varsayılan olarak açık olan <g1>İndirme tamamlandığında arşivleri test et, en fazla</g1> (başlangıçta 4 GB) seçeneği, indirme tamamlandı sayılmadan önce ZIP, 7z veya RAR arşivini baştan okur ve içindeki her dosyayı denetler. Bozuk bir arşiv için <g2>Yeniden indir</g2> seçeneği sunulur."
   },
+  "f08ff918f4fa3439": {
+   "source": "<g1>Downloads you paused stay paused when you add more</g1> (<g2>#2736</g2>): starting a playlist, Batch download's links or Link grabber's links resumed every download paused by hand in the same queue first, and the new ones waited behind them. Now only the new ones start; a queue's own Start still starts everything in it.",
+   "text": "<g1>Duraklattığınız indirmeler yeni indirme eklediğinizde duraklatılmış kalır</g1> (<g2>#2736</g2>): bir oynatma listesini, Toplu indirme bağlantılarını veya Bağlantı yakalayıcı bağlantılarını başlatmak, önce aynı kuyrukta elle duraklatılan tüm indirmeleri sürdürüyor, yeniler ise arkalarında bekliyordu. Artık yalnızca yeniler başlar; kuyruğun kendi Başlat düğmesi içindeki her şeyi başlatmayı sürdürür."
+  },
   "f09a7e7e0cc71c2e": {
    "source": "In the system's keychain, as are Sites Logins' passwords and the proxy's. MDM's settings keep only a reference to it. <g1>Options → Accounts</g1> says where they are on your computer.",
    "text": "Site oturum açma bilgileri ve proxy parolaları gibi, sistemin anahtar zincirinde saklanır. MDM'nin ayarları yalnızca bir referans tutar. <g1>Seçenekler → Hesaplar</g1> bilgisayarınızda nerede olduklarını gösterir."
@@ -32449,6 +32749,10 @@
   "f09d8a183f62958e": {
    "source": "The computer has to be asleep, not shut down. On Windows the power plan must allow wake timers: the Scheduler says when it doesn't, and <g1>Change</g1> opens the setting. On Linux an administrator allows it once. On macOS only an administrator can schedule a wake, so the option is greyed there. MDM never asks for an administrator's password.",
    "text": "Bilgisayar kapalı değil, uyku modunda olmalıdır. Windows'ta güç planı uyandırma zamanlayıcılarına izin vermelidir: Zamanlayıcı izin vermediğinde bunu belirtir ve <g1>Değiştir</g1> ayarı açar. Linux'ta bir yönetici buna bir kez izin verir. macOS'ta yalnızca bir yönetici uyandırma zamanlayabilir, bu nedenle seçenek orada gri renktedir. MDM asla bir yöneticinin şifresini istemez."
+  },
+  "f0a48195999515a5": {
+   "source": "<g1>Video helpers: MDM uses its own yt-dlp, ffmpeg and gallery-dl, not whatever it finds on the computer</g1> (<g2>#2731</g2>): a copy on the <x3/> (an old pip install, say) was used in place of MDM's own, and a yt-dlp that old made every video look-up fail (\"no such option: --no-exec\"). Wherever MDM has a copy of its own for the system, it now offers and keeps that one; a program you pick with <g4>Use another program...</g4> is still used, and the system's only where MDM has none.",
+   "text": "<g1>Video yardımcıları: MDM bilgisayarda bulduğu rastgele sürümleri değil; kendi yt-dlp, ffmpeg ve gallery-dl sürümlerini kullanıyor</g1> (<g2>#2731</g2>): <x3/> içindeki bir kopya (örneğin eski bir pip kurulumu) MDM'nin kendi kopyası yerine kullanılıyordu ve böylesine eski bir yt-dlp sürümü her video arama işlemini bozuyordu (\"no such option: --no-exec\"). MDM artık sistem için kendi kopyasının bulunduğu her durumda bu kopyayı öneriyor ve koruyor. <g4>Başka bir program kullan...</g4> ile seçtiğiniz program kullanılmaya devam eder; sistemdeki kopya ise yalnızca MDM'nin bir kopyası yoksa kullanılır."
   },
   "f0af16f8827248d2": {
    "source": "<g1>.AppImage</g1> · <g2>.deb</g2> · <g3>.rpm</g3> · <g4>.tar.gz</g4>",
@@ -32493,10 +32797,6 @@
   "f0ff5ae3081fa8a5": {
    "source": "<g1>Proxy</g1> — <g2>As in Options</g2> (the default: <g3>Options → Proxy / Socks</g3> decides), <g4>No proxy</g4> (straight to the site, whatever Options says), or <g5>This proxy:</g5> one of its own, typed as a download's own proxy is, <x6/>, <x7/>, <x8/>, <x9/> (<x10/> to have the proxy look the site's name up). <g11>Proxy user</g11> and <g12>Password</g12> are its login, if it needs one; the password is kept with MDM's other passwords (in the system's keychain), never in the settings file as it is. This replaces switching Options back and forth, or writing a proxy auto-config script, when only some sites need a proxy.",
    "text": "<g1>Proxy</g1> — <g2>Seçeneklerdeki gibi</g2> (varsayılan: <g3>Seçenekler → Proxy / SOCKS</g3> karar verir), <g4>Proxy yok</g4> (Seçenekler ne derse desin doğrudan siteye) veya <g5>Bu proxy:</g5> indirme proxy'si gibi yazılmış kendi proxy'lerinden biri, <x6/>, <x7/>, <x8/>, <x9/> (proxy'nin sitenin adını araması için <x10/>). <g11>Proxy kullanıcı</g11> ve <g12>Parola</g12> gerekiyorsa oturum açma bilgileridir; parola MDM'nin diğer parolalarıyla birlikte (sistemin anahtar zincirinde) saklanır, asla ayarlar dosyasında olduğu gibi tutulmaz. Bu, yalnızca bazı siteler bir proxy'ye ihtiyaç duyduğunda Seçenekleri sürekli değiştirmeyi veya bir proxy otomatik yapılandırma betiği yazmayı ortadan kaldırır."
-  },
-  "f10113695e758efd": {
-   "source": "A playlist's or channel's videos, one line each as they're listed: its place, length, title and address.",
-   "text": "Oynatma listesindeki veya kanaldaki videoları listelendikleri sırayla, her satırda bir video olacak şekilde gösterir: listedeki yeri, süresi, başlığı ve adresi."
   },
   "f1049590a0018070": {
    "source": "<g1>Started with the computer, MDM waits in the notification area</g1> (<g2>#226</g2>): with <g3>Options → General → Launch Mister Download Manager on startup</g3>, MDM no longer opens its window in front at every sign-in. It starts hidden, its icon in the notification area, with its downloads, queues, Scheduler and browser hand-overs running; its icon, or starting MDM again, shows the window as before. The same on Linux and macOS; where no notification area shows MDM's icon (some Linux desktops), it starts minimized, and the option's tooltip says so (it waits for one up to 30 seconds after its icon is made, its window hidden: a desktop's can come up after MDM at sign-in). The startup entry now passes <x4/> (new on the <g5>command line</g5>); an entry written by an earlier version or its installer is written again at the next start, and the installer writes the new one.",
@@ -32613,10 +32913,6 @@
   "f1ca1210ebccd0f8": {
    "source": "Dark mode no longer draws a bright white line under the menu bar, across the whole window, in the Classic and Native themes (<g1>#379</g1>).",
    "text": "Koyu mod artık Klasik ve Sistem temalarında menü çubuğunun altına, tüm pencere boyunca uzanan parlak beyaz bir çizgi çizmiyor (<g1>#379</g1>)."
-  },
-  "f1e5fd56626cd5d4": {
-   "source": "The torrent can only write into files MDM has checked, however it starts (<g1>Download Now</g1>, <g2>Resume</g2>, the Files tab, <g3>Recheck</g3>, or when MDM opens). If a file is at one of its paths and MDM did not make it (saved there after the torrent was added, replaced while the torrent was stopped, or moved to another drive by something other than MDM), MDM asks before using it. <g4>Yes</g4> lets the torrent use the file and write into it, and MDM never deletes it; <g5>No</g5> leaves it as it is and the torrent does not start. Starting it again asks again. An empty file is asked about too (a <x6/>, or a file another program has just made and is about to write). If you replace a file while its torrent is stopped, starting the torrent adds it again on the file that is there now, so what you agreed to is what it writes to. When MDM opens, finished torrents are shared again only if their files are as MDM left them; one with a file that would need your permission is left stopped, and MDM asks nothing then.",
-   "text": "Torrent, MDM'nin kontrol ettiği dosyalara yalnızca nasıl başlarsa başlasın (<g1>Şimdi İndir</g1>, <g2>Sürdür</g2>, Dosyalar sekmesi, <g3>Tekrar kontrol et</g3> veya MDM açıldığında) yazabilir. Bir dosya yollarından birinde ise ve MDM onu oluşturmadıysa (torrent eklendikten sonra oraya kaydedildiyse, torrent durdurulmuşken değiştirildiyse veya MDM dışındaki bir şey tarafından başka bir sürücüye taşındıysa), MDM kullanmadan önce sorar. <g4>Evet</g4> torrentin dosyayı kullanmasına ve içine yazmasına izin verir ve MDM onu asla silmez; <g5>Hayır</g5> onu olduğu gibi bırakır ve torrent başlamaz. Tekrar başlatmak tekrar sorar. Boş bir dosya da sorulur (bir <x6/> veya başka bir programın yeni oluşturduğu ve yazmak üzere olduğu bir dosya). Bir dosyayı torrenti durdurulmuşken değiştirirseniz, torrenti başlatmak onu şimdi orada olan dosyaya tekrar ekler, bu nedenle kabul ettiğiniz şey, yazdığı şeydir. MDM açıldığında, tamamlanmış torrentler yalnızca dosyaları MDM'nin bıraktığı gibi ise tekrar paylaşılır; izninizi gerektirecek bir dosyası olan bir torrent durdurulmuş olarak bırakılır ve MDM o zaman hiçbir şey sormaz."
   },
   "f1ee92efff9ac821": {
    "source": "<g1>Menus on macOS and Linux</g1>: clicking a menu item did nothing (the click moved the focus to the menu's own window, which closed it first). The list's right-click menu and the toolbar's drop-downs had the same fault.",
@@ -32881,6 +33177,10 @@
   "f44500d2eb836716": {
    "source": "<g1>Windows, macOS, Linux, Android</g1><g2>Live streams and parts of videos<x3/></g2>",
    "text": "<g1>Windows, macOS, Linux, Android</g1><g2>Canlı akışlar ve video parçaları<x3/></g2>"
+  },
+  "f4475e035dfe27e3": {
+   "source": "<x1/> <g2><x3/> MB</g2>",
+   "text": "<x1/> <g2><x3/> MB</g2>"
   },
   "f44a8074de6511d9": {
    "source": "<g1>Options → Archives → Archive passwords...</g1> keeps the passwords you use again and again (a site's own, say), one per line. The download's log says <g2>Trying the saved archive passwords...</g2> while MDM tries them. The one that opens an archive moves to the top of the list, so the passwords you need most are tried first. A package's password (one you typed in Link grabber, or one that came with the links) is tried first and never added to the list by itself; when it is one of your saved passwords already, it moves to the top like any other. A password typed in the <g3>Archive password</g3> window is added only with <g4>Remember it for other archives</g4> ticked, and only once it fits. The list is kept in the system's keychain, as the other passwords are (see <g5>Where the sign-in is kept</g5>).",
@@ -33246,6 +33546,10 @@
    "source": "Encryption",
    "text": "Şifreleme"
   },
+  "f7558c9279e0a2c2": {
+   "source": "<g1>Android: tapping or typing in a search box no longer risks closing the app</g1> (<g2>#2736</g2>): until the keyboard had sent any text, the app read an empty text the wrong way (Settings → Language → Find, for one).",
+   "text": "<g1>Android: arama kutusuna dokunmak veya yazmak artık uygulamayı kapatma riski taşımaz</g1> (<g2>#2736</g2>): klavye herhangi bir metin gönderene dek uygulama boş metni yanlış okuyordu (örneğin Ayarlar → Dil → Bul)."
+  },
   "f755cffac2f4994b": {
    "source": "Leave one download to the browser",
    "text": "Tek bir indirmeyi tarayıcıya bırakma"
@@ -33429,6 +33733,10 @@
   "f8c444517ab946e2": {
    "source": "From the plain zip",
    "text": "Sıkıştırılmamış zip dosyasından"
+  },
+  "f8c4cbcd0e6ec49d": {
+   "source": "The torrent can only write into files MDM has checked, however it starts (<g1>Download Now</g1>, <g2>Resume</g2>, the Files tab, <g3>Recheck</g3>, or when MDM opens). If a file is at one of its paths and MDM did not make it (saved there after the torrent was added, replaced while the torrent was stopped, or moved to another drive by something other than MDM), MDM asks before using it. <g4>Yes</g4> lets the torrent use the file and write into it, and MDM never deletes it; <g5>No</g5> leaves it as it is and the torrent does not start. Starting it again asks again. An empty file is asked about too (a <x6/>, or a file another program has just made and is about to write). If you replace a file while its torrent is stopped, starting the torrent adds it again on the file that is there now, so what you agreed to is what it writes to. When MDM opens, finished torrents are shared again only if their files are as MDM left them; one with a file that would need your permission, or a file that is gone (deleted, or moved away by something other than MDM), is not shared, and MDM asks nothing then: sharing never downloads anything. <g7>Recheck</g7> shows what is missing, and <g8>Resume</g8> then downloads it. If a finished torrent finds pieces missing while it is shared, it stops and says so in its event log; <g9>Resume</g9> downloads them again.",
+   "text": "Torrent, nasıl başlatılırsa başlatılsın (<g1>Şimdi İndir</g1>, <g2>Sürdür</g2>, Dosyalar sekmesi, <g3>Yeniden denetle</g3> veya MDM açıldığında) yalnızca MDM'nin denetlediği dosyalara yazabilir. Yollarından birinde bir dosya varsa ve bunu MDM oluşturmadıysa (torrent eklendikten sonra oraya kaydedilmişse, torrent durdurulmuşken değiştirilmişse veya MDM dışındaki bir şey tarafından başka bir sürücüye taşınmışsa) MDM dosyayı kullanmadan önce sorar. <g4>Evet</g4> seçeneği torrentin dosyayı kullanmasına ve içine yazmasına izin verir; MDM bu dosyayı asla silmez. <g5>Hayır</g5> seçeneği dosyayı olduğu gibi bırakır ve torrent başlamaz. Yeniden başlatmak soruyu tekrar sorar. Boş bir dosya için de onay istenir (<x6/> veya başka bir programın yeni oluşturduğu ve yazmak üzere olduğu bir dosya). Torrent durdurulmuşken bir dosyayı değiştirirseniz torrenti başlatmak, onu şu anda orada bulunan dosya üzerinden yeniden ekler; böylece yalnızca onay verdiğiniz dosyaya yazılır. MDM açıldığında, tamamlanan torrentler yalnızca dosyaları MDM'nin bıraktığı gibiyse yeniden paylaşılır; izninizi gerektirecek bir dosyası olan ya da bir dosyası eksik olan (silinmiş veya MDM dışındaki bir şey tarafından taşınmış) torrentler paylaşılmaz ve MDM bu durumda hiçbir şey sormaz: paylaşım hiçbir zaman indirme yapmaz. <g7>Yeniden denetle</g7> neyin eksik olduğunu gösterir, ardından <g8>Sürdür</g8> eksikleri indirir. Tamamlanmış bir torrent paylaşılırken eksik parçalar bulursa durur ve bunu olay günlüğünde belirtir; <g9>Sürdür</g9> bu parçaları yeniden indirir."
   },
   "f8e0a9e7ee529ff0": {
    "source": "Select <g1>Main download queue</g1> on the left. The <g2>Schedule</g2> tab opens.",
@@ -33621,10 +33929,6 @@
   "fa55ccb9217efbb9": {
    "source": "Replaces the programs in their folder (a portable copy's <x1/> folder is kept).",
    "text": "Programları bulundukları klasörde değiştirir (taşınabilir kopyanın <x1/> klasörü korunur)."
-  },
-  "fa576192df4bf13c": {
-   "source": "Adds an http, https, ftp or ftps address and starts it, or only queues it (into the main queue by default, or a designated queue). It can say which folder, file name and category to use, the checksum the finished file must have, in the same form as the command line's <x1/> (hex MD5, SHA-1, SHA-256, SHA-512 or CRC32, optionally named, e.g. <x2/>), and a custom Referer, User-Agent, or Cookie header. A magnet link opens <g3>Add torrent</g3> in MDM, for you to choose the files.",
-   "text": "Bir http, https, ftp veya ftps adresini ekler ve başlatır ya da yalnızca sıraya alır (varsayılan olarak ana sıraya veya belirlenmiş bir sıraya). Hangi klasörün, dosya adının ve kategorinin kullanılacağını, bitmiş dosyanın sahip olması gereken sağlama toplamını komut satırındaki <x1/> ile aynı biçimde (onaltılık MD5, SHA-1, SHA-256, SHA-512 veya CRC32, isteğe bağlı olarak adlandırılmış, örn. <x2/>) ve özel bir Referer, User-Agent veya Cookie başlığını belirtebilir. Bir magnet bağlantısı, MDM'de <g3>Torrent ekle</g3> penceresini açar, böylece dosyaları seçebilirsiniz."
   },
   "fa5983ecf8199d6b": {
    "source": "<g1>macOS</g1>: open the <g2>.dmg</g2> and drag Mister Download Manager to Applications, then right-click it and choose <g3>Open</g3> the first time.",

@@ -60,7 +60,7 @@ Clip (6 s, a Linux ISO or Blender torrent): Add torrent, tick the files, they ap
 
 ## Your phone, too. {#phone}
 
-MDM for Android is coming with version 0.6 (Android 8.0 or later). Send a download from your computer
+MDM for Android is out as an APK (Android 8.0 or later). Send a download from your computer
 to your phone, or control MDM from your phone's browser.
 
 - The Android app: downloads that keep going in the background, video, torrents and queues. (/android.html)

@@ -38,8 +38,6 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from babel import Locale
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lingo  # noqa: E402
 import po  # noqa: E402
@@ -291,6 +289,9 @@ def plural_forms(code):
         tag = "pt_PT"
     else:
         tag = language
+    # Only the app's plural rows need babel: the website's tools (translate_site.py, its tests,
+    # complete_check.py) import this module without it.
+    from babel import Locale  # noqa: PLC0415
     try:
         rule = Locale.parse(tag).plural_form
     except Exception:

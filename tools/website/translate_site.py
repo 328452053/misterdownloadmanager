@@ -15,8 +15,16 @@ Every answer is checked here in plain code before it is kept: the placeholders (
 icons, code) exactly as given and properly paired, the names kept, the language's own script,
 no Arabic tashkeel or bidi marks, no line breaks, a sane length. An item that fails goes back once
 with the reason; one that fails twice stays English on the page (sitei18n falls back) and is
-listed in target/site-i18n/<lang>.failures.json. Each run's spending is appended to
-target/site-i18n/runs.jsonl.
+listed in target/site-i18n/<lang>.failures.json with the answer refused. Each run's spending is
+appended to target/site-i18n/runs.jsonl.
+
+The English site is built twice: as it is today and as it will be the day Cargo.toml's version is
+out (build.py MDM_SITE_RELEASED=1: the new version's number and files), so the words of release
+day are translated before it. Some parts of the pages come from GitHub (the latest release's
+files, the contributors, the maintainer's links): a build that couldn't read them (no network, the
+API's hourly limit; GITHUB_TOKEN or GH_TOKEN raises it) leaves their words out, so the run then
+keeps every row it has, used or not, and says so. Only a run whose builds read everything drops
+rows no page uses any more.
 
 The key: OPENROUTER_API_KEY, else %USERPROFILE%\\.mdm-dev\\openrouter.key (never in the repo).
 Needs: pip install markdown babel (the English build and tools/i18n/translate.py's helpers).
@@ -156,15 +164,16 @@ Rules:
 
 # ---- The English site's segments -------------------------------------------------------------------
 
-def upcoming() -> bool:
-    """Whether Cargo.toml's version is a pre-release of the next one (0.6.0-pre.1)."""
-    sys.path.insert(0, str(ROOT / "tools" / "release"))
-    import version  # noqa: PLC0415  (tools/release/version.py)
-    return version.current().pre is not None
+GAPS_FILE = LOG / "build-gaps.json"
+# --no-build: only target/site as it is, never release day's pages.
+NOT_BUILT = "the site of release day (--no-build reads target/site only)"
 
 
-def build_english(released: bool = False) -> None:
-    env = dict(os.environ, MDM_SITE_NO_STATS="1")
+def build_english(released: bool = False) -> list[str]:
+    """Build the English pages into target/site; what the build couldn't read (build.py GAPS)."""
+    # MDM_SITE_NOT_DEPLOYED: these pages are only read, so release day's may be built on
+    # GitHub's runners too (the release workflow's site_complete_check.py).
+    env = dict(os.environ, MDM_SITE_NO_STATS="1", MDM_SITE_GAPS=str(GAPS_FILE), MDM_SITE_NOT_DEPLOYED="1")
     env.pop("MDM_SITE_RELEASED", None)
     if released:
         env["MDM_SITE_RELEASED"] = "1"
@@ -176,8 +185,37 @@ def build_english(released: bool = False) -> None:
     if not os.environ.get("MDM_RATINGS_API"):
         env["MDM_RATINGS_API"] = "http://127.0.0.1:9/api/ratings"
         env["MDM_TURNSTILE_SITEKEY"] = "1x00000000000000000000AA"
+    LOG.mkdir(parents=True, exist_ok=True)
+    GAPS_FILE.unlink(missing_ok=True)
     subprocess.run([sys.executable, str(HERE / "build.py")], check=True, env=env,
                    stdout=subprocess.DEVNULL)
+    return read_gaps()
+
+
+def read_gaps() -> list[str]:
+    """What the last English build left out (build.py MDM_SITE_GAPS). A build that wrote no list
+    (target/site made some other way) is one gap: nothing says what it has."""
+    try:
+        gaps = json.loads(GAPS_FILE.read_text("utf-8"))
+    except (OSError, ValueError):
+        return ["what the build left out (target/site wasn't built by this tool)"]
+    return [str(g) for g in gaps] if isinstance(gaps, list) else ["what the build left out"]
+
+
+def english_rows(build: bool = True) -> tuple[dict[str, dict], list[str]]:
+    """Every segment of the English site, as it is today and as it will be the day Cargo.toml's
+    version is released (its words are translated before that day, and a run never drops them as
+    unused); and what the builds couldn't read (an empty list: they read everything). Today's
+    site is built last, so target/site is today's."""
+    if not build:
+        return collect(), read_gaps() + [NOT_BUILT]
+    gaps = build_english(released=True)
+    release_day = collect()
+    gaps += build_english()
+    rows = collect()
+    for k, r in release_day.items():
+        rows.setdefault(k, r)
+    return rows, sorted(set(gaps))
 
 
 HEADINGS = {"page heading", "section heading", "heading"}
@@ -233,17 +271,9 @@ def why_not(code: str, row: dict, text) -> str | None:
         return bad
     if sorted(re.findall(r"\{\w+\}", src)) != sorted(re.findall(r"\{\w+\}", text)):
         return "keep every {name} slot exactly as written: " + " ".join(sorted(set(re.findall(r"\{\w+\}", src))))
-    for name in KEEP:
-        written = OWN_SPELLING.get(code, {}).get(name, name)
-        # A language that declines names may add an ending ("Ahmeda Nefzaoui", "na GitHubie"); one
-        # without spaces sets a name straight after its own letters ("オープンソースのIDM代替"),
-        # so only a Latin letter or digit before it makes it part of another word.
-        kept = len(re.findall(r"(?<![0-9A-Za-zÀ-ɏ])" + r"\w*\s+".join(map(re.escape, written.split())), text))
-        # Counted in the English the same way: "IP" inside "ZIP" isn't the name.
-        in_src = len(re.findall(r"(?<![0-9A-Za-zÀ-ɏ])" + re.escape(name), src))
-        if in_src and in_src > kept and not any(
-                name in k and k != name and k in src for k in KEEP):
-            return f'write the name "{name}" exactly as "{written}"'
+    bad = names_kept(code, src, text)
+    if bad:
+        return bad
     words = PH.sub(" ", src)
     for name in KEEP:
         words = words.replace(name, " ")
@@ -267,6 +297,68 @@ def why_not(code: str, row: dict, text) -> str | None:
             return "the translation's length doesn't match the English (something added or missing)"
         if plain_tr.strip() == plain_src.strip() and len(letters) >= 3 and not names_only:
             return "it is still in English"
+    return None
+
+
+# Names written in another form: translated, or spelled out in another script. A translation may
+# name a thing once where the English says it twice, or say "it" (ja, ko and pl do on long
+# paragraphs and possessives: "MDM's own copy"), so the names are not counted; but every name the
+# English has is there at least once, and none of them in one of these forms. Forms that are also
+# a common word stay out: 윈도우 and ウィンドウ are "window", only 윈도우즈 and ウィンドウズ are the
+# name. (The Arabic-script and Bengali spellings are written back by RESPELL before this check.)
+NAME_FORMS = {
+    "Windows": r"ウィンドウズ|윈도우즈|윈도즈|[ВB][иі]ндо[ву]с|视窗|視窗|วินโดวส์|विं?डोज़?|उइंडोज़?",
+    "macOS": r"マックOS|マックオーエス|맥\s?OS|맥오에스|[МM]ак\s?О[СS]|แมคโอเอส|मैकओएस|ম্যাকওএস",
+    "MDM": r"МДМ|엠디엠|エムディーエム|एमडीएम|এমডিএম|เอ็มดีเอ็ม|إم\s?دي\s?إم|ام\u200c?\s?دی\u200c?\s?ام",
+    "Firefox": r"ファイアフォックス|ファイヤーフォックス|파이어폭스|Ф(?:а[йе]е?р|ае?р)фокс|火狐|ไฟร์ฟอกซ์|फ़?ायरफ़ॉक्स|फायरफॉक्स|"
+               r"ফায়ারফক্স|فايرفوكس",
+    "Linux": r"リナックス|리눅스|Линукс|Лінукс|ลินุกซ์|लिनक्स",
+    "GitHub": r"ギットハブ|깃허브|Гитхаб|Гітхаб|गिटहब",
+}
+# Letters of other scripts that look like Latin ones (Cyrillic, Greek): "МDМ" with Cyrillic Ms.
+LOOKALIKE = str.maketrans("АВЕКМНОРСТХаеорсхіІјЈѕЅΑΒΕΗΙΚΜΝΟΡΤΧΥΖοα",
+                          "ABEKMHOPCTXaeopcxiIjJsSABEHIKMNOPTXYZoa")
+
+
+# Kept names that are also English words, where the site's English means the word: these phrases,
+# one by one (a guess from the sentence's shape let real names through: "Windows may ask", "Safari
+# lets"). A new one is refused once, and a person adds its phrase here.
+WORD_USES = {
+    "Windows": ("Windows that stack in a corner", "Windows now open centred on the main window"),
+}
+
+
+def names_in(name: str, src: str) -> int:
+    """How many times `src` names `name` (WORD_USES' phrases are the word, not the name)."""
+    # Tags as spaces: "<g1>macOS</g1><g2>Windows" holds two names, not "macOSWindows".
+    bare = PH.sub(" ", src)
+    for phrase in WORD_USES.get(name, ()):
+        bare = bare.replace(phrase, " ")
+    return len(re.findall(r"(?<![0-9A-Za-zÀ-ɏ])" + re.escape(name), bare))
+
+
+def names_kept(code: str, src: str, text: str) -> str | None:
+    """Why `text` doesn't keep the names `src` has (KEEP, OWN_SPELLING), or None."""
+    for name in KEEP:
+        written = OWN_SPELLING.get(code, {}).get(name, name)
+        # Counted in the English as a word of its own: "IP" inside "ZIP" isn't the name.
+        if not names_in(name, src):
+            continue
+        # A longer kept name holds it ("Windows" in a name that has it): checked as that one.
+        if any(name in k and k != name and k in src for k in KEEP):
+            continue
+        # A language that declines names may add an ending ("Ahmeda Nefzaoui", "na GitHubie"); one
+        # without spaces sets a name straight after its own letters ("オープンソースのIDM代替"),
+        # so only a Latin letter or digit before it makes it part of another word.
+        pattern = r"(?<![0-9A-Za-zÀ-ɏ])" + r"\w*\s+".join(map(re.escape, written.split()))
+        if not re.search(pattern, text):
+            return f'write the name "{name}" exactly as "{written}"'
+        form = NAME_FORMS.get(name)
+        m = re.search(form, text) if form else None
+        if m:
+            return f'write the name "{name}" exactly as "{written}", never as "{m.group(0)}"'
+        if len(re.findall(pattern, text.translate(LOOKALIKE))) > len(re.findall(pattern, text)):
+            return f'write the name "{name}" in Latin letters only'
     return None
 
 
@@ -334,7 +426,9 @@ def payload(batch: list[dict], terms: list[tuple[str, str]], reasons: dict[str, 
 
 
 def run_language(code: str, rows: dict[str, dict], key: str, spend: tr.Spend, workers: int,
-                 dry: bool) -> dict:
+                 dry: bool, prune: bool = False) -> dict:
+    """Translate what `code`'s catalog lacks of `rows`. `prune`: `rows` is the whole site (its
+    builds read everything), so rows it doesn't have are dropped as unused."""
     lang = next(l for l in si.LANGS if l[0] == code)
     cat = si.Catalog(code)
     missing = [r for k, r in rows.items() if cat.get(r["seg"]) is None]
@@ -363,7 +457,10 @@ def run_language(code: str, rows: dict[str, dict], key: str, spend: tr.Spend, wo
                 if not PH.search(r["seg"].text):
                     text = re.sub(r"\s{2,}", " ", PH.sub("", text)).strip()
             why = why_not(code, r, text)
-            (bad if why else ok).append((r, text if not why else why))
+            if why:
+                bad.append((r, (why, text)))
+            else:
+                ok.append((r, text))
         return ok, bad
 
     def job(batch):
@@ -373,17 +470,18 @@ def run_language(code: str, rows: dict[str, dict], key: str, spend: tr.Spend, wo
             ok, bad = attempt(batch)
             if bad:
                 again = [r for r, _ in bad]
-                ok2, bad2 = attempt(again, {r["seg"].key: why for r, why in bad})
+                ok2, bad2 = attempt(again, {r["seg"].key: why for r, (why, _got) in bad})
                 ok += ok2
                 bad = bad2
         except Exception as e:  # noqa: BLE001 — the batch is retried by the next run
-            ok, bad = [], [(r, f"request failed: {e}") for r in batch]
+            ok, bad = [], [(r, (f"request failed: {e}", None)) for r in batch]
         with lock:
             for r, text in ok:
                 cat.put(r["seg"], text)
                 failures.pop(r["seg"].key, None)
-            for r, why in bad:
-                failures[r["seg"].key] = {"source": r["seg"].text, "page": r["page"], "why": why}
+            for r, (why, got) in bad:
+                failures[r["seg"].key] = {"source": r["seg"].text, "page": r["page"], "why": why,
+                                          "refused": got}
             done[0] += len(ok)
             cat.save()
 
@@ -391,8 +489,10 @@ def run_language(code: str, rows: dict[str, dict], key: str, spend: tr.Spend, wo
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for f in as_completed([pool.submit(job, b) for b in todo]):
             f.result()
-    # Rows no page uses any more (a sentence that changed) are dropped once the run is through.
-    if not spend.over():
+    # Rows no page uses any more (a sentence that changed) are dropped once the run is through,
+    # and only when `rows` is the whole site: a build that couldn't read GitHub has no download
+    # rows for the files it didn't see, no contributors, and their rows are still in use.
+    if prune and not spend.over():
         cat.save(keep=set(rows))
     LOG.mkdir(parents=True, exist_ok=True)
     (LOG / f"{code}.failures.json").write_text(json.dumps(failures, ensure_ascii=False, indent=1), "utf-8")
@@ -490,6 +590,9 @@ def main() -> int:
     ap.add_argument("--budget", type=float, default=15.0, help="stop spending at this many dollars")
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--no-build", action="store_true", help="use target/site as it is")
+    ap.add_argument("--keep-unused", action="store_true",
+                    help="drop no row: for texts of another tree translated ahead (the version bump's "
+                         "branch before it is merged), whose site lacks some of main's")
     ap.add_argument("--rereview", action="store_true",
                     help="review every existing translation in place (translate.py's reviewer and arbiter)")
     args = ap.parse_args()
@@ -498,18 +601,11 @@ def main() -> int:
     unknown = [c for c in codes if c not in {l[0] for l in si.LANGS}]
     if unknown or not codes:
         sys.exit(f"name languages with --langs or --all (unknown: {unknown})")
-    if not args.no_build:
-        build_english()
-    rows = collect()
-    if not args.no_build and upcoming():
-        # Between releases, the site of release day too (build.py MDM_SITE_RELEASED: the banner
-        # says "is here", the new files are out): its words are translated before that day, and
-        # a run never drops them from the catalogs as unused (save(keep=...)). The English
-        # site is built again as it is today afterwards.
-        build_english(released=True)
-        for k, r in collect().items():
-            rows.setdefault(k, r)
-        build_english()
+    rows, gaps = english_rows(build=not args.no_build)
+    if gaps:
+        print("warning: the English site was built without " + "; ".join(gaps) + ". Their words "
+              "are neither translated nor counted, and no row is dropped as unused this run "
+              "(GITHUB_TOKEN or GH_TOKEN raises GitHub's hourly limit).", file=sys.stderr)
     if args.status:
         status(rows, codes)
         return 0
@@ -538,7 +634,7 @@ def main() -> int:
                 break
         return 0
     for code in codes:
-        r = run_language(code, rows, key, spend, args.workers, False)
+        r = run_language(code, rows, key, spend, args.workers, False, prune=not gaps and not args.keep_unused)
         results.append(r)
         print(f"  {code}: {r.get('translated', 0)} translated, {r.get('failed', 0)} failed, "
               f"${spend.cost:.2f} so far", flush=True)

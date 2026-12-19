@@ -54,6 +54,12 @@ winget, AUR or any other package.
    (it sends only the rows a catalog lacks; commit its catalogs in their own pull request).
    `python tools/i18n/complete_check.py` lists what is still missing per language; the release
    workflow runs it first and stops the release when any catalog lacks a row of `i18n/en.tsv`.
+   The website likewise, after the version bump is merged (so release day's pages, with the new
+   version and its changelog, are among the texts): `python tools/website/translate_site.py --all`
+   with `GITHUB_TOKEN` (or `GH_TOKEN`) set, as GitHub's hourly limit without one leaves the
+   contributors and the download rows out of the English build; then
+   `python tools/website/site_complete_check.py`, which the release workflow runs too: every
+   language must have every text the English site shows, today's and release day's.
    Pull requests are not gated: they add English only.
 3. Once it is merged and verified, the tag `vX.Y.Z` on that commit. The release workflow checks
    the tag (`version.py check`), then builds, signs and publishes as before. Once the release is
