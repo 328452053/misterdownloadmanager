@@ -3622,6 +3622,9 @@ These ship in a later version, when they're ready.
   into every language, 250 to 300 per language (machine translations, marked for review); the
   release workflow now stops when any language lacks a text
   ([#3256](https://github.com/anefzaoui/misterdownloadmanager/issues/3256))
+- ✅ Browser add-on: links to a download server from a paused or excluded site stay in the
+  browser when it identifies the site even without a referrer
+  ([#2741](https://github.com/anefzaoui/misterdownloadmanager/issues/2741))
 - ✅ Help: what a download's error means and what to do (403 Forbidden, 404, an expired link, a
   busy server, a missing drive), why a download starts before Start Download, the two windows a
   download opens, and one Download complete window for many downloads

@@ -791,6 +791,32 @@ const ok = (what) => {
   ok("#1049: excluded sites take their subdomains and the files their pages link to");
 }
 
+// A cross-site link with Referrer-Policy: no-referrer still has a browser-reported initiator.
+{
+  const url = "https://cdn.test/report.zip";
+  const { api, calls, listeners } = fakeApi({
+    firefox: false, rules: { excludedSites: "excluded.test" }, session: { pausedSites: ["paused.test"] },
+    activeTab: { id: 1, url: "https://excluded.test/" },
+  });
+  load(api, false);
+  const click = async (id, initiator, incognito = false) => {
+    listeners.beforeRequest({ requestId: String(id), method: "GET", url, initiator, incognito });
+    let kept = false;
+    listeners.determining({ id, url, filename: "report.zip", referrer: "" }, () => (kept = true));
+    await settle();
+    return kept;
+  };
+  assert.ok(await click(71, "https://dl.excluded.test"), "excluded site");
+  assert.ok(await click(72, "https://paused.test"), "paused site");
+  assert.deepEqual(natives(calls), []);
+  assert.deepEqual(notices(calls).map((n) => n.why), ["site"], "a pause stays silent");
+  assert.ok(!(await click(73, "https://other.test")), "same file from another page");
+  assert.ok(!(await click(74, undefined)), "never guess from the active tab");
+  assert.ok(!(await click(75, "https://paused.test", true)), "another window's private navigation");
+  assert.deepEqual(natives(calls).map((m) => m.referrer), ["", "", ""]);
+  ok("#1049, #2741 Chromium: site settings apply to links without a referrer");
+}
+
 // Paused from the toolbar button: nothing is taken until it is on again.
 {
   const { api, calls, listeners, store } = fakeApi({ firefox: false });
@@ -5433,6 +5459,15 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
   assert.equal(natives(calls).length, 1);
   assert.deepEqual(steps(calls), []);
   ok("#208 Firefox: a download caught from its answer, before the browser's dialog");
+}
+{
+  const { api, calls, listeners } = fakeApi({ firefox: true, rules: { excludedSites: "files.test" } });
+  load(api, true);
+  const url = "https://cdn.test/report.zip";
+  listeners.beforeRequest({ requestId: "f", method: "GET", url, tabId: 3, originUrl: "https://files.test/list" });
+  assert.deepEqual(await held(listeners, answer(url, { "Content-Type": "application/zip" }, { requestId: "f" })), {});
+  assert.deepEqual(natives(calls), []);
+  ok("#1049 Firefox: a download without a Referer still has its origin page");
 }
 // #607: the page a download was started from goes whole with it (the app's Refresh download
 // address opens it), where the Referer is often the site's address only. Firefox names it for the
