@@ -125,31 +125,64 @@ pub fn check_and_promise(
 
 /// [`check_and_promise`] on the volume `key` names.
 fn promise_on(key: u64, volume: &Volume, size: u64) -> Result<Promise, Refusal> {
-    let id = NEXT_PROMISE.fetch_add(1, Ordering::Relaxed);
-    // The others' list and this file's place in it in one step: of two files checked at the same
-    // time, the second counts the first.
-    let others: Vec<(u64, Option<PathBuf>)> = {
-        let mut list = PROMISED.lock().unwrap_or_else(|e| e.into_inner());
-        let others = list
-            .iter()
-            .filter(|p| p.volume == key)
-            .map(|p| (p.size, p.part.clone()))
-            .collect();
-        list.push(Promised {
-            id,
-            volume: key,
-            size,
-            part: None,
-        });
-        others
-    };
-    // Dropped on a refusal: its place goes.
-    let promise = Promise { id };
-    let owed = others
+    // What the files listed on the volume still need, their part files asked outside the lock
+    // (a disk call).
+    let seen: Vec<(u64, Option<PathBuf>, u64)> = PROMISED
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
         .iter()
-        .map(|(size, part)| still_owed(*size, part.as_deref().and_then(imp::allocated)))
+        .filter(|p| p.volume == key)
+        .map(|p| (p.id, p.part.clone(), p.size))
+        .collect();
+    let seen: Vec<(u64, u64)> = seen
+        .into_iter()
+        .map(|(id, part, size)| {
+            (
+                id,
+                still_owed(size, part.as_deref().and_then(imp::allocated)),
+            )
+        })
+        .collect();
+    #[cfg(test)]
+    while_checking();
+    // Decided and listed in one step. A file is listed only once its own check passed: a refused
+    // one is never counted by another check (CI 2026-12-19: a petabyte refused, listed while its
+    // check ran, refused a small download beside it). Of two files checked at the same time, the
+    // second counts the first: one listed since the look above is counted in full.
+    let mut list = PROMISED.lock().unwrap_or_else(|e| e.into_inner());
+    let owed = list
+        .iter()
+        .filter(|p| p.volume == key)
+        .map(|p| {
+            seen.iter()
+                .find(|(id, _)| *id == p.id)
+                .map_or(p.size, |&(_, owed)| owed)
+        })
         .fold(0u64, u64::saturating_add);
-    check_beside(volume, size, owed).map(|()| promise)
+    check_beside(volume, size, owed)?;
+    let id = NEXT_PROMISE.fetch_add(1, Ordering::Relaxed);
+    list.push(Promised {
+        id,
+        volume: key,
+        size,
+        part: None,
+    });
+    Ok(Promise { id })
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Run once by the next [`promise_on`] on this thread while its own check runs: a test's
+    /// other check made "at the same time", with no sleep hoping for the overlap.
+    static WHILE_CHECKING: std::cell::Cell<Option<Box<dyn FnOnce()>>> =
+        const { std::cell::Cell::new(None) };
+}
+
+#[cfg(test)]
+fn while_checking() {
+    if let Some(other) = WHILE_CHECKING.take() {
+        other();
+    }
 }
 
 /// What a file of `size` bytes still needs of its drive when `allocated` bytes of it are there
@@ -614,6 +647,64 @@ mod tests {
         drop(first);
         let second = promise_on(TEST_VOLUME, &v, 60 * MIB).expect("the first gone");
         drop((second, elsewhere));
+    }
+
+    /// `first` is checked, and while its check runs, `second` is (on its volume, `key`): what
+    /// each check answered.
+    fn checked_together(
+        key: u64,
+        v: &Volume,
+        first: u64,
+        second: u64,
+    ) -> (Result<Promise, Refusal>, Result<Promise, Refusal>) {
+        let other = std::rc::Rc::new(std::cell::RefCell::new(None));
+        WHILE_CHECKING.set(Some(Box::new({
+            let (other, v) = (other.clone(), v.clone());
+            move || *other.borrow_mut() = Some(promise_on(key, &v, second))
+        })));
+        let first = promise_on(key, v, first);
+        let second = other.borrow_mut().take().expect("the second was checked");
+        (first, second)
+    }
+
+    /// Found by CI (2026-12-19): a file too big for the drive was refused, but while its own
+    /// check ran it was listed as promised, and a small download checked at that moment on the
+    /// same drive counted its petabyte as taken: refused "not enough space". A refused file
+    /// takes nothing from the others.
+    #[test]
+    fn a_refused_file_is_never_counted_by_another_check() {
+        let v = vol(MARGIN + 100 * MIB, "NTFS");
+        let (huge, small) = checked_together(TEST_VOLUME - 3, &v, 1 << 50, MIB);
+        assert!(
+            matches!(huge, Err(Refusal::NoSpace { .. })),
+            "1 PiB doesn't fit: {huge:?}"
+        );
+        let small = small.unwrap_or_else(|e| panic!("1 MiB fits beside nothing: {e:?}"));
+        // And once its check is over, the refused file is no one's either.
+        let after = promise_on(TEST_VOLUME - 3, &v, 98 * MIB);
+        assert!(after.is_ok(), "only the 1 MiB is owed: {after:?}");
+        drop((small, after));
+    }
+
+    /// Two files that each fit but not together, checked at the same moment: one of them is
+    /// refused, whichever check ends first.
+    #[test]
+    fn of_two_files_checked_at_once_the_second_counts_the_first() {
+        let v = vol(MARGIN + 100 * MIB, "NTFS");
+        let (first, second) = checked_together(TEST_VOLUME - 4, &v, 60 * MIB, 60 * MIB);
+        assert!(
+            first.is_ok() != second.is_ok(),
+            "60 + 60 MiB on 100 free: exactly one fits ({first:?}, {second:?})"
+        );
+        let refused = first.as_ref().err().or(second.as_ref().err()).unwrap();
+        assert_eq!(
+            refused,
+            &Refusal::NoSpace {
+                needed: 60 * MIB + MARGIN + 60 * MIB,
+                free: v.free,
+            },
+            "the refused one counts the other's 60 MiB"
+        );
     }
 
     /// What a file's data already takes on the disk is out of the free space already: only the
