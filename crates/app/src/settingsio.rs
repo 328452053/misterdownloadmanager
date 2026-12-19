@@ -73,6 +73,8 @@ pub const LEFT_OUT: &[(&str, Left)] = &[
     ("file_info_width", Left::Machine),
     ("file_info_sizes", Left::Machine),
     ("video_size", Left::Machine),
+    // Where the user last moved each kind of download window, in this computer's screen pixels.
+    ("download_window_places", Left::Machine),
     // How this computer draws MDM (its graphics, its desktop session).
     ("renderer", Left::Machine),
     ("window_system", Left::Machine),
@@ -1777,6 +1779,7 @@ mod tests {
             file_info_width: Some(1),
             file_info_sizes: vec![(150, [1, 2])],
             video_size: Some([1, 2]),
+            download_window_places: vec![("progress".into(), [1, 2])],
             torrent_associations: Some(true),
             language: Some("de".into()),
             browsers: vec![("Brave".into(), true)],

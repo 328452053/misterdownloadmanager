@@ -699,7 +699,7 @@ impl Progress {
         // below for its details (Show details never takes it past the screen's edge or over the
         // window under it).
         let grow = (412.0 + drop + torrent_drop(item) - body[1]).max(0.0);
-        if let Some(p) = crate::dialogs::place(ctx, key, shown, Some(grow)) {
+        if let Some(p) = crate::dialogs::place(ctx, key, shown, Some(("progress", grow))) {
             builder = builder.with_position(p);
         }
         // Minimize hides it in the notification area when asked (and a tray can bring it back).
