@@ -3338,9 +3338,9 @@ async function link(url, referrer, incognito, name) {
   // What the browser opens itself (a PDF, a song) is taken only when Options say so (`opened`,
   // "Also take files the browser would open"), as in the other browsers.
   const r = await currentRules();
-  const type = extensionOf(name || url.split(/[?#]/)[0]).toUpperCase();
-  if (r && r.opened === false && OPENED[type]) return { taken: false };
   const filename = name || addressName(url);
+  const type = extensionOf(filename).toUpperCase();
+  if (r && r.opened === false && OPENED[type]) return { taken: false };
   const item = { url, referrer, page: referrer, incognito, ...(filename ? { filename } : {}) };
   const c = await candidate(item, url, true).catch(() => null);
   if (!c || c.left) {

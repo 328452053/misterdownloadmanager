@@ -6591,6 +6591,10 @@ for (const here of [true, false]) {
   load(closed.api, true);
   const closedAsk = (m) => new Promise((r) => closed.listeners.message(m, sender, (v) => r(JSON.parse(JSON.stringify(v)))));
   assert.deepEqual(await closedAsk({ type: "link", url: "https://x.test/d.pdf" }, sender), { taken: false });
+  assert.deepEqual(await closedAsk({ type: "link", url: "https://x.test/d%2Epdf?x=.zip" }), { taken: false });
+  const zip = "https://x.test/d%2Ez%69p?x=.pdf";
+  assert.deepEqual(await closedAsk({ type: "link", url: zip }), { taken: true });
+  assert.deepEqual(natives(closed.calls).map((m) => [m.url, m.filename]), [[zip, "d.zip"]]);
   assert.deepEqual(await closedAsk({ type: "link", url: "https://x.test/d.zip" }, sender), { taken: true });
   // The app says no: the click goes on.
   const refused = fakeApi({ firefox: true, safari: true, reply: { ok: false } });
@@ -6677,6 +6681,14 @@ for (const here of [true, false]) {
   assert.ok(e.defaultPrevented && a.clicks === 0);
   // At the page's start it has the rules refreshed when old (Safari's background sees no downloads).
   assert.deepEqual(t.sent, [{ type: "rules" }, { type: "link", url: "https://x.test/f/a.zip" }]);
+  // The address's last name is decoded once for the type. The request keeps the exact link.
+  const encoded = "https://x.test/f/Report%2Ez%69p?file=page.html#part";
+  assert.ok(t.click(encoded).e.defaultPrevented, "encoded dot and extension");
+  assert.deepEqual(t.sent.at(-1), { type: "link", url: encoded });
+  assert.ok(t.click("https://x.test/%ZZ/a.%7Aip").e.defaultPrevented, "only decode the last name");
+  assert.ok(t.click("https://x.test/f/bad%ZZ.zip").e.defaultPrevented, "malformed escape stays literal");
+  assert.ok(!t.click("https://x.test/f/a%252Ezip").e.defaultPrevented, "no second decode");
+  assert.ok(!t.click(encoded, {}, { download: "literal%2Ezip" }).e.defaultPrevented, "download names are literal");
   // R0* is a wildcard; the type is the last name's, the query is not part of it.
   ({ e } = t.click("https://x.test/f/a.r07?x=1.html"));
   assert.ok(e.defaultPrevented);

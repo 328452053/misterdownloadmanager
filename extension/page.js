@@ -69,12 +69,18 @@
     let name = a.getAttribute("download") || "";
     if (!name) {
       try {
-        name = new URL(a.href).pathname;
+        name = new URL(a.href).pathname.split("/").pop() || "";
       } catch {
         return "";
       }
+      // Match background.js addressName: decode only the last path segment, never a download attribute.
+      try {
+        name = decodeURIComponent(name);
+      } catch {
+        // Keep a name with invalid percent-encoding as it is.
+      }
     }
-    const base = name.split("/").pop() || "";
+    const base = name.split(/[\\/]/).pop() || "";
     const dot = base.lastIndexOf(".");
     return dot > 0 ? base.slice(dot + 1) : "";
   };
