@@ -71,6 +71,25 @@ pub fn path() -> Option<PathBuf> {
 
 /// Load the list; a missing file gives an empty list, a damaged one is kept aside.
 pub fn load() -> Loaded {
+    let (loaded, trouble) = load_noted();
+    if trouble.is_some() {
+        *start_trouble().lock().unwrap() = trouble;
+    }
+    loaded
+}
+
+/// What the start has to say about the list it read, once: the app's first frame tells it.
+pub fn take_trouble() -> Option<Trouble> {
+    start_trouble().lock().unwrap().take()
+}
+
+fn start_trouble() -> &'static Mutex<Option<Trouble>> {
+    static TROUBLE: Mutex<Option<Trouble>> = Mutex::new(None);
+    &TROUBLE
+}
+
+/// [`load`], and why the list wasn't read as it stood, when it wasn't.
+fn load_noted() -> (Loaded, Option<Trouble>) {
     let empty = Loaded {
         next_id: 1,
         items: Vec::new(),
@@ -78,8 +97,10 @@ pub fn load() -> Loaded {
         settings: Settings::default(),
         queues: Vec::new(),
     };
-    let Some(p) = path() else { return empty };
-    load_from(&p, empty)
+    let Some(p) = path() else {
+        return (empty, None);
+    };
+    load_from_noted(&p, empty)
 }
 
 /// Only the settings, read without touching anything (the command line's debrid accounts,
@@ -173,8 +194,49 @@ fn forget(p: &Path) {
     remembered_lists().lock().unwrap().remove(p);
 }
 
-pub(crate) fn load_from(p: &Path, mut empty: Loaded) -> Loaded {
+#[cfg(test)]
+pub(crate) fn load_from(p: &Path, empty: Loaded) -> Loaded {
+    load_from_noted(p, empty).0
+}
+
+/// Why a list wasn't read as it stood.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Trouble {
+    /// It didn't parse; `kept` is the file's name where it was put aside (its own name when it
+    /// couldn't be). `copy`: an earlier copy of the list was found and is open.
+    Damaged { kept: String, copy: bool },
+    /// It is there but couldn't be read (permissions, a lock); not saved over. `copy`: as above.
+    Unreadable { copy: bool },
+}
+
+impl Trouble {
+    /// What the start says about it.
+    pub fn said(&self) -> String {
+        use crate::i18n::{fmt, t};
+        match self {
+            Trouble::Damaged { kept, copy: true } => fmt(
+                t("The download list was damaged. An earlier copy is open; the damaged one is kept as {file}."),
+                &[("file", &crate::i18n::ltr(kept))],
+            ),
+            Trouble::Damaged { kept, copy: false } => fmt(
+                t("The download list was damaged and no earlier copy could be read. MDM starts with an empty list; the damaged one is kept as {file}."),
+                &[("file", &crate::i18n::ltr(kept))],
+            ),
+            Trouble::Unreadable { copy: true } => t(
+                "The download list can't be read. An earlier copy is open; changes aren't saved until it can be.",
+            )
+            .to_owned(),
+            Trouble::Unreadable { copy: false } => t(
+                "The download list can't be read. MDM starts with an empty list and doesn't save over the real one.",
+            )
+            .to_owned(),
+        }
+    }
+}
+
+fn load_from_noted(p: &Path, mut empty: Loaded) -> (Loaded, Option<Trouble>) {
     let p = p.to_owned();
+    let mut trouble = None;
     // A list that is there, readable or not, or a generation of one: an earlier start's. Even
     // when none of them reads, this isn't a first start (category folders, `Settings`).
     let there = |q: &Path| {
@@ -197,21 +259,39 @@ pub(crate) fn load_from(p: &Path, mut empty: Loaded) -> Loaded {
             .or_else(|| {
                 // Damaged: keep it aside (never overwrite an earlier one) and use a generation.
                 let stamp = now_stamp();
-                if !keep_aside(&p, &aside_path(&p, &format!("{stamp}.bak"))) {
+                let aside = aside_path(&p, &format!("{stamp}.bak"));
+                let named = |f: &Path| {
+                    f.file_name()
+                        .map(|n| n.to_string_lossy().into_owned())
+                        .unwrap_or_default()
+                };
+                let kept = if keep_aside(&p, &aside) {
+                    named(&aside)
+                } else {
                     // The only copy, still in its place: not saved over.
                     blocked().lock().unwrap().insert(p.clone());
-                }
-                generation_or_aside(&p, stamp)
+                    named(&p)
+                };
+                let copy = generation_or_aside(&p, stamp);
+                trouble = Some(Trouble::Damaged {
+                    kept,
+                    copy: copy.is_some(),
+                });
+                copy
             }),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => generation_or_aside(&p, now_stamp()),
         // There but unreadable: work from a generation, and don't save over the real list.
         Err(_) => {
             blocked().lock().unwrap().insert(p.clone());
-            newest_generation(&p)
+            let copy = newest_generation(&p);
+            trouble = Some(Trouble::Unreadable {
+                copy: copy.is_some(),
+            });
+            copy
         }
     };
     let parsed = restore_newer(&p, parsed);
-    match parsed {
+    let loaded = match parsed {
         Some(mut f) => {
             for i in &mut f.items {
                 // The page it came from is sent again (#795): the browser's other context
@@ -264,7 +344,8 @@ pub(crate) fn load_from(p: &Path, mut empty: Loaded) -> Loaded {
             }
         }
         None => empty,
-    }
+    };
+    (loaded, trouble)
 }
 
 /// The list file at `p`, if it reads and parses.
@@ -1038,6 +1119,46 @@ mod tests {
             .flatten()
             .any(|e| e.file_name().to_string_lossy().contains(".corrupt-"));
         assert!(kept, "damaged file kept aside");
+    }
+
+    /// A list cut short (power lost in the middle of a write) is told at the start: an earlier
+    /// copy is open, and the damaged file's name is said. A good list says nothing.
+    #[test]
+    fn a_list_cut_short_is_told_and_the_earlier_copy_opens() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("downloads.json");
+        let layout = crate::list::ListState::default().layout();
+        save_to(&p, 3, &[], &layout, &Settings::default(), &[]).unwrap();
+        save_to(&p, 4, &[], &layout, &Settings::default(), &[]).unwrap();
+        assert_eq!(load_from_noted(&p, empty()).1, None);
+        let whole = std::fs::read(&p).unwrap();
+        std::fs::write(&p, &whole[..whole.len() / 2]).unwrap();
+        let (back, trouble) = load_from_noted(&p, empty());
+        assert_eq!(back.next_id, 3);
+        let Some(Trouble::Damaged { kept, copy: true }) = trouble else {
+            panic!("{trouble:?}");
+        };
+        assert!(kept.contains(".corrupt-") && dir.path().join(&kept).exists());
+    }
+
+    /// With no earlier copy either, the list starts empty, and says so and where the damaged
+    /// one is.
+    #[test]
+    fn a_damaged_list_with_no_copy_starts_empty_and_says_so() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("downloads.json");
+        std::fs::write(&p, b"{ not json").unwrap();
+        let (back, trouble) = load_from_noted(&p, empty());
+        assert!(back.items.is_empty());
+        let Some(Trouble::Damaged { kept, copy: false }) = trouble else {
+            panic!("{trouble:?}");
+        };
+        assert!(kept.contains(".corrupt-"));
+        assert!(
+            Trouble::Damaged { kept, copy: false }
+                .said()
+                .contains("empty list")
+        );
     }
 
     /// #69: a playlist of thousands, one download each: the list is encoded (on the window's

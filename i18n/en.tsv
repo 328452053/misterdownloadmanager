@@ -2271,6 +2271,9 @@
 #. text in phonebrowser.rs
 #. the phone's browser: a link's long-press sheet: download it with MDM
 	Download link	Download link
+#. message or event log entry in the main window
+#. title of the notice at the start when the download list was damaged
+	Download list	Download list
 #. text in the Scheduler's download limits
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
 #. {mb} = a number of megabytes; {hours} = a number of hours (keep the braces as they are)
@@ -7210,9 +7213,17 @@
 	The download limit ({mb} MBytes every {hours} hours) has been reached.	The download limit ({mb} MBytes every {hours} hours) has been reached.
 #. text in errors.rs
 	the download link has expired (refresh the download address)	the download link has expired (refresh the download address)
+#. text in store.rs
+	The download list can't be read. An earlier copy is open; changes aren't saved until it can be.	The download list can't be read. An earlier copy is open; changes aren't saved until it can be.
+#. text in store.rs
+	The download list can't be read. MDM starts with an empty list and doesn't save over the real one.	The download list can't be read. MDM starts with an empty list and doesn't save over the real one.
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 	The download list could not be saved: {error}. Changes are kept while MDM runs.	The download list could not be saved: {error}. Changes are kept while MDM runs.
+#. text in store.rs
+	The download list was damaged and no earlier copy could be read. MDM starts with an empty list; the damaged one is kept as {file}.	The download list was damaged and no earlier copy could be read. MDM starts with an empty list; the damaged one is kept as {file}.
+#. text in store.rs
+	The download list was damaged. An earlier copy is open; the damaged one is kept as {file}.	The download list was damaged. An earlier copy is open; the damaged one is kept as {file}.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneoptions.rs
 	The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit.	The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit.
 #. text in errors.rs

@@ -3192,6 +3192,14 @@ impl App {
             // i18n: title of the notice when Click'n'Load couldn't start
             app.notice = Some((crate::i18n::mark("Click'n'Load"), why));
         }
+        // The list wasn't read as it stood (damaged, or unreadable): said once, not left for
+        // the person to find downloads missing.
+        if app.notice.is_none()
+            && let Some(trouble) = crate::store::take_trouble()
+        {
+            // i18n: title of the notice at the start when the download list was damaged
+            app.notice = Some((crate::i18n::mark("Download list"), trouble.said()));
+        }
         app.rss = crate::rss::Store::path()
             .map(|p| crate::rss::Store::load(&p))
             .unwrap_or_default();
