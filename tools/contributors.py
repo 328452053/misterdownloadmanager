@@ -92,11 +92,13 @@ def _get(url: str) -> tuple[object, dict]:
                 time.sleep(2 * (attempt + 1))
                 continue
             raise
-        except (http.client.RemoteDisconnected, ConnectionResetError, TimeoutError, urllib.error.URLError) as e:
-            # A connection dropped on the way (GitHub closed it, a reset, a timeout) is passing too;
-            # one that can't be made at all (offline, refused) isn't.
+        except (http.client.RemoteDisconnected, http.client.IncompleteRead, ConnectionResetError, TimeoutError,
+                urllib.error.URLError) as e:
+            # A connection dropped on the way (GitHub closed it, cut a reply short, a reset, a
+            # timeout) is passing too; one that can't be made at all (offline, refused) isn't.
             reason = getattr(e, "reason", e)
-            if attempt < 3 and isinstance(reason, (http.client.RemoteDisconnected, ConnectionResetError, TimeoutError)):
+            if attempt < 3 and isinstance(reason, (http.client.RemoteDisconnected, http.client.IncompleteRead,
+                                                   ConnectionResetError, TimeoutError)):
                 time.sleep(2 * (attempt + 1))
                 continue
             raise

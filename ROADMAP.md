@@ -3843,7 +3843,8 @@ These ship in a later version, when they're ready.
   [#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
 - ✅ Website: every page in all 21 languages for 0.6.1, the download rows, the thanks to
   contributors and the Android page included; the pages no longer say the Android app is still
-  to come, and a release now checks that every language has every text of the site
+  to come, and a release now checks that every language has every text of the site (a reply
+  from GitHub cut off mid-way is asked again instead of failing that check)
   ([#3154](https://github.com/anefzaoui/misterdownloadmanager/issues/3154))
 
 ### Bugs being looked into

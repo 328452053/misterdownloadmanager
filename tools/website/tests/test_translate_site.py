@@ -101,6 +101,37 @@ class DroppedConnectionIsRetried(unittest.TestCase):
             self.assertEqual(contributors._get("https://api.github.com/x")[0], [])
         self.assertEqual(len(calls), 3)
 
+    def test_reply_cut_short(self):
+        # A reply GitHub cut off mid-way (IncompleteRead from json.load), seen in #3489's review: the
+        # whole contributors list was left out and the release check failed.
+        import http.client
+        sys.path.insert(0, str(HERE.parent))
+        import contributors
+        calls = []
+
+        class Answer:
+            headers: dict = {}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self, *a):
+                if len(calls) < 3:
+                    raise http.client.IncompleteRead(b"[{", 40)
+                return b"[]"
+
+        def urlopen(req, timeout=0):
+            calls.append(req.full_url)
+            return Answer()
+
+        with mock.patch.object(contributors.urllib.request, "urlopen", urlopen), \
+                mock.patch.object(contributors.time, "sleep", lambda s: None):
+            self.assertEqual(contributors._get("https://api.github.com/x")[0], [])
+        self.assertEqual(len(calls), 3)
+
 
 class RunKeepsRowsAPartialBuildLeftOut(unittest.TestCase):
     """translate_site.py --langs de, with a made-up English build: a row the build didn't show is
