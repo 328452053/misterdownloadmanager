@@ -205,9 +205,72 @@ pub fn check_url(route: &Route, url: &url::Url) -> Result<(), NetError> {
 /// (#2228). On Linux and macOS, those variables and macOS' settings, as reqwest reads them.
 pub fn system_proxy(url: &url::Url) -> Option<String> {
     let uri: http::Uri = url.as_str().parse().ok()?;
-    system_matcher()
-        .intercept(&uri)
-        .map(|i| i.uri().to_string())
+    let matcher = match test_system_proxy() {
+        TestProxy::Set(Some(server)) => hyper_util::client::proxy::matcher::Matcher::builder()
+            .http(server.clone())
+            .https(server)
+            .build(),
+        TestProxy::Set(None) => return None,
+        TestProxy::Unread | TestProxy::Systems => system_matcher(),
+    };
+    matcher.intercept(&uri).map(|i| i.uri().to_string())
+}
+
+/// The system's proxy as a test sets it instead of the system's own settings, so a test never
+/// changes the computer's settings (#2730): [`set_test_system_proxy`] in a test, or
+/// `MDM_TEST_SYSTEM_PROXY=http://127.0.0.1:PORT` (read once) for a test copy of MDM.
+#[derive(Clone, Debug, PartialEq)]
+enum TestProxy {
+    Unread,
+    /// The system's own settings.
+    Systems,
+    /// This proxy (None: none at all).
+    Set(Option<String>),
+}
+
+static TEST_SYSTEM_PROXY: std::sync::RwLock<TestProxy> = std::sync::RwLock::new(TestProxy::Unread);
+
+fn test_system_proxy() -> TestProxy {
+    let now = TEST_SYSTEM_PROXY.read().unwrap().clone();
+    if !matches!(now, TestProxy::Unread) {
+        return now;
+    }
+    let read = test_proxy_from(std::env::var("MDM_TEST_SYSTEM_PROXY").ok().as_deref());
+    *TEST_SYSTEM_PROXY.write().unwrap() = read.clone();
+    read
+}
+
+/// `MDM_TEST_SYSTEM_PROXY`'s value as the system's proxy: a test's proxy on this computer
+/// (`http://127.0.0.1:PORT`, `http://[::1]:PORT`) and nothing else. Read in every build, it
+/// must never send MDM somewhere else, or around the system's proxy: any other value is the
+/// system's own settings.
+fn test_proxy_from(value: Option<&str>) -> TestProxy {
+    let loopback = value.map(str::trim).and_then(|v| {
+        let u = url::Url::parse(v).ok()?;
+        let here = match u.host()? {
+            url::Host::Ipv4(ip) => ip == std::net::Ipv4Addr::LOCALHOST,
+            url::Host::Ipv6(ip) => ip == std::net::Ipv6Addr::LOCALHOST,
+            url::Host::Domain(_) => false,
+        };
+        (here && u.scheme() == "http" && u.port().is_some()).then(|| v.to_owned())
+    });
+    match loopback {
+        Some(v) => TestProxy::Set(Some(v)),
+        None => TestProxy::Systems,
+    }
+}
+
+/// Tests: the system's proxy is `server` (None: none at all), whatever the computer's settings.
+#[doc(hidden)]
+pub fn set_test_system_proxy(server: Option<&str>) {
+    *TEST_SYSTEM_PROXY.write().unwrap() = TestProxy::Set(server.map(str::to_owned));
+}
+
+/// Tests: the system's proxy is the computer's own again (or `MDM_TEST_SYSTEM_PROXY`'s), after
+/// [`set_test_system_proxy`].
+#[doc(hidden)]
+pub fn clear_test_system_proxy() {
+    *TEST_SYSTEM_PROXY.write().unwrap() = TestProxy::Unread;
 }
 
 #[cfg(not(windows))]
@@ -286,9 +349,27 @@ pub fn with_system_proxy(builder: reqwest::ClientBuilder) -> reqwest::ClientBuil
             .no_proxy()
             .proxy(reqwest::Proxy::custom(system_proxy))
     }
+    // A test's system proxy (`set_test_system_proxy`) is the one there too.
     #[cfg(not(windows))]
     {
-        builder
+        if matches!(test_system_proxy(), TestProxy::Set(_)) {
+            builder
+                .no_proxy()
+                .proxy(reqwest::Proxy::custom(system_proxy))
+        } else {
+            builder
+        }
+    }
+}
+
+/// `builder` for MDM's own requests that don't go through the downloads' clients (a crash's
+/// known-issue search, yt-dlp's servers checked): under "No proxy/socks" (`Direct`) no proxy at
+/// all, neither the system's nor the environment's (#2730: they went through Windows' proxy);
+/// under any other setting the system's proxy, as these requests always went.
+pub fn own_proxy(builder: reqwest::ClientBuilder, proxy: &crate::Proxy) -> reqwest::ClientBuilder {
+    match proxy {
+        crate::Proxy::Direct => builder.no_proxy(),
+        _ => with_system_proxy(builder),
     }
 }
 
@@ -344,22 +425,28 @@ pub(crate) fn bind_route(
 
 /// A client builder for MDM's own requests to `url`'s server (release lists, the update check),
 /// with the chosen DNS and adapter as downloads have them, and the system's proxy
-/// ([`with_system_proxy`]). With an adapter chosen, that proxy is looked up now and checked; one on this
+/// ([`with_system_proxy`]); under "No proxy/socks" (`proxy` is `Direct`), none ([`own_proxy`],
+/// #2730). With an adapter chosen, the system's proxy is looked up now and checked; one on this
 /// computer carries the requests unbound.
 pub fn client_builder(
     dns: &crate::dns::DnsChoice,
     route: &Route,
     url: &str,
+    proxy: &crate::Proxy,
 ) -> Result<reqwest::ClientBuilder, NetError> {
     let builder = reqwest::Client::builder().dns_resolver(crate::dns::client_resolver(dns, route));
     if route.is_any() {
-        return Ok(with_system_proxy(builder));
+        return Ok(own_proxy(builder, proxy));
     }
     let url = url::Url::parse(url).map_err(|_| NetError::Down {
         label: route.label().unwrap_or_default().to_owned(),
     })?;
     check_url(route, &url)?;
-    let (builder, local) = match system_proxy(&url) {
+    let system = match proxy {
+        crate::Proxy::Direct => None,
+        _ => system_proxy(&url),
+    };
+    let (builder, local) = match system {
         Some(p) => {
             let host = url::Url::parse(&p)
                 .ok()
@@ -589,6 +676,38 @@ pub(crate) const CONNECT: Duration = Duration::from_secs(10);
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// #2730: `MDM_TEST_SYSTEM_PROXY` is read in every build, so only a proxy on this computer
+    /// is taken from it; a proxy elsewhere, `none` or anything else leaves the system's own
+    /// settings, never sending MDM somewhere else or around them.
+    #[test]
+    fn the_test_system_proxy_is_on_this_computer_only() {
+        let set = |v: &str| TestProxy::Set(Some(v.to_owned()));
+        for here in ["http://127.0.0.1:3128", "http://[::1]:8080"] {
+            assert_eq!(test_proxy_from(Some(here)), set(here), "{here}");
+        }
+        assert_eq!(
+            test_proxy_from(Some(" http://127.0.0.1:3128 ")),
+            set("http://127.0.0.1:3128")
+        );
+        for elsewhere in [
+            "http://proxy.example.com:8080",
+            "http://192.0.2.7:3128",
+            "http://localhost:3128",
+            "http://127.0.0.1.example.com:3128",
+            "socks5://127.0.0.1:1080",
+            "http://127.0.0.1",
+            "none",
+            "",
+        ] {
+            assert_eq!(
+                test_proxy_from(Some(elsewhere)),
+                TestProxy::Systems,
+                "{elsewhere}"
+            );
+        }
+        assert_eq!(test_proxy_from(None), TestProxy::Systems);
+    }
 
     /// #2228: Windows' manual proxy and the addresses it skips, as Windows writes them; nothing
     /// when it is off.

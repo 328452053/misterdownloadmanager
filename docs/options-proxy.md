@@ -9,7 +9,9 @@ The **Proxy / Socks** page of **Options** says which way MDM's connections leave
 
 ## Connect without a proxy {#no-proxy}
 
-**No proxy/socks** connects directly. This is the default. Chosen here (clicked, or with **Use proxy/socks from a browser's request…** unticked while it's on), video pages and image galleries connect directly too: yt-dlp and gallery-dl are kept off Windows' proxy and the `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY` variables. Left at the default, they follow the system's settings, as downloads do (below). When the browser used no proxy for a download, and **No proxy/socks** is chosen, MDM uses Windows' proxy settings, as browsers do.
+**No proxy/socks** connects directly, and nothing else: no proxy of the system's (Windows' settings, macOS' settings, a proxy program such as Clash or v2rayN that sets itself as the system's proxy), and none from the `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY` variables. That holds for downloads, MDM's own requests (looking a link up, the update check, crash reports, the network check), torrents' HTTP trackers (unless Torrent settings send torrents through a SOCKS5 proxy), and video pages and image galleries: yt-dlp, gallery-dl and the ffmpeg they start are kept off every proxy too. **Use proxy/socks from a browser's request…** doesn't change it; it only hands over a proxy the browser really used for a download (a VPN or proxy extension's, [below](#browser-proxy)).
+
+The default is **Use system settings** ([below](#system-proxy)). In versions before 0.6.1, **No proxy/socks** with **Use proxy/socks from a browser's request…** ticked (the default) went through the system's proxy all the same; updating keeps that: such a setting is switched to **Use system settings** once, so nothing changes for you. Settings exported from those versions, and their download list backups, come in switched the same way. If you want direct connections, choose **No proxy/socks** again: it now really goes direct. The command line's `--proxy none` is direct the same way.
 
 ## Use the system's proxy {#system-proxy}
 

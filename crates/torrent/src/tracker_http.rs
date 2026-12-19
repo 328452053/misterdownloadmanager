@@ -25,6 +25,9 @@ const MAX_REDIRECTS: usize = 5;
 pub(crate) struct Guard {
     /// Through Torrent settings' proxy (`trackers::allowed`).
     proxied: bool,
+    /// Options' "No proxy/socks" without Torrent settings' proxy (#2730): around the system's
+    /// and the environment's proxy too.
+    direct: bool,
     /// The proxies' names (lowercase), whose addresses may be anywhere: a proxy on this computer
     /// or the local network is the person's choice.
     proxies: Vec<String>,
@@ -37,12 +40,15 @@ pub(crate) struct Guard {
 
 impl Guard {
     /// For a session with `proxy` (Torrent settings', `socks5://…`), and the system's proxies
-    /// for HTTP and HTTPS as reqwest finds them.
-    pub(crate) fn new(proxy: Option<&str>) -> Guard {
+    /// for HTTP and HTTPS as reqwest finds them unless `direct` (Options' "No proxy/socks",
+    /// #2730) and there is no `proxy`.
+    pub(crate) fn new(proxy: Option<&str>, direct: bool) -> Guard {
+        let direct = direct && proxy.is_none();
         let mut proxies: Vec<String> = Vec::new();
         let probes = ["http://tracker.invalid/", "https://tracker.invalid/"];
         let system = probes
             .iter()
+            .filter(|_| !direct)
             .filter_map(|p| url::Url::parse(p).ok())
             .filter_map(|u| mdm_engine::net::system_proxy(&u));
         for p in proxy.map(str::to_owned).into_iter().chain(system) {
@@ -59,6 +65,7 @@ impl Guard {
         }
         Guard {
             proxied: proxy.is_some(),
+            direct,
             proxies,
             judge: trackers::public,
             names: None,
@@ -66,9 +73,14 @@ impl Guard {
     }
 
     /// `builder` as the session's clients are built: MDM's TLS, no `Referer`, redirects and
-    /// names checked.
+    /// names checked, and no proxy when `direct`.
     pub(crate) fn configure(&self, builder: reqwest::ClientBuilder) -> reqwest::ClientBuilder {
         let proxied = self.proxied;
+        let builder = if self.direct {
+            builder.no_proxy()
+        } else {
+            builder
+        };
         mdm_engine::tls::configure(builder)
             .referer(false)
             .redirect(reqwest::redirect::Policy::custom(move |attempt| {
@@ -252,7 +264,7 @@ mod tests {
             } else {
                 trackers::public
             },
-            ..Guard::new(None)
+            ..Guard::new(None, false)
         };
         guard
             .configure(reqwest::Client::builder().no_proxy())
@@ -365,7 +377,7 @@ mod tests {
                 "mixed.example".to_owned(),
                 vec![LOOPBACK, public, local],
             )]))),
-            ..Guard::new(None)
+            ..Guard::new(None, false)
         };
         let got: Vec<IpAddr> = guard
             .resolve("mixed.example".parse().unwrap())
@@ -380,10 +392,46 @@ mod tests {
                 "localhost".to_owned(),
                 vec![LOOPBACK],
             )]))),
-            ..Guard::new(Some("socks5://localhost:1080"))
+            ..Guard::new(Some("socks5://localhost:1080"), false)
         };
         assert!(guard.resolve("localhost".parse().unwrap()).await.is_ok());
         assert!(guard.resolve("127.0.0.1".parse().unwrap()).await.is_err());
+    }
+
+    /// #2730: with Options' "No proxy/socks" and no Torrent settings proxy, an HTTP tracker is
+    /// asked directly, never through a proxy the client would otherwise take (the system's or the
+    /// environment's, as reqwest finds them; a proxy given to the builder stands in for them).
+    /// Without it, that proxy is asked.
+    #[tokio::test]
+    async fn no_proxy_asks_http_trackers_directly() {
+        for direct in [true, false] {
+            let tracker = Stub::start(|_| announced()).await;
+            let proxy = Stub::start(|_| announced()).await;
+            let guard = Guard {
+                names: Some(Arc::new(HashMap::from([(
+                    "tracker.example".to_owned(),
+                    vec![LOOPBACK],
+                )]))),
+                judge: |ip: IpAddr| ip == LOOPBACK,
+                ..Guard::new(None, direct)
+            };
+            let through = reqwest::Proxy::all(format!("http://127.0.0.1:{}", proxy.port)).unwrap();
+            let c = guard
+                .configure(reqwest::Client::builder().proxy(through))
+                .build()
+                .unwrap();
+            let url = format!(
+                "http://tracker.example:{}/announce?info_hash=x",
+                tracker.port
+            );
+            assert!(c.get(&url).send().await.unwrap().status().is_success());
+            let (asked, proxied) = (tracker.got().len(), proxy.got().len());
+            if direct {
+                assert_eq!((asked, proxied), (1, 0), "direct: {:?}", proxy.got());
+            } else {
+                assert_eq!((asked, proxied), (0, 1), "through the proxy");
+            }
+        }
     }
 
     /// A public-style tracker still works: a name resolving to the internet (loopback stands in

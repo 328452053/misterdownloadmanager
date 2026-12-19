@@ -5,7 +5,7 @@
 //!
 //! ```json
 //! { "mdm_list_backup": 1, "mdm_version": "0.6.0", "saved": "Dec 11 23:10:00 2026",
-//!   "list_version": 2, "items": [...], "queues": [...], "categories": [...],
+//!   "list_version": 3, "items": [...], "queues": [...], "categories": [...],
 //!   "settings": { "mdm_settings": 1, ... } }
 //! ```
 //!
@@ -1387,6 +1387,35 @@ mod tests {
             read(&v.to_string()).err().unwrap(),
             Refused::Newer("99.0.0".into())
         );
+    }
+
+    /// #2730: a backup 0.6.0 saved (list format 2, its settings without `proxy_2730`) with "No
+    /// proxy/socks" and the browser's box ticked, which went through the system's proxy: its
+    /// settings come into Options' import review as "Use system settings". This version's
+    /// backup brings "No proxy/socks" back as it is.
+    #[test]
+    fn an_old_backups_no_proxy_comes_in_as_the_systems_settings() {
+        let (items, queues, mut settings) = home();
+        settings.proxy_mode = 0;
+        settings.proxy_from_browser = true;
+        let mut v: Value = serde_json::from_str(&export(&items, &queues, &settings)).unwrap();
+        let mode = |v: &Value| {
+            let inc = read(&v.to_string()).unwrap();
+            let s = crate::settingsio::read(inc.settings.as_deref().unwrap()).unwrap();
+            let here = crate::settingsio::Here {
+                exists: |_| true,
+                theme: |_| true,
+            };
+            crate::settingsio::review(&Settings::default(), &s, &here)
+                .settings
+                .proxy_mode
+        };
+        assert_eq!(mode(&v), 0, "this version's backup");
+        v["list_version"] = Value::from(2);
+        v["mdm_version"] = Value::from("0.6.0");
+        v["settings"]["mdm_version"] = Value::from("0.6.0");
+        v["settings"].as_object_mut().unwrap().remove("proxy_2730");
+        assert_eq!(mode(&v), 1, "0.6.0's backup");
     }
 
     #[test]

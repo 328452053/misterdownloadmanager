@@ -3531,6 +3531,13 @@ These ship in a later version, when they're ready.
   next page without an error) says after how many it stopped and shows yt-dlp's warning, and
   **List the rest** stays offered; before, it stopped short with nothing said (in
   [#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
+- ✅ Options → Proxy / Socks: **No proxy/socks** connects directly for everything (downloads, look-ups,
+  MDM's own requests and crash reports, torrents' HTTP trackers, yt-dlp and gallery-dl), never
+  through the system's proxy or the proxy variables, whatever **Use proxy/socks from a browser's
+  request…** says; the default is now **Use system settings**, and an earlier version's No
+  proxy/socks that went through the system's proxy is switched to it once on update (and in its
+  exported settings), so nothing changes until you choose No proxy/socks again
+  ([#2730](https://github.com/anefzaoui/misterdownloadmanager/issues/2730))
 - ✅ Videos: an encrypted HLS stream whose server sends its key compressed (gzip or deflate) no
   longer stops with "the key is 36 bytes, not 16"; a playlist or pieces sent compressed are
   uncompressed too, as browsers and yt-dlp do

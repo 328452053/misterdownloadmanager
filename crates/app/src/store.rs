@@ -38,7 +38,8 @@ struct ListFile {
     settings: Settings,
     #[serde(default)]
     queues: Vec<Queue>,
-    /// The list format: 2 since queues default to 4 files at once (D-012).
+    /// The list format: 2 since queues default to 4 files at once (D-012), 3 since "No
+    /// proxy/socks" is direct whatever the browser box says (#2730).
     #[serde(default)]
     version: u32,
     /// The MDM that saved it (its version, `0.6.1`); none before 0.6.1 (#3043).
@@ -55,7 +56,19 @@ fn earlier_settings() -> Settings {
 }
 
 /// The list format written now (a list backup says it too, listbackup.rs).
-pub(crate) const VERSION: u32 = 2;
+pub(crate) const VERSION: u32 = 3;
+
+/// The settings of a list saved in format `version`, as this version reads them.
+fn upgraded(mut settings: Settings, version: u32) -> Settings {
+    if version < 3 {
+        // "No proxy/socks" with the browser's box ticked went through the system's proxy before
+        // #2730: "Use system settings", once. A list saved since keeps a "No proxy/socks"
+        // chosen again, even saved by 0.6.0 in between (format 2, `proxy_2730` kept).
+        settings.proxy_from_before_2730();
+    }
+    settings.proxy_2730 = true;
+    settings
+}
 
 pub struct Loaded {
     pub next_id: u64,
@@ -111,6 +124,8 @@ pub fn settings_only() -> Option<Settings> {
     struct Only {
         #[serde(default)]
         settings: Settings,
+        #[serde(default)]
+        version: u32,
     }
     let p = path()?;
     let read = |p: &Path| {
@@ -118,7 +133,7 @@ pub fn settings_only() -> Option<Settings> {
         let json = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&bytes);
         serde_json::from_slice::<Only>(json)
             .ok()
-            .map(|o| o.settings)
+            .map(|o| upgraded(o.settings, o.version))
     };
     read(&p).or_else(|| {
         [
@@ -328,7 +343,7 @@ fn load_from_noted(p: &Path, mut empty: Loaded) -> (Loaded, Option<Trouble>) {
                     q.files_at_once = 4;
                 }
             }
-            let mut settings = f.settings;
+            let mut settings = upgraded(f.settings, f.version);
             settings.list_known_browsers();
             // An earlier version's default File types, untouched, become today's (#208); a list
             // the user edited stays as it is.
@@ -1869,6 +1884,88 @@ mod tests {
         let loaded = load_from(&p, empty());
         assert_eq!(loaded.items[0].size, Some(100));
         assert_eq!(loaded.items[1].size, Some(100));
+    }
+
+    /// #2730, once on upgrade: "No proxy/socks" with "Use proxy/socks from a browser's request if
+    /// there are download errors" ticked, in a list saved before #2730, went through the system's
+    /// proxy: it loads as "Use system settings", which it was, chosen by a click or not. With the
+    /// box unticked it went direct, and stays "No proxy/socks"; another mode stays as it is. A
+    /// list this version saved keeps "No proxy/socks" (chosen again after the upgrade).
+    #[test]
+    fn no_proxy_from_before_2730_loads_as_the_systems_settings_once() {
+        let mode = |version: Option<u32>, settings: serde_json::Value| {
+            let dir = tempfile::tempdir().unwrap();
+            let p = dir.path().join("downloads.json");
+            let mut list = serde_json::json!({ "next_id": 1, "items": [], "settings": settings });
+            if let Some(v) = version {
+                list["version"] = v.into();
+            }
+            std::fs::write(&p, list.to_string()).unwrap();
+            load_from(&p, empty()).settings.proxy_mode
+        };
+        for version in [None, Some(1), Some(2)] {
+            for chosen in [false, true] {
+                let old = serde_json::json!({
+                    "proxy_mode": 0, "proxy_from_browser": true, "proxy_none_chosen": chosen,
+                });
+                assert_eq!(mode(version, old), 1, "list {version:?}, chosen {chosen}");
+            }
+            let unticked = serde_json::json!({
+                "proxy_mode": 0, "proxy_from_browser": false, "proxy_none_chosen": true,
+            });
+            assert_eq!(mode(version, unticked), 0, "list {version:?}, box unticked");
+            let manual = serde_json::json!({ "proxy_mode": 3, "proxy_from_browser": true });
+            assert_eq!(mode(version, manual), 3, "list {version:?}, manual");
+        }
+        // Saved by this version, "No proxy/socks" stays, read back again and again.
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("downloads.json");
+        let chosen = Settings {
+            proxy_mode: 0,
+            proxy_none_chosen: true,
+            ..Settings::default()
+        };
+        assert!(chosen.proxy_from_browser);
+        let layout = crate::list::ListState::default().layout();
+        let mut saved = chosen;
+        for _ in 0..2 {
+            save_to(&p, 1, &[], &layout, &saved, &[]).unwrap();
+            saved = load_from(&p, empty()).settings;
+            assert_eq!(saved.proxy_mode, 0, "No proxy/socks kept");
+            assert_eq!(saved.proxy(), mdm_engine::Proxy::Direct);
+        }
+    }
+
+    /// #2730: "No proxy/socks" chosen in this version, the list then saved by 0.6.0 (format 2,
+    /// with the settings' keys it doesn't know kept, #1891) and read here again: still "No
+    /// proxy/socks", never switched a second time.
+    #[test]
+    fn no_proxy_chosen_stays_after_0_6_0_saved_the_list() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("downloads.json");
+        let chosen = Settings {
+            proxy_mode: 0,
+            proxy_none_chosen: true,
+            ..Settings::default()
+        };
+        let layout = crate::list::ListState::default().layout();
+        save_to(&p, 1, &[], &layout, &chosen, &[]).unwrap();
+        // As 0.6.0 saves it again: format 2, every setting it was given kept.
+        let mut list: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&p).unwrap()).unwrap();
+        assert_eq!(list["settings"]["proxy_2730"], true);
+        list["version"] = 2.into();
+        std::fs::write(&p, list.to_string()).unwrap();
+        let back = load_from(&p, empty()).settings;
+        assert_eq!(back.proxy_mode, 0, "No proxy/socks kept");
+        assert_eq!(back.proxy(), mdm_engine::Proxy::Direct);
+        // Without the key (0.6.0's own list): switched, once.
+        list["settings"]
+            .as_object_mut()
+            .unwrap()
+            .remove("proxy_2730");
+        std::fs::write(&p, list.to_string()).unwrap();
+        assert_eq!(load_from(&p, empty()).settings.proxy_mode, 1);
     }
 
     #[test]

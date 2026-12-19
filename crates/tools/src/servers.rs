@@ -86,6 +86,8 @@ impl Prober {
                 &Default::default(),
                 &route,
                 "https://www.googlevideo.com/",
+                // "No proxy/socks" (#2730): straight to the servers, as yt-dlp's own connections go.
+                &crate::proc::proxy(),
             )
             .ok()?
             .timeout(Duration::from_secs(8))

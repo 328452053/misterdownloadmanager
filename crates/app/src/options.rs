@@ -8992,7 +8992,11 @@ mod tests {
     /// and another mode ends the choice.
     #[test]
     fn no_proxy_is_chosen_by_a_click_not_by_looking() {
-        let mut s = Settings::default();
+        // "No proxy/socks" on (the default is Use system settings since #2730).
+        let mut s = Settings {
+            proxy_mode: 0,
+            ..Settings::default()
+        };
         note_proxy_choice(&mut s, 0, true, false);
         assert!(!s.proxy_none_chosen, "only looked at");
         note_proxy_choice(&mut s, 0, true, true);

@@ -87,6 +87,8 @@ pub const LEFT_OUT: &[(&str, Left)] = &[
     ("private_notice_shown", Left::Machine),
     ("complete_snoozed_until", Left::Machine),
     ("update_checked", Left::Machine),
+    // How this copy's list file was read (#2730); a text says it at its top instead (`export`).
+    ("proxy_2730", Left::Machine),
     // The system's own registration of .torrent files and magnet links (Torrent settings set
     // it up on this computer; a value alone would only make the box say what isn't so).
     ("torrent_handler", Left::Machine),
@@ -348,6 +350,8 @@ pub fn export(s: &Settings) -> String {
     let mut top = Map::new();
     top.insert(TAG.into(), Value::from(FORMAT));
     top.insert("mdm_version".into(), Value::from(env!("CARGO_PKG_VERSION")));
+    // Its "No proxy/socks" is direct (#2730): read as it is, never switched (`read`).
+    top.insert("proxy_2730".into(), Value::Bool(true));
     top.insert("settings".into(), Value::Object(exported_object(s)));
     let mut text = serde_json::to_string_pretty(&Value::Object(top)).unwrap_or_default();
     text.push('\n');
@@ -450,14 +454,35 @@ pub fn read(text: &str) -> Result<Incoming, Refused> {
         .and_then(Value::as_object)
         .ok_or(Refused::NotSettings)?;
     let known = known_keys();
+    let mut values = carried_object(settings.clone(), &known);
+    if top.get("proxy_2730") != Some(&Value::Bool(true)) {
+        proxy_from_before_2730(&mut values);
+    }
     Ok(Incoming {
         format,
         version: top
             .get("mdm_version")
             .and_then(Value::as_str)
             .map(str::to_owned),
-        values: carried_object(settings.clone(), &known),
+        values,
     })
+}
+
+/// Settings a text from before #2730 holds (0.6.0's and older, a list backup's too: no
+/// `proxy_2730` at its top): their "No proxy/socks" with the browser's box ticked went through
+/// the system's proxy, so it comes in as "Use system settings", as such a list file is read
+/// ([`Settings::proxy_from_before_2730`]). Not by the version they name: this one says 0.6.0
+/// until its release.
+fn proxy_from_before_2730(values: &mut Map<String, Value>) {
+    let none = values.get("proxy_mode").and_then(Value::as_u64) == Some(0);
+    // Ticked by default then.
+    let ticked = values
+        .get("proxy_from_browser")
+        .and_then(Value::as_bool)
+        .unwrap_or(true);
+    if none && ticked {
+        values.insert("proxy_mode".into(), Value::from(1));
+    }
 }
 
 /// What a change in the review says besides its values.
@@ -2005,6 +2030,41 @@ mod tests {
         assert!(r.settings.user_agent.is_empty());
         let keys: Vec<&str> = r.changes.iter().map(|c| c.key.as_str()).collect();
         assert_eq!(keys, ["max_connections"]);
+    }
+
+    /// #2730: an export from before (0.6.0's) with "No proxy/socks" and the browser's box ticked,
+    /// which went through the system's proxy, comes in as "Use system settings"; unticked, or
+    /// exported by this version (`proxy_2730` at its top), "No proxy/socks" stays.
+    #[test]
+    fn an_old_exports_no_proxy_comes_in_as_the_systems_settings() {
+        let work = Settings::default();
+        let text = |ticked: bool, version: Option<&str>| {
+            let mut v = json!({
+                "mdm_settings": 1,
+                "settings": { "proxy_mode": 0, "proxy_from_browser": ticked, "max_connections": 4 }
+            });
+            if let Some(version) = version {
+                v["mdm_version"] = version.into();
+            }
+            v.to_string()
+        };
+        for version in [None, Some("0.5.2"), Some("0.6.0")] {
+            let r = import(&work, &text(true, version));
+            assert_eq!(r.settings.proxy_mode, 1, "{version:?}");
+            assert!(
+                !r.changes.iter().any(|c| c.key == "proxy_mode"),
+                "{version:?}"
+            );
+            assert_eq!(import(&work, &text(false, version)).settings.proxy_mode, 0);
+        }
+        // This version's own export: "No proxy/socks" is direct, and comes back so.
+        let chosen = Settings {
+            proxy_mode: 0,
+            ..Settings::default()
+        };
+        let r = import(&work, &export(&chosen));
+        assert_eq!(r.settings.proxy_mode, 0);
+        assert_eq!(r.settings.proxy(), mdm_engine::Proxy::Direct);
     }
 
     /// A newer MDM's text: what this version knows is read, an unknown key is kept (in the

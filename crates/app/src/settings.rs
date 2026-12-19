@@ -494,12 +494,22 @@ pub struct Settings {
     pub site_rules: Vec<mdm_ipc::siterules::SiteRule>,
     /// Proxy / Socks: 0 none, 1 system, 2 automatic script, 3 manual.
     pub proxy_from_browser: bool,
+    /// 1, "Use system settings", by default (#2730); a list saved before #2730 with "No
+    /// proxy/socks" and the browser's box ticked (which went through the system's proxy) is read
+    /// as 1 once ([`Settings::proxy_from_before_2730`]).
     pub proxy_mode: u8,
-    /// "No proxy/socks" was chosen on the Proxy / Socks page (#1616): clicked, or the browser
-    /// box unticked while it was on. yt-dlp and gallery-dl then go direct too (`Proxy::Direct`).
-    /// The untouched default, and a list saved before this setting (`proxy_mode: 0` says
-    /// nothing about who set it), keep them on the system's proxy, as before.
+    /// "No proxy/socks" was clicked on the Proxy / Socks page, or the browser box unticked while
+    /// it was on (#1616). Since #2730 "No proxy/socks" is direct for everything whatever it says;
+    /// kept for an older MDM reading the list, which sends yt-dlp and gallery-dl direct only when
+    /// it is on.
     pub proxy_none_chosen: bool,
+    /// Saved by a version where "No proxy/socks" is direct (#2730): a list or a settings text
+    /// without it is switched once ([`Settings::proxy_from_before_2730`]), one with it never
+    /// again, even after 0.6.0 saved the list (an older version keeps the keys it doesn't know,
+    /// #1891) or after an export went back and forth. A new setup has it; a file without it,
+    /// not.
+    #[serde(default)]
+    pub proxy_2730: bool,
     pub proxy_script: String,
     pub proxy_host: String,
     pub proxy_port: String,
@@ -975,8 +985,11 @@ impl Default for Settings {
             conn_exceptions: Vec::new(),
             site_rules: Vec::new(),
             proxy_from_browser: true,
-            proxy_mode: 0,
+            // "Use system settings" (#2730): what the untouched "No proxy/socks" with the browser
+            // box ticked always did.
+            proxy_mode: 1,
             proxy_none_chosen: false,
+            proxy_2730: true,
             proxy_script: String::new(),
             proxy_host: String::new(),
             proxy_port: String::new(),
@@ -1512,6 +1525,8 @@ impl Settings {
             dht: self.torrent_dht,
             lsd: self.torrent_lsd,
             proxy,
+            // "No proxy/socks": the HTTP trackers too, directly (#2730).
+            direct: self.proxy() == mdm_engine::Proxy::Direct,
             blocklist,
             banned: self.banned_peers(),
             // The chosen network adapter (#35, #143); the session takes it again when it starts.
@@ -1546,6 +1561,13 @@ impl Settings {
         };
         let manual = self.manual_proxy().map(|(kind, _, _)| kind);
         match self.proxy_mode {
+            // "No proxy/socks" (#2730): straight to the servers, for everything MDM sends and
+            // runs: the downloads, its own requests, and yt-dlp and gallery-dl kept off the
+            // system's and the environment's proxy (`Proxy::Direct`). Before, with "Use
+            // proxy/socks from a browser's request if there are download errors" ticked, it was
+            // the system's proxy. A download the browser handed over through a proxy of its own
+            // still takes that one (`proxy_for`, #42).
+            0 => Proxy::Direct,
             1 => system(),
             2 => crate::pacfetch::script(&self.proxy_script)
                 .map_or(Proxy::System, |script| Proxy::Pac { script }),
@@ -1561,20 +1583,32 @@ impl Settings {
                     https: kind.is_socks() || self.proxy_https,
                 }
             }
-            // "Use proxy/socks from a browser's request": browsers use Windows' proxy settings,
-            // so with no proxy of our own so do we (none set there: direct, as before).
+            // A manual proxy with no address typed, with "Use proxy/socks from a browser's
+            // request" ticked: browsers use the system's proxy settings, so do we (as before).
             _ if self.proxy_from_browser => system(),
-            // #1616: chosen on purpose, the helpers go direct too; the untouched default leaves
-            // them on the system's proxy.
-            0 if self.proxy_none_chosen => Proxy::Direct,
             _ => Proxy::None,
         }
+    }
+
+    /// A list saved before #2730, once as it is loaded: "No proxy/socks" with "Use proxy/socks
+    /// from a browser's request if there are download errors" ticked went through the system's
+    /// proxy, so it becomes "Use system settings" and goes on as it did (clicked or not). With
+    /// the box unticked it went direct, and stays. Never again once [`Settings::proxy_2730`]
+    /// says a version with #2730 had it. Whether it changed.
+    pub fn proxy_from_before_2730(&mut self) -> bool {
+        let systems = !self.proxy_2730 && self.proxy_mode == 0 && self.proxy_from_browser;
+        if systems {
+            self.proxy_mode = 1;
+        }
+        self.proxy_2730 = true;
+        systems
     }
 
     /// Whether [`Self::proxy`] is the system's settings ("Use system settings", or the
     /// browser's proxy with no proxy of MDM's own): the system's script is then watched for.
     pub fn follows_system(&self) -> bool {
         match self.proxy_mode {
+            0 => false,
             1 => true,
             2 => false,
             3 if self.manual_proxy().is_some() => false,
@@ -1899,8 +1933,8 @@ pub fn dns_choice(
 }
 
 /// The proxy MDM's own downloads go through (its helpers, its updates, a crash report's
-/// symbols): Options → Proxy / Socks, kept in step by the app ([`share_proxy`]); Windows' own
-/// settings in a process without them (the crash monitor).
+/// symbols): Options → Proxy / Socks, kept in step by the app ([`share_proxy`]); the system's
+/// settings in a process that hasn't read them (the crash monitor reads them itself, #2730).
 static OWN_PROXY: std::sync::RwLock<Option<mdm_engine::Proxy>> = std::sync::RwLock::new(None);
 /// The same for Options → Connection → DNS ([`share_dns`]).
 static OWN_DNS: std::sync::RwLock<Option<mdm_engine::DnsChoice>> = std::sync::RwLock::new(None);
@@ -2651,19 +2685,47 @@ mod tests {
         assert!(!r.takes_magnets());
     }
 
-    /// #1616: "No proxy/socks" chosen on purpose is told apart from the untouched default: only
-    /// the choice keeps yt-dlp and gallery-dl direct (`Proxy::Direct`). A list from before (no
-    /// such key) reads as before, and the choice is kept across a save.
+    /// #2730: "No proxy/socks" is direct for everything (`Proxy::Direct`: the downloads, MDM's own
+    /// requests, and yt-dlp and gallery-dl kept off the system's and the environment's proxy),
+    /// with "Use proxy/socks from a browser's request if there are download errors" ticked or
+    /// not, clicked or not; the system's script isn't watched for. Before, with the box ticked
+    /// (the default) it was the system's proxy. The default is "Use system settings".
+    #[test]
+    fn no_proxy_is_direct_and_the_default_is_the_systems_settings() {
+        use mdm_engine::Proxy;
+        let new = Settings::default();
+        assert_eq!(new.proxy_mode, 1, "the default: Use system settings");
+        assert_eq!(new.proxy(), Proxy::System);
+        assert!(new.follows_system());
+        for from_browser in [true, false] {
+            for chosen in [true, false] {
+                let s = Settings {
+                    proxy_mode: 0,
+                    proxy_from_browser: from_browser,
+                    proxy_none_chosen: chosen,
+                    ..Settings::default()
+                };
+                assert_eq!(
+                    s.proxy(),
+                    Proxy::Direct,
+                    "box {from_browser}, chosen {chosen}"
+                );
+                assert!(!s.follows_system(), "box {from_browser}, chosen {chosen}");
+            }
+        }
+    }
+
+    /// #1616, #2730: "No proxy/socks" is direct, chosen by a click or not (a list saved before
+    /// #1616 with the box unticked too: its helpers now go direct as well), and the choice is
+    /// kept across a save. Another mode is that mode's proxy; a manual one with no address typed
+    /// is none (the system's with the browser box ticked), as before.
     #[test]
     fn no_proxy_chosen_is_told_apart_from_the_default() {
         use mdm_engine::Proxy;
         let read = |json: serde_json::Value| serde_json::from_value::<Settings>(json).unwrap();
-        // The untouched default: the browser box ticked, so the system's settings, as before.
-        assert_eq!(Settings::default().proxy(), Proxy::System);
-        // A list saved before #1616 with the box unticked: no proxy, the helpers as before.
         let old = read(serde_json::json!({"proxy_mode": 0, "proxy_from_browser": false}));
         assert!(!old.proxy_none_chosen);
-        assert_eq!(old.proxy(), Proxy::None);
+        assert_eq!(old.proxy(), Proxy::Direct);
         let chosen = read(serde_json::json!({
             "proxy_mode": 0,
             "proxy_from_browser": false,
@@ -2674,16 +2736,13 @@ mod tests {
         let saved = serde_json::to_value(&chosen).unwrap();
         assert_eq!(saved["proxy_none_chosen"], true);
         assert_eq!(read(saved).proxy(), Proxy::Direct);
-        // The browser box ticked: the browser's (Windows') proxy, as before, chosen or not.
         let mut s = chosen.clone();
-        s.proxy_from_browser = true;
-        assert_eq!(s.proxy(), Proxy::System);
-        // Another mode: that mode's proxy; a manual one with no address typed: none, as before.
-        s.proxy_from_browser = false;
         s.proxy_mode = 1;
         assert_eq!(s.proxy(), Proxy::System);
         s.proxy_mode = 3;
         assert_eq!(s.proxy(), Proxy::None);
+        s.proxy_from_browser = true;
+        assert_eq!(s.proxy(), Proxy::System);
     }
 
     /// #1581: private-window downloads are kept in the list by default, for a new list and for
@@ -3190,13 +3249,17 @@ mod tests {
         assert_eq!(old.video_cookies(), None);
         assert_eq!(Settings::default().video_cookies(), None);
         assert_eq!(old.connections_for(&url("https://fast.org/a")), 32);
-        // IDM's default: no proxy, but "use the browser's proxy" ticked — the browser's is
-        // Windows' (none set there: direct).
+        // The default (#2730): Use system settings, its automatic configuration script
+        // followed too (#1448).
+        assert_eq!(s.proxy_mode, 1);
         assert_eq!(s.proxy(), mdm_engine::Proxy::System);
-        // #1448: the system's settings are followed, its automatic configuration script too.
         assert!(s.follows_system());
+        // No proxy/socks: direct, the browser's box ticked or not, and no script followed.
+        s.proxy_mode = 0;
+        assert_eq!(s.proxy(), mdm_engine::Proxy::Direct);
+        assert!(!s.follows_system());
         s.proxy_from_browser = false;
-        assert_eq!(s.proxy(), mdm_engine::Proxy::None);
+        assert_eq!(s.proxy(), mdm_engine::Proxy::Direct);
         assert!(!s.follows_system());
         s.proxy_mode = 1;
         assert!(s.follows_system());

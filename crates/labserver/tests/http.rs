@@ -1034,3 +1034,53 @@ async fn a_stall_holds_a_byte_back_until_lifted() {
     assert_eq!(s.log().len(), 2);
     assert!(s.log().iter().all(|e| e.outcome == "complete"));
 }
+
+/// The test HTTP proxy records every plain request, also a client's next one to another server
+/// (#3461): a client keeps its connection to a proxy, and one spliced to its first request's server
+/// carried the next request there unseen (and to the wrong server).
+#[tokio::test]
+async fn the_http_proxy_records_every_plain_request() {
+    use mdm_labserver::httpproxy::{HttpProxy, HttpProxyConfig};
+    let s = server("").await;
+    let port = s.addr().port();
+    let proxy = HttpProxy::start(
+        "127.0.0.1:0".parse().unwrap(),
+        HttpProxyConfig {
+            names: vec![
+                ("one.invalid".into(), "127.0.0.1".parse().unwrap()),
+                ("two.invalid".into(), "127.0.0.1".parse().unwrap()),
+            ],
+            ..Default::default()
+        },
+    )
+    .await
+    .unwrap();
+    let client = reqwest::Client::builder()
+        .no_proxy()
+        .proxy(reqwest::Proxy::all(proxy.url()).unwrap())
+        .build()
+        .unwrap();
+    for (i, host) in ["one.invalid", "two.invalid", "one.invalid"]
+        .iter()
+        .enumerate()
+    {
+        let body = client
+            .get(format!(
+                "http://{host}:{port}/gen/16K/f{i}.bin?seed={}",
+                30 + i
+            ))
+            .send()
+            .await
+            .unwrap()
+            .bytes()
+            .await
+            .unwrap();
+        assert_eq!(
+            body.as_ref(),
+            expected(30 + i as u64, 0, 16 * 1024),
+            "{host}"
+        );
+    }
+    let seen: Vec<String> = proxy.seen().into_iter().map(|r| r.target).collect();
+    assert_eq!(seen, ["one.invalid", "two.invalid", "one.invalid"]);
+}

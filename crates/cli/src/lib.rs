@@ -2838,6 +2838,8 @@ fn session_config(c: &Conn, dir: std::path::PathBuf) -> anyhow::Result<mdm_torre
         // Its own folder, nothing of the person's is there: the engine may open what it makes.
         require_authorization: false,
         proxy,
+        // "No proxy/socks" (or `--proxy none`): the HTTP trackers too, directly (#2730).
+        direct: c.proxy == Proxy::Direct,
         bind,
         dht: n.dht,
         lsd: n.lsd,

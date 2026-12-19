@@ -16,8 +16,8 @@ help: options-proxy.md
 
 ## The proxy you already use
 
-**No proxy/socks** connects directly; it is the default. **Use system settings** takes the proxy
-set in Windows. **Manual proxy/socks configuration** takes the proxy's address and **Port**, a
+**Use system settings**, the default, takes the proxy set in Windows. **No proxy/socks**
+connects directly, around any proxy of the system's, for video pages too. **Manual proxy/socks configuration** takes the proxy's address and **Port**, a
 **UserName** and **Password** if it needs them, and the protocols it is for. Write a SOCKS proxy
 as `socks5://host`. **Get System** fills the fields in from Windows' settings, to adjust from
 there.
