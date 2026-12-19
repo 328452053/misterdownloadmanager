@@ -414,6 +414,9 @@
   "video_part": {
     "message": "Last ned en del herfra ..."
   },
+  "video_subs_only": {
+    "message": "Kun undertekster"
+  },
   "video_failed": {
     "message": "Mister Download Manager er ikke installert eller startet ikke"
   },

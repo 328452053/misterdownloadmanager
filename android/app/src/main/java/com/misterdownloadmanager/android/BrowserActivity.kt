@@ -1497,6 +1497,11 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
      * helper to install); then, or alone on a site's page, Download video's qualities and
      * formats (yt-dlp): of the stream the page plays (HLS, DASH) when it played one, as a
      * stream's address typed in Add a link is (#2479), else of the page.
+     *
+     * No "Subtitles only" here (#2731), unlike the desktop browsers' video button: this sheet
+     * comes before any look-up, so it can't know whether the video has subtitles. Download
+     * video's own Subtitles only (the shared window, crates/app/src/videodlg.rs) is one tap
+     * there once the page is looked up: it picks a language by itself.
      */
     private fun video() {
         val t = BrowserTabs.current ?: return

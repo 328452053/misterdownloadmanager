@@ -414,6 +414,9 @@
   "video_part": {
     "message": "Lataa osa tästä..."
   },
+  "video_subs_only": {
+    "message": "Vain tekstitykset"
+  },
   "video_failed": {
     "message": "Mister Download Manager ei ole asennettu tai sitä ei käynnistetty"
   },

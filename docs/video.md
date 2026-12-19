@@ -190,13 +190,15 @@ When the video has subtitles, the **Subtitles** list offers them: the uploader's
 - Saved beside the video, they get its name and the language: `My video.fr.srt`. Players such as VLC and MPV pick them up on their own. With ffmpeg they're always SRT; without it, the site's own format (often WebVTT, `.vtt`).
 - **Put them into the video** puts them inside the file instead, as tracks you switch on in the player. It needs ffmpeg, and an MP4 or MKV video. A live stream's recording keeps them beside it ([Recording a live stream](#recording-a-live-stream)).
 - A sound-only choice (**Audio only**, MP3, Opus, FLAC) has no subtitles.
-- **Subtitles only**, the last line of the qualities when the video has subtitles, saves only the subtitles you choose in **Subtitles**, without the video: `My video.fr.srt`, named as the video would be (see [Only the subtitles](#subtitles-only)).
+- **Subtitles only**, the last line of the qualities when the video has subtitles, saves only the subtitles chosen in **Subtitles**, without the video: `My video.fr.srt`, named as the video would be (see [Only the subtitles](#subtitles-only)). The browser's video button offers it too.
 
 MDM offers the same choice again for the next video when it has that language. A playlist has the same row, applied to every one of its videos ([Playlists and channels](#playlists-and-channels)).
 
 ### Only the subtitles {#subtitles-only}
 
-To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose **Subtitles only**, after the **Audio only** lines, then the language in **Subtitles**: the uploader's own, **All the uploader's**, or the site's automatic captions. **Download Now** stays greyed until a language is chosen.
+To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose **Subtitles only**, after the **Audio only** lines, and click **Download Now**. If **Subtitles** was on **None**, MDM picks a language at once: MDM's own language when the video has it (the uploader's subtitles before the site's automatic captions), else the video's own language, else the first one listed. Change it in **Subtitles** if you want another: the uploader's own, **All the uploader's**, or the site's automatic captions. Choosing a video again puts **Subtitles** back as it was, unless you changed the language MDM picked. **Download Now** is greyed only while **Subtitles** says **None**.
+
+From the browser, the video button's menu has **Subtitles only** once MDM has looked the video up and found subtitles: one click saves them without opening the window. MDM picks the language: the subtitles last chosen in **Download video** when the video has them, else the one the window would pick (unless Options ask to see Download File Info first, as for a quality chosen there).
 
 - Only the subtitle files are saved, as they would be beside the video: SRT with ffmpeg, the site's own format (often WebVTT, `.vtt`) without it. The video and its sound aren't downloaded.
 - The download's row is the first subtitle file; the others are saved beside it.

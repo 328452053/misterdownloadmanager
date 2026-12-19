@@ -414,6 +414,9 @@
   "video_part": {
     "message": "Stiahnuť časť odtiaľto..."
   },
+  "video_subs_only": {
+    "message": "Iba titulky"
+  },
   "video_failed": {
     "message": "Mister Download Manager nie je nainštalovaný alebo sa nespustil"
   },

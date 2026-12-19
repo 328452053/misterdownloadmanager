@@ -13499,6 +13499,10 @@ extension	Starting...	Uruchamianie...
 #, machine
 extension	Subtitles	Napisy
 #. text in the browser extension
+#. command in the menu of the download button over a video, shown when the video has subtitles: downloads only the video's subtitles (as .srt files), no video and no sound, without opening the app's window; also the short name of that download shown on the button afterwards
+#, machine
+extension	Subtitles only	Tylko napisy
+#. text in the browser extension
 #. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (MDM is free; this is an optional donation)
 #, machine
 extension	Support MDM	Wesprzyj MDM

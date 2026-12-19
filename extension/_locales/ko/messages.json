@@ -414,6 +414,9 @@
   "video_part": {
     "message": "여기부터 일부 다운로드..."
   },
+  "video_subs_only": {
+    "message": "자막만 다운로드"
+  },
   "video_failed": {
     "message": "Mister Download Manager이(가) 설치되지 않았거나 시작되지 않았습니다."
   },

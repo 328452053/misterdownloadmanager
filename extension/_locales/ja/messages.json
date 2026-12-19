@@ -414,6 +414,9 @@
   "video_part": {
     "message": "ここから一部をダウンロード..."
   },
+  "video_subs_only": {
+    "message": "字幕のみ"
+  },
   "video_failed": {
     "message": "Mister Download Manager がインストールされていないか、起動していません"
   },

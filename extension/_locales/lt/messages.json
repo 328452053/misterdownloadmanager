@@ -414,6 +414,9 @@
   "video_part": {
     "message": "Atsisiųsti dalį nuo čia..."
   },
+  "video_subs_only": {
+    "message": "Tik subtitrai"
+  },
   "video_failed": {
     "message": "Mister Download Manager neįdiegta arba nepasileido"
   },

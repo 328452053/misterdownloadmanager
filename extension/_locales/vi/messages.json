@@ -414,6 +414,9 @@
   "video_part": {
     "message": "Tải xuống một phần từ đây..."
   },
+  "video_subs_only": {
+    "message": "Chỉ phụ đề"
+  },
   "video_failed": {
     "message": "Mister Download Manager chưa được cài đặt hoặc chưa khởi động"
   },

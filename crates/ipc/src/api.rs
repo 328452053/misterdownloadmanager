@@ -505,6 +505,10 @@ pub struct VideoLookupAnswer {
     /// `ready`: preselected subtitle code matching the user's previous choice, if present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub default_sub: Option<String>,
+    /// `ready`: the video has subtitles to save alone, so the menu may offer "Subtitles only"
+    /// (#2731, [`crate::VideoPick::subs_only`]). False from an app older than the field.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub subs_only: bool,
 }
 
 /// One subtitle track offered by the browser's quality menu.

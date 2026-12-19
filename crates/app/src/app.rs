@@ -24920,6 +24920,7 @@ mod add_batch_tests {
             store_id: None,
             sub_lang: None,
             sub_auto: None,
+            subs_only: false,
         };
         let first = app.quality_menu(
             &ipc::Command {
@@ -24955,6 +24956,7 @@ mod add_batch_tests {
                     store_id: None,
                     sub_lang: None,
                     sub_auto: None,
+                    subs_only: false,
                 }),
                 ..Default::default()
             },
@@ -24996,6 +24998,7 @@ mod add_batch_tests {
                     store_id: None,
                     sub_lang: None,
                     sub_auto: None,
+                    subs_only: false,
                 }),
                 silent: true,
                 ..Default::default()
@@ -25036,6 +25039,7 @@ mod add_batch_tests {
                     store_id: None,
                     sub_lang: None,
                     sub_auto: None,
+                    subs_only: false,
                 }),
                 ..Default::default()
             },

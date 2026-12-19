@@ -361,8 +361,9 @@ right-to-left window.
 
 **Videos, galleries and torrents**
 
-- **Downloads videos** from web pages: pick the quality, the sound language, the subtitles, a part
-  of the video, MP4 or MKV; playlists named from a template; a thumbnail as the cover
+- **Downloads videos** from web pages: pick the quality, the sound language, the subtitles (or
+  only the subtitles, in one click, from the window or the browser's button), a part of the
+  video, MP4 or MKV; playlists named from a template; a thumbnail as the cover
   ([how](docs/video.md)). Videos that need you signed in use your browser's cookies or a
   `cookies.txt`, which never leave your computer. **Image galleries** come with gallery-dl.
 - **Stops and keeps a live stream**, and **plays a video or song while it downloads**: right-click

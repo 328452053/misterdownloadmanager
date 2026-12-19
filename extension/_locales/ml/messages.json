@@ -414,6 +414,9 @@
   "video_part": {
     "message": "ഇവിടെ നിന്ന് ഒരു ഭാഗം ഡൗൺലോഡ് ചെയ്യുക..."
   },
+  "video_subs_only": {
+    "message": "സബ്‌ടൈറ്റിലുകൾ മാത്രം"
+  },
   "video_failed": {
     "message": "Mister Download Manager ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല അല്ലെങ്കിൽ ആരംഭിച്ചില്ല"
   },

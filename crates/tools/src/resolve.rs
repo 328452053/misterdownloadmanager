@@ -577,6 +577,40 @@ pub fn sub_choices(v: &Video, wanted: &str) -> Vec<SubChoice> {
     out
 }
 
+/// The subtitles "Subtitles only" saves when none are chosen yet (#2731), of those offered
+/// (`subs`, in [`sub_choices`]' order): the interface's language `wanted` when the video has it
+/// (the uploader's own before the automatic captions; the exact code before a variant of it,
+/// `pt-PT` for `pt`), else the video's own language (`spoken`, yt-dlp's `language`), else the
+/// first one listed. None when none are offered. The Download video window and the browser's
+/// video button both pick with it.
+pub fn subs_only_pick<'a>(
+    subs: &'a [SubChoice],
+    wanted: &str,
+    spoken: Option<&str>,
+) -> Option<&'a SubChoice> {
+    let base = |c: &str| c.split(['-', '_']).next().unwrap_or(c).to_ascii_lowercase();
+    let find = |lang: &str| {
+        let exact = |automatic: bool| {
+            subs.iter()
+                .find(|s| s.automatic == automatic && s.code.eq_ignore_ascii_case(lang))
+        };
+        let near = |automatic: bool| {
+            subs.iter()
+                .find(|s| s.automatic == automatic && base(&s.code) == base(lang))
+        };
+        exact(false)
+            .or_else(|| near(false))
+            .or_else(|| exact(true))
+            .or_else(|| near(true))
+    };
+    let named = |lang: &&str| !lang.trim().is_empty();
+    Some(wanted)
+        .filter(named)
+        .and_then(find)
+        .or_else(|| spoken.filter(named).and_then(find))
+        .or_else(|| subs.first())
+}
+
 /// A page that lists videos (#69): a playlist, a channel, an album; what one look-up says of
 /// it. Its videos are listed afterwards, streamed (`crate::playlist`).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -773,8 +807,8 @@ pub fn subtitles_only(selector: &str) -> bool {
 }
 
 /// Download video's "Subtitles only" line (#2542), after `choices` when the page has subtitles
-/// or automatic captions (and something to download at all). Not in the browser's quality menu,
-/// whose choice downloads at once, with no subtitles chosen.
+/// or automatic captions (and something to download at all). The browser's quality menu lists
+/// it apart, as its own line (#2731: `VideoPick::subs_only`), not among the qualities.
 pub fn with_subtitles_only(mut choices: Vec<Choice>, v: &Video) -> Vec<Choice> {
     if !choices.is_empty() && (!v.subtitles.is_empty() || !v.automatic.is_empty()) {
         choices.push(Choice {
@@ -2867,6 +2901,55 @@ mod tests {
         // A page without any: nothing to offer.
         let none = parse(br#"{"title": "T", "formats": []}"#).unwrap();
         assert!(sub_choices(&none, "en").is_empty());
+    }
+
+    /// #2731: Subtitles only picks the interface's language when the video has it, the
+    /// uploader's before the automatic captions; else the video's own language; else the first.
+    #[test]
+    fn subtitles_only_picks_a_language_at_once() {
+        let json = r#"{"title": "T", "language": "en", "formats": [],
+            "subtitles": {"fr": [{"name": "French"}], "pt-BR": [{"name": "Portuguese"}]},
+            "automatic_captions": {"en-orig": [{"name": "English (Original)"}],
+                "en": [{"name": "English"}], "fr": [{"name": "French"}],
+                "de": [{"name": "German"}]}}"#;
+        let v = parse(json.as_bytes()).unwrap();
+        let picked = |wanted: &str, spoken: Option<&str>| {
+            let subs = sub_choices(&v, wanted);
+            subs_only_pick(&subs, wanted, spoken).map(|s| (s.code.clone(), s.automatic))
+        };
+        let lang = |c: &str, a: bool| Some((c.to_owned(), a));
+        assert_eq!(
+            picked("fr", Some("en")),
+            lang("fr", false),
+            "the uploader's first"
+        );
+        assert_eq!(
+            picked("pt", Some("en")),
+            lang("pt-BR", false),
+            "a variant of it"
+        );
+        assert_eq!(
+            picked("de", Some("en")),
+            lang("de", true),
+            "else the automatic one"
+        );
+        assert_eq!(
+            picked("en", Some("en")),
+            lang("en", true),
+            "the exact code first"
+        );
+        assert_eq!(
+            picked("ja", Some("en")),
+            lang("en", true),
+            "else the video's own"
+        );
+        assert_eq!(
+            picked("ja", None),
+            lang("fr", false),
+            "else the first listed"
+        );
+        assert_eq!(picked("", Some("")), lang("fr", false), "nothing named");
+        assert_eq!(subs_only_pick(&[], "en", Some("en")), None, "none offered");
     }
 
     #[test]

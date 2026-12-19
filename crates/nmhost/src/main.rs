@@ -306,6 +306,8 @@ struct PickAsk {
     store_id: Option<String>,
     sub_lang: Option<String>,
     sub_auto: Option<bool>,
+    /// The menu's "Subtitles only" (#2731).
+    subs_only: bool,
 }
 
 /// A download the extension left to the browser: why (a `Declined` code, or `site-access`:
@@ -866,6 +868,7 @@ fn menu_command(
                         .filter(|s| !s.is_empty() && s.len() <= 64)
                         .map(str::to_owned),
                     sub_auto: p.sub_auto,
+                    subs_only: p.subs_only,
                 }),
                 private: m.private,
                 ..Default::default()
@@ -2725,6 +2728,7 @@ mod tests {
                 store_id: Some("firefox-private".into()),
                 sub_lang: None,
                 sub_auto: None,
+                subs_only: false,
             })
         );
         assert!(cmd.private && cmd.startup && cmd.wants_reply());
@@ -2798,8 +2802,18 @@ mod tests {
                 store_id: None,
                 sub_lang: Some("ext:0".into()),
                 sub_auto: Some(false),
+                subs_only: false,
             })
         );
+        // The menu's Subtitles only (#2731): passed on as asked, its place beyond every list.
+        let subs_only: Message = serde_json::from_str(
+            r#"{"videoPick":{"token":"abc","choice":1048576,"subsOnly":true}}"#,
+        )
+        .unwrap();
+        let cmd = menu_command(MenuAsk::Pick, &subs_only, &rules, "").unwrap();
+        assert!(cmd.video_pick.is_some_and(|p| p.subs_only
+            && p.sub_lang.is_none()
+            && p.choice == mdm_ipc::SUBS_ONLY_CHOICE));
         // No token: answered without asking the app.
         let blank: Message = serde_json::from_str(r#"{"videoPoll":{"token":" "}}"#).unwrap();
         assert_eq!(

@@ -98,7 +98,8 @@
 // version (the popup says the app's version as people read it, 0.6.0-pre.1 between releases, from
 // either manifest; the app of that version isn't called older, #2471),
 // part (the button's menu's "Download a part from here...": the Download video window, its part
-// starting where the player is, #1662), calm (the button round in a feed and whole over a big
+// starting where the player is, #1662), subsonly (the menu's "Subtitles only" for a stream with
+// subtitles, none for one without: the subtitles alone saved by MDM, no window, #2731), calm (the button round in a feed and whole over a big
 // player by default, faint as the pointer rests or leaves, dragged outside the player and kept for
 // the site, back in its corner from its menu and from the popup's Reset; #1735 and the feedback
 // of 2026-11-23; E2E_SHOTS: <lang>-<scheme>-feed.png, -player.png, -faint.png, -outside.png,
@@ -564,6 +565,8 @@ const PICKS = (reveal = "") => `function () {
       return out; })(),
     open: { text: open.textContent, ...at(open) },
     part: (() => { const e = m.querySelector('[data-act="part"]'); return e ? { text: e.textContent, ...at(e) } : null; })(),
+    // #2731: "Subtitles only", when the look-up found subtitles.
+    subs: (() => { const e = m.querySelector('[data-act="subs"]'); return e && !e.hidden ? { text: e.textContent, ...at(e) } : null; })(),
     // #1735: the filters' chips (what it lists, its file types, its codecs), and "Put the button
     // back in its corner" when it shows.
     filters: [...m.querySelectorAll(".filters .fc")].map((e) => ({ dim: e.dataset.filter, value: e.dataset.value, on: e.getAttribute("aria-checked") === "true", text: e.textContent, ...at(e) })),
@@ -6637,6 +6640,70 @@ thumb.addEventListener("mouseleave", () => { preview.classList.add("off"); docum
       const line = await until("the part's start in MDM's log", 10000, () => logged().slice(before)[0]);
       if (!line.endsWith(`a part from ${second} s`)) throw new Error(`MDM got ${line}, not the player's ${second} s`);
       return `"${m.part.text}" under "${m.open.text}": the Download video window, its part from ${second} s (the player's)`;
+    } finally {
+      await stopApp();
+    }
+  },
+
+  // #2731: the button's menu offers "Subtitles only" once its look-up found subtitles (the lab's
+  // HLS stream with a German WebVTT rendition, /page?hlssubs=1), never for the same stream
+  // without them (/page?hls=1); chosen, MDM saves the subtitles alone (an .srt, no video) in the
+  // Video folder, with no window. E2E_SHOTS (Chromium): <lang>-<scheme>-subs-only-menu.png.
+  async subsonly(t) {
+    if (!ytdlp) throw new Skip("no yt-dlp (E2E_YTDLP or PATH)");
+    await stopApp();
+    fs.rmSync(path.join(data, "ipc.json"), { force: true });
+    spawn(appExe, ["/startup"], { env: process.env, stdio: "ignore", detached: false });
+    try {
+      await until("the test instance, in the notification area", 20000, () => mdmList().then(() => true, () => false));
+      const pid = appPid();
+      const s = t.session;
+      const menuOf = async (query) => {
+        await s.navigate(`${LAB}/page?${query}`);
+        const state = await until("the stream player", 15000, () => s.evaluate("document.body.dataset.stream || ''"));
+        if (state !== "done") throw new Error(`the page's player: ${state}`);
+        // The player's box once the page answers for it: a browser's first page can answer
+        // nothing for a moment after the player said it was done.
+        const v = await until("the player's box", 10000, () => rect(s, "#player"));
+        if (!(await hover(s, v))) throw new Error(`no button over the stream's player (${query})`);
+        await clickArrow(s);
+        return until(`the menu, its look-up ended (${query})`, 60000, async () => {
+          const p = await s.picks("open");
+          return p && !p.busy && p.rows.length > 1 ? p : null;
+        });
+      };
+      const plain = await menuOf("hls=1");
+      if (plain.subs) throw new Error(`"${plain.subs.text}" offered for a stream without subtitles`);
+      const m = await menuOf("hlssubs=1");
+      if (!m.subs || !m.subs.text) throw new Error(`no "Subtitles only" in the menu of the stream with subtitles (${m.open.text})`);
+      if (m.subs.y <= m.part.y) throw new Error("Subtitles only isn't under Download a part from here...");
+      const shots = process.env.E2E_SHOTS && s.shot ? path.resolve(process.env.E2E_SHOTS) : "";
+      const tag = `${process.env.E2E_LANG || "en"}-${process.env.E2E_COLOR_SCHEME || "system"}`;
+      if (shots) await s.shot(path.join(shots, `${tag}-subs-only-menu.png`), { l: Math.max(0, m.box.l - 8), t: Math.max(0, m.box.t - 8), r: m.box.r + 8, b: m.box.b + 8 });
+      // An earlier browser's subtitles off the list, with their files: this one's are a new
+      // download, not a duplicate of those.
+      const earlier = (await mdmList()).filter((d) => d.url.startsWith(`${LAB}/hls/subs`));
+      if (earlier.length) await ipc({ action: "delete", ids: earlier.map((d) => d.id) });
+      for (const d of earlier) fs.rmSync(d.path, { force: true });
+      const before = new Set((await mdmList()).map((d) => d.id));
+      // The Video folder's videos so far (other cases' downloads, a stopped one's pieces): only a
+      // video new after the click would be this one's.
+      const videosIn = () => (fs.existsSync(path.join(downloads, "Video")) ? fs.readdirSync(path.join(downloads, "Video")).filter((f) => /\.(mp4|mkv|ts|webm)$/i.test(f)) : []);
+      const hadVideos = new Set(videosIn());
+      await s.mouse(m.subs.x, m.subs.y, "click");
+      const item = await until("the subtitles in Mister Download Manager", 60000, async () => {
+        const d = (await mdmList()).find((x) => !before.has(x.id));
+        if (d && d.status === "Error") throw new Error(`MDM's download failed: ${d.error}`);
+        return d && d.status === "Complete" ? d : null;
+      });
+      if (path.dirname(path.resolve(item.path)) !== path.resolve(downloads, "Video")) throw new Error(`saved in ${item.path}, not the Video folder`);
+      if (!/\.srt$/i.test(item.path)) throw new Error(`saved as ${item.path}, not subtitles`);
+      const text = fs.readFileSync(item.path, "utf8");
+      if (!text.includes("Hallo aus dem Labor.")) throw new Error(`${item.file} isn't the stream's subtitles: ${JSON.stringify(text.slice(0, 120))}`);
+      const videos = videosIn().filter((f) => !hadVideos.has(f));
+      if (videos.length) throw new Error(`a video was saved too: ${videos.join(", ")}`);
+      if (WIN && appWindows(pid).includes(VIDEO_WINDOW)) throw new Error("the Download video window opened");
+      return `"${m.subs.text}" for the stream with subtitles only; chosen: ${item.file} (${text.split(/\r?\n/).filter(Boolean).length} lines), no video, no window`;
     } finally {
       await stopApp();
     }

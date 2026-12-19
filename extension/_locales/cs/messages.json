@@ -414,6 +414,9 @@
   "video_part": {
     "message": "Stáhnout část odsud..."
   },
+  "video_subs_only": {
+    "message": "Pouze titulky"
+  },
   "video_failed": {
     "message": "Aplikace Mister Download Manager není nainstalovaná nebo se nespustila"
   },

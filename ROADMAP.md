@@ -3527,6 +3527,13 @@ These ship in a later version, when they're ready.
 
 ### Being built
 
+- ✅ Videos: **Subtitles only** in one click. Chosen in Download video, it picks a language at
+  once when **Subtitles** says None (MDM's own language when the video has it, the uploader's
+  before the automatic captions, else the video's own, else the first), so **Download Now** works
+  at once, and a video chosen again puts Subtitles back; the browser's video button has
+  **Subtitles only** in its menu when the video has subtitles, which saves them alone without
+  opening the window. The same on Linux, macOS and Android's Download video
+  ([#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
 - ✅ Download video: a playlist that lists only part of its videos (yt-dlp gave up on the site's
   next page without an error) says after how many it stopped and shows yt-dlp's warning, and
   **List the rest** stays offered; before, it stopped short with nothing said (in

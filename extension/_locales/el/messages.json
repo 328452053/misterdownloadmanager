@@ -414,6 +414,9 @@
   "video_part": {
     "message": "Λήψη ενός τμήματος από εδώ..."
   },
+  "video_subs_only": {
+    "message": "Μόνο υπότιτλοι"
+  },
   "video_failed": {
     "message": "Το Mister Download Manager δεν είναι εγκατεστημένο ή δεν ξεκίνησε"
   },

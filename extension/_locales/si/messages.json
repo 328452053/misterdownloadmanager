@@ -414,6 +414,9 @@
   "video_part": {
     "message": "මෙතැන් සිට කොටසක් බාගන්න..."
   },
+  "video_subs_only": {
+    "message": "උපසිරැසි පමණි"
+  },
   "video_failed": {
     "message": "Mister Download Manager ස්ථාපනය කර නැත හෝ ආරම්භ නොවීය"
   },

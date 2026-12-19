@@ -414,6 +414,9 @@
   "video_part": {
     "message": "Преузми део одавде..."
   },
+  "video_subs_only": {
+    "message": "Само титлови"
+  },
   "video_failed": {
     "message": "Mister Download Manager није инсталиран или није покренут"
   },
