@@ -1425,9 +1425,18 @@ fn start_detached(app: &std::path::Path) -> io::Result<std::process::Child> {
     {
         use std::os::unix::process::CommandExt;
         cmd.process_group(0);
+        // The browser's own libraries, not the app's: Vivaldi preloads its libffmpeg.so in all
+        // it starts, and the system ffmpeg MDM runs crashed with it (#3212).
+        for var in BROWSER_LOADER_VARS {
+            cmd.env_remove(var);
+        }
     }
     cmd.spawn()
 }
+
+/// Loader variables a browser sets for itself that the app it starts must not inherit (#3212).
+#[cfg(unix)]
+const BROWSER_LOADER_VARS: [&str; 2] = ["LD_PRELOAD", "LD_AUDIT"];
 
 fn exe_dir() -> Result<PathBuf, String> {
     std::env::current_exe()
