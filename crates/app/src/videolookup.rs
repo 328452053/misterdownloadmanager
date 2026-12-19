@@ -2491,6 +2491,63 @@ mod tests {
         assert_eq!(answer_here_with(&menu, &other, rt.handle(), known), None);
     }
 
+    /// The menu's subtitle chips with a quality: the chip shown checked (the answer's
+    /// `default_sub`, Options' language) is what a pick without a chip saves, as an add-on that
+    /// never showed the chips (0.6.0's) sends it; "None" clicked sends an empty `sub_lang` and
+    /// saves none; a chip clicked saves its language even when Options have none. 0.6.0's
+    /// `video_add` reads `sub_lang` the same way, so a newer add-on's chip means the same there.
+    #[test]
+    fn the_menus_subtitle_chips_go_with_a_quality() {
+        let mut l = Lookups::default();
+        let now = Instant::now();
+        let pref_de = Subs {
+            langs: vec!["de".into()],
+            ..Default::default()
+        };
+        let mut ask = |idx: usize, pref: &Subs, pick: serde_json::Value| {
+            l.set_sub_pref(pref);
+            let job = l
+                .begin(
+                    &look(SRC, None, None),
+                    &sent(false, &format!("a={idx}")),
+                    false,
+                    now,
+                )
+                .unwrap();
+            let v = mdm_tools::resolve::parse(STREAM.as_bytes()).unwrap();
+            *lock(&job.found) = Found::of(Ok(Looked::Video(v)), false);
+            let polled = serde_json::to_value(l.poll(&job.token, now)).unwrap();
+            let mut pick = pick;
+            pick["token"] = job.token.into();
+            let pick: VideoPick = serde_json::from_value(pick).unwrap();
+            let p = l.pick(&pick, false, now).expect("picked");
+            let folder = PathBuf::from("Downloads");
+            let add = video_add(p, &folder, None, true, pref, Default::default()).unwrap();
+            (polled, add)
+        };
+        // No chip clicked, or an add-on without them: Options' subtitles, the chip shown checked.
+        let (polled, add) = ask(1, &pref_de, serde_json::json!({ "choice": 0 }));
+        assert_eq!(polled["subtitles"][0]["code"], "de", "{polled}");
+        assert_eq!(polled["default_sub"], "de", "the field the add-on reads");
+        assert_eq!(add.subs.langs, ["de"]);
+        // "None" clicked: none, whatever Options say.
+        let (_, add) = ask(
+            2,
+            &pref_de,
+            serde_json::json!({ "choice": 0, "sub_lang": "" }),
+        );
+        assert!(add.subs.langs.is_empty());
+        // A chip clicked: its language, Options having none (nothing checked but "None").
+        let (polled, add) = ask(
+            3,
+            &Subs::default(),
+            serde_json::json!({ "choice": 0, "sub_lang": "de", "sub_auto": false }),
+        );
+        assert!(polled.get("default_sub").is_none(), "{polled}");
+        assert_eq!(add.subs.langs, ["de"]);
+        assert!(!add.subs.automatic);
+    }
+
     #[test]
     fn external_subtitles_expose_and_pick_cleanly() {
         let mut l = Lookups::default();

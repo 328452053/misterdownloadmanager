@@ -68,7 +68,9 @@
 // beforeplay (a video that hasn't played: the stream address its page wrote for the player looked
 // up, only what the page names asked for, "Download best" downloading it, #1826),
 // qualities (the button's menu: a stream's qualities looked up by MDM, with their sizes; the one
-// picked downloads with its progress window only, MDM's main window hidden), qualitiesDialog
+// picked downloads with its progress window only, MDM's main window hidden), subchips (the menu's
+// subtitle chips on the stream with German subtitles: German chosen with 360p saves them beside
+// the video; with Options on German, None chosen saves the video alone), qualitiesDialog
 // (the stream's 360p row opens Download video with it selected; Cancel adds nothing, Download Now
 // adds it; #1114), page (the menu on a real video page, E2E_VIDEO_PAGE, and the line E2E_VIDEO_PICK
 // downloaded: off by default), video (shown,
@@ -538,12 +540,14 @@ const PILL_STYLE = `function () {
 // while closed; else whether it is still looking, its message, its tabs (none when the video has one
 // kind of quality only: name, selected), its rows (name, size; the selected tab's) and "Open
 // in…", each with its middle on the page (where a click lands). `reveal` ("row": the first row,
-// "open": "Open in…") scrolls that into the menu's view first (the menu scrolls past 300 px).
+// "open": "Open in…", "choice:N": the numbered line at N in the app's list) scrolls that into the
+// menu's view first (its lines scroll past min(300 px, 45 % of the window)).
 const PICKS = (reveal = "") => `function () {
   const m = this.querySelector ? this.querySelector(".menu") : null;
   if (!m || !m.classList.contains("open")) return null;
   const open = m.querySelector('[data-act="window"]');
-  const shown = ${JSON.stringify(reveal)} === "open" ? open : ${JSON.stringify(reveal)} === "row" ? m.querySelector(".rows button[data-choice]") : null;
+  const reveal = ${JSON.stringify(reveal)};
+  const shown = reveal === "open" ? open : reveal === "row" ? m.querySelector(".rows button[data-choice]") : reveal.startsWith("choice:") ? m.querySelector('.rows button:not(.top)[data-choice="' + reveal.slice(7) + '"]') : null;
   if (shown) shown.scrollIntoView({ block: "nearest" });
   const at = (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
   const note = m.querySelector(".note");
@@ -569,7 +573,8 @@ const PICKS = (reveal = "") => `function () {
     subs: (() => { const e = m.querySelector('[data-act="subs"]'); return e && !e.hidden ? { text: e.textContent, ...at(e) } : null; })(),
     // #1735: the filters' chips (what it lists, its file types, its codecs), and "Put the button
     // back in its corner" when it shows.
-    filters: [...m.querySelectorAll(".filters .fc")].map((e) => ({ dim: e.dataset.filter, value: e.dataset.value, on: e.getAttribute("aria-checked") === "true", text: e.textContent, ...at(e) })),
+    // The video's subtitles' chips have sub (their language, "" for None) instead of a dim.
+    filters: [...m.querySelectorAll(".filters .fc")].map((e) => ({ dim: e.dataset.filter, value: e.dataset.value, sub: e.dataset.sub ?? null, on: e.getAttribute("aria-checked") === "true", text: e.textContent, ...at(e) })),
     home: (() => { const e = m.querySelector('[data-act="home"]'); return e && !e.hidden ? { text: e.textContent, ...at(e) } : null; })(),
   });
 }`;
@@ -600,6 +605,17 @@ async function clickArrow(session) {
   await session.mouse(first.x, first.y);
   await sleep(300);
   const at = (await session.pill(MORE_AT)) || first;
+  await session.mouse(at.x, at.y, "click");
+  return at;
+}
+// A line of the menu (`row`, as PICKS gave it) clicked as a person would: scrolled into the
+// menu's view first. The lines scroll past min(300 px, 45 % of the window), so with the chips
+// above them a line further down sits under the menu's other items until then, and a click at
+// its old place lands on those.
+async function clickLine(session, row) {
+  const now = await session.picks(`choice:${row.choice}`);
+  const at = now && now.rows.find((r) => r.kind === row.kind && r.choice === row.choice);
+  if (!at) throw new Error(`"${row.name}" went from the menu`);
   await session.mouse(at.x, at.y, "click");
   return at;
 }
@@ -6250,7 +6266,7 @@ thumb.addEventListener("mouseleave", () => { preview.classList.add("off"); docum
       const row = everything.rows.filter((r) => r.kind === "video").find((r) => /\b360p\b/.test(r.name));
       if (!row) throw new Error(`no 360p in the Video tab: ${JSON.stringify(pictures.rows.map((r) => r.name))}`);
       const picked = Date.now();
-      await t.session.mouse(row.x, row.y, "click");
+      await clickLine(t.session, row);
       // MDM downloads the stream's manifest, with only the download's progress window.
       const item = await until("the quality picked, in MDM's list", 15000, async () => (await mdmList()).find((d) => !before.has(d.id)));
       if (item.url !== `${LAB}/hls/master.m3u8`) throw new Error(`MDM downloads ${item.url}, not the stream's manifest`);
@@ -6283,6 +6299,113 @@ thumb.addEventListener("mouseleave", () => { preview.classList.add("off"); docum
     }
   },
 
+  // The menu's subtitle chips (0.6.0 left them out), on the lab's stream with German subtitles
+  // (/page?hlssubs=1). Options with no subtitles: the menu shows "Subtitles" with None and
+  // German, None checked (the app's default_sub absent); German clicked is checked, and 360p
+  // then downloads the video with the German subtitles beside it (an .srt with the lab's words).
+  // Options with German (MDM started again with them): German checked; None clicked, and 360p
+  // downloads the video without subtitles (the host passes the empty choice on as none).
+  // E2E_SHOTS (Chromium): <lang>-<scheme>-sub-chips.png, the menu with German chosen.
+  async subchips(t) {
+    if (!ytdlp) throw new Skip("no yt-dlp (E2E_YTDLP or PATH)");
+    if (!ffmpeg) throw new Skip("no ffmpeg (E2E_FFMPEG or PATH)");
+    const settingsFile = path.join(data, "downloads.json");
+    const startHidden = async () => {
+      await stopApp();
+      fs.rmSync(path.join(data, "ipc.json"), { force: true });
+      spawn(appExe, ["/startup"], { env: process.env, stdio: "ignore", detached: false });
+      await until("the test instance, in the notification area", 20000, () => mdmList().then(() => true, () => false));
+    };
+    // Options' subtitles (Download video's last choice), set while MDM is stopped.
+    const optionsSubs = (subs) => {
+      const all = JSON.parse(fs.readFileSync(settingsFile, "utf8"));
+      const was = all.settings.video_subs;
+      all.settings.video_subs = subs;
+      fs.writeFileSync(settingsFile, JSON.stringify(all));
+      return was;
+    };
+    const s = t.session;
+    const video = path.join(downloads, "Video");
+    const subsHere = () => (fs.existsSync(video) ? fs.readdirSync(video).filter((f) => /\.de\.(srt|vtt)$/i.test(f)) : []);
+    // This stream's earlier downloads off the list, with their files and the subtitles beside
+    // them: each pick here is a new download, not a duplicate.
+    const clear = async () => {
+      const earlier = (await mdmList()).filter((d) => d.url.startsWith(`${LAB}/hls/subs`));
+      if (earlier.length) await ipc({ action: "delete", ids: earlier.map((d) => d.id) });
+      for (const d of earlier) fs.rmSync(d.path, { force: true });
+      for (const f of subsHere()) fs.rmSync(path.join(video, f), { force: true });
+    };
+    const chips = (p) => p.filters.filter((f) => f.sub !== null);
+    const menu = async () => {
+      await s.navigate(`${LAB}/page?hlssubs=1`);
+      const state = await until("the stream player", 15000, () => s.evaluate("document.body.dataset.stream || ''"));
+      if (state !== "done") throw new Error(`the page's player: ${state}`);
+      const v = await until("the player's box", 10000, () => rect(s, "#player"));
+      if (!(await hover(s, v))) throw new Error("no button over the stream's player");
+      await clickArrow(s);
+      return until("the menu, its look-up ended", 60000, async () => {
+        const p = await s.picks("row");
+        return p && !p.busy && p.rows.length > 1 ? p : null;
+      });
+    };
+    // The chip `code` clicked, then 360p: the download, complete.
+    const pickWith = async (m, code, onChosen = null) => {
+      const chip = chips(m).find((c) => c.sub === code);
+      await s.mouse(chip.x, chip.y, "click");
+      const chosen = await until(`"${chip.text}" checked`, 5000, async () => {
+        const p = await s.picks();
+        const c = p && chips(p);
+        return c && c.every((x) => x.on === (x.sub === code)) ? p : null;
+      });
+      if (onChosen) await onChosen(chosen);
+      const row = chosen.rows.find((r) => r.kind === "video" && /\b360p\b/.test(r.name));
+      if (!row) throw new Error(`no 360p in the menu: ${JSON.stringify(chosen.rows.map((r) => r.name))}`);
+      await clear();
+      const before = new Set((await mdmList()).map((d) => d.id));
+      await clickLine(s, row);
+      const item = await until("360p in Mister Download Manager, complete", 120000, async () => {
+        const d = (await mdmList()).find((x) => !before.has(x.id));
+        if (d && d.status === "Error") throw new Error(`MDM's download failed: ${d.error}`);
+        return d && d.status === "Complete" ? d : null;
+      });
+      if (!/\.(mp4|mkv|ts)$/i.test(item.path)) throw new Error(`saved as ${item.path}, not a video`);
+      return { chosen, row, item };
+    };
+    await stopApp();
+    const was = optionsSubs({ langs: [], automatic: false, embed: false });
+    try {
+      await startHidden();
+      // Options without subtitles: None checked; German clicked goes with the quality.
+      const m = await menu();
+      const first = chips(m);
+      if (first.length !== 2 || first[0].sub !== "" || first[1].sub !== "de") throw new Error(`the subtitle chips: ${JSON.stringify(first.map((c) => [c.sub, c.text]))}`);
+      if (!first[0].on || first[1].on) throw new Error(`checked: ${JSON.stringify(first.map((c) => [c.sub, c.on]))}, not None (Options have no subtitles)`);
+      const shots = process.env.E2E_SHOTS && s.shot ? path.resolve(process.env.E2E_SHOTS) : "";
+      const de = await pickWith(m, "de", async (p) => {
+        if (!shots) return;
+        await sleep(300); // sleep-ok: the chip's checked colour eases in; nothing marks its end.
+        const tag = `${process.env.E2E_LANG || "en"}-${process.env.E2E_COLOR_SCHEME || "system"}`;
+        await s.shot(path.join(shots, `${tag}-sub-chips.png`), { l: Math.max(0, p.box.l - 8), t: Math.max(0, p.box.t - 8), r: p.box.r + 8, b: p.box.b + 8 });
+      });
+      const sub = await until("the German subtitles beside it", 30000, () => subsHere()[0]);
+      const text = fs.readFileSync(path.join(video, sub), "utf8");
+      if (!text.includes("Hallo aus dem Labor.")) throw new Error(`${sub} isn't the stream's subtitles: ${JSON.stringify(text.slice(0, 120))}`);
+      // Options with German: German checked; None clicked: the video alone.
+      await stopApp();
+      optionsSubs({ langs: ["de"], automatic: false, embed: false });
+      await startHidden();
+      const m2 = await menu();
+      const second = chips(m2);
+      if (!second.find((c) => c.sub === "de")?.on) throw new Error(`checked: ${JSON.stringify(second.map((c) => [c.sub, c.on]))}, not German (Options have German)`);
+      const none = await pickWith(m2, "");
+      await sleep(2000); // sleep-ok: subtitles that shouldn't come; nothing marks their absence.
+      if (subsHere().length) throw new Error(`None picked, yet subtitles were saved: ${subsHere().join(", ")}`);
+      return `Options none: chips ${first.map((c) => `"${c.text}"${c.on ? " (checked)" : ""}`).join(", ")}; German chosen, "${de.row.name}" picked: ${de.item.file} with ${sub} beside it. Options German: "${second.find((c) => c.sub === "de").text}" checked; None chosen, "${none.row.name}" picked: ${none.item.file}, no subtitles`;
+    } finally {
+      await stopApp();
+      optionsSubs(was ?? { langs: [], automatic: false, embed: false });
+    }
+  },
   // #2652: no Download video button over YouTube's miniplayer by default. The lab's /ytmini page
   // marks its player up as YouTube does (nothing of YouTube's, served from 127.0.0.1): over the
   // full player the button shows; moved into the miniplayer (its element, the player marked
@@ -6565,7 +6688,7 @@ thumb.addEventListener("mouseleave", () => { preview.classList.add("off"); docum
         const row = menu.rows.find((r) => r.kind === "video" && /\b360p\b/.test(r.name));
         if (!row) throw new Error(`no 360p video row in the browser menu: ${JSON.stringify(menu.rows.map((r) => r.name))}`);
         const jobsBefore = new Set((await mdmList()).map((d) => d.id));
-        await t.session.mouse(row.x, row.y, "click");
+        await clickLine(t.session, row);
         await until(`${title}: native Download video window`, 15000, () => appWindows(pid).includes(VIDEO_WINDOW));
         const address = await until("the native window's Page address", 15000, () => videoAddress(pid));
         if (address !== `${LAB}/hls/master.m3u8`) throw new Error(`the dialog address is ${address}, not the clicked stream manifest`);
@@ -6839,7 +6962,7 @@ thumb.addEventListener("mouseleave", () => { preview.classList.add("off"); docum
       const q360 = two.m.rows.find((r) => r.kind === "video" && /\b360p\b/.test(r.name));
       if (!q360 || !two.m.rows.some((r) => /\b720p\b/.test(r.name))) throw new Error(`#feed2's menu: ${rows(two.m)}`);
       const before2 = new Set((await mdmList()).map((d) => d.id));
-      await s.mouse(q360.x, q360.y, "click");
+      await clickLine(s, q360);
       const stream = await until("#feed2's 360p, in MDM's list", 15000, async () => (await mdmList().catch(() => [])).find((d) => !before2.has(d.id)));
       if (stream.url !== `${LAB}/hls/master.m3u8`) throw new Error(`MDM downloads ${stream.url}, not #feed2's stream`);
       const streamed = await until(`${stream.file}, complete`, 90000, async () => {
@@ -7007,7 +7130,7 @@ thumb.addEventListener("mouseleave", () => { preview.classList.add("off"); docum
     }
     const row = m.rows.find((r) => r.kind === "audio" && /original/i.test(r.name));
     if (!row) throw new Error(`no original sound in the menu: ${JSON.stringify(m.rows.map((r) => r.name))}`);
-    await t.session.mouse(row.x, row.y, "click");
+    await clickLine(t.session, row);
     const item = await until("the stream, in MDM's list", 60000, async () => (await mdmList()).find((d) => !before.has(d.id)));
     const done = await until("the download's end", 120000, async () => {
       const d = (await mdmList()).find((x) => x.id === item.id);
