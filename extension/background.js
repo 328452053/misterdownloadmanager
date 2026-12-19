@@ -4717,6 +4717,8 @@ async function videoPick(m, sender) {
       ...(tab.cookieStoreId ? { storeId: tab.cookieStoreId } : {}),
       ...(typeof m.subLang === "string" ? { subLang: m.subLang } : {}),
       ...(typeof m.subAuto === "boolean" ? { subAuto: m.subAuto } : {}),
+      // The menu's Subtitles only (#2731).
+      ...(m.subsOnly === true ? { subsOnly: true } : {}),
     },
     private: Boolean(tab.incognito),
   });

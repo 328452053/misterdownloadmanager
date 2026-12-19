@@ -414,6 +414,9 @@
   "video_part": {
     "message": "Preuzmi dio odavde..."
   },
+  "video_subs_only": {
+    "message": "Samo titlovi"
+  },
   "video_failed": {
     "message": "Mister Download Manager nije instaliran ili se nije pokrenuo"
   },

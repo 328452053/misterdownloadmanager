@@ -414,6 +414,9 @@
   "video_part": {
     "message": "এখান থেকে একটি অংশ ডাউনলোড করুন..."
   },
+  "video_subs_only": {
+    "message": "শুধুমাত্র সাবটাইটেল"
+  },
   "video_failed": {
     "message": "Mister Download Manager ইনস্টল করা নেই বা চালু হয়নি"
   },

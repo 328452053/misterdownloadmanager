@@ -149,7 +149,7 @@ const GALLERY: &str = concat!(
 );
 
 /// `/page?title=TEXT&link=PATH&files=N&pathlen=L&images=1&video=PATH|1&w=&h=&muted_loop=1&iframe=1&shadow=1&several=N&audio=PATH|1&
-/// hls=1&dash=1&drm=1&hls2=1&dash2=1&hlsg=SITE&csp=strict`: a web page with what the browser
+/// hls=1&hlssubs=1&dash=1&drm=1&hls2=1&dash2=1&hlsg=SITE&csp=strict`: a web page with what the browser
 /// extension acts on (see `HELP`).
 pub(crate) async fn page(RawQuery(q): RawQuery, headers: HeaderMap) -> Response {
     let pairs = pairs(q);
@@ -173,6 +173,7 @@ pub(crate) async fn page(RawQuery(q): RawQuery, headers: HeaderMap) -> Response 
     // A player for each stream asked for, in this order.
     let mut streams: Vec<(&str, &str)> = [
         ("hls", "/hls/master.m3u8"),
+        ("hlssubs", "/hls/subs.m3u8"),
         ("dash", "/dash/manifest.mpd"),
         ("drm", "/dash/protected.mpd"),
         ("hls2", "/hls2/playlist?id=lab"),

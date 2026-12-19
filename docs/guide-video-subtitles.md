@@ -19,11 +19,12 @@ Saved beside the video, they get its name and the language, such as `My video.fr
 
 ## Only the subtitles, without the video
 
-1. In the list of qualities, pick **Subtitles only**, after the **Audio only** lines.
-2. Choose the language in **Subtitles**. **Download Now** stays greyed until one is chosen.
-3. Click **Download Now**.
+1. In the list of qualities, pick **Subtitles only**, after the **Audio only** lines. MDM picks a language in **Subtitles** at once (MDM's own language when the video has it, else the video's own, else the first one); change it if you want another.
+2. Click **Download Now**.
 
 Only the subtitle files are saved, named as the video would be. The video and its sound are not downloaded.
+
+From the browser: open the menu of the download button over the video and choose **Subtitles only**. It is there once MDM has looked the video up and found subtitles, and it saves them without opening MDM's window.
 
 ## A subtitle is missing
 

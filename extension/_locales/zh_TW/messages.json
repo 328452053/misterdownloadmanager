@@ -414,6 +414,9 @@
   "video_part": {
     "message": "從這裡下載部分內容..."
   },
+  "video_subs_only": {
+    "message": "僅字幕"
+  },
   "video_failed": {
     "message": "Mister Download Manager 未安裝或未啟動"
   },

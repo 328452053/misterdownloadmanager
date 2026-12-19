@@ -17292,6 +17292,12 @@ msgid "Subtitles"
 msgstr "ସବ୍‌ଟାଇଟଲ୍"
 
 #. text in the browser extension
+#. command in the menu of the download button over a video, shown when the video has subtitles: downloads only the video's subtitles (as .srt files), no video and no sound, without opening the app's window; also the short name of that download shown on the button afterwards
+msgctxt "extension"
+msgid "Subtitles only"
+msgstr "କେବଳ ଉପଶୀର୍ଷକ"
+
+#. text in the browser extension
 #. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (MDM is free; this is an optional donation)
 msgctxt "extension"
 msgid "Support MDM"

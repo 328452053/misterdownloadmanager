@@ -4013,6 +4013,51 @@ function videoButton({ stored = {}, location, iframes, videos, audios = [], answ
     const look = { token: "lookup-one", picked: false, choices: [{ label: "720p MP4" }] };
     await context.pick({}, look, 0);
     assert.deepEqual(messages, [{ type: "video-pick", token: "lookup-one", choice: 0 }]);
+    // #2731: the menu's Subtitles only: the window's choice instead of the row's, with the
+    // subtitles picked among the menu's chips, else none named (MDM picks the language).
+    {
+      const subsLook = (token) => ({ state: "ready", subs_only: true, token, picked: false, choices: [{ label: "720p MP4" }], subtitles: [{ code: "de", label: "German" }, { code: "en", label: "English", automatic: true }] });
+      const SUBS = 1048576;
+      const sent = [];
+      const said = [];
+      const c2 = { ...context, subPick: undefined, subPickAuto: false, showFlash: (a, l, words) => said.push(words), send: async (m) => { sent.push({ ...m }); return { lookup: { state: "sent" } }; } };
+      vm.createContext(c2);
+      vm.runInContext(["qualityName", "replyState", "lookupAction", "playedJob", "pick", "subsOnlyOffered"].map(fn).join("\n"), c2);
+      await c2.pick({}, subsLook("s1"), SUBS, true);
+      assert.deepEqual(sent.at(-1), { type: "video-pick", token: "s1", choice: SUBS, subsOnly: true }, "no language named: MDM picks");
+      c2.subPick = "";
+      await c2.pick({}, subsLook("s2"), SUBS, true);
+      assert.deepEqual(sent.at(-1), { type: "video-pick", token: "s2", choice: SUBS, subsOnly: true }, "None among the chips: MDM picks too");
+      c2.subPick = "en";
+      c2.subPickAuto = true;
+      await c2.pick({}, subsLook("s3"), SUBS, true);
+      assert.deepEqual(sent.at(-1), { type: "video-pick", token: "s3", choice: SUBS, subsOnly: true, subLang: "en", subAuto: true }, "the chip picked");
+      assert.deepEqual(said, ["video_subs_only", "video_subs_only", "video_subs_only"], "the button says what it saved");
+      // This add-on with an older MDM (0.6.0's look-ups never say subs_only): nothing is sent,
+      // not even a quality; and the place it names is past every menu's (0.6.0 takes < 96 and
+      // refuses the rest), so no MDM can read it as a quality.
+      const older = { ...subsLook("old"), subs_only: undefined };
+      const before = sent.length;
+      await c2.pick({}, older, SUBS, true);
+      assert.equal(sent.length, before, "an older MDM's look-up: no Subtitles only pick");
+      assert.equal(older.picked, false);
+      assert.ok(source.includes("const SUBS_ONLY_CHOICE = 1048576;") && SUBS >= 96, "the place no menu has");
+      // An older add-on with this MDM: it never sends subsOnly, and its quality picks are as
+      // before (the app's side: videolookup's subtitles_only_from_the_menu).
+      // Offered once the look-up says so, never before it ends, from an older app or for a file.
+      const offered = c2.subsOnlyOffered;
+      assert.equal(offered({ state: "ready", token: "t", subs_only: true }), true);
+      for (const l of [null, { state: "pending", token: "t", subs_only: true }, { state: "ready", token: "t" }, { state: "ready", token: "t", subs_only: false }, { state: "ready", token: "", subs_only: true }, { state: "ready", token: "t", subs_only: true, file: "a.mp4" }]) {
+        assert.equal(offered(l), false, JSON.stringify(l));
+      }
+      // The menu's item: hidden until then, under "Download a part from here...", and its click
+      // picks the window's choice from the same look-up.
+      assert.ok(/data-act="part">[\s\S]*?<\/button>\s*<button role="menuitem" data-act="subs" hidden>/.test(source), "its item, hidden, under the part's");
+      assert.ok(source.includes('item("subs").hidden = !subsOnlyOffered(look);'), "shown as the look-up says");
+      assert.ok(/if \(act === "subs"\) return download\(\{ subsOnly: true, token:/.test(source), "its click downloads from the look-up");
+      assert.ok(/if \(row && row\.subsOnly\) \{\s*if \(!subsOnlyOffered\(l\)\) return setStatus\([^;]*;\s*return await pick\(j, l, SUBS_ONLY_CHOICE, true\);/.test(fn("download")), "as the window's Subtitles only, only where the app offered it");
+      ok("#2731: the video button's menu offers Subtitles only when its look-up found subtitles, and sends it with the language picked, else none");
+    }
     assert.equal(statuses.at(-1).text, "video_sent");
     const busyLook = { token: "lookup-two", picked: false, choices: [{}] };
     context.send = async () => ({ lookup: { state: "busy" } });
@@ -8092,6 +8137,11 @@ const until = async (what, ms, check) => {
   await askMsg(listeners, { type: "video-pick", token: "t-sub", choice: 0, subLang: "ext:0", subAuto: true }, from);
   const pk = natives(calls).find((x) => x.videoPick);
   assert.deepEqual(pk.videoPick, { token: "t-sub", choice: 0, subLang: "ext:0", subAuto: true });
+  // #2731: the menu's Subtitles only goes to the host as asked; nothing else turns it on.
+  await askMsg(listeners, { type: "video-pick", token: "t-sub", choice: 1048576, subsOnly: true }, from);
+  assert.deepEqual(natives(calls).filter((x) => x.videoPick).at(-1).videoPick, { token: "t-sub", choice: 1048576, subsOnly: true });
+  await askMsg(listeners, { type: "video-pick", token: "t-sub", choice: 0, subsOnly: "yes" }, from);
+  assert.deepEqual(natives(calls).filter((x) => x.videoPick).at(-1).videoPick, { token: "t-sub", choice: 0 });
 }
 // #2639: e2e.mjs refuses to wipe an E2E_WORK folder it didn't create, and rejects roots, the
 // repository and user folders.

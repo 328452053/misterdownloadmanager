@@ -411,7 +411,18 @@ pub struct VideoPick {
     /// Whether the selected subtitle is an automatic caption track.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sub_auto: Option<bool>,
+    /// The menu's "Subtitles only" (#2731): the video's subtitles alone, as the Download video
+    /// window's choice saves them, instead of a quality; in `sub_lang` when one was picked, else
+    /// the language the window would pick. Sent only when the look-up's answer offered it
+    /// ([`api::VideoLookupAnswer::subs_only`]), with `choice` [`SUBS_ONLY_CHOICE`].
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub subs_only: bool,
 }
+
+/// [`VideoPick::choice`] with [`VideoPick::subs_only`] (#2731): a place no menu has (0.6.0's
+/// app takes at most 96 and refuses any other, answering `use-window`), so an app that doesn't
+/// know `subs_only` never takes the pick as a quality and downloads a video instead.
+pub const SUBS_ONLY_CHOICE: usize = 1 << 20;
 
 impl Command {
     /// Asks for an answer (a JSON line) rather than "ok".

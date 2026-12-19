@@ -308,27 +308,61 @@ const M3U8: &str = "application/vnd.apple.mpegurl";
 
 /// `/hls/master.m3u8`.
 pub(crate) async fn hls_master() -> Response {
-    master("audio/index.m3u8")
+    master("audio/index.m3u8", false)
+}
+
+/// `/hls/subs.m3u8` (#2731): the same stream with German subtitles, a WebVTT rendition
+/// (GROUP-ID="subs": `/hls/subs/de.m3u8` -> `de.vtt`), as a video site's subtitles are listed.
+pub(crate) async fn hls_subs_master() -> Response {
+    master("audio/index.m3u8", true)
+}
+
+/// The subtitles' WebVTT file: two cues in the first 8 seconds of the 12.
+pub const SUBS_VTT: &str = "WEBVTT\n\n00:00:00.000 --> 00:00:04.000\nHallo aus dem Labor.\n\n\
+                            00:00:04.000 --> 00:00:08.000\nNur die Untertitel.\n";
+
+/// `/hls/subs/de.m3u8` (the subtitles' media playlist: one piece, the whole stream long) and
+/// `/hls/subs/de.vtt`.
+fn subs_file(file: &str) -> Response {
+    match file {
+        "de.m3u8" => text(
+            M3U8,
+            format!(
+                "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:{secs}\n\
+                 #EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:{secs}.000,\nde.vtt\n\
+                 #EXT-X-ENDLIST\n",
+                secs = SEGMENTS * SEGMENT_SECS
+            ),
+        ),
+        "de.vtt" => text("text/vtt; charset=utf-8", SUBS_VTT.to_owned()),
+        _ => StatusCode::NOT_FOUND.into_response(),
+    }
 }
 
 /// `/hls/broken-audio.m3u8`: the same, its sound's pieces not MPEG-TS (seeded bytes): every
 /// piece downloads, and ffmpeg can't read the sound to join it with the picture (a failed merge).
 pub(crate) async fn hls_broken_master() -> Response {
-    master("audio/broken.m3u8")
+    master("audio/broken.m3u8", false)
 }
 
-/// A master playlist of the video tracks, its sound at `audio` (relative to it).
-fn master(audio: &str) -> Response {
+/// A master playlist of the video tracks, its sound at `audio` (relative to it); with German
+/// subtitles when `subs` ([`hls_subs_master`]).
+fn master(audio: &str, subs: bool) -> Response {
     let mut s = format!(
         "#EXTM3U\n#EXT-X-VERSION:3\n\
          #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"aud\",NAME=\"English\",LANGUAGE=\"en\",\
          DEFAULT=YES,AUTOSELECT=YES,URI=\"{audio}\"\n",
     );
+    if subs {
+        s += "#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID=\"subs\",NAME=\"Deutsch\",LANGUAGE=\"de\",\
+              DEFAULT=NO,AUTOSELECT=YES,URI=\"subs/de.m3u8\"\n";
+    }
+    let group = if subs { ",SUBTITLES=\"subs\"" } else { "" };
     for t in &TRACKS {
         if let Some((w, h)) = t.video {
             s += &format!(
                 "#EXT-X-STREAM-INF:BANDWIDTH={},RESOLUTION={w}x{h},\
-                 CODECS=\"avc1.4d401f,mp4a.40.2\",AUDIO=\"aud\"\n{}/index.m3u8\n",
+                 CODECS=\"avc1.4d401f,mp4a.40.2\",AUDIO=\"aud\"{group}\n{}/index.m3u8\n",
                 t.bandwidth, t.name
             );
         }
@@ -348,6 +382,9 @@ pub(crate) async fn hls_file(
 ) -> Response {
     if let Some(refused) = refusal(&q, &headers, peer.ip()) {
         return refused;
+    }
+    if name == "subs" {
+        return subs_file(&file);
     }
     let resp = hls_plain(&name, &file, &q);
     match q.get("coding") {

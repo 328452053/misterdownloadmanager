@@ -414,6 +414,9 @@
   "video_part": {
     "message": "Baixar uma parte a partir daqui..."
   },
+  "video_subs_only": {
+    "message": "Apenas legendas"
+  },
   "video_failed": {
     "message": "Mister Download Manager não está instalado ou não iniciou"
   },

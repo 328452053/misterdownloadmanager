@@ -64,7 +64,8 @@ newest one at once.
   the list, saved beside each one or put inside it.
 - **Subtitles**: the uploader's languages first, then the site's automatic captions. They are
   saved beside the video, or put inside an MP4 or MKV file with ffmpeg. **Subtitles only** saves
-  just the subtitle files, without the video.
+  just the subtitle files, without the video, in one click: from the window, where it picks a
+  language for you, or from the browser's video button.
 - **The sound alone**: **Audio only MP3** at its best variable bitrate or at 320, 256, 192 or
   128 kbps, **Audio only OPUS**, and **Audio only FLAC**, with an honest note that FLAC can't
   add quality the site's sound doesn't have.

@@ -414,6 +414,9 @@
   "video_part": {
     "message": "ఇక్కడ నుండి ఒక భాగాన్ని డౌన్‌లోడ్ చేయండి..."
   },
+  "video_subs_only": {
+    "message": "ఉపశీర్షికలు మాత్రమే"
+  },
   "video_failed": {
     "message": "Mister Download Manager ఇన్‌స్టాల్ చేయబడలేదు లేదా ప్రారంభం కాలేదు"
   },

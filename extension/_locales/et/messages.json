@@ -414,6 +414,9 @@
   "video_part": {
     "message": "Laadi osa siit alla..."
   },
+  "video_subs_only": {
+    "message": "Ainult subtiitrid"
+  },
   "video_failed": {
     "message": "Mister Download Manager pole installitud või ei käivitunud"
   },

@@ -531,6 +531,10 @@
     "message": "Download a part from here...",
     "description": "command in the menu of the download button over a video: opens the app's Download video window with Part ticked, From set to where the video is playing now, to download only a part of it"
   },
+  "video_subs_only": {
+    "message": "Subtitles only",
+    "description": "command in the menu of the download button over a video, shown when the video has subtitles: downloads only the video's subtitles (as .srt files), no video and no sound, without opening the app's window; also the short name of that download shown on the button afterwards"
+  },
   "video_failed": {
     "message": "Mister Download Manager isn't installed or didn't start",
     "description": "shown briefly on the download button when the app could not be reached; keep the name Mister Download Manager as it is"

@@ -724,8 +724,33 @@ async fn hls_and_dash() {
     assert!(master.contains("RESOLUTION=1280x720") && master.contains("BANDWIDTH=640000"));
     assert!(master.contains("#EXT-X-MEDIA:TYPE=AUDIO"));
     assert!(master.contains("URI=\"audio/index.m3u8\""));
+    assert!(
+        !master.contains("SUBTITLES"),
+        "no subtitles in the plain one"
+    );
     let variants: Vec<&str> = master.lines().filter(|l| !l.starts_with('#')).collect();
     assert_eq!(variants, ["720p/index.m3u8", "360p/index.m3u8"]);
+    // #2731: the same with German subtitles, a WebVTT rendition.
+    let (_, subs) = text(&s, "/hls/subs.m3u8").await;
+    assert!(
+        subs.contains("#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID=\"subs\"")
+            && subs.contains("LANGUAGE=\"de\"")
+    );
+    assert_eq!(
+        subs.matches(",SUBTITLES=\"subs\"").count(),
+        2,
+        "both variants have them"
+    );
+    let (_, list) = text(&s, "/hls/subs/de.m3u8").await;
+    assert_eq!(
+        list.lines()
+            .filter(|l| !l.starts_with('#'))
+            .collect::<Vec<_>>(),
+        ["de.vtt"]
+    );
+    let (h, vtt) = text(&s, "/hls/subs/de.vtt").await;
+    assert!(h["content-type"].to_str().unwrap().starts_with("text/vtt"));
+    assert!(vtt.starts_with("WEBVTT\n") && vtt.contains("Hallo aus dem Labor."));
     let mut seen = Vec::new();
     for (track, len) in [("720p", 48128), ("360p", 24064), ("audio", 6016)] {
         let (_, media) = text(&s, &format!("/hls/{track}/index.m3u8")).await;

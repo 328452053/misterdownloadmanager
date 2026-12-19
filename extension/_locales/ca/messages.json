@@ -414,6 +414,9 @@
   "video_part": {
     "message": "Baixa una part des d'aquí..."
   },
+  "video_subs_only": {
+    "message": "Només els subtítols"
+  },
   "video_failed": {
     "message": "Mister Download Manager no està instal·lat o no s'ha iniciat"
   },

@@ -1326,6 +1326,10 @@
           "description": "One of [`lookup`]'s states.",
           "type": "string"
         },
+        "subs_only": {
+          "description": "`ready`: the video has subtitles to save alone, so the menu may offer \"Subtitles only\"\n(#2731, [`crate::VideoPick::subs_only`]). False from an app older than the field.",
+          "type": "boolean"
+        },
         "subtitles": {
           "description": "`ready`: subtitle tracks offered for this video (uploader, browser-captured external,\nand automatic captions).",
           "items": {
@@ -1402,6 +1406,10 @@
             "string",
             "null"
           ]
+        },
+        "subs_only": {
+          "description": "The menu's \"Subtitles only\" (#2731): the video's subtitles alone, as the Download video\nwindow's choice saves them, instead of a quality; in `sub_lang` when one was picked, else\nthe language the window would pick. Sent only when the look-up's answer offered it\n([`api::VideoLookupAnswer::subs_only`]), with `choice` [`SUBS_ONLY_CHOICE`].",
+          "type": "boolean"
         },
         "token": {
           "default": "",

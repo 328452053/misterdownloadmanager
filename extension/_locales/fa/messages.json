@@ -414,6 +414,9 @@
   "video_part": {
     "message": "بارگیری یک بخش از اینجا..."
   },
+  "video_subs_only": {
+    "message": "فقط زیرنویس‌ها"
+  },
   "video_failed": {
     "message": "Mister Download Manager نصب نشده است یا اجرا نشد"
   },
