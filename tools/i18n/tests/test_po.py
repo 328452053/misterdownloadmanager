@@ -284,6 +284,26 @@ class WeblateEdits(unittest.TestCase):
         self.assertIn("#, machine", removed)
         self.assertEqual(added[-1].split("\t")[2], "|".join(forms))
 
+    def test_a_missing_msgstr_is_not_an_instruction_to_empty_a_row(self):
+        code = "fr"
+        key, _ = pick(code, "machine")
+        text = self.base(code)
+        marker = f"msgid {po.po_quote(key[1])}\n"
+        truncated = text[:text.index(marker) + len(marker)]
+        for tail in ("", 'msgid "Next"\nmsgstr "Suivant"\n'):
+            with self.subTest(tail=tail), self.assertRaisesRegex(ValueError, "msgstr"):
+                po.import_one(EN, truncated + tail, po.Catalog(catalog_text(code)))
+
+    def test_a_missing_plural_form_stops_the_import_even_between_other_forms(self):
+        code = "ar"
+        text = self.base(code)
+        for index in (2, 5):
+            with self.subTest(index=index):
+                line = next(s for s in text.splitlines() if s.startswith(f"msgstr[{index}] "))
+                incomplete = text.replace(line + "\n", "", 1)
+                with self.assertRaisesRegex(ValueError, "msgstr"):
+                    po.import_one(EN, incomplete, po.Catalog(catalog_text(code)))
+
     def test_emptying_a_machine_row_drops_it_with_its_notes(self):
         code = "fr"
         key, row = pick(code, "machine")

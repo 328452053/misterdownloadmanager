@@ -177,8 +177,8 @@ def po_unquote(s):
 
 
 def parse_po(text):
-    """(header block as written, entries). An entry: {ctx, id, plural, strs (list), fuzzy,
-    flags}; obsolete (#~) entries are left out."""
+    """(header block as written, entries). An entry: {ctx, id, plural, strs (list, None for
+    a missing index), fuzzy, flags}; obsolete (#~) entries are left out."""
     entries, cur, field = [], None, None
 
     def flush():
@@ -193,7 +193,7 @@ def parse_po(text):
             continue
         if line.startswith("#~"):
             continue
-        if cur is not None and cur["strs"] and not line.startswith('"') and (
+        if cur is not None and cur["id"] is not None and not line.startswith('"') and (
                 line.startswith("#") or line.startswith(("msgctxt", "msgid "))):
             flush()
         if cur is None:
@@ -221,7 +221,7 @@ def parse_po(text):
         if word == "msgstr":
             n = int(index or 0)
             while len(cur["strs"]) <= n:
-                cur["strs"].append("")
+                cur["strs"].append(None)
             cur["strs"][n] = value
             field = ("str", n)
         else:
@@ -490,7 +490,15 @@ def import_one(en, po_text, catalog):
         if e is None:
             report["warnings"].append(f"not in the PO file: {key[1][:60]!r}")
             continue
-        strs = e["strs"] or [""]
+        # Only an explicit empty msgstr clears a translation. A truncated entry or a gap
+        # between plural indexes must not erase text or turn a machine row into a reviewed one.
+        strs = e["strs"]
+        expected = forms if key[0] in PLURALS else 1
+        if not expected:
+            raise ValueError("no nplurals in the PO header")
+        if len(strs) != expected or None in strs:
+            raise ValueError(f"expected {expected} msgstr field(s) for {key[1][:60]!r}, "
+                             f"got {sum(s is not None for s in strs)}")
         text = "|".join(strs) if key[0] in PLURALS else strs[0]
         translated = any(strs)
         row = catalog.rows.get(key)
@@ -552,7 +560,10 @@ def do_import(codes=None):
         if po_text is None:
             continue
         catalog = Catalog(tsv_path.read_text(encoding="utf-8"))
-        new, report = import_one(en, po_text, catalog)
+        try:
+            new, report = import_one(en, po_text, catalog)
+        except ValueError as error:
+            raise SystemExit(f"i18n/po/{code}.po: {error}") from error
         counts = {k: len(v) for k, v in report.items() if v}
         if counts:
             print(f"{code}: " + ", ".join(f"{v} {k}" for k, v in counts.items()))
