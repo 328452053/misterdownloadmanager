@@ -1553,6 +1553,8 @@ button:focus-visible { outline: none; }
 .filters[hidden] { display: none; }
 .fg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .fg .fl { font: 600 10.5px/1 var(--font); color: var(--tx2); margin-inline-end: 2px; min-width: 0; }
+/* The video's subtitles: up to 32 chips; three lines at most, the rest scrolled, so the qualities keep their room. */
+.fg.subs { max-height: 80px; overflow-y: auto; overscroll-behavior: contain; }
 .menu .fc { width: auto; height: 22px; padding-inline: 8px; gap: 4px; border: 1px solid var(--bd); border-radius: 11px;
   font: 600 11px/1 var(--font); color: var(--tx2); background: var(--bg); cursor: pointer; }
 .menu .fc:hover { background: var(--hov); color: var(--tx); }
@@ -3253,7 +3255,7 @@ button:focus-visible { outline: none; }
     } else if (look && look.state === "ready" && Array.isArray(look.choices) && look.choices.length) {
       // The site's filter (#1735): its chips, and only the qualities it keeps.
       const m = menuLines(look);
-      fillFilters(m.kept);
+      fillFilters(m.kept, look);
       rows.append(topRow(m.top, { choice: m.choice }));
       let n = 0;
       for (const { kind, words, shown } of m.sections) {
@@ -3309,8 +3311,10 @@ button:focus-visible { outline: none; }
     ].filter(Boolean);
   }
 
-  // The menu's chips (filterGroups), as buttons; then the video's subtitles, as they were.
-  function fillFilters(f) {
+  // The menu's chips (filterGroups), as buttons; then the video's subtitles (`look`, the video's
+  // look-up: its `subtitles` and the app's `default_sub`), as they were. `look` is passed in:
+  // the page's own `look()` (the pointer's scan) is another thing, and has no subtitles.
+  function fillFilters(f, look) {
     const made = filterGroups(f).map(({ dim, label, named, chips }) => {
       const g = document.createElement("div");
       g.className = "fg";
@@ -3336,9 +3340,12 @@ button:focus-visible { outline: none; }
       const g = document.createElement("div");
       g.className = "fg";
       g.setAttribute("role", "group");
+      g.className = "fg subs";
       g.setAttribute("aria-label", t("video_subs"));
       g.append(span("fl", t("video_subs")));
-      const active = subPick !== undefined ? subPick : typeof look.defaultSub === "string" ? look.defaultSub : "";
+      // The app's preselection (snake_case, as it sends every field): what it saves when no chip
+      // is clicked, so the chip shown checked is what a quality's click takes.
+      const active = subPick !== undefined ? subPick : typeof look.default_sub === "string" ? look.default_sub : "";
       const addSub = (code, label, automatic = false) => {
         const b = document.createElement("button");
         b.type = "button";
