@@ -337,27 +337,25 @@ try {
       Shot $app.Id $main $name
       continue
     }
-    if ($what -like "@menu:*") {
-      & $Exe /show $what.Substring(6)
-      for ($i = 0; $i -lt 50 -and -not (@(Titles $app.Id) -like "misterdownloadmanager menu*"); $i++) { Start-Sleep -Milliseconds 200 }
-      Start-Sleep -Milliseconds 1200
-      Shot $app.Id "" $name -All
-      # The menu's windows are ours: closed like any other.
-      Close-Ours $app.Id "misterdownloadmanager menu*"
-      Start-Sleep -Milliseconds 800
-      continue
-    }
-    if ($what -like "@open:*") {
-      # A drop-down's list or another popup opened by the app's own command line over the
-      # window(s) opened first ("@download:...+@open:combo-open:category"): every window of
-      # ours composed, then the popup and those windows closed.
-      & $Exe /show $what.Substring(6)
-      for ($i = 0; $i -lt 50 -and -not (@(Titles $app.Id) -like "misterdownloadmanager menu*"); $i++) { Start-Sleep -Milliseconds 200 }
+    if ($what -like "@menu:*" -or $what -like "@open:*") {
+      # A menu or drop-down over the windows opened first. Each level has its own window
+      # (chrome.rs, popup_level). The parent alone can appear well before its submenu.
+      $command = $what.Substring(6)
+      $submenu = $command -match '^menu:(\d+:.+|torrent|sendto)$'
+      & $Exe /show $command
+      Wait-Until -What "$name ($command) menu windows" -Seconds 10 -Test {
+        $titles = @(Titles $app.Id)
+        $titles -contains "misterdownloadmanager menu 0" -and
+          (-not $submenu -or $titles -contains "misterdownloadmanager menu 1")
+      }
       Start-Sleep -Milliseconds 1200
       Shot $app.Id "" $name -All
       Close-Ours $app.Id "misterdownloadmanager menu*"
       foreach ($w in $first) { Close-Ours $app.Id ([WildcardPattern]::Escape($w)) }
-      Start-Sleep -Milliseconds 800
+      # WM_CLOSE is posted: the next shot must not find this shot's popup (#2916).
+      Wait-Until -What "$name popup and its windows closed" -Seconds 10 -Test {
+        -not (Titles $app.Id | Where-Object { $_ -like "misterdownloadmanager menu*" -or $first -contains $_ })
+      }
       continue
     }
     if ($what -eq "@torrent") {
