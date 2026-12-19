@@ -709,6 +709,22 @@ const ok = (what) => {
   ok("forms: posted again with their body, or left to the browser");
 }
 
+// A link and a form can point to the same address. A later click starts a new download.
+{
+  const url = "https://site.test/report.zip";
+  const tabs = { 1: { id: 1, url: "https://site.test/form" }, 2: { id: 2, url: "https://site.test/list" } };
+  const { api, calls, listeners } = fakeApi({ firefox: false, tabs });
+  load(api, false);
+  listeners.beforeRequest({ method: "POST", url, tabId: 1, requestId: "form", requestBody: { formData: { report: ["first"] } } });
+  listeners.determining({ id: 43, url, filename: "report.zip" }, () => {});
+  await settle();
+  listeners.beforeRequest({ method: "GET", url, tabId: 2, requestId: "link" });
+  listeners.determining({ id: 44, url, filename: "report.zip" }, () => {});
+  await settle();
+  assert.deepEqual(natives(calls).map((m) => [m.post, m.pageUrl]), [["report=first", tabs[1].url], [undefined, tabs[2].url]]);
+  ok("Chromium: a link to a form's address gets its own page and no form body");
+}
+
 // Alt held on a link, a site the extension may not read, an excluded site, a blob: address:
 // each stays with the browser without asking the app.
 {
@@ -5425,6 +5441,22 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
   assert.equal(natives(calls)[1].pageUrl, undefined);
   ok("#607 Firefox: the page a download was started from goes with it, whole");
 }
+// Keep a form through its 303, but a direct visit to the same file is a fresh request.
+{
+  const { api, calls, listeners } = fakeApi({ firefox: true });
+  load(api, true);
+  const form = "https://site.test/form";
+  const file = "https://site.test/report.zip";
+  const headers = { "Content-Type": "application/zip", "Content-Disposition": "attachment" };
+  listeners.beforeRequest({ method: "POST", url: form, requestId: "a", requestBody: { formData: { report: ["first"] } } });
+  listeners.beforeRedirect({ requestId: "a", url: form, redirectUrl: file, statusCode: 303 });
+  for (const requestId of ["a", "b"]) {
+    listeners.beforeRequest({ method: "GET", url: file, requestId });
+    await held(listeners, answer(file, headers, { requestId }));
+  }
+  assert.deepEqual(natives(calls).map((m) => [m.url, m.finalUrl, m.post]), [[form, file, "report=first"], [file, "", undefined]]);
+  ok("Firefox: a direct download after a form redirect starts at the file itself");
+}
 // #607 Chromium: the tab the download's load was in still shows the page; a link opened in a tab
 // of its own, the tab that opened it; a download no load names (a script's, <a download>), the
 // active tab of the window last used, from the same kind of window only.
@@ -5562,7 +5594,7 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
     listeners.beforeRequest({ requestId: "c1", method: "GET", url: first, tabId: 3, type: "main_frame" });
     // The 302 itself: no name, no download.
     assert.deepEqual(await held(listeners, answer(first, { Location: file }, { requestId: "c1", statusCode: 302 })), {});
-    listeners.beforeRedirect({ url: first, redirectUrl: file });
+    listeners.beforeRedirect({ requestId: "c1", url: first, redirectUrl: file });
     listeners.beforeRequest({ requestId: "c1", method: "GET", url: file, tabId: 3, type: "main_frame" });
     const res = await held(listeners, answer(file, { "Content-Type": "application/octet-stream", "Content-Disposition": value }, { requestId: "c1" }));
     assert.deepEqual(res, { cancel: true }, value);

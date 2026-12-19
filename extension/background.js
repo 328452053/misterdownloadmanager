@@ -1210,9 +1210,15 @@ if (ext.webRequest) {
   ext.webRequest.onBeforeRequest.addListener(
     (d) => {
       forget(startedFrom, 120000);
-      if (!startedFrom.has(d.url)) {
+      // The downloads API gives us URLs, not webRequest ids. A new request for the
+      // same URL must not inherit the previous page, form or redirect. Redirects
+      // within this request keep their id, including a POST followed by a 303.
+      const previous = startedFrom.get(d.url);
+      if (!previous || previous.id !== d.requestId) {
+        posts.delete(d.url);
+        if (redirected.get(d.url)?.id !== d.requestId) redirected.delete(d.url);
         const page = d.originUrl || d.documentUrl || "";
-        const seen = { page, tabId: d.tabId, at: Date.now() };
+        const seen = { id: d.requestId, page, tabId: d.tabId, at: Date.now() };
         // No page named (Chromium): its tab's, now, before the load can close or leave it.
         if (!page && d.tabId >= 0) seen.tab = tabPage(d.tabId);
         startedFrom.set(d.url, seen);
@@ -1270,7 +1276,7 @@ if (ext.webRequest && ext.webRequest.onBeforeRedirect) {
       const before = redirected.get(d.url) || {};
       const first = before.from || d.url;
       const hops = before.from ? [...(before.hops || []), d.url].slice(-HOPS_MAX) : [];
-      redirected.set(d.redirectUrl, { from: first, hops, at: Date.now() });
+      redirected.set(d.redirectUrl, { id: d.requestId, from: first, hops, at: Date.now() });
     },
     { urls: ["<all_urls>"], types: PAGE_LOADS },
   );

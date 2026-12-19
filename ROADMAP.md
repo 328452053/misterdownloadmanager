@@ -3678,6 +3678,7 @@ These ship in a later version, when they're ready.
   that site starts, and none is retried, for 2 minutes, then 5, 15 and 30 after each refusal in a
   row; a queue no longer runs through a site's files as fast as they are refused
   ([#2024](https://github.com/anefzaoui/misterdownloadmanager/issues/2024)): in review
+- ✅ Browser add-on: downloading from the same address again uses the new page and leaves the previous form behind
 - ✅ MediaFire: a file is looked up through MediaFire's public API (its name and size, always over
   https) instead of its page, which the site's bot check watches; a file the API doesn't know
   shows as not found, and a MediaFire link's row is named after its file, not `file`
