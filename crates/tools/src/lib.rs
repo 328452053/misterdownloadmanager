@@ -32,7 +32,8 @@ pub mod mesa;
 // Node.js, the JavaScript runtime MDM installs when the computer has none (#1570).
 pub mod node;
 mod openpgp;
-pub mod pages;
+// Moved to mdm-ipc for the MCP server (#3163); `mdm_tools::pages` as before.
+pub use mdm_ipc::pages;
 pub mod part;
 pub mod partserve;
 pub mod pieces;

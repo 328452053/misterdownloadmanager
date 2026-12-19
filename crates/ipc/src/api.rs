@@ -464,6 +464,10 @@ pub struct ErrorAnswer {
 /// [`ErrorAnswer::code`] while the API is off.
 pub const API_OFF: &str = "api-off";
 
+/// [`ErrorAnswer::code`] for a request that needs a window (`video_page_answer`) in an app
+/// started without one (headless).
+pub const NO_WINDOW: &str = "no-window";
+
 /// The browser's quality menu (`video_lookup`, `video_poll`, `video_pick`): where a look-up is,
 /// or what became of a choice. Answered whatever the automation API's switch (the browser's
 /// host asks, not a program).

@@ -230,6 +230,10 @@ pub struct VideoDialog {
     /// The file name MDM last gave (the choice's, with the part's words): File name follows the
     /// choice and the part while it still holds it.
     auto_name: String,
+    /// The file name an automation request gave, without its type (the MCP server's
+    /// add_download, #3163): File name is this instead of the video's title, and its type
+    /// follows the choice as the title's would.
+    given_stem: Option<String>,
     /// Drawn in a phone's layout (set each frame): the qualities are a sheet over the page.
     phone: bool,
     /// On a phone: the qualities' sheet is open ([`Self::quality_sheet`]), over the page's
@@ -438,6 +442,7 @@ impl VideoDialog {
             part_exact: false,
             part_at: None,
             auto_name: String::new(),
+            given_stem: None,
             phone: false,
             qualities: false,
             sheet_scrolled: false,
@@ -516,6 +521,19 @@ impl VideoDialog {
     /// chosen (#611); None (the Music category was deleted): sound goes as video does.
     pub fn with_music_folder(mut self, dir: Option<PathBuf>) -> Self {
         self.music_dir = dir.map(|d| d.display().to_string());
+        self
+    }
+
+    /// Save to and File name as an automation request gave them (the MCP server's add_download,
+    /// #3163). The folder replaces the Video category's in Save to, and stays there for a
+    /// sound-only choice, as a folder picked does. The name's stem names the file for whichever
+    /// quality is chosen; a video or sound type at its end gives way to the choice's.
+    pub fn with_given(mut self, folder: Option<&str>, name: Option<&str>) -> Self {
+        if let Some(folder) = folder.map(str::trim).filter(|f| !f.is_empty()) {
+            self.folder = folder.to_owned();
+        }
+        // A blank name is none: `sanitize` would make one up.
+        self.given_stem = name.filter(|n| !n.trim().is_empty()).map(given_stem);
         self
     }
 
@@ -1424,7 +1442,8 @@ impl VideoDialog {
         if let Some((v, choices)) = &self.video
             && let Some(c) = choices.get(self.chosen)
         {
-            self.name = file_name_in(&v.title, c, self.container_of(c));
+            let stem = self.given_stem.as_deref().unwrap_or(&v.title);
+            self.name = file_name_in(stem, c, self.container_of(c));
             if self.error.as_deref()
                 == Some(crate::i18n::t(
                     "The selected quality is no longer available. Choose another quality.",
@@ -3734,6 +3753,24 @@ pub(crate) fn file_name_in(title: &str, c: &Choice, container: Container) -> Str
     format!("{stem}.{}", saved_ext(c, container))
 }
 
+/// A file name given for a video (#3163) without a video or sound type at its end, which the
+/// chosen quality's type replaces (`Talk.mp4` is `Talk`); any other ending is part of the name.
+fn given_stem(name: &str) -> String {
+    const TYPES: [&str; 16] = [
+        "mp4", "m4v", "webm", "mkv", "mov", "flv", "3gp", "avi", "m4a", "mp3", "opus", "ogg",
+        "oga", "aac", "wav", "flac",
+    ];
+    let name = mdm_engine::naming::sanitize(name.trim());
+    match name.rsplit_once('.') {
+        Some((stem, ext))
+            if !stem.is_empty() && TYPES.iter().any(|t| t.eq_ignore_ascii_case(ext)) =>
+        {
+            stem.to_owned()
+        }
+        _ => name,
+    }
+}
+
 /// The type of the file choice `c` is saved as in `container` (#2667): `mkv`, else its own.
 fn saved_ext(c: &Choice, container: Container) -> String {
     match container {
@@ -5398,12 +5435,19 @@ mod tests {
     /// Download video as the app opens it (Save to: Video's folder, Music's offered), a video
     /// with a sound-only choice and video ones looked up, without yt-dlp or ffmpeg.
     fn looked_up(music: bool) -> VideoDialog {
+        looked_up_as(music, |d| d)
+    }
+
+    /// [`looked_up`], with `opened` applied as the window is opened (before the look-up).
+    fn looked_up_as(music: bool, opened: impl FnOnce(VideoDialog) -> VideoDialog) -> VideoDialog {
         const SAMPLE: &str = r#"{"title": "A talk", "duration": 60, "formats": [
             {"format_id": "140", "ext": "m4a", "vcodec": "none", "acodec": "mp4a", "filesize": 2900},
             {"format_id": "18", "ext": "mp4", "height": 360, "vcodec": "avc1", "acodec": "mp4a", "filesize": 6100}]}"#;
         let (video, music_dir) = dirs();
-        let mut d = VideoDialog::for_page(video, "https://video.example/talk", Default::default())
-            .with_music_folder(music.then_some(music_dir));
+        let mut d = opened(
+            VideoDialog::for_page(video, "https://video.example/talk", Default::default())
+                .with_music_folder(music.then_some(music_dir)),
+        );
         // No helpers looked for on this computer: no merged qualities.
         d.tools = Some((None, None, None, None));
         d.looked_up = d.page.clone();
@@ -5847,6 +5891,41 @@ mod tests {
         choose(&mut d, film);
         assert_eq!(d.save_folder(), own);
         assert_eq!(one(&d), (own, Category::Video));
+    }
+
+    /// #3163: the folder and file name the MCP server's add_download gave. Save to is that
+    /// folder whatever is chosen; File name is the name's stem with the choice's type, and it is
+    /// kept as given (not shortened as MDM's own name is).
+    #[test]
+    fn a_given_folder_and_name_are_kept() {
+        let own = std::env::temp_dir().join("mdm-3163").join("Clips");
+        let folder = own.display().to_string();
+        let mut d = looked_up_as(true, |d| d.with_given(Some(&folder), Some("My talk.MP4")));
+        let (sound, film) = rows(&d);
+        choose(&mut d, film);
+        assert_eq!(d.name, "My talk.mp4");
+        assert_eq!(one(&d), (own.clone(), Category::Video));
+        choose(&mut d, sound);
+        assert_eq!(d.name, "My talk.m4a", "the type follows the choice");
+        assert_eq!(
+            d.save_folder(),
+            own,
+            "Save to stays for a sound-only choice"
+        );
+        let Some(VideoOut::One(add)) = d.added() else {
+            panic!("a video is added")
+        };
+        assert!(add.named, "kept as given");
+        assert_eq!(add.dest.file_name().unwrap(), "My talk.m4a");
+        // Nothing given: the Video category's folder and the video's title, as before.
+        let (video, _) = dirs();
+        let mut d = looked_up_as(true, |d| d.with_given(None, Some("  ")));
+        choose(&mut d, film);
+        assert_eq!((d.save_folder(), d.name.as_str()), (video, "A talk.mp4"));
+        // Only a video or sound type gives way; any other ending is part of the name.
+        assert_eq!(given_stem("Episode 1.5"), "Episode 1.5");
+        assert_eq!(given_stem("clip.webm"), "clip");
+        assert_eq!(given_stem("a/b.mkv"), "a_b");
     }
 
     /// The Music category deleted (#93): sound-only goes where video does, as before.

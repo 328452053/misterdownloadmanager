@@ -2,8 +2,11 @@
 //! (yt-dlp) instead of downloading the page itself. Only addresses whose shape says "one video"
 //! are listed — a channel, a search or a home page is left alone. Any other address that turns
 //! out to be a web page is offered to the video window after the probe (Add URL).
+//!
+//! Here, with the command channel, so the app, its helpers (mdm-tools, which re-exports it) and
+//! the MCP server's add_download (#3163) read addresses alike; it needs only `url`.
 
-use reqwest::Url;
+use url::Url;
 
 /// Whether `url` is a video's page on a site yt-dlp reads (YouTube, Vimeo, Dailymotion, Twitch,
 /// TikTok, X, Instagram, Facebook, Reddit, SoundCloud, Bilibili, Rumble), and the share links

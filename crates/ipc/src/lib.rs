@@ -9,6 +9,7 @@ pub mod aria2;
 pub mod browsers;
 pub mod capture;
 pub mod extension;
+pub mod pages;
 pub mod siterules;
 pub mod writable;
 
@@ -156,6 +157,12 @@ pub struct Command {
     /// From the browser's download button over a video: open the Download video window for this
     /// page (its address; an embedded player's own).
     pub video_page: Option<String>,
+    /// With `video_page` (the MCP server's add_download, #3163): answer whether the window
+    /// opened, an [`api::AddAnswer`] or an [`api::ErrorAnswer`] (`no-window` in an app started
+    /// without one), instead of `ok`. The folder (`dir`), file name (`name`) and sign-in given go
+    /// to the window.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub video_page_answer: bool,
     /// The title of the page the button was clicked on (the tab's, for a player in a frame of
     /// it), without the site's name (`Film | Site` is `Film`: the extension's `withoutSiteName`):
     /// a video yt-dlp knows only by its address is named by it.
@@ -419,6 +426,7 @@ impl Command {
             || self.video_pick.is_some()
             || self.recent.is_some()
             || self.recent_act.is_some()
+            || (self.video_page.is_some() && self.video_page_answer)
             // An add's expected checksum is read before it is added: a bad one is answered,
             // not dropped while the add goes on.
             || (self.url.is_some() && self.checksum.is_some())

@@ -3629,6 +3629,11 @@ These ship in a later version, when they're ready.
   the Android notes) open their page on the site or the file on GitHub
 - ✅ Website: 0.6.0's pages and the new help pages translated into all 21 languages (each 99.5% or
   more; the few texts left come with the next run)
+- ✅ AI assistants (MCP): `add_download` given a video's page (YouTube, Vimeo, ...) opens the
+  Download video window, with the folder, file name and sign-in it was given, for you to pick the
+  quality, instead of saving the page as a file; MDM started without its window says it can't.
+  MCP tools that look a video up and download it come next
+  ([#3163](https://github.com/anefzaoui/misterdownloadmanager/issues/3163))
 - ✅ Help: how-to guides that answer the questions people ask, each step by step with a picture of
   the window and the control to use ringed: catching or leaving downloads, magnet links and
   seeding, videos and playlists, connections, proxies and retries, queues, folders and archives,

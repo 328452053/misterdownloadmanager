@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use mdm_ipc::Command;
-use mdm_ipc::api::{API_OFF as API_OFF_CODE, ErrorAnswer, ListAnswer};
+use mdm_ipc::api::{API_OFF as API_OFF_CODE, ErrorAnswer, ListAnswer, NO_WINDOW as NO_WINDOW_CODE};
 use rmcp::handler::server::{router::tool::ToolRouter, wrapper::Parameters};
 use rmcp::{ServerHandler, tool, tool_handler, tool_router};
 use schemars::JsonSchema;
@@ -23,13 +23,19 @@ const NOT_RUNNING: &str = "Mister Download Manager isn't running. Ask the user t
 const API_OFF: &str = "Mister Download Manager's automation API is off. Ask the user to turn it \
                        on once with `misterdownloadmanager-cli api on` (it stays on), then try \
                        again.";
+const NO_WINDOW: &str = "Mister Download Manager runs without a window (headless), so it can't \
+                         open Download video, where the user picks a video's quality. Ask the \
+                         user to start it with its window, or to download the video with \
+                         `misterdownloadmanager-cli video-get <address>`.";
 
 const INSTRUCTIONS: &str = "Controls Mister Download Manager, the download manager running on \
     this computer. list_downloads shows its downloads with their ids (and optional id, status, \
     category, queue, or search filtering); pause_downloads, resume_downloads and \
     remove_downloads act on those ids; add_download adds an address (http, https, ftp, ftps \
-    or a magnet link); start_queue starts a download queue (the main queue by default, or \
-    by name); stop_queue stops a download queue (the main queue by default, or by name). \
+    or a magnet link), and opens the app's Download video window for a video's page (a YouTube \
+    or Vimeo video, ...), where the user picks the quality; start_queue starts a download \
+    queue (the main queue by default, or by name); stop_queue stops a download queue (the main \
+    queue by default, or by name). \
     Listing and acting on downloads, stopping a queue, and starting a named queue need \
     the app's automation API, which the user turns on with `misterdownloadmanager-cli api on`. \
     Sizes, free space and speeds are in bytes and bytes per second.";
@@ -54,11 +60,13 @@ pub struct ListArgs {
 #[derive(Deserialize, JsonSchema)]
 pub struct AddArgs {
     /// The address: http, https, ftp or ftps, or a magnet link (the app then asks the user
-    /// which of the torrent's files to take).
+    /// which of the torrent's files to take). A video's page (a YouTube watch address, a Vimeo
+    /// video, ...) opens the app's Download video window, where the user picks the quality.
     pub url: String,
     /// The folder to save it in (default: the app's folder for that kind of file).
     pub folder: Option<String>,
-    /// The file name to save it as (default: from the address or the server).
+    /// The file name to save it as (default: from the address or the server). For a video's
+    /// page, its type follows the quality the user picks.
     pub file_name: Option<String>,
     /// A category for the download (key in the app's categories: "General", "Compressed",
     /// "Documents", "Music", "Programs", "Video", or a custom category; default: by file type).
@@ -82,6 +90,17 @@ pub struct AddArgs {
     /// true: only add it to the download queue, without starting it now.
     #[serde(default)]
     pub later: bool,
+}
+
+/// What the Download video window takes from a request besides the page (`Server::open_video`).
+#[derive(Default)]
+struct VideoContext {
+    folder: Option<String>,
+    file_name: Option<String>,
+    referer: Option<String>,
+    user_agent: Option<String>,
+    cookie: Option<String>,
+    private: bool,
 }
 
 #[derive(Deserialize, JsonSchema, Default)]
@@ -129,6 +148,63 @@ impl Server {
         explain(answer)
     }
 
+    /// Opens the app's Download video window for a video's page, as the browser's video button
+    /// does, with what `context` gives the window (the folder, file name and sign-in), and asks
+    /// the app whether it opened: an app started without a window can't, and says so (#3163).
+    /// Nothing starts until the user picks a quality there. Every tool that hands a page to
+    /// Download video goes through here.
+    async fn open_video(&self, page: &str, context: VideoContext) -> Result<(), String> {
+        self.call(Command {
+            video_page: Some(page.to_owned()),
+            video_page_answer: true,
+            dir: context.folder,
+            name: context.file_name,
+            referer: context.referer,
+            user_agent: context.user_agent,
+            cookies: context.cookie,
+            private: context.private,
+            ..Default::default()
+        })
+        .await
+        .map(drop)
+    }
+
+    /// add_download given a video's page ([`mdm_ipc::pages::is_video_page`]): downloaded as a
+    /// file, it was the page's HTML, said Complete (#3163). Download video opens for it instead.
+    async fn add_video_page(&self, url: String, args: AddArgs) -> Result<String, String> {
+        let given = |v: Option<String>| v.filter(|s| !s.trim().is_empty());
+        // What the window doesn't take: the user chooses Download Now or Later there.
+        let unused: Vec<&str> = [
+            ("later", args.later),
+            ("queue", given(args.queue).is_some()),
+            ("category", given(args.category).is_some()),
+            ("checksum", given(args.checksum).is_some()),
+        ]
+        .into_iter()
+        .filter_map(|(name, set)| set.then_some(name))
+        .collect();
+        let context = VideoContext {
+            folder: given(args.folder),
+            file_name: given(args.file_name),
+            referer: given(args.referer),
+            user_agent: given(args.user_agent),
+            cookie: given(args.cookie),
+            private: args.private,
+        };
+        self.open_video(&url, context).await?;
+        let mut text = format!(
+            "Opened {url} in Mister Download Manager's Download video window: the user picks the \
+             quality there and starts it. It isn't in list_downloads until then."
+        );
+        if !unused.is_empty() {
+            text.push_str(&format!(
+                " Not used for a video's page: {}.",
+                unused.join(", ")
+            ));
+        }
+        Ok(text)
+    }
+
     async fn act(&self, action: &str, ids: Vec<u64>) -> Result<String, String> {
         if ids.is_empty() {
             return Err("No download ids given (list_downloads shows them).".into());
@@ -169,7 +245,10 @@ impl Server {
     #[tool(
         description = "Adds a download to Mister Download Manager and starts it (or only queues \
                        it, with later). If the list already has the address, the app asks the \
-                       user what to do.",
+                       user what to do. A video's page (YouTube, Vimeo, Dailymotion, ...) isn't \
+                       saved as a file: it opens the app's Download video window, with the \
+                       folder, file name and sign-in given, where the user picks the quality and \
+                       starts it.",
         annotations(
             read_only_hint = false,
             destructive_hint = false,
@@ -183,6 +262,9 @@ impl Server {
                 "{url:?} isn't an address Mister Download Manager downloads: it takes http, \
                  https, ftp and ftps addresses and magnet links."
             ));
+        }
+        if url::Url::parse(&url).is_ok_and(|u| mdm_ipc::pages::is_video_page(&u)) {
+            return self.add_video_page(url, args).await;
         }
         let queue = args.queue.filter(|q| !q.trim().is_empty());
         let category = args.category.filter(|c| !c.trim().is_empty());
@@ -380,6 +462,8 @@ fn explain(answer: Result<String, String>) -> Result<String, String> {
     if let Ok(e) = serde_json::from_str::<ErrorAnswer>(&answer) {
         return Err(if e.code.as_deref() == Some(API_OFF_CODE) {
             API_OFF.into()
+        } else if e.code.as_deref() == Some(NO_WINDOW_CODE) {
+            NO_WINDOW.into()
         } else {
             format!("Mister Download Manager: {}", e.error)
         });
@@ -532,6 +616,8 @@ mod tests {
         assert!(explain(Ok("gone".into())).unwrap_err().contains("closing"));
         let off = r#"{"error":"the automation API is off","code":"api-off"}"#;
         assert_eq!(explain(Ok(off.into())).unwrap_err(), API_OFF);
+        let headless = r#"{"error":"MDM runs without a window","code":"no-window"}"#;
+        assert_eq!(explain(Ok(headless.into())).unwrap_err(), NO_WINDOW);
         let other = r#"{"error":"unknown action \"x\""}"#;
         assert!(
             explain(Ok(other.into()))
