@@ -356,12 +356,10 @@ fn prepare(job: &Job, shared: Arc<Mutex<Shared>>, ctx: egui::Context) {
         // The certificates MDM's own connections trust (the system's, Mozilla's where it lacks a
         // root: mdm_engine::tls, #1546).
         // "No proxy/socks", direct first (#2730): GitHub's API directly, through "Use system
-        // settings"' proxy once it gave no answer directly (the update check notes it).
-        let github_api = url::Url::parse("https://api.github.com/").expect("a valid address");
+        // settings"' route once it gave no answer directly (the update check notes it).
         let Ok(http) = mdm_engine::tls::configure(mdm_engine::net::own_proxy(
             reqwest::Client::builder(),
             &crate::settings::own_net().proxy,
-            &github_api,
         ))
         .user_agent(concat!("MisterDownloadManager/", env!("CARGO_PKG_VERSION")))
         .timeout(Duration::from_secs(120))

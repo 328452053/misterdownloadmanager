@@ -1807,7 +1807,9 @@ mod tests {
             let feed = format!("http://{closed}/latest.json");
             let sources = api_only(&feed, closed);
             let at = url::Url::parse(&feed).unwrap();
-            let told = || crate::netcheck::take_noted().iter().any(|(u, _)| *u == at);
+            // Its own address (a port of its own): whatever another test or a window's tick takes
+            // from the network check's queue, this one's log says whether it was told.
+            let told = || crate::netcheck::was_noted(&at);
             let none = AtomicBool::new(false);
             let found = fetch_noting(
                 &client,

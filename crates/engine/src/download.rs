@@ -1417,8 +1417,8 @@ async fn look_at(
 /// is tried once more through "Use system settings"' proxy (#2730): "No proxy/socks", direct
 /// first ([`Proxy::DirectFirst`]), no network adapter chosen (its route is kept), the direct try
 /// got no answer from that server (`answered`: no answer of the file's server reached this
-/// download either), it wasn't already going through the proxy, and the system has a proxy
-/// for it. That server is then noted ([`net::direct_failed`]), so the next try's clients go
+/// download either), it wasn't already going through the proxy (if it was, its note is dropped:
+/// the proxy didn't answer either), and the system has a proxy for it. That server is then noted ([`net::direct_failed`]), so the next try's clients go
 /// through the proxy for it, and for it alone: the file's host behind a service's address that
 /// gave no answer (#44) stays direct.
 fn again_through_system(opts: &Options, url: &Url, e: &Error, answered: bool) -> Option<Url> {
@@ -1430,11 +1430,15 @@ fn again_through_system(opts: &Options, url: &Url, e: &Error, answered: bool) ->
         return None;
     }
     let server = net::no_answer_at(e).unwrap_or_else(|| url.clone());
+    // A server that was already going through the system's route got no answer there either (a
+    // proxy program that has quit): its note is dropped, so its next try is direct again.
+    if net::noted(&server) {
+        net::proxy_failed(&server);
+        return None;
+    }
     // FTP takes no system's proxy.
-    (matches!(server.scheme(), "http" | "https")
-        && !net::noted(&server)
-        && net::direct_failed(&opts.proxy, &server))
-    .then_some(server)
+    (matches!(server.scheme(), "http" | "https") && net::direct_failed(&opts.proxy, &server))
+        .then_some(server)
 }
 
 /// The try through the system's proxy for `server` ended with `got`: when the proxy gave no
@@ -1444,7 +1448,12 @@ fn proxy_try_ended<T>(server: &Url, got: &Result<T, Error>) {
     if let Err(e) = got
         && net::no_answer(e)
     {
-        net::proxy_failed(server);
+        // The server that gave no answer (a redirect's hop may be another): when it went through
+        // the system's route.
+        let at = net::no_answer_at(e).unwrap_or_else(|| server.clone());
+        if net::noted(&at) {
+            net::proxy_failed(&at);
+        }
     }
 }
 
@@ -1611,6 +1620,21 @@ async fn probe_kept_with(
     range_zero: bool,
     cancel: &CancellationToken,
 ) -> Result<(ProbeInfo, Option<KeptAnswer>, Validators), Error> {
+    let seen = Arc::new(crate::server::ServerSeen::default());
+    probe_kept_seen(url, headers, opts, range_zero, cancel, seen.clone())
+        .await
+        .map_err(|e| seen.name_hop(e))
+}
+
+/// [`probe_kept_with`], its answers told to `seen`.
+async fn probe_kept_seen(
+    url: Url,
+    headers: HeaderMap,
+    opts: &Options,
+    range_zero: bool,
+    cancel: &CancellationToken,
+    seen: Arc<crate::server::ServerSeen>,
+) -> Result<(ProbeInfo, Option<KeptAnswer>, Validators), Error> {
     if crate::ftp::is_ftp(&url) {
         let site = crate::ftp::Site::new(&url, &headers, opts)?;
         let facts = cancellable(cancel, site.check()).await?;
@@ -1643,7 +1667,6 @@ async fn probe_kept_with(
     if range_zero {
         headers.insert(header::RANGE, HeaderValue::from_static("bytes=0-0"));
     }
-    let seen = Arc::new(crate::server::ServerSeen::default());
     // #1422: MDM's own name, when the site's bot check let only it through earlier this
     // session: asked so at once; otherwise the last try, after the browser-like connection.
     let own = own_agent(opts, &headers).filter(|_| unlocked.is_none());
@@ -1870,6 +1893,18 @@ pub fn http_client(opts: &Options, url: &Url) -> Result<Client, Error> {
         &AsGet::default(),
         &Default::default(),
     )
+}
+
+/// [`http_client`], with what its requests saw: [`crate::server::ServerSeen::last_hop`] names a
+/// redirect's hop that gave no answer, where the HTTP library's error names the first address
+/// (#2730).
+pub fn http_client_seen(
+    opts: &Options,
+    url: &Url,
+) -> Result<(Client, Arc<crate::server::ServerSeen>), Error> {
+    let seen = Arc::new(crate::server::ServerSeen::default());
+    let c = client(&opts.without_jar(), url, &AsGet::default(), &seen)?;
+    Ok((c, seen))
 }
 
 /// A client for one request to `url`'s server, as [`http_client`]'s, that follows no redirect
@@ -2432,6 +2467,14 @@ impl Shared {
     /// Whether an answer of the server's reached this download (#2730).
     fn answered(&self) -> bool {
         self.seen.get().is_some_and(|seen| seen.has_answer())
+    }
+
+    /// `e`, naming the redirect hop that gave no answer ([`crate::server::ServerSeen::name_hop`]).
+    fn name_hop(&self, e: Error) -> Error {
+        match self.seen.get() {
+            Some(seen) => seen.name_hop(e),
+            None => e,
+        }
     }
 
     fn snapshot(&self) -> Snapshot {
@@ -3081,13 +3124,6 @@ fn client_with(
     // can't reach (#35): check it here.
     net::check_url(route, url)?;
     let builder = Client::builder();
-    // "No proxy/socks", direct first (#2730): through the system's proxy only for a server that
-    // got no answer directly a moment ago.
-    let proxy = net::direct_first(&opts.proxy, url);
-    let opts = &Options {
-        proxy,
-        ..opts.clone()
-    };
     // With an adapter chosen, the system's proxy is looked up now, so that it can be checked
     // (and a proxy on this computer recognised) like the others.
     let system = match (&opts.proxy, route.is_any()) {
@@ -3113,6 +3149,16 @@ fn client_with(
     // proxy's): known here for each kind of setting.
     let mut proxied = false;
     let builder = match (&opts.proxy, system) {
+        // "No proxy/socks", direct first (#2730): each request (each redirect's hop, each of a
+        // gallery's servers) by its own address: through "Use system settings"' route only when
+        // that server gave no answer directly a moment ago. Never around a chosen adapter.
+        (Proxy::DirectFirst { .. }, _) if route.is_any() => {
+            proxied = net::fallback_now(&opts.proxy, url).is_some();
+            let setting = opts.proxy.clone();
+            builder.no_proxy().proxy(reqwest::Proxy::custom(move |u| {
+                net::fallback_now(&setting, u)
+            }))
+        }
         (Proxy::None | Proxy::Direct | Proxy::DirectFirst { .. }, _) => builder.no_proxy(),
         (Proxy::System, Some(Some(proxy))) => {
             check_proxy(&proxy, true)?;
@@ -3224,10 +3270,15 @@ fn client_with(
     let builder = if !follow {
         builder.redirect(reqwest::redirect::Policy::none())
     } else if route.is_any() {
+        let seen = seen.clone();
         builder.redirect(reqwest::redirect::Policy::custom(move |attempt| {
             if let Some(h) = attempt.url().host_str() {
                 let p = attempt.url().port_or_known_default().unwrap_or(443);
                 crate::tls::HostPort::record(&mut ports.lock().unwrap(), h, p);
+            }
+            // The hop a request goes on to: the server named when it gives no answer (#2730).
+            if let Some(first) = attempt.previous().first() {
+                seen.redirected(first, attempt.url());
             }
             inner.redirect(attempt)
         }))
@@ -3371,11 +3422,13 @@ async fn run_fresh(
         kept,
     )
     .await;
-    match first {
+    match first.map_err(|e| shared.name_hop(e)) {
         Err(e) => match again_through_system(&opts, &url, &e, shared.answered()) {
             Some(server) => {
                 shared.event(through_system_event(&server, &e));
-                let again = run_fresh_once(req, opts, shared, cancel, None).await;
+                let again = run_fresh_once(req, opts, shared.clone(), cancel, None)
+                    .await
+                    .map_err(|e| shared.name_hop(e));
                 proxy_try_ended(&server, &again);
                 again
             }
@@ -4201,11 +4254,14 @@ async fn run_resume(
     )
     .await;
     // Nothing of the server's came, so nothing was written: the same state is resumed again.
-    match first {
+    match first.map_err(|e| shared.name_hop(e)) {
         Err(e) => match again_through_system(&opts, &url, &e, shared.answered()) {
             Some(server) => {
                 shared.event(through_system_event(&server, &e));
-                let again = run_resume_once(saved, state_file, headers, opts, shared, cancel).await;
+                let again =
+                    run_resume_once(saved, state_file, headers, opts, shared.clone(), cancel)
+                        .await
+                        .map_err(|e| shared.name_hop(e));
                 proxy_try_ended(&server, &again);
                 again
             }

@@ -265,12 +265,69 @@ fn no_answer_directly_goes_through_the_fallback_proxy() {
     assert!(text.starts_with("HTTP/1.1 502"), "{text}");
     assert_eq!(proxy.seen().len(), 2, "{:?}", proxy.seen());
 
-    // A proxy that doesn't answer either (a proxy program that quit): 502, and the server's
-    // note dropped, so its next try is direct.
+    // A setup script's SOCKS route (`SOCKS5 host:port`, socks5h): the noted server through it,
+    // the plain request as it came, a tunnel too; the SOCKS proxy is given the name.
     *route.lock().unwrap() = Route::Any;
-    let dead = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let socks = rt
+        .block_on(mdm_labserver::socks::SocksServer::start(
+            "127.0.0.1:0".parse().unwrap(),
+            mdm_labserver::socks::SocksConfig {
+                names: vec![("mdm-proxied.invalid".into(), "127.0.0.1".parse().unwrap())],
+                ..Default::default()
+            },
+        ))
+        .unwrap();
+    *given.lock().unwrap() = format!("socks5h://{}", socks.addr());
+    let by_socks = get(&at, "/gen/64K/s.bin?seed=3");
+    let text = String::from_utf8_lossy(&by_socks[..by_socks.len().min(200)]).to_string();
+    assert!(text.starts_with("HTTP/1.1 200"), "{text}");
+    assert_eq!(body(&by_socks), &want[..], "bytes through the SOCKS proxy");
+    let tunnelled = ask(
+        &relay,
+        &format!(
+            "CONNECT {at} HTTP/1.1\r\n{}\r\nGET /gen/64K/t.bin?seed=3 HTTP/1.1\r\nHost: {at}\r\nConnection: close\r\n\r\n",
+            auth(&relay)
+        ),
+    );
+    assert_eq!(
+        body(body(&tunnelled)),
+        &want[..],
+        "a tunnel through the SOCKS proxy"
+    );
+    let asked: Vec<_> = socks
+        .seen()
+        .into_iter()
+        .map(|r| (r.version, r.target, r.port, r.by_name, r.ok))
+        .collect();
+    assert_eq!(
+        asked,
+        vec![(5, "mdm-proxied.invalid".to_owned(), port, true, true); 2]
+    );
+
+    // A proxy of a kind the relay can't use (SOCKS4) answers nothing here, but it isn't silent:
+    // 502, and the note stays (the engine's downloads may use it).
+    *given.lock().unwrap() = format!("socks4://{}", socks.addr());
+    let unusable = get(&at, "/gen/64K/u.bin?seed=3");
+    let text = String::from_utf8_lossy(&unusable[..unusable.len().min(200)]).to_string();
+    assert!(text.starts_with("HTTP/1.1 502"), "{text}");
+    assert!(
+        noted
+            .lock()
+            .unwrap()
+            .contains(&("mdm-proxied.invalid".into(), port)),
+        "an unusable proxy keeps the note"
+    );
+
+    // A proxy that doesn't answer either (a proxy program that quit; a port bound and never
+    // listened on, so no other test can take it meanwhile): 502, and the server's note dropped,
+    // so its next try is direct.
+    let dead = {
+        let _in = rt.enter();
+        let socket = tokio::net::TcpSocket::new_v4().unwrap();
+        socket.bind("127.0.0.1:0".parse().unwrap()).unwrap();
+        socket
+    };
     let dead_at = dead.local_addr().unwrap();
-    drop(dead);
     *given.lock().unwrap() = format!("http://{dead_at}");
     let failed = get(&at, "/gen/64K/e.bin?seed=3");
     let text = String::from_utf8_lossy(&failed[..failed.len().min(200)]).to_string();

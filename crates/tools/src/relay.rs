@@ -179,12 +179,13 @@ async fn serve(mut client: TcpStream, inner: Arc<Inner>) -> io::Result<()> {
     let asked = &target;
     let through = |proxy: String| async move {
         let got = via(&proxy, asked).await;
-        if got.is_err()
+        // Only a proxy that gave no answer at all drops the server's note (see `ProxyError`).
+        if let Err(ProxyError::Silent(_)) = &got
             && let Some(f) = fallback
         {
             (f.proxy_failed)(host, port);
         }
-        got
+        got.map_err(|e| e.why().to_owned())
     };
     // A server that gave no answer directly a moment ago goes through the proxy at once.
     let now = fallback.and_then(|f| (f.now)(host, port));
@@ -296,38 +297,71 @@ async fn open(route: &Route, dns: &DnsChoice, host: &str, port: u16) -> Result<T
     Err(why)
 }
 
-/// `target` through the HTTP proxy `proxy` (#2730): a tunnel ([`tunnel`]) for a `CONNECT`, the
-/// connection to the proxy with the request's head in absolute form for a plain `http://`
-/// request (proxies that tunnel only port 443 take that); else why not.
-async fn via(proxy: &str, target: &Target) -> Result<(TcpStream, Option<Vec<u8>>), String> {
-    match &target.proxied {
-        None => Ok((tunnel(proxy, &target.host, target.port).await?, None)),
-        Some(head) => Ok((connect_proxy(proxy).await?, Some(head.clone()))),
+/// Why a try through the system's proxy failed: the proxy gave no answer at all (`Silent`: a
+/// proxy program that has quit), or it answered, or it is of a kind the relay can't use
+/// (`Other`). Only a silent proxy drops its server's note (#2730): a proxy that works for MDM's
+/// own downloads but not here mustn't send them back to a direct try that has no answer.
+#[derive(Debug)]
+enum ProxyError {
+    Silent(String),
+    Other(String),
+}
+
+impl ProxyError {
+    fn why(&self) -> &str {
+        match self {
+            ProxyError::Silent(w) | ProxyError::Other(w) => w,
+        }
     }
 }
 
-/// A connection to the HTTP proxy `proxy` (`http://host:port`).
-async fn connect_proxy(proxy: &str) -> Result<TcpStream, String> {
+/// A connection to `target` through the system's proxy `proxy` (#2730), and the head to send
+/// first (None: a tunnel, answered `200 Connection established`). An HTTP proxy tunnels a
+/// `CONNECT` and takes a plain request in absolute form; a SOCKS5 proxy (`socks5://`,
+/// `socks5h://`: a setup script's `SOCKS` / `SOCKS5`) connects to the name, and the plain request
+/// goes on as it came.
+async fn via(proxy: &str, target: &Target) -> Result<(TcpStream, Option<Vec<u8>>), ProxyError> {
     let at = url::Url::parse(proxy)
-        .ok()
-        .filter(|u| u.scheme() == "http")
-        .and_then(|u| {
-            Some((
-                u.host_str()?.trim_matches(['[', ']']).to_owned(),
-                u.port_or_known_default()?,
-            ))
-        })
-        .ok_or_else(|| format!("the system's proxy {proxy} isn't an HTTP proxy"))?;
-    tokio::time::timeout(CONNECT_TIME, TcpStream::connect((at.0.as_str(), at.1)))
-        .await
-        .map_err(|_| format!("the system's proxy {proxy} didn't answer"))?
-        .map_err(|e| format!("the system's proxy {proxy}: {e}"))
+        .map_err(|_| ProxyError::Other(format!("the system's proxy {proxy} can't be read")))?;
+    match at.scheme() {
+        "http" => match &target.proxied {
+            None => Ok((tunnel(&at, proxy, &target.host, target.port).await?, None)),
+            Some(head) => Ok((connect_proxy(&at, proxy).await?, Some(head.clone()))),
+        },
+        "socks5" | "socks5h" => Ok((
+            socks5(&at, proxy, &target.host, target.port).await?,
+            target.forward.clone(),
+        )),
+        _ => Err(ProxyError::Other(format!(
+            "the system's proxy {proxy} is of a kind video pages and galleries can't use"
+        ))),
+    }
 }
 
-/// A tunnel to `host:port` through the HTTP proxy `proxy` (`http://host:port`): its `CONNECT`
-/// answered with 200; else why not.
-async fn tunnel(proxy: &str, host: &str, port: u16) -> Result<TcpStream, String> {
-    let mut s = connect_proxy(proxy).await?;
+/// A connection to the proxy at `at` (`proxy` as the setting says it, for the messages).
+async fn connect_proxy(at: &url::Url, proxy: &str) -> Result<TcpStream, ProxyError> {
+    let (Some(host), Some(port)) = (at.host_str(), at.port_or_known_default()) else {
+        return Err(ProxyError::Other(format!(
+            "the system's proxy {proxy} has no address"
+        )));
+    };
+    let host = host.trim_matches(['[', ']']);
+    tokio::time::timeout(CONNECT_TIME, TcpStream::connect((host, port)))
+        .await
+        .map_err(|_| ProxyError::Silent(format!("the system's proxy {proxy} didn't answer")))?
+        .map_err(|e| ProxyError::Silent(format!("the system's proxy {proxy}: {e}")))
+}
+
+/// A tunnel to `host:port` through the HTTP proxy at `at`: its `CONNECT` answered with 200;
+/// else why not.
+async fn tunnel(
+    at: &url::Url,
+    proxy: &str,
+    host: &str,
+    port: u16,
+) -> Result<TcpStream, ProxyError> {
+    let mut s = connect_proxy(at, proxy).await?;
+    let silent = |_| ProxyError::Silent(format!("the system's proxy {proxy} didn't answer"));
     let authority = if host.contains(':') {
         format!("[{host}]:{port}")
     } else {
@@ -335,20 +369,133 @@ async fn tunnel(proxy: &str, host: &str, port: u16) -> Result<TcpStream, String>
     };
     s.write_all(format!("CONNECT {authority} HTTP/1.1\r\nHost: {authority}\r\n\r\n").as_bytes())
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(silent)?;
     let mut buf = Vec::new();
     let head = tokio::time::timeout(HEAD_TIME, read_head(&mut s, &mut buf))
         .await
-        .map_err(|_| format!("the system's proxy {proxy} didn't answer"))?
-        .map_err(|e| e.to_string())?
-        .ok_or_else(|| format!("the system's proxy {proxy} closed the connection"))?;
+        .map_err(|_| ProxyError::Silent(format!("the system's proxy {proxy} didn't answer")))?
+        .map_err(silent)?
+        .ok_or_else(|| {
+            ProxyError::Silent(format!("the system's proxy {proxy} closed the connection"))
+        })?;
     let status = std::str::from_utf8(&head)
         .ok()
         .and_then(|h| h.split(' ').nth(1))
         .unwrap_or_default()
         .to_owned();
     if status != "200" || !buf.is_empty() {
-        return Err(format!("the system's proxy {proxy} answered {status}"));
+        return Err(ProxyError::Other(format!(
+            "the system's proxy {proxy} answered {status}"
+        )));
+    }
+    Ok(s)
+}
+
+/// A connection to `host:port` through the SOCKS5 proxy at `at` (RFC 1928; its user name and
+/// password, RFC 1929, when the setting has them): the proxy is given the name to look up.
+async fn socks5(
+    at: &url::Url,
+    proxy: &str,
+    host: &str,
+    port: u16,
+) -> Result<TcpStream, ProxyError> {
+    let mut s = connect_proxy(at, proxy).await?;
+    let silent = || ProxyError::Silent(format!("the system's proxy {proxy} didn't answer"));
+    let refused = |what: &str| ProxyError::Other(format!("the system's proxy {proxy} {what}"));
+    let decode = |v: &str| {
+        percent_encoding::percent_decode_str(v)
+            .decode_utf8_lossy()
+            .into_owned()
+    };
+    let login = (!at.username().is_empty()).then(|| {
+        (
+            decode(at.username()),
+            decode(at.password().unwrap_or_default()),
+        )
+    });
+    let hello = async {
+        s.write_all(if login.is_some() {
+            &[5, 2, 0, 2][..]
+        } else {
+            &[5, 1, 0][..]
+        })
+        .await?;
+        let mut chosen = [0u8; 2];
+        s.read_exact(&mut chosen).await?;
+        Ok::<_, io::Error>(chosen)
+    };
+    let chosen = tokio::time::timeout(HEAD_TIME, hello)
+        .await
+        .map_err(|_| silent())?
+        .map_err(|_| silent())?;
+    match (chosen, &login) {
+        ([5, 0], _) => {}
+        ([5, 2], Some((user, pass))) if user.len() < 256 && pass.len() < 256 => {
+            let mut m = vec![1, user.len() as u8];
+            m.extend_from_slice(user.as_bytes());
+            m.push(pass.len() as u8);
+            m.extend_from_slice(pass.as_bytes());
+            let mut ok = [0u8; 2];
+            let sent = async {
+                s.write_all(&m).await?;
+                s.read_exact(&mut ok).await
+            };
+            tokio::time::timeout(HEAD_TIME, sent)
+                .await
+                .map_err(|_| silent())?
+                .map_err(|_| silent())?;
+            if ok[1] != 0 {
+                return Err(refused("refused the login"));
+            }
+        }
+        _ => return Err(refused("asks for a way to log in MDM doesn't have")),
+    }
+    let mut ask = vec![5, 1, 0];
+    match host.parse::<std::net::IpAddr>() {
+        Ok(std::net::IpAddr::V4(ip)) => {
+            ask.push(1);
+            ask.extend_from_slice(&ip.octets());
+        }
+        Ok(std::net::IpAddr::V6(ip)) => {
+            ask.push(4);
+            ask.extend_from_slice(&ip.octets());
+        }
+        Err(_) if host.len() < 256 => {
+            ask.push(3);
+            ask.push(host.len() as u8);
+            ask.extend_from_slice(host.as_bytes());
+        }
+        Err(_) => return Err(refused("can't be given a name this long")),
+    }
+    ask.extend_from_slice(&port.to_be_bytes());
+    let answer = async {
+        s.write_all(&ask).await?;
+        let mut head = [0u8; 4];
+        s.read_exact(&mut head).await?;
+        // The address it bound: skipped.
+        let rest = match head[3] {
+            1 => 4 + 2,
+            4 => 16 + 2,
+            3 => {
+                let mut n = [0u8; 1];
+                s.read_exact(&mut n).await?;
+                n[0] as usize + 2
+            }
+            _ => 0,
+        };
+        let mut skip = vec![0u8; rest];
+        s.read_exact(&mut skip).await?;
+        Ok::<_, io::Error>(head)
+    };
+    let head = tokio::time::timeout(HEAD_TIME, answer)
+        .await
+        .map_err(|_| silent())?
+        .map_err(|_| silent())?;
+    if head[0] != 5 || head[1] != 0 {
+        return Err(refused(&format!(
+            "couldn't reach {host}:{port} (SOCKS {})",
+            head[1]
+        )));
     }
     Ok(s)
 }

@@ -375,5 +375,96 @@ async fn a_dead_proxy_leaves_the_server_direct() {
         !mdm_engine::net::noted(&url.parse().unwrap()),
         "the server stays direct"
     );
+
+    // The proxy quits after a server went through it (noted): its next download goes through the
+    // dead proxy, gets no answer, and the note is dropped then too.
+    let proxy = naming_proxy().await;
+    mdm_engine::net::set_test_system_proxy(Some(&proxy.url()));
+    let url = format!("http://{PROXIED}:{port}/gen/1M/later.bin?seed=7");
+    let at: url::Url = url.parse().unwrap();
+    assert_eq!(get(&url, first(), dir.path()).await, Ok(1 << 20));
+    assert!(mdm_engine::net::noted(&at), "noted after the fallback");
+    mdm_engine::net::set_test_system_proxy(Some(&format!("http://127.0.0.1:{dead}")));
+    let got = get(&url, first(), dir.path()).await;
+    assert!(got.is_err(), "the proxy is gone: {got:?}");
+    assert!(
+        !mdm_engine::net::noted(&at),
+        "the note is dropped once the proxy gives no answer"
+    );
+    mdm_engine::net::set_test_system_proxy(None);
+}
+
+/// A redirect to a server that gives no answer directly (a site's link to its file host): the
+/// hop that gives no answer goes through the proxy, decided by its own address, while the first
+/// server stays direct; the next download through the same redirect goes the same way at once
+/// (#3461 review: the retry's client used to follow the first address's choice for every hop).
+#[tokio::test]
+async fn a_redirect_to_a_server_with_no_answer_goes_through_the_proxy_for_that_hop() {
+    let _turn = TURN.lock().await;
+    let lab = lab("").await;
+    let proxy = naming_proxy().await;
+    mdm_engine::net::set_test_system_proxy(Some(&proxy.url()));
+    let port = lab.addr().port();
+    let dir = tempfile::tempdir().unwrap();
+    let via_redirect = |name: &str| {
+        let to: String = url::form_urlencoded::byte_serialize(
+            format!("http://{PROXIED}:{port}/gen/1M/{name}?seed=7").as_bytes(),
+        )
+        .collect();
+        format!("http://127.0.0.1:{port}/redirect?to={to}")
+    };
+    for name in ["r1.bin", "r2.bin"] {
+        let got = get(&via_redirect(name), first(), dir.path()).await;
+        assert_eq!(got, Ok(1 << 20), "{name}: {got:?}");
+    }
+    let seen = proxy.seen();
+    assert!(
+        seen.iter().all(|r| r.target == PROXIED && r.ok),
+        "only the hop that gave no answer, through the proxy: {seen:?}"
+    );
+    assert!(!seen.is_empty(), "the proxy carried it: {seen:?}");
+    mdm_engine::net::set_test_system_proxy(None);
+}
+
+/// MDM's own requests (`net::own_proxy`: the crash report's search, the server finder): with "No
+/// proxy/socks" chosen and the browser's box unticked (`Direct`), nothing goes through a proxy,
+/// as the page says; direct first, a noted server's request goes through the system's route
+/// and another server's stays direct (#3461 review).
+#[tokio::test]
+async fn own_requests_follow_the_setting() {
+    let _turn = TURN.lock().await;
+    let lab = lab("").await;
+    let proxy = naming_proxy().await;
+    mdm_engine::net::set_test_system_proxy(Some(&proxy.url()));
+    let port = lab.addr().port();
+    let proxied = format!("http://{PROXIED}:{port}/gen/16K/own.bin?seed=7");
+    let client = |setting: &Proxy| {
+        mdm_engine::net::own_proxy(reqwest::Client::builder(), setting)
+            .build()
+            .unwrap()
+    };
+
+    let got = client(&Proxy::Direct).get(&proxied).send().await;
+    assert!(got.is_err(), "no proxy at all: {got:?}");
+    assert!(proxy.seen().is_empty(), "{:?}", proxy.seen());
+
+    let own = client(&first());
+    assert!(own.get(&proxied).send().await.is_err(), "direct first");
+    assert!(proxy.seen().is_empty(), "{:?}", proxy.seen());
+    assert!(mdm_engine::net::direct_failed(
+        &first(),
+        &proxied.parse().unwrap()
+    ));
+    let answer = own.get(&proxied).send().await.unwrap();
+    assert!(answer.status().is_success());
+    let direct = own
+        .get(format!("http://127.0.0.1:{port}/gen/16K/d.bin?seed=7"))
+        .send()
+        .await
+        .unwrap();
+    assert!(direct.status().is_success());
+    let seen = proxy.seen();
+    assert_eq!(seen.len(), 1, "the noted server's request only: {seen:?}");
+    assert_eq!(seen[0].target, PROXIED);
     mdm_engine::net::set_test_system_proxy(None);
 }

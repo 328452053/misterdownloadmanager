@@ -472,7 +472,15 @@ mod imp {
     fn proxy_for(opts: &Options, url: &Url) -> Result<(Option<wreq::Proxy>, bool), Error> {
         // "No proxy/socks", direct first (#2730): the system's only for a server that gave no
         // answer directly a moment ago.
-        let (address, login) = match &net::direct_first(&opts.proxy, url) {
+        // Never around a chosen network adapter: then "No proxy/socks" is direct, noted or not.
+        let chosen = if opts.route.is_any() {
+            net::direct_first(&opts.proxy, url)
+        } else if matches!(opts.proxy, Proxy::DirectFirst { .. }) {
+            Proxy::None
+        } else {
+            opts.proxy.clone()
+        };
+        let (address, login) = match &chosen {
             Proxy::None | Proxy::Direct | Proxy::DirectFirst { .. } => (None, None),
             Proxy::System => (net::system_proxy(url), None),
             Proxy::Manual {

@@ -778,10 +778,11 @@ const DOWN_PATIENCE: Duration = Duration::from_secs(600);
 
 /// What every connection shares.
 struct Run {
+    /// The engine's client: under "No proxy/socks", direct first, it picks each request's way by
+    /// that request's own server (#2730).
     client: reqwest::Client,
-    /// "No proxy/socks", direct first (#2730): a client through "Use system settings"' proxy for
-    /// each server that gave no answer directly, by host and port.
-    through: Mutex<HashMap<(String, u16), reqwest::Client>>,
+    /// What the client's requests saw: each one's last redirect hop.
+    seen: std::sync::Arc<mdm_engine::server::ServerSeen>,
     /// The browser-like connection, once a piece needed it (or the playlist did): every request
     /// goes on it from then on (#1289).
     browser: Mutex<Option<Connection>>,
@@ -857,7 +858,7 @@ pub async fn download(
     let Some(first) = pieces.first() else {
         return Ended::Failed("no pieces".into());
     };
-    let client = match mdm_engine::http_client(&opts, &first.url) {
+    let (client, seen) = match mdm_engine::http_client_seen(&opts, &first.url) {
         Ok(c) => c,
         Err(e) => return Ended::Failed(e.to_string()),
     };
@@ -938,7 +939,7 @@ pub async fn download(
     }
     let run = Arc::new(Run {
         client,
-        through: Default::default(),
+        seen,
         browser: Mutex::new(browser),
         opts: opts.clone(),
         headers,
@@ -1383,29 +1384,19 @@ async fn ask(
     let browser = match run.browser() {
         Some(b) => b,
         None => {
-            let mut client = run.client_for(url);
             let mut again = true;
             let resp = loop {
-                let req = client.get(url.clone()).headers(headers.clone());
+                let req = run.client.get(url.clone()).headers(headers.clone());
                 let sent = tokio::select! {
                     _ = run.cancel.cancelled() => return Err(PieceError::Stopped),
                     r = req.send() => r,
                 };
                 match sent {
                     Ok(resp) => break resp,
-                    // No answer directly: once more through the system's proxy (#2730).
-                    Err(e) if again && run.through_system(url, &e) => {
-                        again = false;
-                        client = run.client_for(url);
-                    }
+                    // No answer directly: once more, through the system's route (#2730).
+                    Err(e) if again && run.through_system(url, &e) => again = false,
                     Err(e) => {
-                        // The proxy gave no answer either: the server's note is dropped, so its
-                        // next try is direct again (#2730).
-                        if !again
-                            && mdm_engine::net::gives_no_answer(mdm_engine::fault::of_http(&e))
-                        {
-                            mdm_engine::net::proxy_failed(url);
-                        }
+                        run.no_answer_through_system(url, &e);
                         return Err(PieceError::Again(e.to_string()));
                     }
                 }
@@ -1434,43 +1425,37 @@ async fn ask(
 }
 
 impl Run {
-    /// Whether "No proxy/socks", direct first, may send `url`'s server through the system's
-    /// proxy (#2730): never around a chosen network adapter.
+    /// Whether "No proxy/socks", direct first, may send a server through the system's route
+    /// (#2730): never around a chosen network adapter.
     fn direct_first(&self) -> bool {
         matches!(self.opts.proxy, mdm_engine::Proxy::DirectFirst { .. }) && self.opts.route.is_any()
     }
 
-    /// The client for `url`: the run's, or under "No proxy/socks", direct first, one through
-    /// "Use system settings"' proxy for a server that gave no answer directly a moment ago
-    /// (#2730), made once for that server.
-    fn client_for(&self, url: &Url) -> reqwest::Client {
-        let key = (
-            url.host_str().unwrap_or_default().to_owned(),
-            url.port_or_known_default().unwrap_or(0),
-        );
-        if !self.direct_first() || !mdm_engine::net::noted(url) {
-            return self.client.clone();
-        }
-        let mut through = self.through.lock().unwrap();
-        if let Some(c) = through.get(&key) {
-            return c.clone();
-        }
-        match mdm_engine::http_client(&self.opts, url) {
-            Ok(c) => {
-                through.insert(key, c.clone());
-                c
-            }
-            Err(_) => self.client.clone(),
-        }
+    /// The server that gave no answer in `e` (a redirect's last hop, else `url`'s), when it gave
+    /// none.
+    fn silent_server(&self, url: &Url, e: &reqwest::Error) -> Option<Url> {
+        (self.direct_first() && mdm_engine::net::gives_no_answer(mdm_engine::fault::of_http(e)))
+            .then(|| self.seen.last_hop(url).unwrap_or_else(|| url.clone()))
     }
 
-    /// `url`'s server gave no answer directly (`e`) under "No proxy/socks", direct first, and the
-    /// system has a proxy for it: it is noted (#2730), and the request goes once more, through it.
+    /// A server gave no answer directly (`e`) and the system has a route for it: it is noted
+    /// (#2730), so the request goes once more, through that route (the run's client asks for each
+    /// request).
     fn through_system(&self, url: &Url, e: &reqwest::Error) -> bool {
-        self.direct_first()
-            && mdm_engine::net::gives_no_answer(mdm_engine::fault::of_http(e))
-            && !mdm_engine::net::noted(url)
-            && mdm_engine::net::direct_failed(&self.opts.proxy, url)
+        self.silent_server(url, e).is_some_and(|server| {
+            !mdm_engine::net::noted(&server)
+                && mdm_engine::net::direct_failed(&self.opts.proxy, &server)
+        })
+    }
+
+    /// A server that went through the system's route gave no answer there either (a proxy program
+    /// that has quit): its note is dropped, so its next try is direct again (#2730).
+    fn no_answer_through_system(&self, url: &Url, e: &reqwest::Error) {
+        if let Some(server) = self.silent_server(url, e)
+            && mdm_engine::net::noted(&server)
+        {
+            mdm_engine::net::proxy_failed(&server);
+        }
     }
 }
 
@@ -1987,11 +1972,21 @@ mod tests {
     /// #2730: "No proxy/socks", direct first: a gallery's files from a server that gives no
     /// answer directly (a name only the system's proxy knows) go once more through that proxy,
     /// and the files after the first go through it at once; a server that answers directly
-    /// never reaches the proxy.
+    /// never reaches the proxy, also in a gallery whose first file's server is noted (each
+    /// request goes by its own server).
     #[test]
     fn files_from_a_server_with_no_answer_directly_come_through_the_systems_proxy() {
         use mdm_labserver::httpproxy::{HttpProxy, HttpProxyConfig};
         const PROXIED: &str = "mdm-pieces-proxied.invalid";
+        /// A file host a redirect leads to, which also only the proxy knows.
+        const HOP: &str = "mdm-pieces-hop.invalid";
+        /// The test's system's proxy, put back to the computer's own when the test ends.
+        struct Restore;
+        impl Drop for Restore {
+            fn drop(&mut self) {
+                mdm_engine::net::clear_test_system_proxy();
+            }
+        }
         let rt = tokio::runtime::Runtime::new().unwrap();
         let lab = rt
             .block_on(mdm_labserver::LabServer::start(Default::default()))
@@ -2000,26 +1995,45 @@ mod tests {
             .block_on(HttpProxy::start(
                 "127.0.0.1:0".parse().unwrap(),
                 HttpProxyConfig {
-                    names: vec![(PROXIED.into(), "127.0.0.1".parse().unwrap())],
+                    names: vec![
+                        (PROXIED.into(), "127.0.0.1".parse().unwrap()),
+                        (HOP.into(), "127.0.0.1".parse().unwrap()),
+                    ],
                     ..Default::default()
                 },
             ))
             .unwrap();
+        let _restore = Restore;
         mdm_engine::net::set_test_system_proxy(Some(&proxy.url()));
         let port = lab.addr().port();
-        let get = |host: &str, dir: &Path| {
-            let list: Vec<Piece> = (0..3)
-                .map(|i| Piece {
-                    url: Url::parse(&format!(
-                        "http://{host}:{port}/gen/64K/f{i}.bin?seed={}",
-                        50 + i
-                    ))
-                    .unwrap(),
-                    range: None,
-                    key: None,
+        // File i from hosts[i], each its own seed (50 + i); a host "via HOST" is a redirect from
+        // 127.0.0.1 to HOST.
+        let get = |hosts: &[&str], dir: &Path| {
+            let list: Vec<Piece> = hosts
+                .iter()
+                .enumerate()
+                .map(|(i, host)| {
+                    let file = |host: &str| {
+                        format!("http://{host}:{port}/gen/64K/f{i}.bin?seed={}", 50 + i)
+                    };
+                    let url = match host.strip_prefix("via ") {
+                        Some(to) => {
+                            let to: String =
+                                url::form_urlencoded::byte_serialize(file(to).as_bytes()).collect();
+                            format!("http://127.0.0.1:{port}/redirect?to={to}")
+                        }
+                        None => file(host),
+                    };
+                    Piece {
+                        url: Url::parse(&url).unwrap(),
+                        range: None,
+                        key: None,
+                    }
                 })
                 .collect();
-            let files: Vec<PathBuf> = (0..3).map(|i| dir.join(format!("f{i}.bin"))).collect();
+            let files: Vec<PathBuf> = (0..hosts.len())
+                .map(|i| dir.join(format!("f{i}.bin")))
+                .collect();
             let opts = mdm_engine::Options {
                 proxy: mdm_engine::Proxy::DirectFirst { script: None },
                 retry_delay: Duration::from_millis(50),
@@ -2046,9 +2060,10 @@ mod tests {
                 assert!(std::fs::read(f).unwrap() == want, "{f:?}");
             }
         };
+        let through = |host: &str| proxy.seen().iter().filter(|r| r.target == host).count();
 
         let dir = tempfile::tempdir().unwrap();
-        let (ended, notes, files) = get("127.0.0.1", dir.path());
+        let (ended, notes, files) = get(&["127.0.0.1"; 3], dir.path());
         assert!(matches!(ended, Ended::Done(_)), "{ended:?} {notes:?}");
         check(&files);
         assert!(
@@ -2058,18 +2073,47 @@ mod tests {
         );
 
         let dir = tempfile::tempdir().unwrap();
-        let (ended, notes, files) = get(PROXIED, dir.path());
-        mdm_engine::net::set_test_system_proxy(None);
+        let (ended, notes, files) = get(&[PROXIED; 3], dir.path());
+        assert!(matches!(ended, Ended::Done(_)), "{ended:?} {notes:?}");
+        check(&files);
+        let carried = proxy.seen();
+        assert!(carried.iter().all(|r| r.ok), "{carried:?}");
+        assert_eq!(
+            through(PROXIED),
+            3,
+            "each file once, through the proxy: {carried:?}"
+        );
+
+        // The noted server first, then one that answers directly: that one stays direct.
+        let dir = tempfile::tempdir().unwrap();
+        let (ended, notes, files) = get(&[PROXIED, "127.0.0.1", PROXIED, "127.0.0.1"], dir.path());
         assert!(matches!(ended, Ended::Done(_)), "{ended:?} {notes:?}");
         check(&files);
         let carried = proxy.seen();
         assert_eq!(
-            carried
-                .iter()
-                .filter(|r| r.target == PROXIED && r.ok)
-                .count(),
-            3,
-            "each file once, through the proxy: {carried:?}"
+            through(PROXIED),
+            5,
+            "the noted server's files, through the proxy: {carried:?}"
+        );
+        assert_eq!(
+            through("127.0.0.1"),
+            0,
+            "the other server's, directly: {carried:?}"
+        );
+
+        // Redirects to a file host with no answer directly: the hop goes through the proxy, the
+        // server that redirects stays direct (#3461 review).
+        let dir = tempfile::tempdir().unwrap();
+        let hop = format!("via {HOP}");
+        let (ended, notes, files) = get(&[hop.as_str(), hop.as_str()], dir.path());
+        assert!(matches!(ended, Ended::Done(_)), "{ended:?} {notes:?}");
+        check(&files);
+        let carried = proxy.seen();
+        assert_eq!(through(HOP), 2, "each hop once, through the proxy: {carried:?}");
+        assert_eq!(
+            through("127.0.0.1"),
+            0,
+            "the redirecting server, directly: {carried:?}"
         );
     }
 

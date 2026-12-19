@@ -1,6 +1,9 @@
 //! An HTTP proxy for the tests (#2730), the kind a system's proxy setting names (Windows'
 //! `ProxyServer`, a proxy program's port): `CONNECT host:port` tunnels and plain requests in
 //! absolute form (`GET http://host:port/path`). It records every request's target and relays it.
+//! A plain request goes on with `Connection: close`, so the client's next request (another server's,
+//! maybe) comes on a connection of its own and is recorded too: a kept connection would be spliced
+//! to the first request's server, its later requests unseen.
 //! Names it is told of (`HttpProxyConfig::names`) go to their address, so a name nothing else can
 //! look up shows the request came through it; others are looked up.
 
@@ -106,6 +109,23 @@ fn host_port(s: &str, default: u16) -> Option<(String, u16)> {
     }
 }
 
+/// `head` (a request's, up to its blank line) with `Connection: close` instead of its own
+/// `Connection` / `Proxy-Connection` lines.
+fn closing(head: &str) -> String {
+    let mut out = String::with_capacity(head.len() + 20);
+    for line in head.split("\r\n").filter(|l| !l.is_empty()) {
+        let name = line.split(':').next().unwrap_or_default().trim();
+        if name.eq_ignore_ascii_case("connection") || name.eq_ignore_ascii_case("proxy-connection")
+        {
+            continue;
+        }
+        out.push_str(line);
+        out.push_str("\r\n");
+    }
+    out.push_str("Connection: close\r\n\r\n");
+    out
+}
+
 async fn serve(
     mut conn: TcpStream,
     config: &HttpProxyConfig,
@@ -182,8 +202,9 @@ async fn serve(
         conn.write_all(b"HTTP/1.1 200 Connection established\r\n\r\n")
             .await?;
     } else {
-        // The request goes on as it came (the lab server reads its absolute form).
-        server.write_all(&buf[..end]).await?;
+        // The request goes on as it came (the lab server reads its absolute form), but closed after
+        // its answer: one request per connection, each recorded (see the module's notes).
+        server.write_all(closing(&head).as_bytes()).await?;
     }
     server.write_all(&rest).await?;
     let _ = tokio::io::copy_bidirectional(&mut conn, &mut server).await;

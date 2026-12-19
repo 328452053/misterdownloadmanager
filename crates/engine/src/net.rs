@@ -251,6 +251,13 @@ pub fn set_test_system_proxy(server: Option<&str>) {
     *TEST_SYSTEM_PROXY.write().unwrap() = TestProxy::Set(server.map(str::to_owned));
 }
 
+/// Tests: the system's proxy is the computer's own again (or `MDM_TEST_SYSTEM_PROXY`'s), after
+/// [`set_test_system_proxy`].
+#[doc(hidden)]
+pub fn clear_test_system_proxy() {
+    *TEST_SYSTEM_PROXY.write().unwrap() = TestProxy::Unread;
+}
+
 /// How long a server that got no answer directly goes through the system's proxy at once,
 /// under "No proxy/socks", direct first ([`Proxy::DirectFirst`](crate::Proxy::DirectFirst)).
 const DIRECT_FAILED_FOR: std::time::Duration = std::time::Duration::from_secs(10 * 60);
@@ -372,6 +379,17 @@ pub fn noted(url: &url::Url) -> bool {
     })
 }
 
+/// The proxy `url` goes through now under `proxy`: "Use system settings"' route for it when
+/// `proxy` is "No proxy/socks", direct first, and its server gave no answer directly a moment ago
+/// ([`direct_failed`]); else none (#2730). Asked for each request, so each redirect's hop and each
+/// server is decided by its own address.
+pub fn fallback_now(proxy: &crate::Proxy, url: &url::Url) -> Option<String> {
+    if !noted(url) {
+        return None;
+    }
+    fallback_proxy(proxy, url)
+}
+
 /// The proxy a client for `url` uses under `proxy`: [`Proxy::DirectFirst`](crate::Proxy) is
 /// "Use system settings" for a server that got no answer directly a moment ago
 /// ([`direct_failed`]), else no proxy; any other setting is itself. With a setup script, its
@@ -393,27 +411,21 @@ pub fn direct_first(proxy: &crate::Proxy, url: &url::Url) -> crate::Proxy {
     }
 }
 
-/// `builder` for MDM's own request to `url` outside the downloads' clients (#2730): under "No
-/// proxy/socks", direct first, no proxy, or "Use system settings"' proxy once `url`'s server
-/// gave no answer directly ([`direct_first`]); under any other setting the system's proxy, as
-/// these requests always went.
-pub fn own_proxy(
-    builder: reqwest::ClientBuilder,
-    proxy: &crate::Proxy,
-    url: &url::Url,
-) -> reqwest::ClientBuilder {
-    if systems_choice(proxy).is_none() {
-        return with_system_proxy(builder);
-    }
-    match direct_first(proxy, url) {
-        crate::Proxy::Manual { url: through, .. } => match reqwest::Proxy::all(&through) {
-            Ok(through) => builder.no_proxy().proxy(through),
-            Err(_) => builder.no_proxy(),
-        },
-        crate::Proxy::System => builder
-            .no_proxy()
-            .proxy(reqwest::Proxy::custom(system_proxy)),
-        _ => builder.no_proxy(),
+/// `builder` for MDM's own requests outside the downloads' clients (#2730): under "No
+/// proxy/socks", direct first, each request directly, or through "Use system settings"' route
+/// when its server gave no answer directly a moment ago ([`fallback_now`], each redirect's hop by
+/// its own address); under "No proxy/socks" with the browser's box unticked (`Direct`), no proxy
+/// at all; under any other setting the system's proxy, as these requests always went.
+pub fn own_proxy(builder: reqwest::ClientBuilder, proxy: &crate::Proxy) -> reqwest::ClientBuilder {
+    match proxy {
+        crate::Proxy::DirectFirst { .. } => {
+            let setting = proxy.clone();
+            builder
+                .no_proxy()
+                .proxy(reqwest::Proxy::custom(move |u| fallback_now(&setting, u)))
+        }
+        crate::Proxy::Direct => builder.no_proxy(),
+        _ => with_system_proxy(builder),
     }
 }
 
@@ -593,10 +605,7 @@ pub fn client_builder(
 ) -> Result<reqwest::ClientBuilder, NetError> {
     let builder = reqwest::Client::builder().dns_resolver(crate::dns::client_resolver(dns, route));
     if route.is_any() {
-        return Ok(match url::Url::parse(url) {
-            Ok(u) => own_proxy(builder, proxy, &u),
-            Err(_) => with_system_proxy(builder),
-        });
+        return Ok(own_proxy(builder, proxy));
     }
     let url = url::Url::parse(url).map_err(|_| NetError::Down {
         label: route.label().unwrap_or_default().to_owned(),

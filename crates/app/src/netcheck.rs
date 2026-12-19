@@ -1153,12 +1153,26 @@ static NOTED: Mutex<Vec<(url::Url, Symptom)>> = Mutex::new(Vec::new());
 /// MDM's own request to `url` failed with `e` (the update check): noted when it is a connection's
 /// failure.
 pub fn note(url: &str, e: &(dyn StdError + 'static)) {
-    if let (Ok(url), Some(symptom)) = (url::Url::parse(url), of_causes(e))
-        && let Ok(mut noted) = NOTED.lock()
-        && noted.len() < 16
-    {
-        noted.push((url, symptom));
+    if let (Ok(url), Some(symptom)) = (url::Url::parse(url), of_causes(e)) {
+        #[cfg(test)]
+        EVER_NOTED.lock().unwrap().push(url.clone());
+        if let Ok(mut noted) = NOTED.lock()
+            && noted.len() < 16
+        {
+            noted.push((url, symptom));
+        }
     }
+}
+
+/// Tests: every address [`note`] ever noted, which no window's tick takes away (`take_noted`
+/// empties [`NOTED`], as the app's does).
+#[cfg(test)]
+static EVER_NOTED: Mutex<Vec<url::Url>> = Mutex::new(Vec::new());
+
+/// Tests: whether [`note`] noted `url` at some point.
+#[cfg(test)]
+pub fn was_noted(url: &url::Url) -> bool {
+    EVER_NOTED.lock().unwrap().contains(url)
 }
 
 /// The failures [`note`] noted since the last call.

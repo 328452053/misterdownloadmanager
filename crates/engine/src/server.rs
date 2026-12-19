@@ -56,6 +56,8 @@ struct Seen {
     answered: bool,
     /// The last TLS certificate refused by the site verifier on this client (#1964).
     refused_cert: Option<crate::tls::CertInfo>,
+    /// Each request's last redirect hop, by the address it was asked at (#2730).
+    hops: std::collections::HashMap<url::Url, url::Url>,
 }
 
 impl ServerSeen {
@@ -107,6 +109,33 @@ impl ServerSeen {
 
     pub(crate) fn take_refused_cert(&self) -> Option<crate::tls::CertInfo> {
         self.inner.lock().unwrap().refused_cert.take()
+    }
+
+    /// A request asked at `first` is redirected `to` (#2730).
+    pub(crate) fn redirected(&self, first: &url::Url, to: &url::Url) {
+        let mut s = self.inner.lock().unwrap();
+        s.hops.insert(first.clone(), to.clone());
+    }
+
+    /// The last redirect hop of the request asked at `first`, if it was redirected (#2730).
+    pub fn last_hop(&self, first: &url::Url) -> Option<url::Url> {
+        self.inner.lock().unwrap().hops.get(first).cloned()
+    }
+
+    /// `e`, naming the server that gave no answer: a redirect's last hop rather than the address
+    /// the request was asked at, which is all the HTTP library's error names (#2730: that hop is
+    /// the server tried through the system's proxy). The error just came back, so nothing else
+    /// holds it yet.
+    pub(crate) fn name_hop(&self, mut e: crate::Error) -> crate::Error {
+        if crate::net::no_answer(&e)
+            && let crate::Error::Http(h) = &mut e
+            && let Some(h) = std::sync::Arc::get_mut(h)
+            && let Some(at) = h.url_mut()
+            && let Some(hop) = self.last_hop(at)
+        {
+            *at = hop;
+        }
+        e
     }
 }
 
