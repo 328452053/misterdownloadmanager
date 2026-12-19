@@ -22,6 +22,7 @@ Needs: pip install markdown
 from __future__ import annotations
 
 import datetime
+import functools
 import html
 import json
 import os
@@ -255,15 +256,13 @@ SOURCES: dict[str, list[str]] = {}
 
 
 DATED = ["docs", "website", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "LICENSE", "i18n/languages.tsv"]
-_DATES: dict[str, tuple[str, str]] = {}
 
 
-def git_dates(paths: list[str] = DATED) -> dict[str, tuple[str, str]]:
-    """Each file's (first, last) commit day (YYYY-MM-DD) under `paths`; the last is today for one
+@functools.cache
+def git_dates() -> dict[str, tuple[str, str]]:
+    """Each file's (first, last) commit day (YYYY-MM-DD) under DATED; the last is today for one
     changed and not yet committed. {} in a shallow clone (its one commit would date every file)
-    or without git. Read once per build."""
-    if _DATES or paths is not DATED:
-        return _DATES
+    or without git. Read once per build, even when there are no dates."""
     import subprocess
     def run(*args: str) -> str:
         return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True,
@@ -276,16 +275,15 @@ def git_dates(paths: list[str] = DATED) -> dict[str, tuple[str, str]]:
         dates: dict[str, tuple[str, str]] = {}
         day = ""
         # Newest commit first: a file's first line is its last change, its last line its first.
-        for line in run("log", "--format=%x00%cs", "--name-only", "--no-renames", "--", *paths).splitlines():
+        for line in run("log", "--format=%x00%cs", "--name-only", "--no-renames", "--", *DATED).splitlines():
             if line.startswith("\0"):
                 day = line[1:]
             elif line:
                 dates[line] = (day, dates[line][1] if line in dates else day)
-        for line in run("status", "--porcelain", "--", *paths).splitlines():
+        for line in run("status", "--porcelain", "--", *DATED).splitlines():
             f = line[3:].strip().strip('"')
             dates[f] = (dates[f][0] if f in dates else TODAY, TODAY)
-        _DATES.update(dates)
-        return _DATES
+        return dates
     except (OSError, subprocess.CalledProcessError):
         return {}
 
@@ -3160,7 +3158,6 @@ def main() -> None:
     if seo_check.main([str(OUT), "--site", SITE]) and full:
         sys.exit("error: the built site fails the search-engine checks above (tools/website/seo_check.py)")
     if "--serve" in sys.argv:
-        import functools
         import http.server
         handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(OUT))
         print("http://127.0.0.1:8765/")
