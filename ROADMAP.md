@@ -3883,6 +3883,10 @@ These ship in a later version, when they're ready.
   recording a live stream, the JavaScript runtime YouTube needs, your own yt-dlp config file, a
   torrent's files without a folder of their own and the command line's private downloads
   ([#3154](https://github.com/anefzaoui/misterdownloadmanager/issues/3154)): in review
+- 🔄 Help: installing on Linux by distribution (Ubuntu, Mint and Debian; Fedora and openSUSE; Arch;
+  the AppImage), each with connecting the browser; which video sites work and why a video fails or
+  lists a lower quality than the browser plays; downloading from Facebook and Instagram
+  ([#3154](https://github.com/anefzaoui/misterdownloadmanager/issues/3154)): in review
 
 ### Bugs being looked into
 
