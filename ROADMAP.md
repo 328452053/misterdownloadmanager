@@ -3865,6 +3865,12 @@ These ship in a later version, when they're ready.
   Windows 7 copy on Windows 10 or 11 offers the regular one. Still to do: real Windows 7 PCs; the
   browser extension on Windows 7's last browsers (Chrome 109, Firefox ESR 115)
   ([Windows 7](docs/windows-7.md))
+- 🔄 Help: a guide with pictures for letting the browser extension work on every site and in
+  private windows (Firefox's **Access your data for all websites** and **Run in Private Windows**,
+  Chrome's, Edge's and Brave's **Site access** and **Allow in Incognito**), and what to do with a
+  browser installed as a Snap or a Flatpak on Linux; linked from the add-on's install steps,
+  troubleshooting and the questions
+  ([#3154](https://github.com/anefzaoui/misterdownloadmanager/issues/3154)): in review
 - 🔄 **MDM's ffmpeg from its own repository,
   [mdm-ffmpeg](https://github.com/anefzaoui/mdm-ffmpeg)**: built in GitHub Actions from FFmpeg's
   release source (its signature checked), LGPL, for Windows (64-bit and 32-bit for Windows 7 SP1

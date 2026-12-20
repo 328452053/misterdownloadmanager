@@ -60,6 +60,7 @@ Its archive's test found files in it that don't read back whole ([Testing archiv
 3. Is **Options → General → Use advanced browser integration** on, and your browser ticked under **Capture downloads from the following browsers**?
 4. Is the file's type in **Options → File types**? Only listed types are taken automatically. **Download with Mister Download Manager** on the right-click menu takes any link.
 5. Is the site in **Don't start downloading automatically from the following sites**?
+6. May the extension read the site, and run in that window? A site it may not read, or a private window it isn't allowed in, keeps its downloads in the browser. See [Let the extension work on every site and in private windows](guide-browser-extension-permissions.md).
 
 When none of this helps, the browser keeps the download, so nothing is lost. The extension's toolbar button says why it couldn't reach MDM; see [The browser and MDM aren't connected](browser-help.md).
 

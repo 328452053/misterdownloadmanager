@@ -27,6 +27,8 @@ Once it is set up, a download link goes like this:
 2. Firefox asks to confirm: click **Add**. Firefox keeps the add-on up to date.
 3. Go to a web page and click a download link, for example a ZIP or an EXE: MDM opens **Download File Info**. Click **Start Download**.
 
+Private windows: Firefox runs the add-on there only once you allow it, and a site the add-on may not read keeps its downloads. See [Let the extension work on every site and in private windows](guide-browser-extension-permissions.md#firefox-all-sites).
+
 ## In Chrome, Edge, Brave, Opera or Vivaldi
 
 1. Open the extension's page in the Chrome Web Store, [Mister Download Manager](https://chromewebstore.google.com/detail/mister-download-manager/ejoleppdfgjdndddcjoehopknmlglojp), and click **Add to Chrome**. In Edge the button is **Get**, and Edge first asks to **Allow extensions from other stores**: click **Allow**.
@@ -34,6 +36,8 @@ Once it is set up, a download link goes like this:
 3. Go to a web page and click a download link, for example a ZIP or an EXE: MDM opens **Download File Info**. Click **Start Download**.
 
 Helium installs it from the same page, as long as Helium may download extensions: see [Helium](browser-integration.md#helium).
+
+For Incognito (InPrivate in Edge) windows, and if you limited the extension to some sites, see [Let the extension work on every site and in private windows](guide-browser-extension-permissions.md#chromium).
 
 ## Without the store
 

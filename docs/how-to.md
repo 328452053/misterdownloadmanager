@@ -11,6 +11,7 @@ Short answers to the questions people ask about Mister Download Manager, each wi
 - [How do I start downloads without the Download File Info window?](guide-skip-download-windows.md) Also: the progress window and the Download complete window.
 - [Why does a download start before I click Start Download?](guide-skip-download-windows.md#starts-before-start) Also: [two windows open when a download starts](guide-skip-download-windows.md#two-windows), [the progress window won't minimize to the taskbar](guide-skip-download-windows.md#progress-on-taskbar), [one Download complete window for a playlist or a batch](guide-skip-download-windows.md#download-complete).
 - [Why doesn't MDM catch my downloads?](guide-mdm-not-catching-downloads.md) The checks, in order.
+- [How do I let the extension work on every site and in private windows?](guide-browser-extension-permissions.md) Firefox's `about:addons`, Chrome's, Edge's and Brave's site access, and Snap or Flatpak browsers on Linux.
 - [What does "this site lets only browsers through; Alt+click the link" mean?](guide-site-lets-only-browsers-through.md)
 - [Tutorial: catch downloads from your browser](guide-catch-browser-downloads.md)
 

@@ -88,7 +88,7 @@ You can always save a video without the button: in MDM, open **Tasks → Downloa
 
 ## The extension can't read this site {#site-access}
 
-In Chrome, Edge and Brave you can limit an extension to some sites (right-click its toolbar button → **This can read and change site data**). On a site it may not read, the extension can't pass your sign-in on, so it leaves the download to the browser. Choose **On all sites** to let MDM take downloads everywhere.
+In Chrome, Edge and Brave you can limit an extension to some sites (right-click its toolbar button → **This can read and change site data**). On a site it may not read, the extension can't pass your sign-in on, so it leaves the download to the browser. Choose **On all sites** to let MDM take downloads everywhere. In Firefox, the same switch is **Access your data for all websites** on `about:addons`. Step by step, with pictures: [Let the extension work on every site and in private windows](guide-browser-extension-permissions.md).
 
 ## The popup says this copy was loaded by hand {#loaded-by-hand}
 
@@ -107,6 +107,8 @@ Browsers installed as a Flatpak or a Snap run in a sandbox, which decides whethe
   `gdbus call --session --dest org.freedesktop.impl.portal.PermissionStore --object-path /org/freedesktop/impl/portal/PermissionStore --method org.freedesktop.impl.portal.PermissionStore.Delete webextensions com.misterdownloadmanager.host`
 - **Chromium as a Snap** (Ubuntu's Chromium) starts MDM's helper inside its sandbox, where it can't reach MDM, so MDM doesn't list it in **Add Mister Download Manager to your browser**. Use Firefox, or Google Chrome from its own `.deb`.
 - **Flatpak browsers** (such as Zen's `app.zen_browser.zen`) can't start MDM's helper, so MDM doesn't list them either. Install the browser from your distribution's packages (or the browser maker's own `.deb`, `.rpm`, tarball or AppImage) to use browser integration.
+
+What to do with such a browser, and how to download from it without the extension: [Linux: browsers installed as a Snap or a Flatpak](guide-browser-extension-permissions.md#snap-flatpak).
 
 ## Next steps
 
