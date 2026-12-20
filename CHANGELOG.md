@@ -38,6 +38,9 @@ Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complet
   has **Subtitles only** in its menu when the video has subtitles: one click saves them alone,
   without opening the window.
 - **MCP `download_video` tool:** an AI assistant can open MDM's **Download video** window for the video on any web page, also one `add_download` doesn't know as a video's page, where you pick the quality and start it (#3163).
+- **The browser add-on from Microsoft Edge Add-ons works with MDM:** the add-on installed from
+  Edge's own store, which gives it an ID of its own, reaches Mister Download Manager like the
+  Chrome Web Store's copy and the one in MDM's folder.
 
 ### Changed
 

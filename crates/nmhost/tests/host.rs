@@ -250,6 +250,25 @@ fn what_is_left_to_the_browser_is_logged() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// The copy installed from Microsoft Edge Add-ons, which gives it its own ID, is served like the
+/// Chrome Web Store's: the host answers it.
+#[test]
+fn the_edge_addons_copy_is_served() {
+    let dir = data_dir("edge-addons", serde_json::json!({}));
+    let (replies, ok) = run(
+        &dir,
+        "chrome-extension://hboeebimpjfagammfmiepdadlgmoddag/",
+        &[serde_json::json!({ "rules": true, "userAgent": UA })],
+    );
+    assert!(ok, "refused: {replies:?}");
+    assert_eq!(
+        replies.first().map(|r| &r["ok"]),
+        Some(&serde_json::json!(true)),
+        "{replies:?}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn strangers_are_refused() {
     let dir = data_dir("strangers", serde_json::json!({}));
@@ -304,10 +323,12 @@ fn zen_and_helium_alone_are_registered() {
         serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap()
     };
     assert!(manifest(&mozilla_hosts)["allowed_extensions"].is_array());
-    // Both copies of the extension connect: the Chrome Web Store's and the app folder's.
+    // Every copy of the extension connects: the Chrome Web Store's, Edge Add-ons' and the app
+    // folder's.
     let origins = manifest(&helium_hosts)["allowed_origins"].clone();
     for id in [
         "ejoleppdfgjdndddcjoehopknmlglojp",
+        "hboeebimpjfagammfmiepdadlgmoddag",
         "oogbclbbninliongijffeeggalppliok",
     ] {
         let origin = serde_json::json!(format!("chrome-extension://{id}/"));

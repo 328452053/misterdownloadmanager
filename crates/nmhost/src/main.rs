@@ -2154,13 +2154,14 @@ mod tests {
         assert_eq!(bundle_of(std::path::Path::new("/usr/bin/nmhost")), None);
     }
 
-    /// The Chrome Web Store's copy and the app folder's (unpacked) both connect, and both are
-    /// served: the manifest's allowed_origins and the host's own caller check agree.
+    /// The Chrome Web Store's copy, Edge Add-ons' and the app folder's (unpacked) all connect,
+    /// and all are served: the manifest's allowed_origins and the host's own caller check agree.
     #[test]
     fn store_and_unpacked_extensions_both_allowed() {
         let manifest = chromium_manifest(&this_program().unwrap());
         for id in [
             "ejoleppdfgjdndddcjoehopknmlglojp",
+            "hboeebimpjfagammfmiepdadlgmoddag",
             "oogbclbbninliongijffeeggalppliok",
         ] {
             let o = format!("chrome-extension://{id}/");
@@ -2176,6 +2177,18 @@ mod tests {
         assert!(!our_caller(&[
             "chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/".into()
         ]));
+    }
+
+    /// The copy from Microsoft Edge Add-ons (its own ID, given by the store) is let in by the
+    /// manifest every Chromium browser reads, and served by the host itself.
+    #[test]
+    fn edge_addons_copy_allowed_and_served() {
+        let o = "chrome-extension://hboeebimpjfagammfmiepdadlgmoddag/".to_owned();
+        let manifest = chromium_manifest(&this_program().unwrap());
+        let origins = manifest["allowed_origins"].as_array().unwrap();
+        assert!(origins.contains(&serde_json::json!(o)), "{manifest}");
+        assert!(our_caller(std::slice::from_ref(&o)), "{o} refused");
+        println!("{}", serde_json::to_string_pretty(&manifest).unwrap());
     }
 
     #[test]

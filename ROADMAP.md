@@ -3698,6 +3698,9 @@ Released on 2026-12-20: everything below is in version 0.6.1.
   shows as not found, and a MediaFire link's row is named after its file, not `file`
   ([#2029](https://github.com/anefzaoui/misterdownloadmanager/issues/2029))
 - ✅ Browser add-on: wildcards in File types also match PDFs, music and videos the browser would open
+- ✅ Browser add-on: the copy from Microsoft Edge Add-ons (its own ID there) reaches MDM like the
+  Chrome Web Store's and the app folder's
+  ([#2742](https://github.com/anefzaoui/misterdownloadmanager/issues/2742))
 - ✅ Release tools: a failed Cargo update restores the previous version in `Cargo.toml` unless the file changed while Cargo ran
 - ✅ Website: the build follows relative links from each page and checks links to the site that omit the scheme
 - ✅ Safari: links with a percent-encoded file extension follow the same file type settings as ordinary links
