@@ -3447,10 +3447,11 @@ msgstr "Ag nascadh le scáthán {host}..."
 msgid "Connecting..."
 msgstr "Ag nascadh..."
 
-#. text in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonesettings.rs
+#. text in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonesettings.rs; text in the Add torrent window
 #. tab title: connection settings
 #. the phone's Home page: the network the phone is on
 #. the phone's browser, the lock's sheet: the connection's protocol and cipher ("TLSv1.3 · TLS_AES_128_GCM_SHA256")
+#. Torrent settings: tab title: how other peers reach MDM (incoming connections, port, proxy)
 msgid "Connection"
 msgstr "Nasc"
 
@@ -5598,10 +5599,11 @@ msgstr "gallery-dl {version}, tógtha isteach san aip"
 msgid "Gambia"
 msgstr "An Ghaimbia"
 
-#. message or event log entry in the main window; text in the download list (sizes, speeds, status); text in the Options window; text in phonesettings.rs; text in phonetorrent.rs; text in a download's progress window
+#. message or event log entry in the main window; text in the download list (sizes, speeds, status); text in the Options window; text in phonesettings.rs; text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window
 #. category name: files of no particular kind
 #. tab title: general settings
 #. tab title: general information
+#. Torrent settings: tab title: what opens magnet links and .torrent files, and a watched folder
 msgid "General"
 msgstr "Ginearálta"
 
@@ -9482,8 +9484,9 @@ msgstr "Curtha ar shos fad atá an nasc tomhaiste"
 msgid "Paused, waiting and failed downloads show here."
 msgstr "Taispeántar íoslódálacha ar sos, ag feitheamh agus ar theip orthu anseo."
 
-#. text in phonetorrent.rs; text in a download's progress window
+#. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window
 #. tab title: the other computers sharing the torrent
+#. Torrent settings: tab title: finding peers, encryption, blocked and banned peers
 msgid "Peers"
 msgstr "Piaraí"
 
@@ -13993,8 +13996,9 @@ msgstr "Athraíodh an rianaire {from} go {to}"
 msgid "Tracker {tracker} removed"
 msgstr "Baineadh an rianaire {tracker}"
 
-#. text in phonetorrent.rs; text in a download's progress window
+#. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window
 #. tab title: the servers that list the peers
+#. Torrent settings: tab title: the public tracker list and the user's own trackers
 msgid "Trackers"
 msgstr "Rianaitheoirí"
 
@@ -19249,6 +19253,12 @@ msgstr "&Amharc"
 msgctxt "pane"
 msgid "Preview"
 msgstr "Réamhamharc"
+
+#. text in the Add torrent window
+#. Torrent settings: tab title: settings about sharing/seeding (sharing finished torrents, where it stops, and the upload speed); a noun or heading, not the status "sharing now"
+msgctxt "tab"
+msgid "Sharing"
+msgstr ""
 
 #. text in phonesel.rs
 #. the phone's text selection toolbar: take the selected text out to the clipboard

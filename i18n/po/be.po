@@ -3277,10 +3277,11 @@ msgstr "Падключэнне да люстэрка {host}..."
 msgid "Connecting..."
 msgstr "Падключэнне..."
 
-#. text in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonesettings.rs
+#. text in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonesettings.rs; text in the Add torrent window
 #. tab title: connection settings
 #. the phone's Home page: the network the phone is on
 #. the phone's browser, the lock's sheet: the connection's protocol and cipher ("TLSv1.3 · TLS_AES_128_GCM_SHA256")
+#. Torrent settings: tab title: how other peers reach MDM (incoming connections, port, proxy)
 msgid "Connection"
 msgstr "Падключэнне"
 
@@ -5428,10 +5429,11 @@ msgstr "gallery-dl {version}, убудаваны ў праграму"
 msgid "Gambia"
 msgstr "Гамбія"
 
-#. message or event log entry in the main window; text in the download list (sizes, speeds, status); text in the Options window; text in phonesettings.rs; text in phonetorrent.rs; text in a download's progress window
+#. message or event log entry in the main window; text in the download list (sizes, speeds, status); text in the Options window; text in phonesettings.rs; text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window
 #. category name: files of no particular kind
 #. tab title: general settings
 #. tab title: general information
+#. Torrent settings: tab title: what opens magnet links and .torrent files, and a watched folder
 msgid "General"
 msgstr "Агульныя"
 
@@ -9312,8 +9314,9 @@ msgstr "Прыпынена, бо падключэнне лімітаванае"
 msgid "Paused, waiting and failed downloads show here."
 msgstr "Прыпыненыя, чакаючыя і няўдалыя спампоўкі адлюстроўваюцца тут."
 
-#. text in phonetorrent.rs; text in a download's progress window
+#. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window
 #. tab title: the other computers sharing the torrent
+#. Torrent settings: tab title: finding peers, encryption, blocked and banned peers
 msgid "Peers"
 msgstr "Піры"
 
@@ -13823,8 +13826,9 @@ msgstr "Трэкер зменены з {from} на {to}"
 msgid "Tracker {tracker} removed"
 msgstr "Трэкер {tracker} выдалены"
 
-#. text in phonetorrent.rs; text in a download's progress window
+#. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window
 #. tab title: the servers that list the peers
+#. Torrent settings: tab title: the public tracker list and the user's own trackers
 msgid "Trackers"
 msgstr "Трэкеры"
 
@@ -19079,6 +19083,12 @@ msgstr "&Выгляд"
 msgctxt "pane"
 msgid "Preview"
 msgstr "Прагляд"
+
+#. text in the Add torrent window
+#. Torrent settings: tab title: settings about sharing/seeding (sharing finished torrents, where it stops, and the upload speed); a noun or heading, not the status "sharing now"
+msgctxt "tab"
+msgid "Sharing"
+msgstr ""
 
 #. text in phonesel.rs
 #. the phone's text selection toolbar: take the selected text out to the clipboard

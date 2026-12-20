@@ -3776,6 +3776,13 @@ These ship in a later version, when they're ready.
 
 ### Being built
 
+- ✅ **Torrent settings** in tabs, as Options has them, instead of one long page: **General**
+  (what opens magnet links and `.torrent` files, the watched folder), **Sharing** (where sharing
+  stops, the upload speed), **Connection** (incoming connections, the port, the proxy),
+  **Peers** (the DHT, local peers, encryption, the blocklist, Banned peers) and **Trackers** (the
+  public tracker list, Own trackers); every setting kept, with the same defaults. On a phone the
+  page has the same groups as sections
+  ([#2738](https://github.com/anefzaoui/misterdownloadmanager/issues/2738))
 - ✅ Videos: a YouTube link to a video opened from a playlist (`watch?v=…&list=…`,
   `youtu.be/…?list=…`, YouTube Music's), pasted into Add URL or shared with MDM on a phone, asks
   first, before anything is looked up: **This video** downloads it as before, **The whole

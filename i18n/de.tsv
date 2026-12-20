@@ -14645,6 +14645,10 @@ menubar	&View	A&nsicht
 #. noun: title of the side pane beside the download list that shows the selected download's picture and details (#1368)
 #, machine
 pane	Preview	Vorschau
+#. text in the Add torrent window
+#. Torrent settings: tab title: settings about sharing/seeding (sharing finished torrents, where it stops, and the upload speed); a noun or heading, not the status "sharing now"
+#, machine
+tab	Sharing	Freigabe
 #. text in phonesel.rs
 #. the phone's text selection toolbar: take the selected text out to the clipboard
 #, machine

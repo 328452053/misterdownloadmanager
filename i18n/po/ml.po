@@ -3192,10 +3192,11 @@ msgstr "മിറർ {host}-ലേക്ക് ബന്ധിപ്പിക്
 msgid "Connecting..."
 msgstr "ബന്ധിപ്പിക്കുന്നു..."
 
-#. text in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonesettings.rs
+#. text in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonesettings.rs; text in the Add torrent window
 #. tab title: connection settings
 #. the phone's Home page: the network the phone is on
 #. the phone's browser, the lock's sheet: the connection's protocol and cipher ("TLSv1.3 · TLS_AES_128_GCM_SHA256")
+#. Torrent settings: tab title: how other peers reach MDM (incoming connections, port, proxy)
 msgid "Connection"
 msgstr "കണക്ഷൻ"
 
@@ -5343,10 +5344,11 @@ msgstr "gallery-dl {version}, ആപ്പിൽ നിർമ്മിച്ച�
 msgid "Gambia"
 msgstr "ഗാംബിയ"
 
-#. message or event log entry in the main window; text in the download list (sizes, speeds, status); text in the Options window; text in phonesettings.rs; text in phonetorrent.rs; text in a download's progress window
+#. message or event log entry in the main window; text in the download list (sizes, speeds, status); text in the Options window; text in phonesettings.rs; text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window
 #. category name: files of no particular kind
 #. tab title: general settings
 #. tab title: general information
+#. Torrent settings: tab title: what opens magnet links and .torrent files, and a watched folder
 msgid "General"
 msgstr "പൊതുവായത്"
 
@@ -9227,8 +9229,9 @@ msgstr "കണക്ഷൻ മീറ്റർ ചെയ്‌തതായതി�
 msgid "Paused, waiting and failed downloads show here."
 msgstr "താൽക്കാലികമായി നിർത്തിയതും കാത്തിരിക്കുന്നതും പരാജയപ്പെട്ടതുമായ ഡൗൺലോഡുകൾ ഇവിടെ കാണിക്കുന്നു."
 
-#. text in phonetorrent.rs; text in a download's progress window
+#. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window
 #. tab title: the other computers sharing the torrent
+#. Torrent settings: tab title: finding peers, encryption, blocked and banned peers
 msgid "Peers"
 msgstr "പിയറുകൾ"
 
@@ -13738,8 +13741,9 @@ msgstr "ട്രാക്കർ {from} എന്നത് {to} എന്ന് 
 msgid "Tracker {tracker} removed"
 msgstr "ട്രാക്കർ {tracker} നീക്കം ചെയ്തു"
 
-#. text in phonetorrent.rs; text in a download's progress window
+#. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window
 #. tab title: the servers that list the peers
+#. Torrent settings: tab title: the public tracker list and the user's own trackers
 msgid "Trackers"
 msgstr "ട്രാക്കറുകൾ"
 
@@ -18994,6 +18998,12 @@ msgstr "&കാണുക"
 msgctxt "pane"
 msgid "Preview"
 msgstr "പ്രിവ്യൂ"
+
+#. text in the Add torrent window
+#. Torrent settings: tab title: settings about sharing/seeding (sharing finished torrents, where it stops, and the upload speed); a noun or heading, not the status "sharing now"
+msgctxt "tab"
+msgid "Sharing"
+msgstr ""
 
 #. text in phonesel.rs
 #. the phone's text selection toolbar: take the selected text out to the clipboard

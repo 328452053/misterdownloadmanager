@@ -214,8 +214,10 @@ def crop_box(s: dict, ctrls: list[dict], size: tuple[int, int]) -> tuple[int, in
         h = h or H - y
     else:
         x, y, w, h = union([find(ctrls, a, s["id"]) for a in c["around"]])
+        # pad: the same on every side, or [top, right, bottom, left] (as CSS orders them).
         pad = c.get("pad", 16)
-        x, y, w, h = x - pad, y - pad, w + 2 * pad, h + 2 * pad
+        top, right, bottom, left = pad if isinstance(pad, list) else [pad] * 4
+        x, y, w, h = x - left, y - top, w + left + right, h + top + bottom
         # A band across the whole window: room beside a control for an arrow, and the page's
         # edges kept so the reader sees where on the page it is.
         if c.get("full_width"):

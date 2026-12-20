@@ -14,7 +14,8 @@
 #   from     instead of take: a picture already in the repository (the browser's, made by
 #            tools/readme/browser-shots.mjs), and from_dark its night version if there is one
 #   crop     what to keep: [x, y, w, h] in the window's pixels (w or h 0: to the edge), or
-#            { around = ["control", ...], pad = 16 } the controls' area and a margin (an edge
+#            { around = ["control", ...], pad = 16 } the controls' area and a margin (pad =
+#            [top, right, bottom, left] for one per side; an edge
 #            within `snap`, 24 px, is kept whole; `full_width = true` keeps the window's whole
 #            width, a band across it). The whole window when absent.
 #   ring     controls to ring (by their accessible name, "Button:OK" by type too, "OK#2" the
@@ -336,8 +337,8 @@ caption = "RSS feeds, and the rules that pick what to download."
 id = "torrent-settings"
 page = "torrents.md"
 under = "Torrent settings"
-take = "torrent-settings"
-alt = "Torrent settings: sharing, limits and what others can see"
+take = "torrent-settings:sharing"
+alt = "Torrent settings, Sharing tab: keep sharing, where sharing stops and the upload speed"
 caption = "Tasks → Torrent settings..."
 
 # ---- Queues and the Scheduler -------------------------------------------------------------------
@@ -975,15 +976,15 @@ id = "torrent-settings-window"
 page = "torrent-settings.md"
 under = "Torrent settings"
 take = "torrent-settings"
-alt = "Torrent settings: sharing, magnet links, peers, trackers and a watched folder"
+alt = "Torrent settings: its tabs, General shown: magnet links, .torrent files and a watched folder"
 caption = "Tasks → Torrent settings..."
 
 [[shot]]
 id = "torrent-settings-sharing"
 page = "torrent-settings.md"
 under = "Stop seeding when a torrent finishes"
-take = "torrent-settings"
-crop = { around = ["CheckBox:Keep sharing torrents after they finish", "Pause sharing on metered connections"], pad = 16, full_width = true }
+take = "torrent-settings:sharing"
+crop = { around = ["CheckBox:Keep sharing torrents after they finish", "Pause sharing on metered connections"], pad = [8, 16, 10, 16], full_width = true }
 arrow = [{ to = "CheckBox:Keep sharing torrents after they finish", from = "end" }]
 alt = "Torrent settings: Keep sharing torrents after they finish, and where sharing stops"
 caption = "Untick Keep sharing torrents after they finish to stop seeding."
@@ -992,8 +993,8 @@ caption = "Untick Keep sharing torrents after they finish to stop seeding."
 id = "torrent-settings-upload"
 page = "torrent-settings.md"
 under = "Limit torrent upload speed"
-take = "torrent-settings"
-crop = { around = ["CheckBox:Limit uploading for all torrents to", "Use at most half of my upload speed"], pad = 16, full_width = true }
+take = "torrent-settings:sharing"
+crop = { around = ["CheckBox:Limit uploading for all torrents to", "Use at most half of my upload speed"], pad = [8, 16, 24, 16], full_width = true }
 arrow = [{ to = "CheckBox:Limit uploading for all torrents to", from = "end" }]
 alt = "Torrent settings: Limit uploading for all torrents to, and Use at most half of my upload speed"
 caption = "Torrents' upload, capped by you or by half your connection."
@@ -1003,7 +1004,7 @@ id = "torrent-settings-magnets"
 page = "torrent-settings.md"
 under = "Stop MDM from taking magnet links"
 take = "torrent-settings"
-crop = { around = ["Open magnet links and .torrent files", "Leave magnet links to another program"], pad = 16, full_width = true }
+crop = { around = ["Open magnet links and .torrent files", "Leave magnet links to another program"], pad = [8, 16, 10, 16], full_width = true }
 arrow = [{ to = "Leave magnet links to another program", from = "end" }]
 alt = "Torrent settings: Open magnet links and .torrent files with Mister Download Manager, Save .torrent links as a normal download, and Leave magnet links to another program"
 caption = "Tick Leave magnet links to another program, then OK."
@@ -1012,21 +1013,21 @@ caption = "Tick Leave magnet links to another program, then OK."
 id = "torrent-settings-network"
 page = "torrent-settings.md"
 under = "Let other peers connect to MDM"
-take = "torrent-settings"
-crop = { around = ["CheckBox:Accept incoming connections", "Find peers on the local network"], pad = 16, full_width = true }
+take = "torrent-settings:connection"
+crop = { around = ["CheckBox:Accept incoming connections", "CheckBox:Stop the torrent engine"], pad = 12, full_width = true }
 arrow = [{ to = "CheckBox:Accept incoming connections", from = "end" }]
-alt = "Torrent settings: Accept incoming connections, its port, uTP and the firewall's line"
+alt = "Torrent settings, Connection tab: Accept incoming connections, its port, uTP and the firewall's line"
 caption = "How other peers reach MDM."
 
 [[shot]]
 id = "torrent-settings-trackers"
 page = "torrent-settings.md"
 under = "Block bad peers with a blocklist"
-take = "torrent-settings"
-crop = { around = ["Edit:Block the addresses in this list", "CheckBox:Add the trackers of this public list"], pad = 28, full_width = true }
+take = "torrent-settings:peers"
+crop = { around = ["Edit:Block the addresses in this list", "Button:Banned peers..."], pad = 24, full_width = true }
 ring = ["Edit:Block the addresses in this list"]
-alt = "Torrent settings: the blocklist and the public tracker list"
-caption = "A blocklist, and more trackers for public torrents."
+alt = "Torrent settings, Peers tab: the blocklist and Banned peers..."
+caption = "A blocklist, and the peers you banned."
 
 # ---- Tutorials ----------------------------------------------------------------------------------
 
@@ -1275,7 +1276,7 @@ id = "howto-magnet-leave"
 page = "guide-stop-magnet-links.md"
 under = "Steps"
 take = "torrent-settings"
-crop = [0, 0, 470, 265]
+crop = [0, 0, 0, 156]
 ring = ["Leave magnet links to another program"]
 alt = "Torrent settings with Leave magnet links to another program ringed"
 caption = "Tick Leave magnet links to another program, then OK."
@@ -1285,7 +1286,7 @@ id = "howto-magnet-open"
 page = "guide-stop-magnet-links.md"
 under = "How do I stop MDM from opening .torrent files too?"
 take = "torrent-settings"
-crop = [0, 0, 470, 265]
+crop = [0, 0, 0, 156]
 ring = ["Open magnet links and .torrent files with Mister Download Manager"]
 alt = "Torrent settings with Open magnet links and .torrent files with Mister Download Manager ringed"
 caption = "Untick it to leave both magnet links and .torrent files to another program."
@@ -1361,8 +1362,8 @@ caption = "Show minimized keeps it on the taskbar; Don't show leaves the downloa
 id = "howto-seeding-off"
 page = "guide-stop-seeding.md"
 under = "Steps"
-take = "torrent-settings"
-crop = [0, 0, 470, 190]
+take = "torrent-settings:sharing"
+crop = [0, 0, 0, 202]
 ring = ["Keep sharing torrents after they finish"]
 alt = "Torrent settings with Keep sharing torrents after they finish ringed"
 caption = "Untick it to stop every finished torrent from sharing."
@@ -1371,8 +1372,8 @@ caption = "Untick it to stop every finished torrent from sharing."
 id = "howto-seeding-upload"
 page = "guide-stop-seeding.md"
 under = "Limit the upload speed"
-take = "torrent-settings"
-crop = [0, 504, 470, 72]
+take = "torrent-settings:sharing"
+crop = { around = ["CheckBox:Limit uploading for all torrents to", "CheckBox:Use at most half of my upload speed"], pad = [10, 26, 26, 26], full_width = true }
 ring = ["Limit uploading for all torrents to", "Use at most half of my upload speed (measured automatically)"]
 alt = "Torrent settings with the upload limits ringed"
 caption = "Limit uploading for all torrents to caps them all together."

@@ -1803,10 +1803,11 @@
 #. text in phonekit.rs; text in a download's progress window
 #. the trailing ... means it is still going on: keep it
 	Connecting...	Connecting...
-#. text in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonesettings.rs
+#. text in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonesettings.rs; text in the Add torrent window
 #. tab title: connection settings
 #. the phone's Home page: the network the phone is on
 #. the phone's browser, the lock's sheet: the connection's protocol and cipher ("TLSv1.3 · TLS_AES_128_GCM_SHA256")
+#. Torrent settings: tab title: how other peers reach MDM (incoming connections, port, proxy)
 	Connection	Connection
 #. text in phonebrowser.rs
 #. the phone's browser: the security indicator: the page came over plain HTTP
@@ -3080,10 +3081,11 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Gambia	Gambia
-#. message or event log entry in the main window; text in the download list (sizes, speeds, status); text in the Options window; text in phonesettings.rs; text in phonetorrent.rs; text in a download's progress window
+#. message or event log entry in the main window; text in the download list (sizes, speeds, status); text in the Options window; text in phonesettings.rs; text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window
 #. category name: files of no particular kind
 #. tab title: general settings
 #. tab title: general information
+#. Torrent settings: tab title: what opens magnet links and .torrent files, and a watched folder
 	General	General
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -5410,8 +5412,9 @@
 #. message or event log entry in the main window
 #. the phone's empty Unfinished filter: under its title
 	Paused, waiting and failed downloads show here.	Paused, waiting and failed downloads show here.
-#. text in phonetorrent.rs; text in a download's progress window
+#. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window
 #. tab title: the other computers sharing the torrent
+#. Torrent settings: tab title: finding peers, encryption, blocked and banned peers
 	Peers	Peers
 #. text in the Add torrent window
 #. Add peers: above the box; {name} is the torrent's name
@@ -8117,8 +8120,9 @@
 #. message or event log entry in the main window
 #. event log entry: Remove tracker; {tracker} is its address
 	Tracker {tracker} removed	Tracker {tracker} removed
-#. text in phonetorrent.rs; text in a download's progress window
+#. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window
 #. tab title: the servers that list the peers
+#. Torrent settings: tab title: the public tracker list and the user's own trackers
 	Trackers	Trackers
 #. text in the Add torrent window
 #. Add trackers: above the box; {name} is the torrent's name
@@ -11053,6 +11057,9 @@ menubar	&View	&View
 #. text in preview.rs
 #. noun: title of the side pane beside the download list that shows the selected download's picture and details (#1368)
 pane	Preview	Preview
+#. text in the Add torrent window
+#. Torrent settings: tab title: settings about sharing/seeding (sharing finished torrents, where it stops, and the upload speed); a noun or heading, not the status "sharing now"
+tab	Sharing	Sharing
 #. text in phonesel.rs
 #. the phone's text selection toolbar: take the selected text out to the clipboard
 text selection	Cut	Cut

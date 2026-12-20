@@ -3107,10 +3107,11 @@ msgstr "미러 {host}에 연결 중..."
 msgid "Connecting..."
 msgstr "연결 중..."
 
-#. text in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonesettings.rs
+#. text in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonesettings.rs; text in the Add torrent window
 #. tab title: connection settings
 #. the phone's Home page: the network the phone is on
 #. the phone's browser, the lock's sheet: the connection's protocol and cipher ("TLSv1.3 · TLS_AES_128_GCM_SHA256")
+#. Torrent settings: tab title: how other peers reach MDM (incoming connections, port, proxy)
 msgid "Connection"
 msgstr "연결"
 
@@ -5258,10 +5259,11 @@ msgstr "앱에 내장된 gallery-dl {version}"
 msgid "Gambia"
 msgstr "감비아"
 
-#. message or event log entry in the main window; text in the download list (sizes, speeds, status); text in the Options window; text in phonesettings.rs; text in phonetorrent.rs; text in a download's progress window
+#. message or event log entry in the main window; text in the download list (sizes, speeds, status); text in the Options window; text in phonesettings.rs; text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window
 #. category name: files of no particular kind
 #. tab title: general settings
 #. tab title: general information
+#. Torrent settings: tab title: what opens magnet links and .torrent files, and a watched folder
 msgid "General"
 msgstr "일반"
 
@@ -9142,8 +9144,9 @@ msgstr "데이터 통신 연결 동안 일시 중지됨"
 msgid "Paused, waiting and failed downloads show here."
 msgstr "일시 중지되었거나 대기 중인 다운로드 및 실패한 다운로드가 여기에 표시됩니다."
 
-#. text in phonetorrent.rs; text in a download's progress window
+#. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window
 #. tab title: the other computers sharing the torrent
+#. Torrent settings: tab title: finding peers, encryption, blocked and banned peers
 msgid "Peers"
 msgstr "피어"
 
@@ -13653,8 +13656,9 @@ msgstr "트래커 {from}을(를) {to}(으)로 변경했습니다."
 msgid "Tracker {tracker} removed"
 msgstr "트래커 {tracker}을(를) 제거했습니다."
 
-#. text in phonetorrent.rs; text in a download's progress window
+#. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window
 #. tab title: the servers that list the peers
+#. Torrent settings: tab title: the public tracker list and the user's own trackers
 msgid "Trackers"
 msgstr "트래커"
 
@@ -18909,6 +18913,12 @@ msgstr "&보기"
 msgctxt "pane"
 msgid "Preview"
 msgstr "미리 보기"
+
+#. text in the Add torrent window
+#. Torrent settings: tab title: settings about sharing/seeding (sharing finished torrents, where it stops, and the upload speed); a noun or heading, not the status "sharing now"
+msgctxt "tab"
+msgid "Sharing"
+msgstr ""
 
 #. text in phonesel.rs
 #. the phone's text selection toolbar: take the selected text out to the clipboard

@@ -2,12 +2,12 @@
 
 [← Back to docs index](README.md)
 
-Open **Tasks → Torrent settings...**, untick **Keep sharing torrents after they finish** and click **OK**. Finished torrents then stop at once instead of sharing (seeding) with other people. To share a little and then stop, keep it ticked and set a limit, such as **Stop sharing at a share ratio of** 1.00, which is on by default.
+Open **Tasks → Torrent settings...**, untick **Keep sharing torrents after they finish** on its **Sharing** tab and click **OK**. Finished torrents then stop at once instead of sharing (seeding) with other people. To share a little and then stop, keep it ticked and set a limit, such as **Stop sharing at a share ratio of** 1.00, which is on by default.
 
 ## Steps
 
 1. In MDM's main window, open **Tasks → Torrent settings...**.
-2. Untick **Keep sharing torrents after they finish**.
+2. On the **Sharing** tab, untick **Keep sharing torrents after they finish**.
 3. Click **OK**.
 
 ![Torrent settings with Keep sharing torrents after they finish ringed](images/help/howto-seeding-off.webp)
@@ -29,6 +29,8 @@ Keep **Keep sharing torrents after they finish** ticked and choose when sharing 
 One torrent can have limits of its own: right-click it → **Torrent** → **Share limits...**.
 
 ## Limit the upload speed
+
+On the same **Sharing** tab:
 
 - **Limit uploading for all torrents to** caps what all your torrents together send, while they download and while they share. Off by default.
 - **Use at most half of my upload speed (measured automatically)**, on by default, keeps half of your connection's upload free for browsing, calls and games.

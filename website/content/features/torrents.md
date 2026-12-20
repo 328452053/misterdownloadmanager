@@ -66,7 +66,7 @@ You can also list your own trackers under **Tasks → Torrent settings... → Ow
 `https`, or `udp`). Every new public torrent asks them after its own trackers, private torrents never
 get them, and `torrent-get` uses the same list.
 
-<!-- slot torrents/F12: shot torrent-settings.webp, light and dark (Tasks → Torrent settings). Alt: "Torrent settings: sharing, incoming connections, finding peers, an upload limit, and the public list of trackers" -->
+<!-- slot torrents/F12: shot torrent-settings.webp, light and dark (Tasks → Torrent settings, its Sharing tab). Alt: "Torrent settings on its Sharing tab: keep sharing finished torrents, when sharing stops, pausing on metered connections, and the upload limits" -->
 
 ## More control in version 0.5.0
 

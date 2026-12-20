@@ -179,9 +179,9 @@ Feeds and rules are kept in `rss.json` in MDM's data folder. MDM reads at most 5
 
 ## Torrent settings
 
-Choose **Tasks → Torrent settings...** (or the arrow next to **Add Torrent**). Each setting, one by one, with how to change it: [Torrent settings](torrent-settings.md).
+Choose **Tasks → Torrent settings...** (or the arrow next to **Add Torrent**). Its settings are on five tabs: **General**, **Sharing**, **Connection**, **Peers** and **Trackers**. Each setting, one by one, with how to change it: [Torrent settings](torrent-settings.md).
 
-![Torrent settings: sharing, limits and what others can see](images/help/torrent-settings.webp)
+![Torrent settings, Sharing tab: keep sharing, where sharing stops and the upload speed](images/help/torrent-settings.webp)
 *Tasks → Torrent settings...*
 
 - **Keep sharing torrents after they finish** — on by default, with guard rails, and never without your knowing it: the first time a torrent finishes, MDM asks once, in a small window, **Yes, keep sharing** or **No, don't share**, and says what sharing does and where it stops. Your answer sets this switch; change it here any time. Until you answer, the finished torrent waits, not shared; closing the window without an answer counts as no for that torrent, and MDM asks again the next time. Sharing sends pieces of what you downloaded to other people downloading the same torrent, the way you got them.

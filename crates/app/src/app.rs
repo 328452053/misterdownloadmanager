@@ -5741,16 +5741,17 @@ impl App {
                 } else {
                     self.run(Cmd::TorrentSettings, None, ctx);
                 }
-                if tab == "trackers"
-                    && let Some(t) = &mut self.torrent_settings
-                {
-                    t.open_own_trackers();
-                }
-                // torrent-settings:banned: its Banned peers window (#2738, the docs' screenshots).
-                if tab == "banned"
-                    && let Some(t) = &mut self.torrent_settings
-                {
-                    t.open_banned();
+                // torrent-settings:<tab> (general, sharing, connection, peers, trackers): that
+                // tab; :own-trackers and :banned: its Own trackers or Banned peers window over
+                // the tab with its button (#2738, the docs' screenshots).
+                if let Some(t) = &mut self.torrent_settings {
+                    match tab {
+                        "own-trackers" => t.open_own_trackers(),
+                        "banned" => t.open_banned(),
+                        _ => {
+                            t.open_tab(tab);
+                        }
+                    }
                 }
             }
             // The first download's Peers tab → Add peers... (a torrent, #2738); `add-peers:<a>,<b>`

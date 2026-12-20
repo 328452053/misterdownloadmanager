@@ -3277,10 +3277,11 @@ msgstr "Povezivanje sa alternativnim serverom {host}..."
 msgid "Connecting..."
 msgstr "Povezivanje..."
 
-#. text in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonesettings.rs
+#. text in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonesettings.rs; text in the Add torrent window
 #. tab title: connection settings
 #. the phone's Home page: the network the phone is on
 #. the phone's browser, the lock's sheet: the connection's protocol and cipher ("TLSv1.3 · TLS_AES_128_GCM_SHA256")
+#. Torrent settings: tab title: how other peers reach MDM (incoming connections, port, proxy)
 msgid "Connection"
 msgstr "Veza"
 
@@ -5428,10 +5429,11 @@ msgstr "gallery-dl {version}, ugrađen u aplikaciju"
 msgid "Gambia"
 msgstr "Gambija"
 
-#. message or event log entry in the main window; text in the download list (sizes, speeds, status); text in the Options window; text in phonesettings.rs; text in phonetorrent.rs; text in a download's progress window
+#. message or event log entry in the main window; text in the download list (sizes, speeds, status); text in the Options window; text in phonesettings.rs; text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window
 #. category name: files of no particular kind
 #. tab title: general settings
 #. tab title: general information
+#. Torrent settings: tab title: what opens magnet links and .torrent files, and a watched folder
 msgid "General"
 msgstr "Opšte"
 
@@ -9312,8 +9314,9 @@ msgstr "Pauzirano dok je veza sa ograničenim protokom"
 msgid "Paused, waiting and failed downloads show here."
 msgstr "Pauzirana preuzimanja, preuzimanja na čekanju i neuspela preuzimanja prikazuju se ovde."
 
-#. text in phonetorrent.rs; text in a download's progress window
+#. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window
 #. tab title: the other computers sharing the torrent
+#. Torrent settings: tab title: finding peers, encryption, blocked and banned peers
 msgid "Peers"
 msgstr "Korisnici"
 
@@ -13823,8 +13826,9 @@ msgstr "Traker {from} je promenjen u {to}."
 msgid "Tracker {tracker} removed"
 msgstr "Traker {tracker} je uklonjen."
 
-#. text in phonetorrent.rs; text in a download's progress window
+#. text in phonetorrent.rs; text in a download's progress window; text in the Add torrent window
 #. tab title: the servers that list the peers
+#. Torrent settings: tab title: the public tracker list and the user's own trackers
 msgid "Trackers"
 msgstr "Trekeri"
 
@@ -19079,6 +19083,12 @@ msgstr "P&rikaz"
 msgctxt "pane"
 msgid "Preview"
 msgstr "Pregled"
+
+#. text in the Add torrent window
+#. Torrent settings: tab title: settings about sharing/seeding (sharing finished torrents, where it stops, and the upload speed); a noun or heading, not the status "sharing now"
+msgctxt "tab"
+msgid "Sharing"
+msgstr ""
 
 #. text in phonesel.rs
 #. the phone's text selection toolbar: take the selected text out to the clipboard
