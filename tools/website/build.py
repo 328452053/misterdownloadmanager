@@ -32,6 +32,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from html import unescape
 from pathlib import Path
 
 import markdown
@@ -1272,6 +1273,7 @@ def footer() -> str:
             <li><a href="/help/#tutorials">Tutorials</a></li>
             <li><a href="/faq/">FAQ</a></li>
             <li><a href="/help/troubleshooting.html">Troubleshooting</a></li>
+            <li><a href="/safety.html">Is it safe?</a></li>
             <li><a href="/help/keyboard-shortcuts.html">Keyboard shortcuts</a></li>
             <li><a href="/languages.html">Languages</a></li>
           </ul>
@@ -2524,13 +2526,40 @@ def build_content_pages() -> None:
             text = text.replace("{{THIRD_PARTY}}", third_party_table())
         path = f"/{f.stem}.html"
         trail = [("Home", "/"), (meta["title"], path)]
+        html = md(text)
+        if meta.get("compare"):
+            html = pair_tables(html)
         body = f"""{page_head(esc(meta["title"]), meta.get("lede", ""), trail, meta.get("fine", ""))}
     <div class="wrap narrow prose page-body">
-      {md(text)}
+      {html}
       {page_tools(f"website/content/{f.name}", path, meta["title"])}
     </div>"""
         write(path, f'{meta["title"]} — {NAME}', meta["description"], body,
               jsonld=[crumbs_ld(trail)], priority=meta.get("priority", "0.3"), src=[f"website/content/{f.name}"])
+
+
+def pair_tables(html: str) -> str:
+    """A comparison page's tables (front matter `compare`), each row a field and two programs'
+    values: the field's cell becomes the row's header, and each value is named by its column's
+    heading (data-label), so a phone stacks the field over the two values side by side
+    (styles.css, .side-pair)."""
+    def one(m: re.Match) -> str:
+        table = m.group(0)
+        heads = [unescape(re.sub(r"<[^>]+>", "", h)).strip()
+                 for h in re.findall(r"<th\b[^>]*>(.*?)</th>", table.split("</thead>")[0], flags=re.S)]
+        def row(r: re.Match) -> str:
+            cells = re.findall(r"<td\b([^>]*)>(.*?)</td>", r.group(1), flags=re.S)
+            if not cells:
+                return r.group(0)
+            # A column's alignment (style="text-align: ...") stays on its cell.
+            out = f'<th scope="row"{cells[0][0]}>{cells[0][1]}</th>' + "".join(
+                f'<td{a} data-label="{esc(heads[i + 1]) if i + 1 < len(heads) else ""}">{c}</td>'
+                for i, (a, c) in enumerate(cells[1:]))
+            return f"<tr>{out}</tr>"
+        head, _, rest = table.partition("</thead>")
+        head = head.replace("<table>", '<table class="side-pair">', 1)
+        return head + "</thead>" + re.sub(r"<tr>(.*?)</tr>", row, rest, flags=re.S)
+    return re.sub(r"<table>.*?</table>", one, html, flags=re.S)
 
 
 def third_party_table() -> str:

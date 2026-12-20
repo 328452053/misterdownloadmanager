@@ -1410,6 +1410,16 @@ html[lang|="it"] .said-tr[data-same="it"], html[lang|="tr"] .said-tr[data-same="
   .vs-time .vs-v { font-size: 19px; }
   .prose .alt-why { grid-template-columns: 1fr; }
   .vs-bar { width: calc(var(--t) * 60%); }
+  /* A comparison page's table (build.py pair_tables): the field over the two programs' values,
+     side by side, each named by its column's heading. */
+  .side-pair, .side-pair tbody { display: block; }
+  .side-pair thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .side-pair tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .side-pair :is(th, td) { display: block; padding: 0; border: 0; text-align: start; }
+  .side-pair td, .side-pair td code { overflow-wrap: anywhere; }
+  .side-pair td code { white-space: normal; }
+  .side-pair tbody th { grid-column: 1 / -1; padding-bottom: 6px; color: var(--ink); }
+  .side-pair td::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 11px; font-weight: 750; font-stretch: 74%; letter-spacing: .045em; color: var(--ink-3); }
 }
 
 /* ---- Coming with the next version (build.py coming_banner) -------------------------------------- */

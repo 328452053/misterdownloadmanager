@@ -144,6 +144,8 @@ so you'd be among the first. Please
 
 Up to version 0.5.2, their names end in `-experimental`.
 
+Step by step, with pictures of each message macOS shows: [How do I install MDM on a Mac and start it the first time?](guide-install-mac.md)
+
 Browser integration is set up by MDM itself at each start (the browsers installed then are found); add the extension as in [Browser integration](browser-integration.md).
 
 ## Install with the setup

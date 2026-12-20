@@ -61,7 +61,7 @@
             <dl class="fields">
               <div><dt><a href="{{FILE_DMG_ARM64}}">arm64.dmg</a></dt><dd>Apple Silicon: Macs with an M1 chip or later</dd></div>
               <div><dt><a href="{{FILE_DMG_INTEL}}">x86_64.dmg</a></dt><dd>Intel: Macs with an Intel processor</dd></div>
-              <div><dt>First start</dt><dd>Not notarized by Apple yet: right-click the app and choose Open (macOS 15 and later: System Settings → Privacy &amp; Security → Open Anyway)</dd></div>
+              <div><dt>First start</dt><dd>Not notarized by Apple yet: right-click the app and choose Open (macOS 15 and later: System Settings → Privacy &amp; Security → Open Anyway). <a href="/help/guide-install-mac.html">Step by step</a></dd></div>
             </dl>
             <a class="btn btn-line" href="{{FILE_DMG_ARM64}}"><svg class="os-ico" aria-hidden="true"><use href="#os-macos"/></svg> Download for Apple Silicon</a>
           </li>
@@ -157,7 +157,7 @@ winget upgrade AhmedNefzaoui.MisterDownloadManager</code></pre>
 
       <h3 id="if-windows-warns">If Windows or an antivirus warns</h3>
       <p>The installer isn't code-signed, and each new version is new to Windows, so SmartScreen may show <b>Windows protected your PC</b> until enough people have run it. Choose <b>More info</b>, check that the file is <code>MisterDownloadManager-{{VERSION}}-setup.exe</code>, then <b>Run anyway</b>.</p>
-      <p>A few antivirus programs, mostly machine-learning engines, flag new installers they have rarely seen. On VirusTotal, a handful of small engines flagging the setup while the big ones stay clean is usually a false positive. If the checksum matches, it is the file we published; if something still looks wrong, <a href="{{REPO}}/issues">tell us on GitHub</a>. More in <a href="/help/troubleshooting.html#antivirus">Troubleshooting</a>.</p>
+      <p>A few antivirus programs, mostly machine-learning engines, flag new installers they have rarely seen. On VirusTotal, a handful of small engines flagging the setup while the big ones stay clean is usually a false positive. If the checksum matches, it is the file we published; if something still looks wrong, <a href="{{REPO}}/issues">tell us on GitHub</a>. More in <a href="/safety.html#antivirus">Is it safe?</a></p>
 
       <h2>Older versions and source code</h2>
       <p>Every release, with its notes and files, is on <a href="{{REPO}}/releases">GitHub Releases</a>. The source code is at <a href="{{REPO}}">github.com/anefzaoui/misterdownloadmanager</a> under the GNU GPL, version 3.</p>

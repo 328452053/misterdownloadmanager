@@ -87,6 +87,7 @@ Short answers to the questions people ask about Mister Download Manager, each wi
 
 ## Starting, updating and closing MDM
 
+- [How do I install MDM on a Mac and start it the first time?](guide-install-mac.md) Also: macOS's **Open Anyway**, and the welcome window.
 - [How do I stop MDM from starting with Windows?](guide-start-with-windows.md)
 - [Why doesn't MDM close when I click X?](guide-close-or-keep-running.md) Also: the tray, and minimizing to the taskbar.
 - [How do I update MDM to the newest version?](guide-update-mdm.md) Also: which version you have.

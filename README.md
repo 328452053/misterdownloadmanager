@@ -130,7 +130,7 @@ processor, so a video's first download fetches no ffmpeg ([more](docs/video.md#y
 > Windows may say *"Windows protected your PC"* the first time, because this early version isn't
 > code-signed yet. Click **More info**, then **Run anyway**.
 >
-> Your antivirus flags it? See [My antivirus flags MDM](https://misterdownloadmanager.com/help/troubleshooting.html#antivirus): how to check that your copy is genuine, and report the false alarm.
+> Your antivirus flags it? See [When an antivirus flags MDM](https://misterdownloadmanager.com/safety.html#antivirus): how to check that your copy is genuine, and report the false alarm.
 
 Or with [WinGet](https://learn.microsoft.com/windows/package-manager/winget/), Windows' package
 manager: in a terminal, the first line installs MDM and the second updates it.
