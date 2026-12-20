@@ -193,12 +193,28 @@ pub fn format_unavailable(message: &str) -> bool {
     message.contains("Requested format is not available")
 }
 
+/// Whether each of `hosts` can be reached, all asked at once: the ones that can.
+fn up_among(hosts: &BTreeSet<String>, alive: &(impl Fn(&str) -> bool + Sync)) -> BTreeSet<String> {
+    std::thread::scope(|s| {
+        let checks: Vec<_> = hosts.iter().map(|h| (h, s.spawn(|| alive(h)))).collect();
+        checks
+            .into_iter()
+            .filter_map(|(h, c)| c.join().unwrap_or(false).then(|| h.clone()))
+            .collect()
+    })
+}
+
 /// Move the streams of unreachable media servers to an alternative that serves them; returns
 /// what changed. `alive` decides whether a server can be reached ([`reachable`], all at once),
 /// `serves` whether it really serves one stream ([`Prober::serves`], one after another). A stream
 /// no reachable alternative serves is left out, so yt-dlp chooses an equivalent one (another
 /// codec of the same quality, the other audio); the video job falls back to the nearest quality
 /// when the chosen one is among them (video.rs).
+///
+/// The links' own servers are asked first, and only the alternatives of those that can't be
+/// reached after them: a download waits for this before it starts, and an alternative that
+/// doesn't answer (a cache server unreachable from this line) held every start for its
+/// [`CONNECT`] limit, its link's own server answering at once.
 pub fn reroute(
     info: &mut Value,
     alive: impl Fn(&str) -> bool + Sync,
@@ -215,20 +231,15 @@ pub fn reroute(
             links.entry(h.to_owned()).or_insert(u);
         }
     });
-    let candidates: BTreeSet<String> = links
+    let own: BTreeSet<String> = links.keys().cloned().collect();
+    let mut up = up_among(&own, &alive);
+    let others: BTreeSet<String> = links
         .iter()
-        .flat_map(|(h, u)| std::iter::once(h.clone()).chain(alternatives(h, u)))
+        .filter(|(h, _)| !up.contains(*h))
+        .flat_map(|(h, u)| alternatives(h, u))
+        .filter(|a| !own.contains(a))
         .collect();
-    let up: BTreeSet<String> = std::thread::scope(|s| {
-        let checks: Vec<_> = candidates
-            .iter()
-            .map(|h| (h, s.spawn(|| alive(h))))
-            .collect();
-        checks
-            .into_iter()
-            .filter_map(|(h, c)| c.join().unwrap_or(false).then(|| h.clone()))
-            .collect()
-    });
+    up.extend(up_among(&others, &alive));
     let dead: BTreeSet<String> = links
         .iter()
         .filter(|(h, u)| !up.contains(*h) && alternatives(h, u).iter().any(|a| up.contains(a)))
@@ -342,6 +353,31 @@ mod tests {
         // HLS (its pieces would still come from the dead server) is left out.
         assert!(!text.contains("manifest.googlevideo.com"));
         assert_eq!(v["formats"].as_array().unwrap().len(), 2);
+    }
+
+    /// The alternatives of a server that answers are never asked: a start waited for every one
+    /// (an alternative that doesn't answer, for its connection limit).
+    #[test]
+    fn only_an_unreachable_servers_alternatives_are_asked() {
+        let asked = std::sync::Mutex::new(Vec::new());
+        let alive = |h: &str| {
+            asked.lock().unwrap().push(h.to_owned());
+            true
+        };
+        let mut v = info();
+        assert!(reroute(&mut v, alive, |_, _| true).is_empty());
+        assert_eq!(v, info());
+        assert_eq!(*asked.lock().unwrap(), [DEAD], "its own server only");
+        // Its own server down: then its alternatives, once each.
+        asked.lock().unwrap().clear();
+        let alive = |h: &str| {
+            asked.lock().unwrap().push(h.to_owned());
+            h != DEAD
+        };
+        let mut v = info();
+        let r = reroute(&mut v, alive, |_, _| true);
+        assert_eq!(r.swaps, vec![(DEAD.to_owned(), ALT.to_owned())]);
+        assert_eq!(*asked.lock().unwrap(), [DEAD, ALT]);
     }
 
     #[test]

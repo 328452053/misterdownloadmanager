@@ -11326,8 +11326,14 @@ msgstr "Dimulai dengan yt-dlp {version} ({format})"
 msgid "Starting the queue \"{queue}\" at its start time"
 msgstr "Memulai antrean \"{queue}\" pada waktu mulainya"
 
-#. text in helpers.rs
+#. text in the download list (sizes, speeds, status); text in phonekit.rs
+#. a video download's status once its page is read, while the video tool chooses its streams and the first connection is made, before any byte comes
+msgid "Starting the video's download…"
+msgstr ""
+
+#. text in helpers.rs; text in the download list (sizes, speeds, status)
 #. the first start's video helpers: a helper's download has started, its size not known yet
+#. a video download's status in the list's narrow Status column, before its first byte (its page read, its streams chosen, the first connection made)
 #. the trailing ... means it is still going on: keep it
 msgid "Starting..."
 msgstr "Memulai..."

@@ -3789,6 +3789,12 @@ These ship in a later version, when they're ready.
   playlist** lists the playlist as a link to the playlist does; a link to the playlist alone still
   opens it at once, and a video in one of YouTube's mixes stays the one video
   ([#2737](https://github.com/anefzaoui/misterdownloadmanager/issues/2737))
+- ✅ Download video: once Download is pressed, the download's window says "Starting the video's
+  download…" beside a turning ring (the list says "Starting..."), instead of 0 % in its title,
+  0 bytes and 0 speed with nothing said until the first byte. The start still takes the look-up
+  the qualities were listed from, and no longer waits for a media server's alternative that
+  doesn't answer while the server itself does. The same on Linux, macOS and Android
+  ([#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
 - 🔄 Linux: MDM as a Flatpak. Its description for software centres and its desktop entry are
   ready, and a copy running as a Flatpak leaves its updates to Flatpak; the Flathub listing comes
   next ([#2742](https://github.com/anefzaoui/misterdownloadmanager/issues/2742))

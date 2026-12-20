@@ -56,6 +56,7 @@ fn main() -> ExitCode {
         list_checks(&me);
         preloaded_checks(&me);
         engine_checks(&me);
+        start_stage_checks(&me);
         recording_checks(&me);
         live_ends_checks(&me);
         long_name_checks(&me);
@@ -296,6 +297,16 @@ fn fake_ytdlp() -> ExitCode {
     }
     // #769: the choice (`-O "MDMJ %()j"`), as yt-dlp prints it after choosing the formats.
     if after("-O").is_some_and(|o| o.starts_with("MDMJ")) {
+        // `hold-choice` beside the fake: the choice waits for `go-choice` (30 s at most), a
+        // moment that the run is caught in, as yt-dlp's own start and choice take one.
+        if home.join("hold-choice").exists() {
+            let _ = std::fs::write(home.join("choosing"), "");
+            let end = Instant::now() + Duration::from_secs(30);
+            while !home.join("go-choice").exists() && Instant::now() < end {
+                // sleep-ok: a poll for `go-choice`, under the deadline above
+                std::thread::sleep(Duration::from_millis(20));
+            }
+        }
         let info =
             std::fs::read_to_string(after("--load-info-json").expect("a page")).expect("the page");
         let info: serde_json::Value = serde_json::from_str(&info).expect("json");
@@ -2421,6 +2432,131 @@ fn checks(me: &Path) {
     assert!(matches!(p.state, State::Done(_)), "{:?}", p.state);
     assert_eq!(files, ["Talk.mp4"]);
     assert_eq!(p.sub_problems.len(), 1);
+}
+
+/// Download pressed once the qualities are listed: the run takes the look-up it was chosen
+/// from and starts. Until the first byte it says so (`Stage::Starting`, "Starting the video's
+/// download…"), never a row of zeros with nothing said; while it reads the page itself, that
+/// (`Stage::GettingVideo`).
+fn start_stage_checks(me: &Path) {
+    use mdm_labserver::{Config, LabServer};
+    use mdm_tools::video::{InfoSlot, Preloaded, Stage};
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let lab = rt.block_on(LabServer::start(Config::default())).unwrap();
+    let page = format!(
+        r#"{{"id": "talk", "title": "Talk", "ext": "mp4", "formats": [
+        {{"format_id": "18", "ext": "mp4", "protocol": "https", "filesize": 1048576,
+          "height": 360, "vcodec": "avc1", "acodec": "mp4a", "url": "{}"}}]}}"#,
+        lab.url("/gen/1M/v.mp4?seed=1")
+    );
+    let selector = "18/b[height=360][vcodec^=avc1]/b[height=360]";
+    let label = "360p MP4 · H.264";
+    let video = mdm_tools::resolve::parse(page.as_bytes()).expect("the page");
+    assert!(
+        mdm_tools::resolve::choices(&video, false)
+            .iter()
+            .any(|c| c.selector == selector && c.label == label),
+        "the menu offers it: {:?}",
+        mdm_tools::resolve::choices(&video, false)
+    );
+    let start = |tools: &Path, out: &Path, preloaded: Option<Preloaded>| {
+        let exe = fake_in(me, tools);
+        std::fs::write(tools.join("page.json"), &page).unwrap();
+        std::fs::write(tools.join("hold-choice"), "").unwrap();
+        VideoJob::start_with(
+            &exe,
+            "https://video.example/talk",
+            selector,
+            out,
+            "Talk",
+            None,
+            None,
+            None,
+            &Default::default(),
+            &Subs::default(),
+            Vec::new(),
+            preloaded,
+            Some(mdm_tools::streams::Engine {
+                handle: rt.handle().clone(),
+                opts: Default::default(),
+            }),
+            None,
+            None,
+            mdm_tools::video::Container::Mp4,
+        )
+        .expect("started")
+    };
+    let until = |job: &VideoJob, what: &str, done: &dyn Fn(&mdm_tools::video::Progress) -> bool| {
+        let end = Instant::now() + Duration::from_secs(60);
+        loop {
+            let p = job.progress();
+            if done(&p) {
+                return p;
+            }
+            assert!(
+                p.state == State::Running && Instant::now() < end,
+                "{what}: {:?} {:?}",
+                p.state,
+                log_of(&p)
+            );
+            // sleep-ok: the pause between polls of the job, under the deadline above
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    };
+
+    // From the look-up the menu listed: "starting" at once, through yt-dlp's choice.
+    let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let slot = InfoSlot::new(Instant::now());
+    slot.fill(page.as_bytes().to_vec(), false);
+    let preloaded = Preloaded {
+        slot,
+        selector: selector.into(),
+        label: label.into(),
+        merge: false,
+    };
+    let job = start(tools.path(), out.path(), Some(preloaded));
+    // Caught in yt-dlp's choice: the page in hand, nothing come, nothing connected yet.
+    let p = until(&job, "the choice", &|_| {
+        tools.path().join("choosing").exists()
+    });
+    assert_eq!(p.stage(), Stage::Starting, "{:?}", log_of(&p));
+    assert!(p.starting && p.downloaded == 0 && p.engine.is_none());
+    std::fs::write(tools.path().join("go-choice"), "").unwrap();
+    let p = until(&job, "done", &|p| p.state != State::Running);
+    assert!(
+        matches!(p.state, State::Done(_)),
+        "{:?}: {:?}",
+        p.state,
+        log_of(&p)
+    );
+    let looked = std::fs::read_to_string(tools.path().join("looked.txt")).unwrap_or_default();
+    assert_eq!(looked, "", "the menu's look-up, no other");
+
+    // Its own look-up (none kept): "getting the video" while the page is read, then starting.
+    let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let job = start(tools.path(), out.path(), None);
+    let p = job.progress();
+    assert!(
+        matches!(p.stage(), Stage::GettingVideo | Stage::Starting),
+        "{:?}",
+        p.stage()
+    );
+    let p = until(&job, "the choice", &|_| {
+        tools.path().join("choosing").exists()
+    });
+    assert_eq!(p.stage(), Stage::Starting, "{:?}", log_of(&p));
+    std::fs::write(tools.path().join("go-choice"), "").unwrap();
+    let p = until(&job, "done", &|p| p.state != State::Running);
+    assert!(
+        matches!(p.state, State::Done(_)),
+        "{:?}: {:?}",
+        p.state,
+        log_of(&p)
+    );
+    assert_eq!(
+        std::fs::read_to_string(tools.path().join("looked.txt")).unwrap_or_default(),
+        "1"
+    );
 }
 
 /// #769: MDM's engine downloads what yt-dlp chose, from a lab server: each stream over several

@@ -7954,6 +7954,10 @@
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 #, machine
 	Starting the queue "{queue}" at its start time	قيد بدء قائمة الانتظار «{queue}» في وقت بدئها
+#. text in the download list (sizes, speeds, status); text in phonekit.rs
+#. a video download's status once its page is read, while the video tool chooses its streams and the first connection is made, before any byte comes
+#, machine
+	Starting the video's download…	قيد بدء تنزيل الفيديو…
 #. text in helpers.rs
 #. the first start's video helpers: a helper's download has started, its size not known yet
 #. the trailing ... means it is still going on: keep it

@@ -186,7 +186,14 @@ pub fn category_of(_meta: &Meta) -> Category {
 
 /// A turning ring: the loading sign while something is fetched (also the video dialog's).
 pub(crate) fn spinner(ui: &Ui, center: Pos2, radius: f32) {
-    let t = ui.input(|i| i.time) as f32;
+    spinner_on(ui.painter(), center, radius, false);
+}
+
+/// [`spinner`] with painter `p` (a list's, clipped to its rows). `on_selection`: drawn on a
+/// selected row's accent fill, where an accent arc would not show turning: the ring takes the
+/// selection's text colour, as a one-colour status icon does (`winui::status_icon`).
+pub(crate) fn spinner_on(p: &egui::Painter, center: Pos2, radius: f32, on_selection: bool) {
+    let t = p.ctx().input(|i| i.time) as f32;
     let start = t * 5.0;
     let n = 24;
     let points: Vec<Pos2> = (0..=n)
@@ -195,10 +202,21 @@ pub(crate) fn spinner(ui: &Ui, center: Pos2, radius: f32) {
             pos2(center.x + radius * a.cos(), center.y + radius * a.sin())
         })
         .collect();
-    let p = ui.painter();
-    p.circle_stroke(center, radius, Stroke::new(2.0, LIST_LINE()));
-    p.line(points, Stroke::new(2.0, winui::accent()));
-    ui.ctx().request_repaint();
+    let (track, arc) = spinner_colors(on_selection);
+    p.circle_stroke(center, radius, Stroke::new(2.0, track));
+    p.line(points, Stroke::new(2.0, arc));
+    p.ctx().request_repaint();
+}
+
+/// The ring's track and turning arc: the accent over the list's line colour; on a selection's
+/// fill (the accent itself) the selection's text colour over a faint track of it.
+fn spinner_colors(on_selection: bool) -> (egui::Color32, egui::Color32) {
+    if on_selection {
+        let ink = winui::SELECTION_TEXT();
+        (ink.gamma_multiply(0.35), ink)
+    } else {
+        (LIST_LINE(), winui::accent())
+    }
 }
 
 /// How long a magnet's lookup goes on before it says what may be wrong (#92).
@@ -3285,6 +3303,21 @@ mod tests {
     use crate::phonefiletree::Tri;
     use egui::vec2;
     use mdm_torrent::FileEntry;
+
+    /// The ring on a selected row (a video starting, #2731) turns in the selection's text colour:
+    /// its accent arc on the accent fill could not be seen turning (light theme).
+    #[test]
+    fn a_ring_on_a_selection_shows_turning() {
+        let (track, arc) = spinner_colors(true);
+        assert_eq!(arc, winui::SELECTION_TEXT());
+        assert_ne!(
+            arc,
+            winui::SELECTION(),
+            "the arc must not be the selection's fill"
+        );
+        assert_ne!(track, arc);
+        assert_eq!(spinner_colors(false), (LIST_LINE(), winui::accent()));
+    }
 
     /// #92: a magnet's wait says what is happening and where the peers came from; after
     /// `HINT_AFTER` without an answer, what may be wrong.

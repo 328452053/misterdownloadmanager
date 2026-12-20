@@ -63,15 +63,22 @@ pub struct Progress {
     /// the recording has started whatever `recorded` says. False otherwise, and again once a run
     /// ends.
     pub recording: bool,
+    /// The run has the page (the look-up it was chosen from, or its own) and starts from it:
+    /// yt-dlp chooses the formats, the media servers are checked, the first connection is made.
+    /// No byte can have come yet ([`Stage::Starting`]). False while the page is being read.
+    pub starting: bool,
 }
 
 /// What a video download does now ([`Progress::stage`], #2201): what a status line names while
 /// the bytes alone say nothing (none yet, or all of them in).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stage {
-    /// yt-dlp reads the page (or the look-up it was chosen from is waited for) and starts: no
-    /// byte can come yet.
+    /// yt-dlp reads the page (or the look-up it was chosen from is waited for): no byte can
+    /// come yet.
     GettingVideo,
+    /// The page is in hand ([`Progress::starting`]): yt-dlp chooses the formats and the first
+    /// connection is made. No byte yet.
+    Starting,
     /// The streams come down.
     Downloading,
     /// Every stream is in: their file being joined into one (`Progress::merging`).
@@ -89,7 +96,11 @@ impl Progress {
         }
         let begun = self.downloaded > 0 || self.recorded > 0 || self.recording;
         if !begun && self.engine.is_none() {
-            return Stage::GettingVideo;
+            return if self.starting {
+                Stage::Starting
+            } else {
+                Stage::GettingVideo
+            };
         }
         match self.total {
             // A live recording has no end to reach.
@@ -3651,6 +3662,8 @@ fn attempt(
 ) -> Attempt {
     let failed = |error: String, rerouted: bool| Attempt::Failed { error, rerouted };
     cookies.droppable.set(false);
+    // Each run reads its page first (or waits for the look-up it was chosen from).
+    progress.lock().unwrap().starting = false;
     let page = match preloaded.and_then(|p| preloaded_page(p, progress)) {
         Some(page) => {
             tracing::info!("a video download starts from the look-up it was chosen from");
@@ -3667,6 +3680,8 @@ fn attempt(
     };
     let mut info = match page {
         Ok((v, without_cookies)) => {
+            // From here to the first byte: the formats chosen, the first connection made.
+            progress.lock().unwrap().starting = true;
             // The look-up worked only without them (#352, #686). On YouTube, so does the rest of
             // this video's download: the streams it gave are a visitor's.
             if without_cookies && !cookies.without.get() {
@@ -4850,6 +4865,7 @@ impl VideoJob {
             chapter_files: Vec::new(),
             recorded: 0,
             recording: false,
+            starting: false,
         }));
         let recorder = Arc::new(Recorder {
             saving: std::sync::atomic::AtomicBool::new(false),
@@ -5101,6 +5117,7 @@ mod tests {
             chapter_files: Vec::new(),
             recorded: 0,
             recording: false,
+            starting: false,
         };
         assert_eq!(preview_of(&p), Err(NoPreview::NotYet), "the page is read");
         let growing = |bytes, container| View {
@@ -5156,9 +5173,13 @@ mod tests {
             chapter_files: Vec::new(),
             recorded: 0,
             recording: false,
+            starting: false,
         };
         // Its size known from the look-up, not a byte yet: the page is still being read.
         assert_eq!(p.stage(), Stage::GettingVideo);
+        // The page in hand: the formats are chosen, the first connection made.
+        p.starting = true;
+        assert_eq!(p.stage(), Stage::Starting);
         p.downloaded = 10;
         assert_eq!(p.stage(), Stage::Downloading);
         p.downloaded = 1000;
@@ -5471,6 +5492,7 @@ mod tests {
             chapter_files: Vec::new(),
             recorded: 0,
             recording: false,
+            starting: false,
         };
         // `MDMQ …` as yt-dlp prints it before it downloads; every other line is an `MDMP` one's.
         lines

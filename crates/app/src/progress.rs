@@ -36,13 +36,14 @@ pub fn place_key(id: u64) -> egui::Id {
 }
 
 /// The window's title: IDM truncates the percentage in it (44.51 % → "44%"); without a size to
-/// take a share of, only the name. The name keeps its own direction (an Arabic one doesn't pull
-/// the percentage after it).
-fn window_title(frac: Option<f64>, name: &str) -> String {
+/// take a share of, only the name; nor while a video starts (`starting`: its page read, its
+/// streams chosen, no byte yet, #2731), where a "0%" would be one more zero. The name keeps its
+/// own direction (an Arabic one doesn't pull the percentage after it).
+fn window_title(frac: Option<f64>, starting: bool, name: &str) -> String {
     let name = crate::i18n::isolate(name);
     match frac {
-        Some(f) => format!("{}% {name}", (f * 100.0).floor() as u32),
-        None => name,
+        Some(f) if !starting => format!("{}% {name}", (f * 100.0).floor() as u32),
+        _ => name,
     }
 }
 
@@ -619,7 +620,7 @@ impl Progress {
     pub fn show(&mut self, ctx: &egui::Context, item: &Item, snap: Option<&Snapshot>) -> Action {
         crate::crash::window("progress");
         let frac = item.fraction();
-        let title = window_title(frac, &item.file_name);
+        let title = window_title(frac, item.video_start().is_some(), &item.file_name);
         // The bar and the segment map glide between the figures (the text shows them as they
         // are): frames come faster for that only while the download runs and its figures move.
         let segments: Vec<(u64, u64)> = match snap {
@@ -1896,6 +1897,16 @@ impl Progress {
             if label == "Status" {
                 self.texts.keep(ui, (label, item.id));
                 select(ui, label, vx, base, &value, vc, false);
+                // A video before its first byte: turning beside what it does, so a wait reads
+                // as work under way.
+                if item.video_start().is_some() {
+                    let after = vx + winui::text_width(p, &value).ceil() + 12.0;
+                    let at = egui::Rect::from_center_size(
+                        egui::pos2(o.x + after.min(PAGE_TEXT_RIGHT - 6.0), o.y + base - 4.0),
+                        egui::vec2(10.0, 10.0),
+                    );
+                    crate::torrentdlg::spinner(ui, winui::rect(at).center(), 5.0);
+                }
             } else {
                 fit(ui, label, vx, base, &value, vc);
                 spoken(ui, label, base, &value);
@@ -1970,6 +1981,8 @@ impl Progress {
         // the sizes and times, which say nothing then (a site's page, #701; an answer far smaller
         // than the browser's file, #1460; a video's failed merge, what stays for Resume).
         let explained = web_page || item.got_other_answer() || item.merge_failed();
+        // A video before its first byte: nothing measured yet, so no 0 to show for it.
+        let starting = item.video_start().is_some();
         let status = match item.status {
             // A live stream being recorded or saved shows no progress of its own: said first.
             _ if let Some(live) = live_status(item.live_state()) => live.to_owned(),
@@ -1982,6 +1995,9 @@ impl Progress {
             Status::Downloading if item.at_service().is_some() => {
                 item.at_service().unwrap_or_default()
             }
+            // A video before its first byte: what it does (its page read, its streams chosen),
+            // not "Connecting..." over figures that all say 0 (`Item::video_start`).
+            Status::Downloading if let Some(starting) = item.video_start() => starting.to_owned(),
             Status::Downloading => {
                 // A video (yt-dlp) has no engine connections: data arriving is the sign.
                 let receiving = snap.is_some_and(|s| {
@@ -2054,6 +2070,7 @@ impl Progress {
                 // i18n: label before the amount received so far
                 crate::i18n::mark("Downloaded"),
                 match frac {
+                    _ if starting && item.downloaded == 0 => String::new(),
                     // No size: only how much has come, no 0 % that never moves.
                     None => size3(item.downloaded),
                     // A phone: its share without IDM's parentheses, two decimals under 10 %
@@ -2074,7 +2091,7 @@ impl Progress {
             (
                 crate::i18n::mark("Transfer rate"),
                 // Every byte in (#736): nothing comes in while the file is checked or joined.
-                if item.status == Status::Downloading && !item.past_last_byte() {
+                if item.status == Status::Downloading && !item.past_last_byte() && !starting {
                     // The limit holding it back beside the speed (#1191). A phone writes the
                     // speed as its list and notifications do ("487 KB/s").
                     let rate = if phone {
@@ -3588,8 +3605,18 @@ mod tests {
     /// A download of unknown size has no percentage in its title (from #384).
     #[test]
     fn the_title_has_a_percentage_only_with_a_size() {
-        assert!(!window_title(None, "clip.mp4").contains('%'));
-        assert!(window_title(Some(0.445), "clip.mp4").starts_with("44% "));
+        assert!(!window_title(None, false, "clip.mp4").contains('%'));
+        assert!(window_title(Some(0.445), false, "clip.mp4").starts_with("44% "));
+    }
+
+    /// A video starting (#2731: its page read, its streams chosen, no byte yet) has no "0%" in
+    /// its title, though its size is known from the look-up; once its bytes come, it has.
+    #[test]
+    fn a_starting_videos_title_has_no_percentage() {
+        let title = window_title(Some(0.0), true, "clip.mp4");
+        assert!(!title.contains('%'), "{title}");
+        assert!(title.contains("clip.mp4"), "{title}");
+        assert!(window_title(Some(0.0), false, "clip.mp4").starts_with("0% "));
     }
 
     #[test]

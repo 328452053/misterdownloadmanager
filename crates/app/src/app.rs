@@ -3914,6 +3914,8 @@ impl App {
             },
             // Its server's checksum didn't match the file kept (#2064).
             warned: !extracting && it.checksum_warning_text(true).is_some(),
+            // A video before its first byte ("Starting..."): a turning ring, not a still icon.
+            busy: !extracting && it.video_start().is_some() && it.list_downloaded() == 0,
             icon: file_icon(&it.file_name),
             queued: queued.contains(&it.id),
             // A progress bar only while the download is in flight: a finished file is whole, and
@@ -3927,6 +3929,11 @@ impl App {
                     it.finishing(false)
                         .or_else(|| it.damaged_text(false))
                         .or_else(|| it.checksum_warning_text(false))
+                        .or_else(|| {
+                            it.video_start()
+                                .filter(|_| it.list_downloaded() == 0)
+                                .map(str::to_owned)
+                        })
                 })
                 .flatten(),
             // The limit holding it back (#1191), in the Transfer rate cell's tip.
@@ -3959,6 +3966,8 @@ impl App {
                 }
             }
             4 => it.time_left(),
+            // A video before its first byte ("Starting..."): nothing to measure, no 0 for it.
+            list::RATE if it.video_start().is_some() && it.list_downloaded() == 0 => String::new(),
             // Every byte in (#736): no rate, as once it is complete.
             list::RATE if it.live.is_some() && !it.past_last_byte() => model::rate(it.rate()),
             list::RATE => String::new(),

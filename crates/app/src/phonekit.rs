@@ -1484,6 +1484,8 @@ pub enum Stage {
     Connecting,
     /// A video page being read (yt-dlp looking the video up).
     GettingVideo,
+    /// A video whose page is read: its streams chosen, its first connection made.
+    StartingVideo,
     /// A magnet link's torrent being asked of its peers.
     GettingTorrentInfo,
     /// Waiting for its queue to give it a place.
@@ -1497,9 +1499,10 @@ pub enum Stage {
 }
 
 impl Stage {
-    pub const ALL: [Stage; 7] = [
+    pub const ALL: [Stage; 8] = [
         Stage::Connecting,
         Stage::GettingVideo,
+        Stage::StartingVideo,
         Stage::GettingTorrentInfo,
         Stage::WaitingForQueue,
         Stage::InstallingTools,
@@ -1514,6 +1517,8 @@ impl Stage {
             Stage::Connecting => t("Connecting..."),
             // i18n: a download's stage on the phone while a video page is read
             Stage::GettingVideo => t("Getting the video..."),
+            // i18n: a video download's status once its page is read, while the video tool chooses its streams and the first connection is made, before any byte comes
+            Stage::StartingVideo => t("Starting the video's download…"),
             // i18n: a download's stage on the phone while a magnet link's torrent is asked of its peers
             Stage::GettingTorrentInfo => t("Getting torrent info..."),
             // i18n: a download's stage on the phone while it waits for its queue

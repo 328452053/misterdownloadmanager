@@ -528,6 +528,7 @@ impl Default for Progress {
             merge_failed: None,
             recorded: 0,
             recording: false,
+            starting: false,
         }
     }
 }

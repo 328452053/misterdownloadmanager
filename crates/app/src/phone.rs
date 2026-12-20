@@ -3224,6 +3224,7 @@ pub(crate) fn stage_of(it: &Item) -> Option<crate::phonekit::Stage> {
     match it.stage()? {
         model::Stage::InstallingTool => return Some(Stage::InstallingTools),
         model::Stage::GettingVideo => return Some(Stage::GettingVideo),
+        model::Stage::Starting => return Some(Stage::StartingVideo),
         model::Stage::Merging => return Some(Stage::Merging),
         model::Stage::Finishing => return Some(Stage::Finishing),
         model::Stage::Downloading => {}

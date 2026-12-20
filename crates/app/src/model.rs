@@ -1213,6 +1213,8 @@ fn without_queries(text: &str) -> String {
 fn tool_snapshot(p: mdm_tools::video::Progress, url: &Url) -> mdm_engine::Snapshot {
     use mdm_engine::download::{ConnStatus, ConnView};
     use mdm_tools::video::State as V;
+    // Its streams being chosen from the page in hand (read below, before `p.state` is taken).
+    let choosing = p.stage() == mdm_tools::video::Stage::Starting;
     let (state, file, error) = match p.state {
         // Every stream in, their file being joined (#736).
         V::Running if p.merging.is_some() => (State::Merging, None, None),
@@ -1240,8 +1242,11 @@ fn tool_snapshot(p: mdm_tools::video::Progress, url: &Url) -> mdm_engine::Snapsh
     // Downloaded by the helper itself (a live stream, RTMP; looking the page up): its one
     // connection, not an empty list (#793); receiving once a live stream's recorder has opened
     // its file (it is connected: `recording`, its file still 0 bytes until its first block) or
-    // its recording grows, though yt-dlp gives it no speed.
-    let own = (p.engine.is_none() && state == State::Downloading).then(|| ConnView {
+    // its recording grows, though yt-dlp gives it no speed. None while its streams are chosen
+    // from the page in hand (`Stage::Starting`): nothing connects then, the engine's connections
+    // come next. The stage, not `starting` alone: that stays true for the whole run, and a
+    // recorder that opened its file has begun though nothing is written yet.
+    let own = (p.engine.is_none() && state == State::Downloading && !choosing).then(|| ConnView {
         id: 0,
         downloaded,
         status: if p.speed > 0.0 || p.recorded > 0 || p.recording {
@@ -1308,9 +1313,12 @@ pub enum Stage {
     /// The video tool (yt-dlp) is being downloaded and checked, on its first use
     /// ("Installing the video tool…"): the Download video window's ([`crate::videodlg`]).
     InstallingTool,
-    /// A video: yt-dlp reads its page and starts ("Getting the video…"); no byte yet. The
-    /// Download video window's Look up too.
+    /// A video: yt-dlp reads its page ("Getting the video…"); no byte yet. The Download video
+    /// window's Look up too.
     GettingVideo,
+    /// A video whose page is in hand (the look-up it was chosen from, or its own): its formats
+    /// chosen and its first connection made ("Starting the video's download…"); no byte yet.
+    Starting,
     /// The bytes come down (the figures say how it goes).
     Downloading,
     /// A video: its streams joined into one file ("Merging…").
@@ -1329,6 +1337,8 @@ impl Stage {
             Stage::InstallingTool => Some(crate::i18n::t("Installing the video tool…")),
             // i18n: a video download's status while the video tool reads its page, before any byte comes
             Stage::GettingVideo => Some(crate::i18n::t("Getting the video…")),
+            // i18n: a video download's status once its page is read, while the video tool chooses its streams and the first connection is made, before any byte comes
+            Stage::Starting => Some(crate::i18n::t("Starting the video's download…")),
             Stage::Downloading => None,
             // i18n: a video download's status while its picture and sound are joined into one file
             Stage::Merging => Some(crate::i18n::t("Merging…")),
@@ -1345,6 +1355,7 @@ impl Job {
         match self {
             Job::Video { job, .. } => match job.progress().stage() {
                 mdm_tools::video::Stage::GettingVideo => Stage::GettingVideo,
+                mdm_tools::video::Stage::Starting => Stage::Starting,
                 mdm_tools::video::Stage::Downloading => Stage::Downloading,
                 mdm_tools::video::Stage::Merging => Stage::Merging,
                 mdm_tools::video::Stage::Finishing => Stage::Finishing,
@@ -2792,6 +2803,20 @@ impl Item {
         ))
     }
 
+    /// A video that runs and has no byte yet from this run: what it does meanwhile, whole
+    /// ("Getting the video…" while its page is read, "Starting the video's download…" once it is
+    /// in hand), with a busy sign beside it, in place of figures that would all say 0. None
+    /// once its streams come (the engine's connections then say how they go).
+    pub fn video_start(&self) -> Option<&'static str> {
+        if self.status != Status::Downloading {
+            return None;
+        }
+        match self.stage()? {
+            stage @ (Stage::GettingVideo | Stage::Starting) => stage.label(),
+            _ => None,
+        }
+    }
+
     pub fn status_text(&self) -> String {
         if self.move_from.is_some() {
             // i18n: a download's status: its unfinished file is being moved to another folder
@@ -2821,6 +2846,12 @@ impl Item {
         }
         if let Some(retrying) = self.retry_text(Instant::now()) {
             return retrying;
+        }
+        // A video before its first byte: "Starting..." rather than a blank cell (its tip says
+        // it whole, `video_start`); once some of it is in, its share as before.
+        if self.video_start().is_some() && self.list_downloaded() == 0 {
+            // i18n: a video download's status in the list's narrow Status column, before its first byte (its page read, its streams chosen, the first connection made)
+            return crate::i18n::t("Starting...").into();
         }
         match self.status {
             // i18n: a download's status (state it is in, not a command): finished
@@ -3460,6 +3491,7 @@ mod file_address_tests {
             chapter_files: Vec::new(),
             recorded: 0,
             recording: false,
+            starting: false,
         };
         // Looking the page up: no stream yet.
         assert_eq!(tool_snapshot(p.clone(), &page).url, page);
@@ -4237,7 +4269,22 @@ mod helper_connection_tests {
             chapter_files: Vec::new(),
             recorded: 0,
             recording: false,
+            starting: false,
         }
+    }
+
+    /// A video's page being read: yt-dlp's one connection, connecting. Its page in hand and its
+    /// streams being chosen (#2731): no connection at all (nothing connects then), not a
+    /// "Connecting..." row at 0; the engine's own connections come next.
+    #[test]
+    fn a_video_choosing_its_streams_shows_no_connection() {
+        let page: Url = "https://www.example.com/watch".parse().unwrap();
+        let mut p = progress();
+        let s = tool_snapshot(p.clone(), &page);
+        assert_eq!(s.connections.len(), 1);
+        assert!(matches!(s.connections[0].status, ConnStatus::Connecting));
+        p.starting = true;
+        assert!(tool_snapshot(p, &page).connections.is_empty());
     }
 
     /// A live stream yt-dlp records says no progress: what it has recorded is what's downloaded
@@ -4260,8 +4307,9 @@ mod helper_connection_tests {
     }
 
     /// A live stream whose recorder has opened its file is receiving, though nothing is written
-    /// yet (the file stays 0 bytes until its first block): not "Connecting". Before that, it is
-    /// connecting.
+    /// yet (the file stays 0 bytes until its first block): not "Connecting", and not left out as
+    /// a run still choosing its streams (#2731: its run has the page, `starting`, all along).
+    /// While its page is read, it is connecting.
     #[test]
     fn a_recorder_that_opened_its_file_is_receiving() {
         let page: Url = "https://www.example.com/live".parse().unwrap();
@@ -4269,6 +4317,8 @@ mod helper_connection_tests {
         p.helper = Some(mdm_tools::streams::Helper::Live);
         let s = tool_snapshot(p.clone(), &page);
         assert!(matches!(s.connections[0].status, ConnStatus::Connecting));
+        // The page in hand: `starting` stays true for the rest of the run.
+        p.starting = true;
         p.recording = true;
         let s = tool_snapshot(p, &page);
         assert_eq!((s.downloaded, s.connections[0].downloaded), (0, 0));
@@ -4886,6 +4936,7 @@ mod duration_tests {
             chapter_files: Vec::new(),
             recorded: 0,
             recording: false,
+            starting: false,
         };
         let conn = |id, status| ConnView {
             id,
