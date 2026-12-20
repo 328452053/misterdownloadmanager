@@ -754,6 +754,10 @@
    "source": "<g1>Help → Report a problem</g1> filled the form's System and Installed with only for a moment; they stay filled now.",
    "text": "<g1>ヘルプ → 問題の報告</g1>を開くと、フォームの「システム」と「インストール方法」の項目が一瞬だけ入力され、その後消えていました。入力内容が保持されるようになりました。"
   },
+  "0535b6970e797b0d": {
+   "source": "<g1>Browser add-on: the video menu's subtitles</g1> (<g2>#2731</g2>): the menu of the button over a video shows the video's subtitles, as chips under the filters (None and each language, the one MDM would save checked), and the one chosen goes with the quality clicked. Before, the chips never showed, so a quality from the menu always took the subtitles set in Options.",
+   "text": "<g1>ブラウザー拡張機能: 動画メニューの字幕</g1> (<g2>#2731</g2>): 動画上に表示されるボタンのメニューで、フィルターの下に字幕一覧がチップ表示されるようになりました (「なし」および各言語が表示され、MDM が保存対象とする言語にチェックが入ります)。選択した字幕は、クリックした画質と一緒にダウンロードされます。これまではチップが表示されず、メニューから画質を選択すると常に「オプション」で設定された字幕が適用されていました。"
+  },
   "053936d71dc4053e": {
    "source": "<g1>First day of the week</g1>: <g2>Sunday</g2>, <g3>Monday</g3> or <g4>Saturday</g4>, for the Scheduler's calendar.",
    "text": "<g1>週の始まり</g1>: スケジューラのカレンダー用として、<g2>日曜日</g2>、<g3>月曜日</g3>、または <g4>土曜日</g4>。"
@@ -929,6 +933,10 @@
   "06689a44c067c45c": {
    "source": "A column that shows how fast a torrent is sending to others.",
    "text": "トレントが他のピアに送信している速度を表示する列です。"
+  },
+  "066b16b02adc93f9": {
+   "source": "What's new in version 0.6.1 <g1>2026-12-20</g1>",
+   "text": "バージョン 0.6.1 の新機能 <g1>2026-12-20</g1>"
   },
   "0679d081a8cd40ea": {
    "source": "Turns the API on or off: <x1/>.",
@@ -5446,10 +5454,6 @@
    "source": "<g1>the server is busy (503 Service Unavailable); try again later</g1> (or <g2>429 Too Many Requests</g2>): the server turns MDM away for now, often because it lets each visitor download only a few files at once. MDM waits and tries again, and stops only once the server has stayed busy for 5 minutes with none of MDM's connections to it open. Close other downloads from the same site (in the browser too), then <g3>Resume</g3>.",
    "text": "<g1>サーバーが混雑しています (503 Service Unavailable)。後でもう一度お試しください</g1> (または <g2>429 Too Many Requests</g2>): サーバーが MDM の接続を一時的に拒否しています。多くの場合は、同時ダウンロード数が制限されていることが原因です。MDM は待機して再試行を行い、MDM からの接続がすべて閉じられた状態でサーバーの混雑が 5 分間続いた場合にのみ停止します。同じサイトからの他のダウンロードを (ブラウザー内も含めて) 閉じてから、<g3>再開</g3>してください。"
   },
-  "260a5905618d15e6": {
-   "source": "In the list of qualities, pick <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines.",
-   "text": "画質一覧で、<g2>音声のみ</g2>の項目の後にある <g1>字幕のみ</g1> を選択します。"
-  },
   "260aedba82916fcb": {
    "source": "<g1>Not available:</g1> sharing the browser's proxy or VPN, and a download from a form.",
    "text": "<g1>利用できないもの:</g1> ブラウザーのプロキシまたは VPN の共有、およびフォームからのダウンロード。"
@@ -7282,10 +7286,6 @@
    "source": "When you need it",
    "text": "活用できる場面"
   },
-  "33d47c1e98a87aa7": {
-   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9.",
-   "text": "0.6.0 以降に報告された重大な不具合を修正しました。「ダウンロード完了」表示時のフリーズ、ボット判定による動画ダウンロードの失敗、旧バージョンに戻した際のダウンロード一覧の消失、削除した torrent ファイルの再ダウンロード、「プロキシなし」で直接接続されない問題、Android 8 および 9 でアプリが起動しない問題を修正しています。"
-  },
   "33d7f9590bf4cc4c": {
    "source": "Command line and automation: an MDM busy for a moment answers that it timed out, instead of being taken for an MDM that isn't running (thanks to <g1>@riyazalsodie</g1>).",
    "text": "コマンドラインと自動化: MDM が一時的にビジー状態の場合、起動していないと見なされるのではなく、タイムアウトしたと応答するようになりました (<g1>@riyazalsodie</g1> 氏に感謝)。"
@@ -8658,10 +8658,6 @@
    "source": "Paste the address, get the pictures",
    "text": "アドレスを貼り付けて画像を取得"
   },
-  "3f439d6845c8a3af": {
-   "source": "<g1>Subtitles only</g1>, the last line of the qualities when the video has subtitles, saves only the subtitles you choose in <g2>Subtitles</g2>, without the video: <x3/>, named as the video would be (see <g4>Only the subtitles</g4>).",
-   "text": "動画に字幕がある場合に画質一覧の最後に表示される<g1>字幕のみ</g1>を選択すると、動画は含めず、<g2>字幕</g2>で選択した字幕のみを保存します（<x3/>、動画と同じファイル名。詳細は<g4>字幕のみ</g4>を参照）。"
-  },
   "3f43ddcd2c375491": {
    "source": "YouTube needs a JavaScript runtime to list its video qualities",
    "text": "YouTube の画質一覧を取得するには JavaScript ランタイムが必要です"
@@ -8881,6 +8877,10 @@
   "412000d195a89724": {
    "source": "Yes, built in: open a <x1/> file or paste a magnet link, tick the files you want in the folder tree, and the torrent downloads in the same list as everything else, with its peers, trackers and pieces one tab away. From version 0.6.0 you can also watch a film while it is still downloading (see \"Can I watch a video while it is still downloading?\" below). See <g2>Torrents</g2>.",
    "text": "はい、標準で対応しています。<x1/> ファイルを開くかマグネット リンクを貼り付け、フォルダー ツリーで必要なファイルにチェックを入れるだけで、他のファイルと同じ一覧でトレントをダウンロードできます。ピア、トラッカー、ピースもタブを切り替えるだけで確認できます。バージョン 0.6.0 からは、ダウンロード中の映画を再生することも可能です (以下の「ダウンロード中の動画を再生できますか?」をご覧ください)。詳しくは <g2>トレント</g2> をご覧ください。"
+  },
+  "412bee326d544fe5": {
+   "source": "In the list of qualities, pick <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines. MDM picks a language in <g3>Subtitles</g3> at once (MDM's own language when the video has it, else the video's own, else the first one); change it if you want another.",
+   "text": "画質の一覧で、<g2>音声のみ</g2>の項目の後にある<g1>字幕のみ</g1>を選択します。MDM は<g3>字幕</g3>の言語を自動で選択します (動画に MDM 本体の言語が含まれていればその言語、なければ動画の言語、それもなければ最初の言語)。別の言語にしたい場合は変更してください。"
   },
   "412ccdcd26114f1a": {
    "source": "Manual proxy/socks configuration for your own proxy; Network adapter for a VPN.",
@@ -10617,6 +10617,10 @@
   "4e7c89dfb9c735e8": {
    "source": "Pick the quality, the sound and the part you want.",
    "text": "画質、音声、必要な部分を選択。"
+  },
+  "4e8382045acb27af": {
+   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg. <g2>Subtitles only</g2> saves just the subtitle files, without the video, in one click: from the window, where it picks a language for you, or from the browser's video button.",
+   "text": "<g1>字幕</g1>: アップロード者が用意した言語を優先し、その後にサイトの自動生成字幕を取得します。動画と同じフォルダーに保存するか、ffmpeg を使って MP4 や MKV ファイル内に埋め込みます。<g2>字幕のみ</g2>を使うと、動画はダウンロードせず字幕ファイルだけをワンクリックで保存できます。言語が自動で選択されるウィンドウからでも、ブラウザーの動画ボタンからでも保存できます。"
   },
   "4e85ae1088aafc25": {
    "source": "For a download that is running",
@@ -13518,6 +13522,10 @@
    "source": "Not mentioned on its website",
    "text": "公式サイトに記載なし"
   },
+  "645f1fcee64b5330": {
+   "source": "From the browser: open the menu of the download button over the video and choose <g1>Subtitles only</g1>. It is there once MDM has looked the video up and found subtitles, and it saves them without opening MDM's window.",
+   "text": "ブラウザーからの場合: 動画上のダウンロード ボタンのメニューを開き、<g1>字幕のみ</g1>を選択します。MDM が動画の情報を取得して字幕が見つかるとこの項目が表示され、MDM のウィンドウを開かずに字幕を保存できます。"
+  },
   "647a6ba9cf8c0dae": {
    "source": "the <x1/> file, and its folder of icons if it has one;",
    "text": "<x1/> ファイルと、アイコン フォルダーがある場合はそのフォルダー。"
@@ -15446,6 +15454,10 @@
    "source": "Select it and click <g1>Resume</g1>.",
    "text": "それを選択し、<g1>再開</g1>をクリックします。"
   },
+  "73187a296cb0e773": {
+   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9. It also adds Subtitles only in one click, from Download video and from the browser's video button.",
+   "text": "0.6.0 以降に報告された重大な不具合を修正しました。「ダウンロード完了」表示時のフリーズ、ボット判定のあるサイトでの動画取得の失敗、旧バージョンに戻した際にダウンロード一覧が消える問題、完了済み torrent の削除されたファイルが再ダウンロードされる問題、「プロキシなし」で直接接続されない問題、Android 8 および 9 で Android アプリが起動しない問題を解決しています。また、「動画をダウンロード」ダイアログやブラウザーの動画ボタンから、1 クリックで「字幕のみ」をダウンロードできるようになりました。"
+  },
   "732e4e43dec0a4d8": {
    "source": "If it stops partway (MDM closed, the download deleted, the disk filled by something else), the files extracted so far stay in that folder and the rest is still in the archive. <g1>Extract</g1> continues where it stopped, even with the option off: only HatchZip can finish such an archive. MDM continues only a run it started itself (it keeps a note of it in its own data): a HatchZip progress file (<x2/>) that comes with a download or a torrent starts nothing, and that archive is extracted as usual.",
    "text": "途中で停止した場合 (MDM が閉じられた、ダウンロードが削除された、ディスクが他のものでいっぱいになった)、これまでに展開されたファイルはそのフォルダーに残され、残りはアーカイブに残ります。<g1>展開</g1>は、オプションがオフであっても、停止した場所から続行されます。このようなアーカイブを完了できるのは HatchZip だけです。MDM は、自身が開始した実行のみを続行します (独自のデータにメモを保持します)。ダウンロードまたはトレントに付属する HatchZip の進行状況ファイル (<x2/>) は何も開始せず、そのアーカイブは通常どおり展開されます。"
@@ -15969,10 +15981,6 @@
   "773cad2b0e40c996": {
    "source": "Choose <g1>Daily</g1> and tick the days, or <g2>Once at</g2> and pick a date.",
    "text": "<g1>毎日</g1>を選択して曜日をチェックするか、<g2>一度だけ</g2>を選択して日付を選びます。"
-  },
-  "774d9d804f7772d7": {
-   "source": "Choose the language in <g1>Subtitles</g1>. <g2>Download Now</g2> stays greyed until one is chosen.",
-   "text": "<g1>字幕</g1>で言語を選択します。言語を選択するまで<g2>今すぐダウンロード</g2>は灰色で無効のままになります。"
   },
   "775ff017f13cc6a8": {
    "source": "What's new in version 0.2.1 <g1>2026-10-31</g1>",
@@ -18882,10 +18890,6 @@
    "source": "Pick the file. The <g1>Import download list</g1> window says how many downloads it holds and how many it adds.",
    "text": "ファイルを選択します。<g1>ダウンロード リストのインポート</g1> ウィンドウに、含まれるダウンロード数と追加される件数が表示されます。"
   },
-  "8d04f806eff9dca0": {
-   "source": "To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines, then the language in <g3>Subtitles</g3>: the uploader's own, <g4>All the uploader's</g4>, or the site's automatic captions. <g5>Download Now</g5> stays greyed until a language is chosen.",
-   "text": "動画を保存せずに字幕のみを保存する場合（閲覧、翻訳、または既存の動画に追加する場合など）は、<g2>音声のみ</g2>の項目の後にある<g1>字幕のみ</g1>を選択し、<g3>字幕</g3>で言語を選択します。アップロード者による字幕、<g4>アップロード者が提供したすべての字幕</g4>、またはサイトの自動生成字幕から選択できます。言語を選択するまで、<g5>今すぐダウンロード</g5>はグレー表示のままになります。"
-  },
   "8d2423b47e19f2d5": {
    "source": ": Microsoft's Visual C++ runtime is missing (Windows).",
    "text": ": Microsoft Visual C++ ランタイムが見つかりません (Windows)。"
@@ -18941,6 +18945,10 @@
   "8d7660823d559056": {
    "source": "Click the box beside the label. It says <g1>Press keys...</g1>.",
    "text": "ラベルの横にあるボックスをクリックします。「<g1>キーを押しています...</g1>」と表示されます。"
+  },
+  "8d7a008ff9bf34da": {
+   "source": "To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines, and click <g3>Download Now</g3>. If <g4>Subtitles</g4> was on <g5>None</g5>, MDM picks a language at once: MDM's own language when the video has it (the uploader's subtitles before the site's automatic captions), else the video's own language, else the first one listed. Change it in <g6>Subtitles</g6> if you want another: the uploader's own, <g7>All the uploader's</g7>, or the site's automatic captions. Choosing a video again puts <g8>Subtitles</g8> back as it was, unless you changed the language MDM picked. <g9>Download Now</g9> is greyed only while <g10>Subtitles</g10> says <g11>None</g11>.",
+   "text": "動画本体は保存せず字幕のみを取得したい場合 (字幕を読んだり、翻訳したり、手持ちの動画に追加したりする場合) は、<g2>音声のみ</g2> の項目の後にある <g1>字幕のみ</g1> を選び、<g3>今すぐダウンロード</g3> をクリックします。<g4>字幕</g4> が <g5>なし</g5> に設定されていた場合、MDM は自動的に言語を選択します。動画にその字幕が含まれていれば MDM 自身の表示言語 (サイトの自動生成字幕よりもアップロード者の字幕を優先)、なければ動画の元の言語、それもなければ一覧の先頭の言語になります。別の言語が必要な場合は、<g6>字幕</g6> で変更してください。アップロード者提供の字幕、<g7>アップロード者が提供したすべての字幕</g7>、またはサイトの自動生成字幕を選択できます。再度動画を選び直すと、MDM が選んだ言語を手動で変更していない限り、<g8>字幕</g8> の設定は元に戻ります。<g9>今すぐダウンロード</g9> は、<g10>字幕</g10> が <g11>なし</g11> の場合のみグレー表示されてクリックできなくなります。"
   },
   "8d7fde088e7495dc": {
    "source": "For a <x1/> file: <g2>Open magnet links and .torrent files with Mister Download Manager</g2> (or <g3>Save .torrent links as a normal download</g3>) is on in <g4>Tasks → Torrent settings</g4>.",
@@ -20074,10 +20082,6 @@
    "source": "Download File Info for a ZIP file: its address, the Compressed category, the folder it goes to, its size, and the Download Later, Start Download and Cancel buttons",
    "text": "ZIPファイルのダウンロード ファイル情報: そのアドレス、圧縮カテゴリ、保存先フォルダ、サイズ、および後でダウンロード、ダウンロード開始、キャンセルボタン"
   },
-  "961fb1e25d57624b": {
-   "source": "What's new in version 0.6.1 <g1>2026-12-19</g1>",
-   "text": "バージョン 0.6.1 の更新情報 <g1>2026-12-19</g1>"
-  },
   "96213037f232186b": {
    "source": "\"The site sent a web page instead of the file\"",
    "text": "「サイトからファイルの代わりに Web ページが送信されました」"
@@ -21185,6 +21189,10 @@
   "9dd7bf966ea23c37": {
    "source": "<g1>Options → Remote</g1>.",
    "text": "<g1>オプション → リモート</g1>。"
+  },
+  "9de2c79235d22c8e": {
+   "source": "From the browser, the video button's menu has <g1>Subtitles only</g1> once MDM has looked the video up and found subtitles: one click saves them without opening the window, in the language picked among the menu's <g2>Subtitles</g2> chips (the one checked when the menu opens is the subtitles last chosen in <g3>Download video</g3>, when the video has them), else the one the window would pick (unless Options ask to see Download File Info first, as for a quality chosen there).",
+   "text": "ブラウザーからダウンロードする場合、MDM が動画情報を確認して字幕を見つけると、動画ボタンのメニューに <g1>字幕のみ</g1> が表示されます。これをクリックするだけで、ウィンドウを開くことなく字幕を保存できます。言語はメニューの <g2>字幕</g2> チップで選択されているものが使われます (メニューを開いたときにチェックされているのは、動画に含まれていれば、前回 <g3>動画をダウンロード</g3> で選んだ字幕です)。選択されていない場合はウィンドウで自動選択される言語になります (オプションで事前に「ダウンロード ファイル情報」を表示するよう設定している場合は、画質を選択したときと同様に確認ウィンドウが開きます)。"
   },
   "9de9b540602e3210": {
    "source": "Shown on its own, in the window Why MDM can't connect, after downloads fail to connect",
@@ -28826,6 +28834,10 @@
    "source": "Yes (yt-dlp)",
    "text": "はい (yt-dlp)"
   },
+  "d46aab277847f82b": {
+   "source": "<g1>Videos: Subtitles only in one click</g1> (<g2>#2731</g2>): choosing <g3>Subtitles only</g3> in Download video picks a language at once when Subtitles says None (MDM's own language when the video has it, else the video's own, else the first), so Download Now no longer stays greyed; choosing a video again puts Subtitles back. The browser's video button has <g4>Subtitles only</g4> in its menu when the video has subtitles: one click saves them alone, without opening the window.",
+   "text": "<g1>動画: 1 クリックで「字幕のみ」を取得</g1> (<g2>#2731</g2>): 「動画をダウンロード」で <g3>字幕のみ</g3> を選択した際、「字幕」が「なし」になっていても自動で言語が選択されるようになりました (動画に MDM 独自の言語がある場合はその言語、なければ動画の元の言語、それもなければ最初の言語)。これにより「今すぐダウンロード」がグレーアウトしたままになりません。動画を再度選択すると「字幕」の設定も元に戻ります。また、字幕のある動画では、ブラウザーの動画ボタンのメニューにも <g4>字幕のみ</g4> が表示され、ウィンドウを開かずに 1 クリックで字幕だけを保存できます。"
+  },
   "d470446eecbe03a5": {
    "source": "MDM saved something in another folder",
    "text": "MDM が別のフォルダーに保存した場合"
@@ -32930,10 +32942,6 @@
    "source": "Every list's and table's column headers",
    "text": "すべてのリストとテーブルの列ヘッダー"
   },
-  "f2157977b6251575": {
-   "source": "<g1>Its menu</g1> (the arrow next to it, or <g2>↓</g2> when the button has the keyboard's focus): the video's title, length and site; its filters, when the qualities differ: <g3>All</g3>, <g4>Video</g4> (the picture with its sound), <g5>Video only, no sound</g5> (the picture alone, in its own file type, for a site that serves the picture and the sound apart, such as YouTube; <g6>All</g6> leaves these out) or <g7>Audio only</g7>, and the file type (MP4, WEBM, M4A, MP3...) or the picture's codec (AV1, VP9, H.264), kept for the site; <g8>Download best</g8> first (the best of what the filters keep), then one numbered line per quality under <g9>VIDEO</g9> and <g10>AUDIO</g10>, with its file type, codec, frame rate or bitrate and size (<x11/> <x12/>, as the Download video window says it), the best one marked, and <g13>Most compatible (H.264 + AAC)</g13> beside the resolution of the one that plays everywhere (<g14>Choose the quality</g14>); <g15>All qualities and subtitles...</g15>, which opens the <g16>Download video from a page</g16> window; then <g17>Put the button back in its corner</g17> (once you moved it on the site), <g18>Hide on this video</g18> (<g19>Esc</g19>), <g20>Hide the download button in full screen</g20>, <g21>Never on</g21> the site (MDM remembers the site), and <g22>Button settings...</g22>, which opens MDM's Options. The arrow keys move through it, <g23>Enter</g23> picks, <g24>Esc</g24> closes it.",
-   "text": "<g1>ボタンのメニュー</g1> (隣の矢印、またはボタンにキーボード フォーカスがある場合は <g2>↓</g2> キー): 動画のタイトル、長さ、サイト名。画質が異なる場合のフィルター (<g3>すべて</g3>、<g4>ビデオ</g4> (音声付き映像)、<g5>映像のみ (音声なし)</g5> (YouTube などの映像と音声を別々に配信するサイト向けの単体ファイル。<g6>すべて</g6>では除外されます)、または <g7>音声のみ</g7>)、サイトごとに記憶されるファイル形式 (MP4、WEBM、M4A、MP3 など) または映像コーデック (AV1、VP9、H.264)。先頭に<g8>最高画質をダウンロード</g8> (フィルターで絞り込まれた中の最高画質)。続いて <g9>VIDEO</g9> と <g10>AUDIO</g10> の下に画質ごとの番号付きの行があり、ファイル形式、コーデック、フレーム レートまたはビットレート、サイズ (動画をダウンロード ウィンドウと同じく <x11/> <x12/> 形式) が表示され、最高画質にはマークが付き、どこでも再生できる解像度の横には <g13>最も互換性のある形式 (H.264 + AAC)</g13> が表示されます (<g14>画質を選択</g14>)。「<g15>すべての画質と字幕...</g15>」をクリックすると「<g16>ページからビデオをダウンロード</g16>」ウィンドウが開きます。さらに、<g17>ボタンを元の位置に戻す</g17> (サイト上でボタンを移動した場合)、<g18>この動画では非表示</g18> (<g19>Esc</g19>)、<g20>全画面表示時にダウンロード ボタンを非表示にする</g20>、このサイトでは<g21>常に無効</g21> (MDM がサイトを記憶します)、MDM のオプションを開く「<g22>ボタンの設定...</g22>」があります。矢印キーで移動し、<g23>Enter</g23> キーで選択、<g24>Esc</g24> キーで閉じます。"
-  },
   "f22b810473d7413d": {
    "source": "Check <g1>Save to</g1> and <g2>File name</g2>, then click <g3>Download Now</g3> (or <g4>Later</g4> to queue it).",
    "text": "<g1>保存先</g1> と <g2>ファイル名</g2> を確認し、<g3>今すぐダウンロード</g3> をクリックします (キューに追加する場合は <g4>後で</g4>)。"
@@ -33834,6 +33842,10 @@
    "source": "Set <g1>Maximum download speed for one file</g1> in KBytes/sec. It starts at 10, so set it before you turn the limiter on.",
    "text": "1つのファイルに対する<g1>最大ダウンロード速度</g1>をKB/秒で設定します。初期値は10なので、リミッターをオンにする前に設定してください。"
   },
+  "f98f96f8b140a5e9": {
+   "source": "<g1>Subtitles only</g1>, the last line of the qualities when the video has subtitles, saves only the subtitles chosen in <g2>Subtitles</g2>, without the video: <x3/>, named as the video would be (see <g4>Only the subtitles</g4>). The browser's video button offers it too.",
+   "text": "動画に字幕がある場合に画質一覧の末尾に表示される <g1>字幕のみ</g1> を選ぶと、動画本体は保存せず、<g2>字幕</g2> で選んだ字幕のみを保存します (<x3/>、ファイル名は動画と同じになります。<g4>字幕のみの保存</g4> を参照してください)。ブラウザーの動画ボタンからも選択できます。"
+  },
   "f9954a428332a813": {
    "source": "<g1>Network adapter:</g1> while one is chosen (<g2>Options → Proxy / Socks → <g3>Network adapter</g3></g2>), galleries go through it too, as video pages do: MDM gives gallery-dl a proxy of its own on this computer, opens every connection through the adapter and looks the names up with the DNS you chose. When the adapter disconnects, the gallery stops with the other downloads; nothing goes out through your normal connection.",
    "text": "<g1>ネットワーク アダプター:</g1> <g2>オプション → プロキシ / SOCKS → <g3>ネットワーク アダプター</g3></g2>でアダプターが選択されている場合、ビデオ ページと同様にギャラリーもそのアダプターを経由します。MDM はこのコンピューター上で gallery-dl に独自のプロキシを提供し、すべてのアダプター接続を開き、選択した DNS で名前を検索します。アダプターが切断されると、ギャラリーは他のダウンロードとともに停止し、通常の接続からは何も送信されません。"
@@ -34322,6 +34334,10 @@
    "source": "Watch a video or play a song while it is still downloading",
    "text": "ダウンロード中の動画の視聴や音楽の再生"
   },
+  "fc7b6da584e71881": {
+   "source": "<g1>Its menu</g1> (the arrow next to it, or <g2>↓</g2> when the button has the keyboard's focus): the video's title, length and site; its filters, when the qualities differ: <g3>All</g3>, <g4>Video</g4> (the picture with its sound), <g5>Video only, no sound</g5> (the picture alone, in its own file type, for a site that serves the picture and the sound apart, such as YouTube; <g6>All</g6> leaves these out) or <g7>Audio only</g7>, and the file type (MP4, WEBM, M4A, MP3...) or the picture's codec (AV1, VP9, H.264), kept for the site; the video's <g8>Subtitles</g8>, when it has some (with MDM 0.6.1 or later): <g9>None</g9> and one chip per language, the one MDM would save checked (the subtitles last chosen in Download video, when the video has them), the one you pick going with the quality you click (<g10>None</g10>: the video without subtitles); <g11>Download best</g11> first (the best of what the filters keep), then one numbered line per quality under <g12>VIDEO</g12> and <g13>AUDIO</g13>, with its file type, codec, frame rate or bitrate and size (<x14/> <x15/>, as the Download video window says it), the best one marked, and <g16>Most compatible (H.264 + AAC)</g16> beside the resolution of the one that plays everywhere (<g17>Choose the quality</g17>); <g18>All qualities and subtitles...</g18>, which opens the <g19>Download video from a page</g19> window; then <g20>Put the button back in its corner</g20> (once you moved it on the site), <g21>Hide on this video</g21> (<g22>Esc</g22>), <g23>Hide the download button in full screen</g23>, <g24>Never on</g24> the site (MDM remembers the site), and <g25>Button settings...</g25>, which opens MDM's Options. The arrow keys move through it, <g26>Enter</g26> picks, <g27>Esc</g27> closes it.",
+   "text": "<g1>メニュー</g1> (ボタンの横の矢印、またはボタンにフォーカスがある状態で <g2>↓</g2>): 動画のタイトル、長さ、サイト名が表示されます。画質が複数ある場合はフィルターとして、<g3>すべて</g3>、<g4>ビデオ</g4> (映像と音声)、<g5>映像のみ (音声なし)</g5> (YouTube などのように映像と音声が別々に配信されているサイト用で、映像のみを専用のファイル形式で保存。<g6>すべて</g6> には含まれません)、または <g7>音声のみ</g7> が選べ、ファイル形式 (MP4、WEBM、M4A、MP3 など) や映像コーデック (AV1、VP9、H.264) の設定はサイトごとに保持されます。動画に字幕がある場合 (MDM 0.6.1 以降) は <g8>字幕</g8> も表示され、<g9>なし</g9> と言語ごとの項目が並びます。MDM が保存予定の言語にチェックが入り (「動画をダウンロード」で前回選択された字幕が存在すればそれを選択)、選択した言語の字幕がクリックした画質の動画と一緒に保存されます (<g10>なし</g10> を選ぶと字幕なしの動画になります)。先頭に <g11>最高画質をダウンロード</g11> (フィルターで絞り込まれた中での最高品質) が表示され、続いて <g12>VIDEO</g12> と <g13>AUDIO</g13> の下に番号付きの画質・音質一覧が、ファイル形式、コーデック、フレーム レートまたはビットレート、サイズとともに並びます (「動画をダウンロード」ウィンドウと同様に <x14/> <x15/> で表示)。最も優れたものにはマークが付き、どの機器でも再生しやすい解像度の横には <g16>最も互換性のある形式 (H.264 + AAC)</g16> と表示されます (<g17>画質を選択</g17>)。さらに、<g19>ページからビデオをダウンロード</g19> ウィンドウを開く <g18>すべての画質と字幕...</g18>、そのサイトで位置を変更した後に元の位置へ戻す <g20>ボタンを元の位置に戻す</g20>、<g21>この動画では非表示</g21> (<g22>Esc</g22>)、<g23>全画面表示時にダウンロード ボタンを非表示にする</g23>、そのサイトで常に非表示にする <g24>このサイトでは無効</g24> (MDM がサイトを記憶)、MDM のオプションを開く <g25>ボタンの設定...</g25> が並びます。矢印キーで移動、<g26>Enter</g26> で選択、<g27>Esc</g27> でメニューを閉じます。"
+  },
   "fc80e6d7a3cc65b1": {
    "source": "Link grabber",
    "text": "リンク グラバー"
@@ -34705,10 +34721,6 @@
   "ff71942d9ac7e304": {
    "source": "<g1>Your AI assistant, only if you connect one.</g1> MDM's MCP server (<x2/>) talks only to the MDM on your computer. But if you add it to an AI assistant (Claude, Cursor, VS Code…) and turn on the automation API, the assistant can read your download list, and what it reads (file names, addresses, folders) goes to that assistant's AI service, under its privacy terms. Nothing of this happens unless you set it up; see <g3>AI assistants</g3>.",
    "text": "<g1>AIアシスタント、接続した場合のみ。</g1>MDMのMCPサーバー（<x2/>）は、お客様のコンピューター上のMDMとのみ通信します。ただし、AIアシスタント（Claude、Cursor、VS Codeなど）に追加し、自動化APIをオンにすると、アシスタントはダウンロードリストを読み取ることができ、読み取った情報（ファイル名、アドレス、フォルダー）は、そのアシスタントのAIサービスに、そのプライバシー規約に基づいて送信されます。これを設定しない限り、何も起こりません。<g3>AIアシスタント</g3>を参照してください。"
-  },
-  "ff735c2867c46ca6": {
-   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg. <g2>Subtitles only</g2> saves just the subtitle files, without the video.",
-   "text": "<g1>字幕</g1>: 投稿者が用意した言語が優先され、その後にサイトの自動生成字幕が続きます。字幕は動画の横に保存するか、ffmpeg を使って MP4 や MKV ファイル内に格納できます。<g2>字幕のみ</g2> を選ぶと、動画本体は保存せず字幕ファイルだけを保存します。"
   },
   "ff7459be5ff75e63": {
    "source": "<g1>Chrome, Edge and Brave on Windows</g1> lock their cookies to themselves (Chrome 127 and later, \"app-bound encryption\"), and yt-dlp can't read them while the browser is open either. The window says so; choose Firefox, or use the button over the video, which works with any browser.",

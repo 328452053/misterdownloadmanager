@@ -754,6 +754,10 @@
    "source": "<g1>Help → Report a problem</g1> filled the form's System and Installed with only for a moment; they stay filled now.",
    "text": "<g1>সহায়তা → একটি সমস্যা রিপোর্ট করুন</g1> ফর্মের সিস্টেম ও ইনস্টল করার পদ্ধতির ঘরগুলো শুধু কিছুক্ষণের জন্য পূরণ করত; এখন সেগুলো পূরণ করা অবস্থায় থাকে।"
   },
+  "0535b6970e797b0d": {
+   "source": "<g1>Browser add-on: the video menu's subtitles</g1> (<g2>#2731</g2>): the menu of the button over a video shows the video's subtitles, as chips under the filters (None and each language, the one MDM would save checked), and the one chosen goes with the quality clicked. Before, the chips never showed, so a quality from the menu always took the subtitles set in Options.",
+   "text": "<g1>ব্রাউজার অ্যাড-অন: ভিডিও মেনুর সাবটাইটেল</g1> (<g2>#2731</g2>): ভিডিওর ওপর থাকা বাটনের মেনুতে ফিল্টারের নিচে চিপ আকারে ভিডিওর সাবটাইটেলগুলো দেখা যায় (“কিছুই না” এবং প্রতিটি ভাষা; MDM যেটি সংরক্ষণ করত সেটি চিহ্নিত থাকে), আর নির্বাচিতটি ক্লিক করা কোয়ালিটির সাথে যুক্ত হয়। আগে চিপগুলো কখনোই দেখা যেত না, ফলে মেনু থেকে কোনো কোয়ালিটি বেছে নিলে সবসময় “বিকল্প”-তে নির্ধারিত সাবটাইটেল যুক্ত হতো।"
+  },
   "053936d71dc4053e": {
    "source": "<g1>First day of the week</g1>: <g2>Sunday</g2>, <g3>Monday</g3> or <g4>Saturday</g4>, for the Scheduler's calendar.",
    "text": "<g1>সপ্তাহের প্রথম দিন</g1>: শিডিউলারের ক্যালেন্ডারের জন্য <g2>রবিবার</g2>, <g3>সোমবার</g3> অথবা <g4>শনিবার</g4>।"
@@ -929,6 +933,10 @@
   "06689a44c067c45c": {
    "source": "A column that shows how fast a torrent is sending to others.",
    "text": "অন্যদের কাছে একটি টরেন্ট কত দ্রুত ডেটা পাঠাচ্ছে তা এই কলামে দেখা যায়।"
+  },
+  "066b16b02adc93f9": {
+   "source": "What's new in version 0.6.1 <g1>2026-12-20</g1>",
+   "text": "ভার্সন 0.6.1-এ নতুন কী আছে <g1>2026-12-20</g1>"
   },
   "0679d081a8cd40ea": {
    "source": "Turns the API on or off: <x1/>.",
@@ -5446,10 +5454,6 @@
    "source": "<g1>the server is busy (503 Service Unavailable); try again later</g1> (or <g2>429 Too Many Requests</g2>): the server turns MDM away for now, often because it lets each visitor download only a few files at once. MDM waits and tries again, and stops only once the server has stayed busy for 5 minutes with none of MDM's connections to it open. Close other downloads from the same site (in the browser too), then <g3>Resume</g3>.",
    "text": "<g1>the server is busy (503 Service Unavailable); try again later</g1> (বা <g2>429 Too Many Requests</g2>): সার্ভার আপাতত MDM-কে ফিরিয়ে দিচ্ছে; সাধারণত একজন ব্যবহারকারীকে একসাথে কয়েকটি ফাইলের বেশি ডাউনলোড করতে না দিলে এমন হয়। MDM অপেক্ষা করে আবার চেষ্টা করে, আর সার্ভারের সাথে কোনো সংযোগ চালু না থাকা অবস্থায় সার্ভার একটানা 5 মিনিট ব্যস্ত থাকলেই কেবল MDM চেষ্টা থামায়। একই সাইটের অন্যান্য ডাউনলোড (ব্রাউজারে চললেও) বন্ধ করুন, তারপর <g3>পুনরায় শুরু করুন</g3>।"
   },
-  "260a5905618d15e6": {
-   "source": "In the list of qualities, pick <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines.",
-   "text": "কোয়ালিটির তালিকায় <g2>শুধুমাত্র অডিও</g2> লাইনের পরে থাকা <g1>Subtitles only</g1> বেছে নিন।"
-  },
   "260aedba82916fcb": {
    "source": "<g1>Not available:</g1> sharing the browser's proxy or VPN, and a download from a form.",
    "text": "<g1>উপলব্ধ নয়:</g1> ব্রাউজারের প্রক্সি বা VPN শেয়ার করা এবং একটি ফর্ম থেকে ডাউনলোড।"
@@ -7282,10 +7286,6 @@
    "source": "When you need it",
    "text": "যখন আপনার এটি প্রয়োজন হবে"
   },
-  "33d47c1e98a87aa7": {
-   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9.",
-   "text": "0.6.0-এর পর থেকে রিপোর্ট করা সবচেয়ে ক্ষতিকর বাগগুলো সমাধান করা হয়েছে: ডাউনলোড সম্পূর্ণ খোলার সময় হ্যাং হওয়া, সাইটের বট চেকের কারণে আটকে থাকা ভিডিও ব্যর্থ হওয়া, পুরোনো ভার্সনে ফিরে যাওয়ার পর ডাউনলোড তালিকা হারিয়ে যাওয়া, সম্পন্ন হওয়া টরেন্টে মুছে ফেলা ফাইলগুলো আবার ডাউনলোড হওয়া, কোনো প্রক্সি নেই সরাসরি সংযোগ না করা এবং Android 8 ও 9-এ Android অ্যাপ চালু না হওয়া।"
-  },
   "33d7f9590bf4cc4c": {
    "source": "Command line and automation: an MDM busy for a moment answers that it timed out, instead of being taken for an MDM that isn't running (thanks to <g1>@riyazalsodie</g1>).",
    "text": "কমান্ড লাইন ও অটোমেশন: সাময়িকভাবে ব্যস্ত থাকা কোনো MDM বন্ধ আছে বলে ধরে নেওয়ার বদলে এটি এখন টাইম আউট হওয়ার উত্তর দেয় (<g1>@riyazalsodie</g1>-কে ধন্যবাদ)।"
@@ -8658,10 +8658,6 @@
    "source": "Paste the address, get the pictures",
    "text": "ঠিকানা পেস্ট করুন, ছবিগুলি পান"
   },
-  "3f439d6845c8a3af": {
-   "source": "<g1>Subtitles only</g1>, the last line of the qualities when the video has subtitles, saves only the subtitles you choose in <g2>Subtitles</g2>, without the video: <x3/>, named as the video would be (see <g4>Only the subtitles</g4>).",
-   "text": "<g1>শুধুমাত্র সাবটাইটেল</g1>, ভিডিওতে সাবটাইটেল থাকলে কোয়ালিটির তালিকার শেষ লাইন, ভিডিও ছাড়া শুধুমাত্র <g2>সাবটাইটেল</g2>-এ বেছে নেওয়া সাবটাইটেল সংরক্ষণ করে: <x3/>, ভিডিওর নামের অনুরূপ নামে (<g4>শুধুমাত্র সাবটাইটেল</g4> দেখুন)।"
-  },
   "3f43ddcd2c375491": {
    "source": "YouTube needs a JavaScript runtime to list its video qualities",
    "text": "ভিডিওর রেজোলিউশন তালিকাভুক্ত করতে YouTube-এর একটি JavaScript রানটাইম প্রয়োজন"
@@ -8881,6 +8877,10 @@
   "412000d195a89724": {
    "source": "Yes, built in: open a <x1/> file or paste a magnet link, tick the files you want in the folder tree, and the torrent downloads in the same list as everything else, with its peers, trackers and pieces one tab away. From version 0.6.0 you can also watch a film while it is still downloading (see \"Can I watch a video while it is still downloading?\" below). See <g2>Torrents</g2>.",
    "text": "হ্যাঁ, এটি বিল্ট-ইন রয়েছে: একটি <x1/> ফাইল খুলুন বা ম্যাগনেট লিংক পেস্ট করুন, ফোল্ডার ট্রিতে আপনার পছন্দের ফাইলগুলোতে টিকচিহ্ন দিন, এবং অন্যান্য সাধারণ ফাইলের মতোই টরেন্টটি একই তালিকায় ডাউনলোড হতে থাকবে, যার পিয়ার, ট্র্যাকার ও খণ্ডগুলো পাশের ট্যাবেই দেখা যাবে। সংস্করণ 0.6.0 থেকে ডাউনলোড চলাকালীনই সিনেমাও দেখতে পারবেন (নিচে \"ডাউনলোড চলাকালীন কি কোনো ভিডিও দেখা যাবে?\" দেখুন)। <g2>টরেন্ট</g2> দেখুন।"
+  },
+  "412bee326d544fe5": {
+   "source": "In the list of qualities, pick <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines. MDM picks a language in <g3>Subtitles</g3> at once (MDM's own language when the video has it, else the video's own, else the first one); change it if you want another.",
+   "text": "কোয়ালিটির তালিকা থেকে <g2>শুধুমাত্র অডিও</g2> লাইনের পর থাকা <g1>শুধুমাত্র সাবটাইটেল</g1> বেছে নিন। MDM সাথে সাথে <g3>সাবটাইটেল</g3>-এ একটি ভাষা বেছে নেয় (ভিডিওতে থাকলে MDM-এর নিজস্ব ভাষা, তা না হলে ভিডিওটির নিজস্ব ভাষা, অন্যথায় প্রথমটি); অন্য কোনো ভাষা চাইলে তা পরিবর্তন করে নিন।"
   },
   "412ccdcd26114f1a": {
    "source": "Manual proxy/socks configuration for your own proxy; Network adapter for a VPN.",
@@ -10617,6 +10617,10 @@
   "4e7c89dfb9c735e8": {
    "source": "Pick the quality, the sound and the part you want.",
    "text": "আপনার পছন্দের কোয়ালিটি, শব্দ এবং অংশ বেছে নিন।"
+  },
+  "4e8382045acb27af": {
+   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg. <g2>Subtitles only</g2> saves just the subtitle files, without the video, in one click: from the window, where it picks a language for you, or from the browser's video button.",
+   "text": "<g1>সাবটাইটেল</g1>: প্রথমে আপলোডারের দেওয়া ভাষা, তারপর সাইটের স্বয়ংক্রিয় ক্যাপশন। এগুলো ভিডিওর পাশাপাশি সংরক্ষণ করা হয়, অথবা ffmpeg দিয়ে MP4 বা MKV ফাইলের ভেতরে যুক্ত করা হয়। <g2>শুধুমাত্র সাবটাইটেল</g2> এক ক্লিকে ভিডিও ছাড়াই শুধু সাবটাইটেল ফাইলগুলো সংরক্ষণ করে: উইন্ডো থেকে (যেখানে এটি আপনার জন্য একটি ভাষা বেছে নেয়) অথবা ব্রাউজারের ভিডিও বাটন থেকে।"
   },
   "4e85ae1088aafc25": {
    "source": "For a download that is running",
@@ -13518,6 +13522,10 @@
    "source": "Not mentioned on its website",
    "text": "এর ওয়েবসাইটে উল্লেখ করা হয়নি"
   },
+  "645f1fcee64b5330": {
+   "source": "From the browser: open the menu of the download button over the video and choose <g1>Subtitles only</g1>. It is there once MDM has looked the video up and found subtitles, and it saves them without opening MDM's window.",
+   "text": "ব্রাউজার থেকে: ভিডিওর ওপর থাকা ডাউনলোড বাটনের মেনু খুলে <g1>শুধুমাত্র সাবটাইটেল</g1> বেছে নিন। MDM ভিডিওটি খুঁজে নিয়ে সাবটাইটেল পাওয়ার পর এটি সেখানে দেখা যাবে, এবং MDM-এর উইন্ডো না খুলেই এটি সাবটাইটেল সংরক্ষণ করবে।"
+  },
   "647a6ba9cf8c0dae": {
    "source": "the <x1/> file, and its folder of icons if it has one;",
    "text": "<x1/> ফাইল, এবং এর যদি আইকন ফোল্ডার থাকে;"
@@ -15446,6 +15454,10 @@
    "source": "Select it and click <g1>Resume</g1>.",
    "text": "ডাউনলোডটি নির্বাচন করে <g1>পুনরায় শুরু করুন</g1> ক্লিক করুন।"
   },
+  "73187a296cb0e773": {
+   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9. It also adds Subtitles only in one click, from Download video and from the browser's video button.",
+   "text": "0.6.0-এর পর থেকে রিপোর্ট করা সবচেয়ে ক্ষতিকর বাগগুলো এতে সংশোধন করা হয়েছে: “ডাউনলোড সম্পূর্ণ” খোলার সময় আটকে যাওয়া, কোনো সাইটের বট চেকের কারণে ভিডিও ডাউনলোড ব্যর্থ হওয়া, পুরোনো ভার্সনে ফিরে যাওয়ার পর ডাউনলোডের তালিকা হারিয়ে যাওয়া, সম্পূর্ণ হওয়া টরেন্টের মুছে ফেলা ফাইলগুলো আবার ডাউনলোড হওয়া, “কোনো প্রক্সি নেই” সরাসরি সংযোগ না করা এবং Android 8 ও 9-এ Android অ্যাপ চালু না হওয়া। এছাড়া “ভিডিও ডাউনলোড করুন” এবং ব্রাউজারের ভিডিও বাটন থেকে এক ক্লিকেই “শুধুমাত্র সাবটাইটেল” ডাউনলোডের সুবিধা যোগ করা হয়েছে।"
+  },
   "732e4e43dec0a4d8": {
    "source": "If it stops partway (MDM closed, the download deleted, the disk filled by something else), the files extracted so far stay in that folder and the rest is still in the archive. <g1>Extract</g1> continues where it stopped, even with the option off: only HatchZip can finish such an archive. MDM continues only a run it started itself (it keeps a note of it in its own data): a HatchZip progress file (<x2/>) that comes with a download or a torrent starts nothing, and that archive is extracted as usual.",
    "text": "যদি এটি মাঝপথে থেমে যায় (MDM বন্ধ হয়ে যায়, ডাউনলোড মুছে ফেলা হয়, ডিস্ক অন্য কিছু দ্বারা পূর্ণ হয়ে যায়), তাহলে এখন পর্যন্ত এক্সট্র্যাক্ট করা ফাইলগুলো সেই ফোল্ডারে থাকে এবং বাকিটা এখনো আর্কাইভে থাকে। <g1>এক্সট্র্যাক্ট করুন</g1> যেখানে থেমেছিল সেখান থেকে চালিয়ে যায়, এমনকি অপশনটি বন্ধ থাকলেও: শুধুমাত্র HatchZip এমন একটি আর্কাইভ শেষ করতে পারে। MDM শুধুমাত্র একটি রান চালিয়ে যায় যা এটি নিজে শুরু করেছে (এটি তার নিজস্ব ডেটাতে এর একটি নোট রাখে): একটি HatchZip প্রগ্রেস ফাইল (<x2/>) যা একটি ডাউনলোড বা টরেন্টের সাথে আসে তা কিছুই শুরু করে না, এবং সেই আর্কাইভটি স্বাভাবিকভাবে এক্সট্র্যাক্ট করা হয়।"
@@ -15969,10 +15981,6 @@
   "773cad2b0e40c996": {
    "source": "Choose <g1>Daily</g1> and tick the days, or <g2>Once at</g2> and pick a date.",
    "text": "<g1>দৈনিক</g1> নির্বাচন করে দিনগুলোতে টিক দিন, অথবা <g2>একবার এ</g2> নির্বাচন করে একটি তারিখ বেছে নিন।"
-  },
-  "774d9d804f7772d7": {
-   "source": "Choose the language in <g1>Subtitles</g1>. <g2>Download Now</g2> stays greyed until one is chosen.",
-   "text": "<g1>সাবটাইটেল</g1>-এ ভাষা বেছে নিন। কোনো ভাষা বেছে না নেওয়া পর্যন্ত <g2>এখনই ডাউনলোড করুন</g2> নিষ্ক্রিয় থাকবে।"
   },
   "775ff017f13cc6a8": {
    "source": "What's new in version 0.2.1 <g1>2026-10-31</g1>",
@@ -18882,10 +18890,6 @@
    "source": "Pick the file. The <g1>Import download list</g1> window says how many downloads it holds and how many it adds.",
    "text": "ফাইলটি বেছে নিন। <g1>ডাউনলোডের তালিকা ইম্পোর্ট করুন</g1> উইন্ডোতে দেখা যাবে এতে কতটি ডাউনলোড আছে এবং কতটি যোগ করা হচ্ছে।"
   },
-  "8d04f806eff9dca0": {
-   "source": "To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines, then the language in <g3>Subtitles</g3>: the uploader's own, <g4>All the uploader's</g4>, or the site's automatic captions. <g5>Download Now</g5> stays greyed until a language is chosen.",
-   "text": "ভিডিও ছাড়া শুধুমাত্র এর সাবটাইটেল সংরক্ষণ করতে (পড়ার জন্য, অনুবাদ করার জন্য, বা আপনার আগে থেকেই থাকা কোনো কপিতে যোগ করতে), <g2>শুধুমাত্র অডিও</g2> লাইনগুলোর পরের <g1>শুধুমাত্র সাবটাইটেল</g1> বেছে নিন, তারপর <g3>সাবটাইটেল</g3>-এ ভাষা বেছে নিন: আপলোডারের নিজস্ব, <g4>আপলোডার-এর সব</g4>, অথবা সাইটের স্বয়ংক্রিয় ক্যাপশন। ভাষা বেছে না নেওয়া পর্যন্ত <g5>এখনই ডাউনলোড করুন</g5> ধূসর থাকে।"
-  },
   "8d2423b47e19f2d5": {
    "source": ": Microsoft's Visual C++ runtime is missing (Windows).",
    "text": ": Microsoft-এর Visual C++ রানটাইম নেই (Windows)।"
@@ -18941,6 +18945,10 @@
   "8d7660823d559056": {
    "source": "Click the box beside the label. It says <g1>Press keys...</g1>.",
    "text": "লেবেলের পাশের বাক্সে ক্লিক করুন। এতে <g1>Press keys...</g1> লেখা উঠবে।"
+  },
+  "8d7a008ff9bf34da": {
+   "source": "To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines, and click <g3>Download Now</g3>. If <g4>Subtitles</g4> was on <g5>None</g5>, MDM picks a language at once: MDM's own language when the video has it (the uploader's subtitles before the site's automatic captions), else the video's own language, else the first one listed. Change it in <g6>Subtitles</g6> if you want another: the uploader's own, <g7>All the uploader's</g7>, or the site's automatic captions. Choosing a video again puts <g8>Subtitles</g8> back as it was, unless you changed the language MDM picked. <g9>Download Now</g9> is greyed only while <g10>Subtitles</g10> says <g11>None</g11>.",
+   "text": "ভিডিও ছাড়া কেবল সাবটাইটেল সংরক্ষণ করতে (পড়ার জন্য, অনুবাদ করতে, বা আগে থেকেই থাকা ভিডিওতে যোগ করার জন্য), <g2>শুধুমাত্র অডিও</g2> লাইনের পরে থাকা <g1>শুধুমাত্র সাবটাইটেল</g1> বেছে নিন এবং <g3>এখনই ডাউনলোড করুন</g3>-এ ক্লিক করুন। <g4>সাবটাইটেল</g4> অপশনে <g5>কিছুই না</g5> থাকলে, MDM সাথে সাথেই একটি ভাষা বেছে নেয়: ভিডিওতে থাকলে প্রথমে MDM-এর নিজস্ব ভাষা (সাইটের স্বয়ংক্রিয় ক্যাপশনের আগে আপলোডারের সাবটাইটেল), তা না থাকলে ভিডিওটির নিজস্ব ভাষা, অথবা তালিকায় থাকা প্রথম ভাষাটি। অন্য কোনোটি চাইলে <g6>সাবটাইটেল</g6>-এ গিয়ে তা পরিবর্তন করুন: আপলোডারের নিজস্ব সাবটাইটেল, <g7>আপলোডার-এর সব</g7>, বা সাইটের স্বয়ংক্রিয় ক্যাপশন। MDM-এর বেছে দেওয়া ভাষা পরিবর্তন না করে থাকলে, আবার ভিডিও নির্বাচন করলে <g8>সাবটাইটেল</g8> আগের অবস্থায় ফিরে যাবে। কেবল <g10>সাবটাইটেল</g10>-এ <g11>কিছুই না</g11> থাকলে <g9>এখনই ডাউনলোড করুন</g9> বাটনটি নিষ্ক্রিয় থাকে।"
   },
   "8d7fde088e7495dc": {
    "source": "For a <x1/> file: <g2>Open magnet links and .torrent files with Mister Download Manager</g2> (or <g3>Save .torrent links as a normal download</g3>) is on in <g4>Tasks → Torrent settings</g4>.",
@@ -20074,10 +20082,6 @@
    "source": "Download File Info for a ZIP file: its address, the Compressed category, the folder it goes to, its size, and the Download Later, Start Download and Cancel buttons",
    "text": "ZIP ফাইলের ফাইল তথ্য: ঠিকানা, “সংকুচিত” বিভাগ, যে ফোল্ডারে ফাইলটি যাবে, ফাইলের আকার এবং “পরে ডাউনলোড করুন”, “ডাউনলোড শুরু করুন” ও “বাতিল করুন” বোতাম"
   },
-  "961fb1e25d57624b": {
-   "source": "What's new in version 0.6.1 <g1>2026-12-19</g1>",
-   "text": "ভার্সন 0.6.1-এ নতুন কী আছে <g1>2026-12-19</g1>"
-  },
   "96213037f232186b": {
    "source": "\"The site sent a web page instead of the file\"",
    "text": "\"সাইটটি ফাইলের পরিবর্তে একটি ওয়েব পেজ পাঠিয়েছে\""
@@ -21185,6 +21189,10 @@
   "9dd7bf966ea23c37": {
    "source": "<g1>Options → Remote</g1>.",
    "text": "<g1>বিকল্প → রিমোট</g1>।"
+  },
+  "9de2c79235d22c8e": {
+   "source": "From the browser, the video button's menu has <g1>Subtitles only</g1> once MDM has looked the video up and found subtitles: one click saves them without opening the window, in the language picked among the menu's <g2>Subtitles</g2> chips (the one checked when the menu opens is the subtitles last chosen in <g3>Download video</g3>, when the video has them), else the one the window would pick (unless Options ask to see Download File Info first, as for a quality chosen there).",
+   "text": "ব্রাউজারে, MDM ভিডিওটি খুঁজে সাবটাইটেল পাওয়ার পর ভিডিও বাটনের মেনুতে <g1>শুধুমাত্র সাবটাইটেল</g1> দেখা যায়: কোনো উইন্ডো না খুলেই এক ক্লিকে তা সংরক্ষণ করা যায়। মেনুর <g2>সাবটাইটেল</g2> চিপগুলো থেকে বেছে নেওয়া ভাষায় এটি সংরক্ষিত হয় (মেনু খোলার সময় যেটি চিহ্নিত থাকে, তা হলো ভিডিওটিতে থাকলে <g3>ভিডিও ডাউনলোড করুন</g3>-এ সবশেষে বেছে নেওয়া সাবটাইটেল), অন্যথায় উইন্ডোটি যে ভাষা বেছে নিত সেই ভাষায় সংরক্ষিত হয় (তবে বিকল্প-এ প্রথমে ডাউনলোড ফাইলের তথ্য দেখার নির্দেশ দেওয়া থাকলে উইন্ডোটি খুলবে, যেমনটি সেখানে কোনো কোয়ালিটি বেছে নিলে হয়)।"
   },
   "9de9b540602e3210": {
    "source": "Shown on its own, in the window Why MDM can't connect, after downloads fail to connect",
@@ -28826,6 +28834,10 @@
    "source": "Yes (yt-dlp)",
    "text": "হ্যাঁ (yt-dlp)"
   },
+  "d46aab277847f82b": {
+   "source": "<g1>Videos: Subtitles only in one click</g1> (<g2>#2731</g2>): choosing <g3>Subtitles only</g3> in Download video picks a language at once when Subtitles says None (MDM's own language when the video has it, else the video's own, else the first), so Download Now no longer stays greyed; choosing a video again puts Subtitles back. The browser's video button has <g4>Subtitles only</g4> in its menu when the video has subtitles: one click saves them alone, without opening the window.",
+   "text": "<g1>ভিডিও: এক ক্লিকে শুধুমাত্র সাবটাইটেল</g1> (<g2>#2731</g2>): “ভিডিও ডাউনলোড করুন” উইন্ডোতে “সাবটাইটেল”-এ “কিছুই না” থাকা অবস্থায় <g3>শুধুমাত্র সাবটাইটেল</g3> বেছে নিলে সঙ্গে সঙ্গে একটি ভাষা নির্বাচন হয়ে যায় (ভিডিওটিতে থাকলে MDM-এর নিজস্ব ভাষা, না থাকলে ভিডিওর নিজস্ব ভাষা, অন্যথায় তালিকার প্রথমটি), ফলে “এখনই ডাউনলোড করুন” আর অকেজো হয়ে থাকে না; আবার কোনো ভিডিও বেছে নিলে “সাবটাইটেল” আগের অবস্থায় ফিরে আসে। ভিডিওতে সাবটাইটেল থাকলে ব্রাউজারের ভিডিও বাটনের মেনুতে <g4>শুধুমাত্র সাবটাইটেল</g4> অপশনটি দেখা যায়: উইন্ডো না খুলেই এক ক্লিকে শুধু সাবটাইটেল সংরক্ষণ করা যায়।"
+  },
   "d470446eecbe03a5": {
    "source": "MDM saved something in another folder",
    "text": "MDM অন্য ফোল্ডারে কিছু সংরক্ষণ করেছে"
@@ -32930,10 +32942,6 @@
    "source": "Every list's and table's column headers",
    "text": "প্রতিটি তালিকা এবং টেবিলের কলাম হেডার"
   },
-  "f2157977b6251575": {
-   "source": "<g1>Its menu</g1> (the arrow next to it, or <g2>↓</g2> when the button has the keyboard's focus): the video's title, length and site; its filters, when the qualities differ: <g3>All</g3>, <g4>Video</g4> (the picture with its sound), <g5>Video only, no sound</g5> (the picture alone, in its own file type, for a site that serves the picture and the sound apart, such as YouTube; <g6>All</g6> leaves these out) or <g7>Audio only</g7>, and the file type (MP4, WEBM, M4A, MP3...) or the picture's codec (AV1, VP9, H.264), kept for the site; <g8>Download best</g8> first (the best of what the filters keep), then one numbered line per quality under <g9>VIDEO</g9> and <g10>AUDIO</g10>, with its file type, codec, frame rate or bitrate and size (<x11/> <x12/>, as the Download video window says it), the best one marked, and <g13>Most compatible (H.264 + AAC)</g13> beside the resolution of the one that plays everywhere (<g14>Choose the quality</g14>); <g15>All qualities and subtitles...</g15>, which opens the <g16>Download video from a page</g16> window; then <g17>Put the button back in its corner</g17> (once you moved it on the site), <g18>Hide on this video</g18> (<g19>Esc</g19>), <g20>Hide the download button in full screen</g20>, <g21>Never on</g21> the site (MDM remembers the site), and <g22>Button settings...</g22>, which opens MDM's Options. The arrow keys move through it, <g23>Enter</g23> picks, <g24>Esc</g24> closes it.",
-   "text": "<g1>এর মেনু</g1> (এর পাশের তীরচিহ্ন, অথবা বোতামে কিবোর্ড ফোকাস থাকলে <g2>↓</g2>): ভিডিওর শিরোনাম, দৈর্ঘ্য এবং সাইট; গুণমান ভিন্ন হলে এর ফিল্টারগুলো: <g3>সব</g3>, <g4>ভিডিও</g4> (শব্দসহ ছবি), <g5>শুধু ভিডিও, শব্দ ছাড়া</g5> (কেবল ছবি, নিজস্ব ফাইলের ধরনে, যেসব সাইট ছবি এবং শব্দ আলাদা পরিবেশন করে যেমন YouTube; <g6>সব</g6> এগুলো বাদ দেয়) অথবা <g7>শুধুমাত্র অডিও</g7>, এবং সাইটের জন্য সংরক্ষিত ফাইলের ধরন (MP4, WEBM, M4A, MP3...) বা ছবির কোডেক (AV1, VP9, H.264); প্রথমে <g8>সেরাটি ডাউনলোড করুন</g8> (ফিল্টারে যা থাকে তার মধ্যে সেরাটি), তারপর <g9>ভিডিও</g9> এবং <g10>অডিও</g10>-এর নিচে গুণমান প্রতি একটি করে নম্বরযুক্ত লাইন, ফাইলের ধরন, কোডেক, ফ্রেম রেট বা বিটরেট এবং আকারসহ (<x11/> <x12/>, যেভাবে ভিডিও ডাউনলোড করুন উইন্ডোতে লেখা থাকে), সেরাটি চিহ্নিত থাকে, এবং সব জায়গায় চলে এমন রেজোলিউশনের পাশে <g13>সর্বাধিক সামঞ্জস্যপূর্ণ (H.264 + AAC)</g13> থাকে (<g14>গুণমান বেছে নিন</g14>); <g15>সব গুণমান এবং সাবটাইটেল...</g15>, যা <g16>একটি পেজ থেকে ভিডিও ডাউনলোড করুন</g16> উইন্ডো খুলে দেয়; তারপর <g17>বোতামটি তার কোণায় ফিরিয়ে আনুন</g17> (সাইটে বোতামটি সরিয়ে থাকলে), <g18>শুধু এই ভিডিওতে লুকান</g18> (<g19>Esc</g19>), <g20>পূর্ণ স্ক্রিনে ডাউনলোড বাটন লুকান</g20>, সাইটে <g21>কখনোই নয়</g21> (MDM সাইটটি মনে রাখে), এবং <g22>বোতামের সেটিংস...</g22>, যা MDM-এর বিকল্প খুলে দেয়। তীরের কিগুলো দিয়ে এতে চলাচল করা যায়, <g23>Enter</g23> দিয়ে বেছে নেওয়া যায়, <g24>Esc</g24> দিয়ে এটি বন্ধ করা যায়।"
-  },
   "f22b810473d7413d": {
    "source": "Check <g1>Save to</g1> and <g2>File name</g2>, then click <g3>Download Now</g3> (or <g4>Later</g4> to queue it).",
    "text": "<g1>এতে সংরক্ষণ করুন</g1> এবং <g2>ফাইলের নাম</g2> যাচাই করুন, তারপর <g3>এখনই ডাউনলোড করুন</g3>-এ ক্লিক করুন (অথবা সারিতে যোগ করতে <g4>পরে</g4> চাপুন)।"
@@ -33834,6 +33842,10 @@
    "source": "Set <g1>Maximum download speed for one file</g1> in KBytes/sec. It starts at 10, so set it before you turn the limiter on.",
    "text": "প্রতিটি ফাইলের জন্য <g1>সর্বোচ্চ ডাউনলোড গতি</g1> কিলোবাইট/সেকেন্ডে সেট করুন। এটি 10 থেকে শুরু হয়, তাই লিমিটার চালু করার আগে এটি সেট করুন।"
   },
+  "f98f96f8b140a5e9": {
+   "source": "<g1>Subtitles only</g1>, the last line of the qualities when the video has subtitles, saves only the subtitles chosen in <g2>Subtitles</g2>, without the video: <x3/>, named as the video would be (see <g4>Only the subtitles</g4>). The browser's video button offers it too.",
+   "text": "ভিডিওতে সাবটাইটেল থাকলে কোয়ালিটি তালিকার শেষ লাইন হিসেবে <g1>শুধুমাত্র সাবটাইটেল</g1> দেখা যায়। এটি ভিডিও ছাড়া কেবল <g2>সাবটাইটেল</g2>-এ বেছে নেওয়া সাবটাইটেলটি সংরক্ষণ করে: <x3/>, এবং এর নাম ভিডিওর মতোই রাখা হয় (<g4>শুধুমাত্র সাবটাইটেল</g4> দেখুন)। ব্রাউজারের ভিডিও বাটনেও এই বিকল্পটি পাওয়া যায়।"
+  },
   "f9954a428332a813": {
    "source": "<g1>Network adapter:</g1> while one is chosen (<g2>Options → Proxy / Socks → <g3>Network adapter</g3></g2>), galleries go through it too, as video pages do: MDM gives gallery-dl a proxy of its own on this computer, opens every connection through the adapter and looks the names up with the DNS you chose. When the adapter disconnects, the gallery stops with the other downloads; nothing goes out through your normal connection.",
    "text": "<g1>নেটওয়ার্ক অ্যাডাপ্টার:</g1> যখন একটি নির্বাচন করা হয় (<g2>সেটিংস → প্রক্সি / SOCKS → <g3>নেটওয়ার্ক অ্যাডাপ্টার</g3></g2>), ভিডিও পেজের মতো গ্যালারিও এর মাধ্যমে যায়: MDM এই কম্পিউটারে gallery-dl-কে নিজস্ব একটি প্রক্সি দেয়, অ্যাডাপ্টারের মাধ্যমে প্রতিটি সংযোগ খোলে এবং আপনার নির্বাচিত DNS দিয়ে নামগুলি খুঁজে বের করে। যখন অ্যাডাপ্টার সংযোগ বিচ্ছিন্ন হয়, তখন অন্যান্য ডাউনলোডের সাথে গ্যালারিও বন্ধ হয়ে যায়; আপনার স্বাভাবিক সংযোগের মাধ্যমে কিছুই বাইরে যায় না।"
@@ -34322,6 +34334,10 @@
    "source": "Watch a video or play a song while it is still downloading",
    "text": "ডাউনলোড চলাকালীন ভিডিও বা গান চালান"
   },
+  "fc7b6da584e71881": {
+   "source": "<g1>Its menu</g1> (the arrow next to it, or <g2>↓</g2> when the button has the keyboard's focus): the video's title, length and site; its filters, when the qualities differ: <g3>All</g3>, <g4>Video</g4> (the picture with its sound), <g5>Video only, no sound</g5> (the picture alone, in its own file type, for a site that serves the picture and the sound apart, such as YouTube; <g6>All</g6> leaves these out) or <g7>Audio only</g7>, and the file type (MP4, WEBM, M4A, MP3...) or the picture's codec (AV1, VP9, H.264), kept for the site; the video's <g8>Subtitles</g8>, when it has some (with MDM 0.6.1 or later): <g9>None</g9> and one chip per language, the one MDM would save checked (the subtitles last chosen in Download video, when the video has them), the one you pick going with the quality you click (<g10>None</g10>: the video without subtitles); <g11>Download best</g11> first (the best of what the filters keep), then one numbered line per quality under <g12>VIDEO</g12> and <g13>AUDIO</g13>, with its file type, codec, frame rate or bitrate and size (<x14/> <x15/>, as the Download video window says it), the best one marked, and <g16>Most compatible (H.264 + AAC)</g16> beside the resolution of the one that plays everywhere (<g17>Choose the quality</g17>); <g18>All qualities and subtitles...</g18>, which opens the <g19>Download video from a page</g19> window; then <g20>Put the button back in its corner</g20> (once you moved it on the site), <g21>Hide on this video</g21> (<g22>Esc</g22>), <g23>Hide the download button in full screen</g23>, <g24>Never on</g24> the site (MDM remembers the site), and <g25>Button settings...</g25>, which opens MDM's Options. The arrow keys move through it, <g26>Enter</g26> picks, <g27>Esc</g27> closes it.",
+   "text": "<g1>এর মেনু</g1> (পাশের তীরচিহ্নটি, অথবা বোতামটিতে কিবোর্ড ফোকাস থাকলে <g2>↓</g2>): ভিডিওর শিরোনাম, দৈর্ঘ্য এবং সাইট; গুণমানের ভিন্নতা থাকলে এর ফিল্টারসমূহ: <g3>সব</g3>, <g4>ভিডিও</g4> (শব্দসহ চিত্র), <g5>শুধু ভিডিও, শব্দ ছাড়া</g5> (শুধুমাত্র চিত্র, নিজস্ব ফাইলের ধরনে, যেসব সাইট চিত্র ও শব্দ আলাদাভাবে প্রদান করে, যেমন YouTube; <g6>সব</g6> এগুলোকে বাদ রাখে) বা <g7>শুধুমাত্র অডিও</g7>, এবং সাইটটির জন্য সংরক্ষিত ফাইলের ধরন (MP4, WEBM, M4A, MP3...) বা চিত্রের কোডেক (AV1, VP9, H.264); ভিডিওতে থাকলে এর <g8>সাবটাইটেল</g8> (MDM 0.6.1 বা পরবর্তী সংস্করণে): <g9>কিছুই না</g9> এবং প্রতি ভাষার জন্য একটি করে চিপ, যেটিতে MDM সংরক্ষণ করবে সেটি টিক দেওয়া থাকে (ভিডিওটিতে সাবটাইটেল থাকলে, সর্বশেষ “ভিডিও ডাউনলোড করুন”-এ যেটি বেছে নেওয়া হয়েছিল), আপনার বেছে নেওয়াটি ক্লিক করা গুণমানের সাথে যুক্ত হবে (<g10>কিছুই না</g10>: সাবটাইটেল ছাড়া ভিডিও); প্রথমে <g11>সেরাটি ডাউনলোড করুন</g11> (ফিল্টারে থাকাগুলোর মধ্যে সেরাটি), তারপর <g12>VIDEO</g12> ও <g13>AUDIO</g13>-র নিচে প্রতি গুণমানের জন্য একটি করে নম্বরযুক্ত লাইন, যাতে এর ফাইলের ধরন, কোডেক, ফ্রেম রেট বা বিটরেট এবং আকার থাকে (<x14/> <x15/>, “ভিডিও ডাউনলোড করুন” উইন্ডো যেভাবে দেখায়), সেরাটি চিহ্নিত থাকে, এবং সব জায়গায় চলে এমনটির রেজ্যুলেশনের পাশে <g16>সর্বাধিক সামঞ্জস্যপূর্ণ (H.264 + AAC)</g16> লেখা থাকে (<g17>Choose the quality</g17>); <g18>সব গুণমান এবং সাবটাইটেল...</g18>, যা <g19>একটি পেজ থেকে ভিডিও ডাউনলোড করুন</g19> উইন্ডোটি খোলে; এরপর <g20>বোতামটি তার কোণায় ফিরিয়ে আনুন</g20> (সাইটে বোতামটি সরানোর পর), <g21>শুধু এই ভিডিওতে লুকান</g21> (<g22>Esc</g22>), <g23>পূর্ণ স্ক্রিনে ডাউনলোড বাটন লুকান</g23>, সাইটটিতে <g24>Never on</g24> (MDM সাইটটি মনে রাখে), এবং <g25>বোতামের সেটিংস...</g25>, যা MDM-এর “বিকল্প” খোলে। অ্যারো কি দিয়ে এতে ঘোরা যায়, <g26>Enter</g26> দিয়ে নির্বাচন করা যায়, <g27>Esc</g27> দিয়ে এটি বন্ধ করা যায়।"
+  },
   "fc80e6d7a3cc65b1": {
    "source": "Link grabber",
    "text": "লিঙ্ক গ্র্যাবার"
@@ -34705,10 +34721,6 @@
   "ff71942d9ac7e304": {
    "source": "<g1>Your AI assistant, only if you connect one.</g1> MDM's MCP server (<x2/>) talks only to the MDM on your computer. But if you add it to an AI assistant (Claude, Cursor, VS Code…) and turn on the automation API, the assistant can read your download list, and what it reads (file names, addresses, folders) goes to that assistant's AI service, under its privacy terms. Nothing of this happens unless you set it up; see <g3>AI assistants</g3>.",
    "text": "<g1>আপনার AI সহকারী, শুধুমাত্র যদি আপনি একটি সংযোগ করেন।</g1> MDM-এর MCP সার্ভার (<x2/>) শুধুমাত্র আপনার কম্পিউটারে MDM-এর সাথে কথা বলে। কিন্তু যদি আপনি এটিকে একটি AI সহকারীর সাথে (Claude, Cursor, VS Code…) যোগ করেন এবং অটোমেশন API চালু করেন, তাহলে সহকারী আপনার ডাউনলোড তালিকা পড়তে পারে, এবং এটি যা পড়ে (ফাইলের নাম, ঠিকানা, ফোল্ডার) তা সেই সহকারীর AI পরিষেবাতে যায়, তার গোপনীয়তা শর্তাবলীর অধীনে। আপনি এটি সেট আপ না করা পর্যন্ত এর কিছুই ঘটে না; <g3>AI সহকারী</g3> দেখুন।"
-  },
-  "ff735c2867c46ca6": {
-   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg. <g2>Subtitles only</g2> saves just the subtitle files, without the video.",
-   "text": "<g1>সাবটাইটেল</g1>: প্রথমে আপলোডকারীর ভাষা, তারপর সাইটের স্বয়ংক্রিয় ক্যাপশন। এগুলো ভিডিওর পাশে সংরক্ষণ করা যায়, অথবা ffmpeg ব্যবহার করে MP4 বা MKV ফাইলের ভেতরে যুক্ত করা যায়। <g2>শুধু সাবটাইটেল</g2> দিলে ভিডিও ছাড়া কেবল সাবটাইটেল ফাইলগুলো সংরক্ষণ করা হয়।"
   },
   "ff7459be5ff75e63": {
    "source": "<g1>Chrome, Edge and Brave on Windows</g1> lock their cookies to themselves (Chrome 127 and later, \"app-bound encryption\"), and yt-dlp can't read them while the browser is open either. The window says so; choose Firefox, or use the button over the video, which works with any browser.",

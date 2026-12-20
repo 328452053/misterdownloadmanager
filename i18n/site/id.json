@@ -754,6 +754,10 @@
    "source": "<g1>Help → Report a problem</g1> filled the form's System and Installed with only for a moment; they stay filled now.",
    "text": "<g1>Bantuan → Laporkan masalah</g1> mengisi kolom Sistem dan Terinstal formulir hanya sesaat; sekarang tetap terisi."
   },
+  "0535b6970e797b0d": {
+   "source": "<g1>Browser add-on: the video menu's subtitles</g1> (<g2>#2731</g2>): the menu of the button over a video shows the video's subtitles, as chips under the filters (None and each language, the one MDM would save checked), and the one chosen goes with the quality clicked. Before, the chips never showed, so a quality from the menu always took the subtitles set in Options.",
+   "text": "<g1>Ekstensi browser: subtitel pada menu video</g1> (<g2>#2731</g2>): menu tombol di atas video menampilkan subtitel video berupa chip di bawah filter (Tidak ada dan setiap bahasa, dengan tanda centang pada bahasa yang akan disimpan MDM), dan bahasa yang dipilih akan disertakan bersama kualitas yang diklik. Sebelumnya, chip tidak pernah muncul, sehingga pilihan kualitas dari menu selalu mengikuti subtitel yang diatur di Opsi."
+  },
   "053936d71dc4053e": {
    "source": "<g1>First day of the week</g1>: <g2>Sunday</g2>, <g3>Monday</g3> or <g4>Saturday</g4>, for the Scheduler's calendar.",
    "text": "<g1>Hari pertama dalam seminggu</g1>: <g2>Minggu</g2>, <g3>Senin</g3>, atau <g4>Sabtu</g4>, untuk kalender Penjadwal."
@@ -929,6 +933,10 @@
   "06689a44c067c45c": {
    "source": "A column that shows how fast a torrent is sending to others.",
    "text": "Kolom yang menampilkan kecepatan torrent saat mengirim data ke pengguna lain."
+  },
+  "066b16b02adc93f9": {
+   "source": "What's new in version 0.6.1 <g1>2026-12-20</g1>",
+   "text": "Yang baru di versi 0.6.1 <g1>2026-12-20</g1>"
   },
   "0679d081a8cd40ea": {
    "source": "Turns the API on or off: <x1/>.",
@@ -5446,10 +5454,6 @@
    "source": "<g1>the server is busy (503 Service Unavailable); try again later</g1> (or <g2>429 Too Many Requests</g2>): the server turns MDM away for now, often because it lets each visitor download only a few files at once. MDM waits and tries again, and stops only once the server has stayed busy for 5 minutes with none of MDM's connections to it open. Close other downloads from the same site (in the browser too), then <g3>Resume</g3>.",
    "text": "<g1>the server is busy (503 Service Unavailable); try again later</g1> (atau <g2>429 Too Many Requests</g2>): server menolak MDM untuk sementara, sering kali karena server hanya mengizinkan setiap pengunjung mengunduh beberapa file sekaligus. MDM menunggu dan mencoba lagi, serta baru berhenti jika server tetap sibuk selama 5 menit tanpa ada koneksi MDM yang terbuka ke server tersebut. Tutup unduhan lain dari situs yang sama (juga di browser), lalu klik <g3>Lanjutkan</g3>."
   },
-  "260a5905618d15e6": {
-   "source": "In the list of qualities, pick <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines.",
-   "text": "Pada daftar kualitas, pilih <g1>Subtitel saja</g1>, setelah baris <g2>Audio saja</g2>."
-  },
   "260aedba82916fcb": {
    "source": "<g1>Not available:</g1> sharing the browser's proxy or VPN, and a download from a form.",
    "text": "<g1>Tidak tersedia:</g1> berbagi proxy atau VPN browser, dan unduhan dari formulir."
@@ -7282,10 +7286,6 @@
    "source": "When you need it",
    "text": "Kapan Anda membutuhkannya"
   },
-  "33d47c1e98a87aa7": {
-   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9.",
-   "text": "Memperbaiki bug paling mengganggu yang dilaporkan sejak 0.6.0: macet saat Unduhan selesai terbuka, video yang terhalang verifikasi bot situs gagal, daftar unduhan hilang setelah kembali ke versi lama, torrent selesai mengunduh ulang file yang telah dihapus, Tanpa proksi tidak tersambung langsung, dan aplikasi Android tidak bisa dibuka di Android 8 dan 9."
-  },
   "33d7f9590bf4cc4c": {
    "source": "Command line and automation: an MDM busy for a moment answers that it timed out, instead of being taken for an MDM that isn't running (thanks to <g1>@riyazalsodie</g1>).",
    "text": "Baris perintah dan otomatisasi: MDM yang sedang sibuk sesaat akan merespons bahwa batas waktu telah habis, bukan dianggap sebagai MDM yang tidak berjalan (terima kasih kepada <g1>@riyazalsodie</g1>)."
@@ -8658,10 +8658,6 @@
    "source": "Paste the address, get the pictures",
    "text": "Tempel alamat, dapatkan gambar"
   },
-  "3f439d6845c8a3af": {
-   "source": "<g1>Subtitles only</g1>, the last line of the qualities when the video has subtitles, saves only the subtitles you choose in <g2>Subtitles</g2>, without the video: <x3/>, named as the video would be (see <g4>Only the subtitles</g4>).",
-   "text": "<g1>Subtitel saja</g1>, baris terakhir pada daftar kualitas jika video memiliki subtitel, hanya menyimpan subtitel yang Anda pilih di <g2>Subtitel</g2>, tanpa videonya: <x3/>, diberi nama sesuai nama video (lihat <g4>Hanya subtitel</g4>)."
-  },
   "3f43ddcd2c375491": {
    "source": "YouTube needs a JavaScript runtime to list its video qualities",
    "text": "YouTube memerlukan runtime JavaScript untuk membuat daftar kualitas videonya"
@@ -8881,6 +8877,10 @@
   "412000d195a89724": {
    "source": "Yes, built in: open a <x1/> file or paste a magnet link, tick the files you want in the folder tree, and the torrent downloads in the same list as everything else, with its peers, trackers and pieces one tab away. From version 0.6.0 you can also watch a film while it is still downloading (see \"Can I watch a video while it is still downloading?\" below). See <g2>Torrents</g2>.",
    "text": "Ya, terintegrasi: buka file <x1/> atau tempel tautan magnet, centang file yang Anda inginkan di hierarki folder, dan torrent diunduh dalam daftar yang sama dengan yang lainnya, dengan peer, pelacak, dan bagian-bagiannya di tab terpisah. Mulai versi 0.6.0 Anda juga dapat menonton film saat masih diunduh (lihat \"Bisakah saya menonton video saat masih diunduh?\" di bawah). Lihat <g2>Torrent</g2>."
+  },
+  "412bee326d544fe5": {
+   "source": "In the list of qualities, pick <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines. MDM picks a language in <g3>Subtitles</g3> at once (MDM's own language when the video has it, else the video's own, else the first one); change it if you want another.",
+   "text": "Pada daftar kualitas, pilih <g1>Hanya subtitel</g1>, setelah baris <g2>Audio saja</g2>. MDM langsung memilih bahasa di bagian <g3>Subtitel</g3> (bahasa MDM sendiri jika video memilikinya, jika tidak maka bahasa asli video, atau bahasa pertama yang tersedia); ubah pilihan jika menginginkan bahasa lain."
   },
   "412ccdcd26114f1a": {
    "source": "Manual proxy/socks configuration for your own proxy; Network adapter for a VPN.",
@@ -10617,6 +10617,10 @@
   "4e7c89dfb9c735e8": {
    "source": "Pick the quality, the sound and the part you want.",
    "text": "Pilih kualitas, suara, dan bagian yang Anda inginkan."
+  },
+  "4e8382045acb27af": {
+   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg. <g2>Subtitles only</g2> saves just the subtitle files, without the video, in one click: from the window, where it picks a language for you, or from the browser's video button.",
+   "text": "<g1>Subtitel</g1>: bahasa dari pengunggah terlebih dahulu, lalu takarir otomatis dari situs tersebut. Subtitel disimpan di samping video, atau dimasukkan ke dalam file MP4 atau MKV dengan ffmpeg. <g2>Hanya subtitel</g2> menyimpan file subtitel saja, tanpa video, dalam satu klik: dari jendela, tempat bahasa dipilihkan untuk Anda, atau dari tombol video di browser."
   },
   "4e85ae1088aafc25": {
    "source": "For a download that is running",
@@ -13518,6 +13522,10 @@
    "source": "Not mentioned on its website",
    "text": "Tidak disebutkan di situs webnya"
   },
+  "645f1fcee64b5330": {
+   "source": "From the browser: open the menu of the download button over the video and choose <g1>Subtitles only</g1>. It is there once MDM has looked the video up and found subtitles, and it saves them without opening MDM's window.",
+   "text": "Dari browser: buka menu tombol unduh di atas video lalu pilih <g1>Hanya subtitel</g1>. Opsi ini muncul setelah MDM memeriksa video dan menemukan subtitel, lalu langsung menyimpannya tanpa membuka jendela MDM."
+  },
   "647a6ba9cf8c0dae": {
    "source": "the <x1/> file, and its folder of icons if it has one;",
    "text": "file <x1/>, dan folder ikonnya jika ada;"
@@ -15446,6 +15454,10 @@
    "source": "Select it and click <g1>Resume</g1>.",
    "text": "Pilih unduhan tersebut dan klik <g1>Lanjutkan</g1>."
   },
+  "73187a296cb0e773": {
+   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9. It also adds Subtitles only in one click, from Download video and from the browser's video button.",
+   "text": "Memperbaiki bug paling mengganggu yang dilaporkan sejak 0.6.0: macet saat jendela Unduhan selesai terbuka, video gagal diunduh karena terhalang pemeriksaan bot situs, daftar unduhan hilang setelah beralih kembali ke versi lebih lama, torrent yang selesai mengunduh ulang file yang telah dihapus, opsi Tanpa proksi tidak terhubung langsung, dan aplikasi Android tidak bisa dibuka di Android 8 dan 9. Pembaruan ini juga menambahkan opsi Hanya subtitel dengan sekali klik, baik dari Unduh video maupun tombol video di browser."
+  },
   "732e4e43dec0a4d8": {
    "source": "If it stops partway (MDM closed, the download deleted, the disk filled by something else), the files extracted so far stay in that folder and the rest is still in the archive. <g1>Extract</g1> continues where it stopped, even with the option off: only HatchZip can finish such an archive. MDM continues only a run it started itself (it keeps a note of it in its own data): a HatchZip progress file (<x2/>) that comes with a download or a torrent starts nothing, and that archive is extracted as usual.",
    "text": "Jika berhenti di tengah jalan (MDM ditutup, unduhan dihapus, disk terisi oleh hal lain), file yang sudah diekstrak tetap berada di folder itu dan sisanya masih ada di arsip. <g1>Ekstrak</g1> melanjutkan dari tempat berhenti, bahkan dengan opsi mati: hanya HatchZip yang dapat menyelesaikan arsip seperti itu. MDM hanya melanjutkan proses yang dimulainya sendiri (ia menyimpan catatan di datanya sendiri): file kemajuan HatchZip (<x2/>) yang datang dengan unduhan atau torrent tidak memulai apa pun, dan arsip itu diekstrak seperti biasa."
@@ -15969,10 +15981,6 @@
   "773cad2b0e40c996": {
    "source": "Choose <g1>Daily</g1> and tick the days, or <g2>Once at</g2> and pick a date.",
    "text": "Pilih <g1>Setiap hari</g1> dan centang hari-harinya, atau pilih <g2>Sekali pada</g2> dan tentukan tanggalnya."
-  },
-  "774d9d804f7772d7": {
-   "source": "Choose the language in <g1>Subtitles</g1>. <g2>Download Now</g2> stays greyed until one is chosen.",
-   "text": "Pilih bahasa di <g1>Subtitel</g1>. <g2>Unduh sekarang</g2> tetap nonaktif hingga bahasa dipilih."
   },
   "775ff017f13cc6a8": {
    "source": "What's new in version 0.2.1 <g1>2026-10-31</g1>",
@@ -18882,10 +18890,6 @@
    "source": "Pick the file. The <g1>Import download list</g1> window says how many downloads it holds and how many it adds.",
    "text": "Pilih filenya. Jendela <g1>Impor daftar unduhan</g1> menampilkan jumlah unduhan di dalamnya dan jumlah yang ditambahkan."
   },
-  "8d04f806eff9dca0": {
-   "source": "To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines, then the language in <g3>Subtitles</g3>: the uploader's own, <g4>All the uploader's</g4>, or the site's automatic captions. <g5>Download Now</g5> stays greyed until a language is chosen.",
-   "text": "Untuk menyimpan subtitel video tanpa videonya (untuk dibaca, diterjemahkan, atau ditambahkan ke salinan yang sudah Anda miliki), pilih <g1>Subtitel saja</g1>, setelah baris <g2>Audio saja</g2>, lalu pilih bahasanya di <g3>Subtitel</g3>: buatan pengunggah, <g4>Semua milik pengunggah</g4>, atau teks otomatis situs web. <g5>Unduh sekarang</g5> tetap berwarna abu-abu hingga bahasa dipilih."
-  },
   "8d2423b47e19f2d5": {
    "source": ": Microsoft's Visual C++ runtime is missing (Windows).",
    "text": ": runtime Visual C++ Microsoft tidak ditemukan (Windows)."
@@ -18941,6 +18945,10 @@
   "8d7660823d559056": {
    "source": "Click the box beside the label. It says <g1>Press keys...</g1>.",
    "text": "Klik kotak di samping label. Teksnya bertuliskan <g1>Tekan tombol...</g1>."
+  },
+  "8d7a008ff9bf34da": {
+   "source": "To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines, and click <g3>Download Now</g3>. If <g4>Subtitles</g4> was on <g5>None</g5>, MDM picks a language at once: MDM's own language when the video has it (the uploader's subtitles before the site's automatic captions), else the video's own language, else the first one listed. Change it in <g6>Subtitles</g6> if you want another: the uploader's own, <g7>All the uploader's</g7>, or the site's automatic captions. Choosing a video again puts <g8>Subtitles</g8> back as it was, unless you changed the language MDM picked. <g9>Download Now</g9> is greyed only while <g10>Subtitles</g10> says <g11>None</g11>.",
+   "text": "Untuk menyimpan subtitel video tanpa videonya (untuk dibaca, diterjemahkan, atau ditambahkan ke salinan yang sudah Anda miliki), pilih <g1>Hanya subtitel</g1>, setelah baris <g2>Audio saja</g2>, lalu klik <g3>Unduh sekarang</g3>. Jika <g4>Subtitel</g4> sebelumnya disetel ke <g5>Tidak ada</g5>, MDM langsung memilih satu bahasa: bahasa MDM sendiri jika video memilikinya (subtitel pengunggah diutamakan sebelum takarir otomatis situs), jika tidak ada maka bahasa video itu sendiri, atau bahasa pertama yang tercantum. Ubah di <g6>Subtitel</g6> jika Anda menginginkan yang lain: milik pengunggah, <g7>Semua milik pengunggah</g7>, atau takarir otomatis situs. Memilih video lain akan mengembalikan setelan <g8>Subtitel</g8> seperti semula, kecuali jika Anda mengubah bahasa yang dipilih MDM. <g9>Unduh sekarang</g9> hanya berwarna abu-abu jika <g10>Subtitel</g10> disetel ke <g11>Tidak ada</g11>."
   },
   "8d7fde088e7495dc": {
    "source": "For a <x1/> file: <g2>Open magnet links and .torrent files with Mister Download Manager</g2> (or <g3>Save .torrent links as a normal download</g3>) is on in <g4>Tasks → Torrent settings</g4>.",
@@ -20074,10 +20082,6 @@
    "source": "Download File Info for a ZIP file: its address, the Compressed category, the folder it goes to, its size, and the Download Later, Start Download and Cancel buttons",
    "text": "Info File Unduhan untuk file ZIP: alamatnya, kategori Terkompresi, folder tujuannya, ukurannya, dan tombol Unduh Nanti, Mulai Unduhan dan Batal"
   },
-  "961fb1e25d57624b": {
-   "source": "What's new in version 0.6.1 <g1>2026-12-19</g1>",
-   "text": "Yang baru di versi 0.6.1 <g1>19-12-2026</g1>"
-  },
   "96213037f232186b": {
    "source": "\"The site sent a web page instead of the file\"",
    "text": "\"Situs mengirim halaman web, bukan file\""
@@ -21185,6 +21189,10 @@
   "9dd7bf966ea23c37": {
    "source": "<g1>Options → Remote</g1>.",
    "text": "<g1>Opsi → Jarak Jauh</g1>."
+  },
+  "9de2c79235d22c8e": {
+   "source": "From the browser, the video button's menu has <g1>Subtitles only</g1> once MDM has looked the video up and found subtitles: one click saves them without opening the window, in the language picked among the menu's <g2>Subtitles</g2> chips (the one checked when the menu opens is the subtitles last chosen in <g3>Download video</g3>, when the video has them), else the one the window would pick (unless Options ask to see Download File Info first, as for a quality chosen there).",
+   "text": "Dari browser, menu tombol video menyediakan <g1>Hanya subtitel</g1> setelah MDM memeriksa video dan menemukan subtitel: satu klik akan menyimpannya tanpa membuka jendela, dalam bahasa yang dipilih dari opsi <g2>Subtitel</g2> pada menu (opsi yang tercentang saat menu dibuka adalah subtitel yang terakhir dipilih di <g3>Unduh video</g3>, jika video memilikinya), atau bahasa yang akan dipilih oleh jendela tersebut (kecuali jika Opsi meminta untuk menampilkan Info file unduhan terlebih dahulu, sama seperti kualitas yang dipilih di sana)."
   },
   "9de9b540602e3210": {
    "source": "Shown on its own, in the window Why MDM can't connect, after downloads fail to connect",
@@ -28826,6 +28834,10 @@
    "source": "Yes (yt-dlp)",
    "text": "Ya (yt-dlp)"
   },
+  "d46aab277847f82b": {
+   "source": "<g1>Videos: Subtitles only in one click</g1> (<g2>#2731</g2>): choosing <g3>Subtitles only</g3> in Download video picks a language at once when Subtitles says None (MDM's own language when the video has it, else the video's own, else the first), so Download Now no longer stays greyed; choosing a video again puts Subtitles back. The browser's video button has <g4>Subtitles only</g4> in its menu when the video has subtitles: one click saves them alone, without opening the window.",
+   "text": "<g1>Video: Hanya subtitel dengan sekali klik</g1> (<g2>#2731</g2>): memilih <g3>Hanya subtitel</g3> di Unduh video langsung memilih bahasa jika Subtitel disetel ke Tidak ada (bahasa MDM sendiri jika video memilikinya, atau bahasa asli video, atau yang pertama), sehingga tombol Unduh sekarang tidak lagi dinonaktifkan; memilih video lagi akan memulihkan pilihan Subtitel. Tombol video di browser menampilkan <g4>Hanya subtitel</g4> pada menunya jika video memiliki subtitel: sekali klik langsung menyimpannya saja, tanpa membuka jendela."
+  },
   "d470446eecbe03a5": {
    "source": "MDM saved something in another folder",
    "text": "MDM menyimpan file di folder lain"
@@ -32930,10 +32942,6 @@
    "source": "Every list's and table's column headers",
    "text": "Header kolom setiap daftar dan tabel"
   },
-  "f2157977b6251575": {
-   "source": "<g1>Its menu</g1> (the arrow next to it, or <g2>↓</g2> when the button has the keyboard's focus): the video's title, length and site; its filters, when the qualities differ: <g3>All</g3>, <g4>Video</g4> (the picture with its sound), <g5>Video only, no sound</g5> (the picture alone, in its own file type, for a site that serves the picture and the sound apart, such as YouTube; <g6>All</g6> leaves these out) or <g7>Audio only</g7>, and the file type (MP4, WEBM, M4A, MP3...) or the picture's codec (AV1, VP9, H.264), kept for the site; <g8>Download best</g8> first (the best of what the filters keep), then one numbered line per quality under <g9>VIDEO</g9> and <g10>AUDIO</g10>, with its file type, codec, frame rate or bitrate and size (<x11/> <x12/>, as the Download video window says it), the best one marked, and <g13>Most compatible (H.264 + AAC)</g13> beside the resolution of the one that plays everywhere (<g14>Choose the quality</g14>); <g15>All qualities and subtitles...</g15>, which opens the <g16>Download video from a page</g16> window; then <g17>Put the button back in its corner</g17> (once you moved it on the site), <g18>Hide on this video</g18> (<g19>Esc</g19>), <g20>Hide the download button in full screen</g20>, <g21>Never on</g21> the site (MDM remembers the site), and <g22>Button settings...</g22>, which opens MDM's Options. The arrow keys move through it, <g23>Enter</g23> picks, <g24>Esc</g24> closes it.",
-   "text": "<g1>Menunya</g1> (panah di sampingnya, atau tombol <g2>↓</g2> saat tombol mendapatkan fokus keyboard): judul video, durasi, dan situs; filternya, jika kualitas berbeda tersedia: <g3>Semua</g3>, <g4>Video</g4> (gambar beserta suaranya), <g5>Video saja, tanpa suara</g5> (gambar saja, dalam tipe filenya sendiri, untuk situs yang memisahkan gambar dan suara, seperti YouTube; pilihan <g6>Semua</g6> tidak menyertakan ini) atau <g7>Audio saja</g7>, serta tipe file (MP4, WEBM, M4A, MP3...) atau codec gambar (AV1, VP9, H.264), yang diingat untuk situs tersebut; <g8>Unduh terbaik</g8> di urutan pertama (pilihan terbaik dari filter yang aktif), kemudian satu baris bernomor untuk setiap kualitas di bawah <g9>VIDEO</g9> dan <g10>AUDIO</g10>, lengkap dengan tipe file, codec, kecepatan bingkai atau bitrate, dan ukurannya (<x11/> <x12/>, seperti yang tertera di jendela Unduh video), dengan opsi terbaik ditandai, serta tulisan <g13>Paling kompatibel (H.264 + AAC)</g13> di samping resolusi yang dapat diputar di mana saja (<g14>Pilih kualitas</g14>); <g15>Semua kualitas dan subtitel...</g15>, yang membuka jendela <g16>Unduh video dari halaman</g16>; kemudian <g17>Kembalikan tombol ke sudut semula</g17> (setelah Anda memindahkannya di situs), <g18>Sembunyikan di video ini</g18> (<g19>Esc</g19>), <g20>Sembunyikan tombol unduh dalam layar penuh</g20>, <g21>Jangan pernah di</g21> situs ini (MDM mengingat situs tersebut), dan <g22>Pengaturan tombol...</g22>, yang membuka Opsi MDM. Gunakan tombol panah untuk berpindah, <g23>Enter</g23> untuk memilih, dan <g24>Esc</g24> untuk menutupnya."
-  },
   "f22b810473d7413d": {
    "source": "Check <g1>Save to</g1> and <g2>File name</g2>, then click <g3>Download Now</g3> (or <g4>Later</g4> to queue it).",
    "text": "Periksa <g1>Simpan ke</g1> dan <g2>Nama file</g2>, lalu klik <g3>Unduh sekarang</g3> (atau <g4>Nanti</g4> untuk memasukkannya ke antrean)."
@@ -33834,6 +33842,10 @@
    "source": "Set <g1>Maximum download speed for one file</g1> in KBytes/sec. It starts at 10, so set it before you turn the limiter on.",
    "text": "Atur <g1>Kecepatan unduh maksimum untuk satu file</g1> dalam KB/dtk. Ini dimulai dari 10, jadi atur sebelum Anda mengaktifkan pembatas."
   },
+  "f98f96f8b140a5e9": {
+   "source": "<g1>Subtitles only</g1>, the last line of the qualities when the video has subtitles, saves only the subtitles chosen in <g2>Subtitles</g2>, without the video: <x3/>, named as the video would be (see <g4>Only the subtitles</g4>). The browser's video button offers it too.",
+   "text": "<g1>Hanya subtitel</g1>, baris terakhir dari daftar kualitas jika video memiliki subtitel, hanya menyimpan subtitel yang dipilih di <g2>Subtitel</g2>, tanpa videonya: <x3/>, dinamai sama seperti nama video tersebut (lihat <g4>Hanya subtitel</g4>). Tombol video di browser juga menyediakannya."
+  },
   "f9954a428332a813": {
    "source": "<g1>Network adapter:</g1> while one is chosen (<g2>Options → Proxy / Socks → <g3>Network adapter</g3></g2>), galleries go through it too, as video pages do: MDM gives gallery-dl a proxy of its own on this computer, opens every connection through the adapter and looks the names up with the DNS you chose. When the adapter disconnects, the gallery stops with the other downloads; nothing goes out through your normal connection.",
    "text": "<g1>Adaptor jaringan:</g1> saat salah satunya dipilih (<g2>Opsi → Proksi / Socks → <g3>Adaptor jaringan</g3></g2>), galeri juga akan melaluinya, seperti halaman video: MDM memberikan proxy-nya sendiri kepada gallery-dl di komputer ini, membuka setiap koneksi melalui adaptor dan mencari nama-nama dengan DNS yang Anda pilih. Saat adaptor terputus, galeri berhenti bersama unduhan lainnya; tidak ada yang keluar melalui koneksi normal Anda."
@@ -34322,6 +34334,10 @@
    "source": "Watch a video or play a song while it is still downloading",
    "text": "Tonton video atau putar lagu saat masih diunduh"
   },
+  "fc7b6da584e71881": {
+   "source": "<g1>Its menu</g1> (the arrow next to it, or <g2>↓</g2> when the button has the keyboard's focus): the video's title, length and site; its filters, when the qualities differ: <g3>All</g3>, <g4>Video</g4> (the picture with its sound), <g5>Video only, no sound</g5> (the picture alone, in its own file type, for a site that serves the picture and the sound apart, such as YouTube; <g6>All</g6> leaves these out) or <g7>Audio only</g7>, and the file type (MP4, WEBM, M4A, MP3...) or the picture's codec (AV1, VP9, H.264), kept for the site; the video's <g8>Subtitles</g8>, when it has some (with MDM 0.6.1 or later): <g9>None</g9> and one chip per language, the one MDM would save checked (the subtitles last chosen in Download video, when the video has them), the one you pick going with the quality you click (<g10>None</g10>: the video without subtitles); <g11>Download best</g11> first (the best of what the filters keep), then one numbered line per quality under <g12>VIDEO</g12> and <g13>AUDIO</g13>, with its file type, codec, frame rate or bitrate and size (<x14/> <x15/>, as the Download video window says it), the best one marked, and <g16>Most compatible (H.264 + AAC)</g16> beside the resolution of the one that plays everywhere (<g17>Choose the quality</g17>); <g18>All qualities and subtitles...</g18>, which opens the <g19>Download video from a page</g19> window; then <g20>Put the button back in its corner</g20> (once you moved it on the site), <g21>Hide on this video</g21> (<g22>Esc</g22>), <g23>Hide the download button in full screen</g23>, <g24>Never on</g24> the site (MDM remembers the site), and <g25>Button settings...</g25>, which opens MDM's Options. The arrow keys move through it, <g26>Enter</g26> picks, <g27>Esc</g27> closes it.",
+   "text": "<g1>Menunya</g1> (panah di sampingnya, atau <g2>↓</g2> saat tombol memiliki fokus keyboard): judul, durasi, dan situs video; filternya, bila kualitasnya berbeda: <g3>Semua</g3>, <g4>Video</g4> (gambar beserta suaranya), <g5>Video saja, tanpa suara</g5> (hanya gambar, dalam jenis filenya sendiri, untuk situs yang memisahkan gambar dan suara, seperti YouTube; <g6>Semua</g6> tidak menyertakan ini) atau <g7>Audio saja</g7>, serta jenis file (MP4, WEBM, M4A, MP3...) atau codec gambar (AV1, VP9, H.264), yang diingat untuk situs tersebut; <g8>Subtitel</g8> video, jika tersedia (dengan MDM 0.6.1 atau versi lebih baru): <g9>Tidak ada</g9> dan satu label per bahasa, dengan tanda centang pada opsi yang akan disimpan MDM (subtitel yang terakhir dipilih di Unduh video, jika video memilikinya), opsi yang Anda pilih akan diterapkan pada kualitas yang diklik (<g10>Tidak ada</g10>: video tanpa subtitel); <g11>Unduh terbaik</g11> di bagian awal (kualitas terbaik dari yang lolos filter), lalu satu baris bernomor untuk setiap kualitas di bawah <g12>VIDEO</g12> dan <g13>AUDIO</g13>, disertai jenis file, codec, frame rate atau bitrate, dan ukuran (<x14/> <x15/>, seperti yang tertera di jendela Unduh video), dengan kualitas terbaik ditandai, serta <g16>Paling kompatibel (H.264 + AAC)</g16> di samping resolusi yang dapat diputar di mana saja (<g17>Pilih kualitas</g17>); <g18>Semua kualitas dan subtitel...</g18>, yang membuka jendela <g19>Unduh video dari halaman</g19>; lalu <g20>Kembalikan tombol ke sudut semula</g20> (setelah Anda memindahkannya di situs tersebut), <g21>Sembunyikan di video ini</g21> (<g22>Esc</g22>), <g23>Sembunyikan tombol unduh dalam layar penuh</g23>, <g24>Jangan pernah di</g24> situs ini (MDM mengingat situs tersebut), dan <g25>Pengaturan tombol...</g25>, yang membuka Opsi MDM. Tombol panah digunakan untuk menavigasi, <g26>Enter</g26> untuk memilih, dan <g27>Esc</g27> untuk menutupnya."
+  },
   "fc80e6d7a3cc65b1": {
    "source": "Link grabber",
    "text": "Link grabber"
@@ -34705,10 +34721,6 @@
   "ff71942d9ac7e304": {
    "source": "<g1>Your AI assistant, only if you connect one.</g1> MDM's MCP server (<x2/>) talks only to the MDM on your computer. But if you add it to an AI assistant (Claude, Cursor, VS Code…) and turn on the automation API, the assistant can read your download list, and what it reads (file names, addresses, folders) goes to that assistant's AI service, under its privacy terms. Nothing of this happens unless you set it up; see <g3>AI assistants</g3>.",
    "text": "<g1>Asisten AI Anda, hanya jika Anda menghubungkannya.</g1> Server MCP MDM (<x2/>) hanya berkomunikasi dengan MDM di komputer Anda. Tetapi jika Anda menambahkannya ke asisten AI (Claude, Cursor, VS Code…) dan mengaktifkan API otomatisasi, asisten dapat membaca daftar unduhan Anda, dan apa yang dibacanya (nama file, alamat, folder) masuk ke layanan AI asisten tersebut, di bawah persyaratan privasinya. Tidak ada hal ini yang terjadi kecuali Anda mengaturnya; lihat <g3>Asisten AI</g3>."
-  },
-  "ff735c2867c46ca6": {
-   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg. <g2>Subtitles only</g2> saves just the subtitle files, without the video.",
-   "text": "<g1>Subtitel</g1>: bahasa pengunggah terlebih dahulu, lalu teks otomatis dari situs. File ini disimpan di samping video, atau dimasukkan ke dalam file MP4 atau MKV dengan ffmpeg. <g2>Hanya subtitel</g2> hanya menyimpan file subtitel tanpa video."
   },
   "ff7459be5ff75e63": {
    "source": "<g1>Chrome, Edge and Brave on Windows</g1> lock their cookies to themselves (Chrome 127 and later, \"app-bound encryption\"), and yt-dlp can't read them while the browser is open either. The window says so; choose Firefox, or use the button over the video, which works with any browser.",

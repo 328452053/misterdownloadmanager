@@ -754,6 +754,10 @@
    "source": "<g1>Help → Report a problem</g1> filled the form's System and Installed with only for a moment; they stay filled now.",
    "text": "<g1>Aide → Signaler un problème</g1> ne remplissait les champs Système et Installé de la fenêtre que pendant un instant ; ils restent désormais remplis."
   },
+  "0535b6970e797b0d": {
+   "source": "<g1>Browser add-on: the video menu's subtitles</g1> (<g2>#2731</g2>): the menu of the button over a video shows the video's subtitles, as chips under the filters (None and each language, the one MDM would save checked), and the one chosen goes with the quality clicked. Before, the chips never showed, so a quality from the menu always took the subtitles set in Options.",
+   "text": "<g1>Extension de navigateur : sous-titres du menu vidéo</g1> (<g2>#2731</g2>) : le menu du bouton situé au-dessus d’une vidéo affiche désormais les sous-titres de la vidéo sous forme de pastilles sous les filtres (Aucun et chaque langue, avec une coche sur celle que MDM enregistrerait), et l’option choisie s’applique à la qualité sélectionnée. Auparavant, les pastilles ne s’affichaient jamais, et le choix d’une qualité dans le menu appliquait toujours les sous-titres définis dans Options."
+  },
   "053936d71dc4053e": {
    "source": "<g1>First day of the week</g1>: <g2>Sunday</g2>, <g3>Monday</g3> or <g4>Saturday</g4>, for the Scheduler's calendar.",
    "text": "<g1>Premier jour de la semaine</g1> : <g2>Dimanche</g2>, <g3>Lundi</g3> ou <g4>Samedi</g4>, pour le calendrier du Planificateur."
@@ -929,6 +933,10 @@
   "06689a44c067c45c": {
    "source": "A column that shows how fast a torrent is sending to others.",
    "text": "Une colonne qui indique la vitesse à laquelle un torrent envoie des données aux autres."
+  },
+  "066b16b02adc93f9": {
+   "source": "What's new in version 0.6.1 <g1>2026-12-20</g1>",
+   "text": "Nouveautés de la version 0.6.1 <g1>20-12-2026</g1>"
   },
   "0679d081a8cd40ea": {
    "source": "Turns the API on or off: <x1/>.",
@@ -5446,10 +5454,6 @@
    "source": "<g1>the server is busy (503 Service Unavailable); try again later</g1> (or <g2>429 Too Many Requests</g2>): the server turns MDM away for now, often because it lets each visitor download only a few files at once. MDM waits and tries again, and stops only once the server has stayed busy for 5 minutes with none of MDM's connections to it open. Close other downloads from the same site (in the browser too), then <g3>Resume</g3>.",
    "text": "<g1>le serveur est occupé (503 Service indisponible) ; réessayez plus tard</g1> (ou <g2>429 Too Many Requests</g2>) : le serveur rejette MDM pour le moment, souvent parce qu’il limite le nombre de fichiers simultanés par visiteur. MDM patiente et réessaie, puis s’arrête uniquement si le serveur reste indisponible pendant 5 minutes sans qu’aucune connexion de MDM ne soit ouverte. Fermez les autres téléchargements provenant du même site (y compris dans le navigateur), puis cliquez sur <g3>Reprendre</g3>."
   },
-  "260a5905618d15e6": {
-   "source": "In the list of qualities, pick <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines.",
-   "text": "Dans la liste des qualités, choisissez <g1>Sous-titres seulement</g1>, après les lignes <g2>Audio seulement</g2>."
-  },
   "260aedba82916fcb": {
    "source": "<g1>Not available:</g1> sharing the browser's proxy or VPN, and a download from a form.",
    "text": "<g1>Non disponible :</g1> le partage du proxy ou VPN du navigateur, et un téléchargement depuis un formulaire."
@@ -7282,10 +7286,6 @@
    "source": "When you need it",
    "text": "Quand en avez-vous besoin ?"
   },
-  "33d47c1e98a87aa7": {
-   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9.",
-   "text": "Corrige les anomalies les plus gênantes signalées depuis la version 0.6.0 : blocage à l'ouverture de Téléchargement terminé, échec des vidéos protégées par une vérification antibot, perte de la liste des téléchargements après retour à une version antérieure, retéléchargement des fichiers supprimés pour les torrents terminés, échec de la connexion directe avec Aucun proxy, et non-démarrage de l'application sur Android 8 et 9."
-  },
   "33d7f9590bf4cc4c": {
    "source": "Command line and automation: an MDM busy for a moment answers that it timed out, instead of being taken for an MDM that isn't running (thanks to <g1>@riyazalsodie</g1>).",
    "text": "Ligne de commande et automatisation : un processus MDM momentanément occupé indique que le délai d’attente a expiré, au lieu d’être pris pour un MDM qui n’est pas en cours d’exécution (merci à <g1>@riyazalsodie</g1>)."
@@ -8658,10 +8658,6 @@
    "source": "Paste the address, get the pictures",
    "text": "Coller l’adresse, obtenir les images"
   },
-  "3f439d6845c8a3af": {
-   "source": "<g1>Subtitles only</g1>, the last line of the qualities when the video has subtitles, saves only the subtitles you choose in <g2>Subtitles</g2>, without the video: <x3/>, named as the video would be (see <g4>Only the subtitles</g4>).",
-   "text": "<g1>Sous-titres seulement</g1>, dernière ligne des qualités lorsqu’une vidéo comporte des sous-titres, enregistre uniquement les sous-titres choisis dans <g2>Sous-titres</g2>, sans la vidéo : <x3/>, nommés comme le serait la vidéo (voir <g4>Uniquement les sous-titres</g4>)."
-  },
   "3f43ddcd2c375491": {
    "source": "YouTube needs a JavaScript runtime to list its video qualities",
    "text": "YouTube nécessite un environnement d'exécution JavaScript pour lister les qualités vidéo"
@@ -8881,6 +8877,10 @@
   "412000d195a89724": {
    "source": "Yes, built in: open a <x1/> file or paste a magnet link, tick the files you want in the folder tree, and the torrent downloads in the same list as everything else, with its peers, trackers and pieces one tab away. From version 0.6.0 you can also watch a film while it is still downloading (see \"Can I watch a video while it is still downloading?\" below). See <g2>Torrents</g2>.",
    "text": "Oui, de façon native : ouvrez un fichier <x1/> ou collez un lien magnet, cochez les fichiers souhaités dans l’arborescence des dossiers, et le torrent se télécharge dans la même liste que le reste, avec ses pairs, trackers et morceaux accessibles dans un onglet dédié. Depuis la version 0.6.0, vous pouvez également regarder un film pendant son téléchargement (voir « Puis-je regarder une vidéo pendant son téléchargement ? » ci-dessous). Consultez <g2>Torrents</g2>."
+  },
+  "412bee326d544fe5": {
+   "source": "In the list of qualities, pick <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines. MDM picks a language in <g3>Subtitles</g3> at once (MDM's own language when the video has it, else the video's own, else the first one); change it if you want another.",
+   "text": "Dans la liste des qualités, choisissez <g1>Sous-titres uniquement</g1>, situé après les lignes <g2>Audio seulement</g2>. MDM sélectionne aussitôt une langue dans <g3>Sous-titres</g3> (la langue de MDM si la vidéo la propose, sinon la langue d’origine de la vidéo, ou à défaut la première disponible) ; modifiez-la si vous en souhaitez une autre."
   },
   "412ccdcd26114f1a": {
    "source": "Manual proxy/socks configuration for your own proxy; Network adapter for a VPN.",
@@ -10617,6 +10617,10 @@
   "4e7c89dfb9c735e8": {
    "source": "Pick the quality, the sound and the part you want.",
    "text": "Choisissez la qualité, la piste audio et la partie souhaitée."
+  },
+  "4e8382045acb27af": {
+   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg. <g2>Subtitles only</g2> saves just the subtitle files, without the video, in one click: from the window, where it picks a language for you, or from the browser's video button.",
+   "text": "<g1>Sous-titres</g1> : d'abord les langues proposées par l'auteur, puis les sous-titres automatiques du site. Ils sont enregistrés à côté de la vidéo ou intégrés dans un fichier MP4 ou MKV avec ffmpeg. <g2>Sous-titres uniquement</g2> enregistre seulement les fichiers de sous-titres, sans la vidéo, en un clic : depuis la fenêtre, qui choisit une langue pour vous, ou depuis le bouton vidéo du navigateur."
   },
   "4e85ae1088aafc25": {
    "source": "For a download that is running",
@@ -13518,6 +13522,10 @@
    "source": "Not mentioned on its website",
    "text": "Non mentionné sur son site"
   },
+  "645f1fcee64b5330": {
+   "source": "From the browser: open the menu of the download button over the video and choose <g1>Subtitles only</g1>. It is there once MDM has looked the video up and found subtitles, and it saves them without opening MDM's window.",
+   "text": "Depuis le navigateur : ouvrez le menu du bouton de téléchargement au-dessus de la vidéo et choisissez <g1>Sous-titres uniquement</g1>. L’option apparaît dès que MDM a analysé la vidéo et trouvé des sous-titres, et les enregistre sans ouvrir la fenêtre de MDM."
+  },
   "647a6ba9cf8c0dae": {
    "source": "the <x1/> file, and its folder of icons if it has one;",
    "text": "le fichier <x1/>, et son dossier d'icônes s'il en a un ;"
@@ -15446,6 +15454,10 @@
    "source": "Select it and click <g1>Resume</g1>.",
    "text": "Sélectionnez-le et cliquez sur <g1>Reprendre</g1>."
   },
+  "73187a296cb0e773": {
+   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9. It also adds Subtitles only in one click, from Download video and from the browser's video button.",
+   "text": "Corrige les anomalies les plus gênantes signalées depuis la version 0.6.0 : un blocage à l’ouverture de Téléchargement terminé, l’échec des vidéos protégées par une vérification anti-robot, la perte de la liste des téléchargements après être repassé à une version antérieure, le retéléchargement des fichiers supprimés pour les torrents terminés, Aucun proxy qui n’établissait pas de connexion directe, et l’application Android qui ne démarrait pas sous Android 8 et 9. Ajoute également Sous-titres uniquement en un clic, depuis Télécharger la vidéo et depuis le bouton vidéo du navigateur."
+  },
   "732e4e43dec0a4d8": {
    "source": "If it stops partway (MDM closed, the download deleted, the disk filled by something else), the files extracted so far stay in that folder and the rest is still in the archive. <g1>Extract</g1> continues where it stopped, even with the option off: only HatchZip can finish such an archive. MDM continues only a run it started itself (it keeps a note of it in its own data): a HatchZip progress file (<x2/>) that comes with a download or a torrent starts nothing, and that archive is extracted as usual.",
    "text": "S’il s’arrête en cours de route (MDM fermé, le téléchargement supprimé, le disque rempli par autre chose), les fichiers extraits jusqu’à présent restent dans ce dossier et le reste est toujours dans l’archive. <g1>Extraire</g1> continue là où il s’est arrêté, même avec l’option désactivée : seul HatchZip peut terminer une telle archive. MDM ne continue qu’une exécution qu’il a lui-même démarrée (il en garde une trace dans ses propres données) : un fichier de progression HatchZip (<x2/>) qui accompagne un téléchargement ou un torrent ne démarre rien, et cette archive est extraite comme d’habitude."
@@ -15969,10 +15981,6 @@
   "773cad2b0e40c996": {
    "source": "Choose <g1>Daily</g1> and tick the days, or <g2>Once at</g2> and pick a date.",
    "text": "Choisissez <g1>Quotidien</g1> et cochez les jours, ou choisissez <g2>Une fois à</g2> et sélectionnez une date."
-  },
-  "774d9d804f7772d7": {
-   "source": "Choose the language in <g1>Subtitles</g1>. <g2>Download Now</g2> stays greyed until one is chosen.",
-   "text": "Choisissez la langue dans <g1>Sous-titres</g1>. Le bouton <g2>Télécharger maintenant</g2> reste grisé tant qu’aucune langue n’est sélectionnée."
   },
   "775ff017f13cc6a8": {
    "source": "What's new in version 0.2.1 <g1>2026-10-31</g1>",
@@ -18882,10 +18890,6 @@
    "source": "Pick the file. The <g1>Import download list</g1> window says how many downloads it holds and how many it adds.",
    "text": "Sélectionnez le fichier. La fenêtre <g1>Importer la liste de téléchargement</g1> indique le nombre de téléchargements qu’il contient et combien seront ajoutés."
   },
-  "8d04f806eff9dca0": {
-   "source": "To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines, then the language in <g3>Subtitles</g3>: the uploader's own, <g4>All the uploader's</g4>, or the site's automatic captions. <g5>Download Now</g5> stays greyed until a language is chosen.",
-   "text": "Pour conserver les sous-titres d’une vidéo sans télécharger la vidéo elle-même (afin de les lire, de les traduire ou de les ajouter à un fichier déjà présent), choisissez <g1>Sous-titres seulement</g1> situé après les lignes <g2>Audio seulement</g2>, puis sélectionnez la langue dans <g3>Sous-titres</g3> : ceux fournis par l’auteur, <g4>Toutes celles de l’auteur</g4> ou les sous-titres automatiques du site. Le bouton <g5>Télécharger maintenant</g5> reste grisé tant qu’aucune langue n’est choisie."
-  },
   "8d2423b47e19f2d5": {
    "source": ": Microsoft's Visual C++ runtime is missing (Windows).",
    "text": ": le composant d'exécution Microsoft Visual C++ est manquant (Windows)."
@@ -18941,6 +18945,10 @@
   "8d7660823d559056": {
    "source": "Click the box beside the label. It says <g1>Press keys...</g1>.",
    "text": "Cliquez sur le champ situé à côté de l’intitulé. La mention <g1>Appuyez sur les touches...</g1> apparaît."
+  },
+  "8d7a008ff9bf34da": {
+   "source": "To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines, and click <g3>Download Now</g3>. If <g4>Subtitles</g4> was on <g5>None</g5>, MDM picks a language at once: MDM's own language when the video has it (the uploader's subtitles before the site's automatic captions), else the video's own language, else the first one listed. Change it in <g6>Subtitles</g6> if you want another: the uploader's own, <g7>All the uploader's</g7>, or the site's automatic captions. Choosing a video again puts <g8>Subtitles</g8> back as it was, unless you changed the language MDM picked. <g9>Download Now</g9> is greyed only while <g10>Subtitles</g10> says <g11>None</g11>.",
+   "text": "Pour conserver les sous-titres d’une vidéo sans la vidéo (pour les lire, les traduire ou les ajouter à une copie déjà en votre possession), choisissez <g1>Sous-titres uniquement</g1>, après les lignes <g2>Audio seulement</g2>, puis cliquez sur <g3>Télécharger maintenant</g3>. Si <g4>Sous-titres</g4> était défini sur <g5>Aucun</g5>, MDM sélectionne aussitôt une langue : celle de MDM si la vidéo la propose (les sous-titres de l’auteur avant les sous-titres automatiques du site), sinon la langue propre à la vidéo, ou à défaut la première de la liste. Modifiez-la dans <g6>Sous-titres</g6> si vous en souhaitez une autre : ceux de l’auteur, <g7>Toutes celles de l’auteur</g7> ou les sous-titres automatiques du site. Sélectionner à nouveau une vidéo rétablit l’état initial de <g8>Sous-titres</g8>, sauf si vous avez modifié la langue choisie par MDM. Le bouton <g9>Télécharger maintenant</g9> n’est grisé que lorsque <g10>Sous-titres</g10> indique <g11>Aucun</g11>."
   },
   "8d7fde088e7495dc": {
    "source": "For a <x1/> file: <g2>Open magnet links and .torrent files with Mister Download Manager</g2> (or <g3>Save .torrent links as a normal download</g3>) is on in <g4>Tasks → Torrent settings</g4>.",
@@ -20074,10 +20082,6 @@
    "source": "Download File Info for a ZIP file: its address, the Compressed category, the folder it goes to, its size, and the Download Later, Start Download and Cancel buttons",
    "text": "« Informations sur le fichier à télécharger » pour un fichier ZIP : son adresse, la catégorie « Compressé », le dossier de destination, sa taille et les boutons « Télécharger plus tard », « Démarrer le téléchargement » et « Annuler »"
   },
-  "961fb1e25d57624b": {
-   "source": "What's new in version 0.6.1 <g1>2026-12-19</g1>",
-   "text": "Nouveautés de la version 0.6.1 <g1>19/12/2026</g1>"
-  },
   "96213037f232186b": {
    "source": "\"The site sent a web page instead of the file\"",
    "text": "« Le site a envoyé une page Web au lieu du fichier »"
@@ -21185,6 +21189,10 @@
   "9dd7bf966ea23c37": {
    "source": "<g1>Options → Remote</g1>.",
    "text": "<g1>Options → Remote</g1>."
+  },
+  "9de2c79235d22c8e": {
+   "source": "From the browser, the video button's menu has <g1>Subtitles only</g1> once MDM has looked the video up and found subtitles: one click saves them without opening the window, in the language picked among the menu's <g2>Subtitles</g2> chips (the one checked when the menu opens is the subtitles last chosen in <g3>Download video</g3>, when the video has them), else the one the window would pick (unless Options ask to see Download File Info first, as for a quality chosen there).",
+   "text": "Depuis le navigateur, le menu du bouton vidéo propose <g1>Sous-titres uniquement</g1> dès que MDM a analysé la vidéo et trouvé des sous-titres : un clic permet de les enregistrer sans ouvrir la fenêtre, dans la langue choisie parmi les pastilles <g2>Sous-titres</g2> du menu (celle cochée à l’ouverture du menu correspond aux derniers sous-titres choisis dans <g3>Télécharger la vidéo</g3>, si la vidéo les propose), ou à défaut celle que la fenêtre choisirait (sauf si les Options demandent d’afficher d’abord Informations sur le fichier à télécharger, comme pour une qualité choisie à cet endroit)."
   },
   "9de9b540602e3210": {
    "source": "Shown on its own, in the window Why MDM can't connect, after downloads fail to connect",
@@ -28826,6 +28834,10 @@
    "source": "Yes (yt-dlp)",
    "text": "Oui (yt-dlp)"
   },
+  "d46aab277847f82b": {
+   "source": "<g1>Videos: Subtitles only in one click</g1> (<g2>#2731</g2>): choosing <g3>Subtitles only</g3> in Download video picks a language at once when Subtitles says None (MDM's own language when the video has it, else the video's own, else the first), so Download Now no longer stays greyed; choosing a video again puts Subtitles back. The browser's video button has <g4>Subtitles only</g4> in its menu when the video has subtitles: one click saves them alone, without opening the window.",
+   "text": "<g1>Vidéos : Sous-titres uniquement en un clic</g1> (<g2>#2731</g2>) : choisir <g3>Sous-titres uniquement</g3> dans Télécharger la vidéo sélectionne immédiatement une langue si Sous-titres indique Aucun (la langue définie dans MDM si la vidéo la propose, sinon celle d’origine de la vidéo, sinon la première), de sorte que Télécharger maintenant ne reste plus grisé ; sélectionner à nouveau une vidéo rétablit le choix initial de Sous-titres. Le bouton vidéo du navigateur intègre l’option <g4>Sous-titres uniquement</g4> dans son menu lorsque la vidéo dispose de sous-titres : un clic suffit pour les enregistrer seuls, sans ouvrir la fenêtre."
+  },
   "d470446eecbe03a5": {
    "source": "MDM saved something in another folder",
    "text": "MDM a enregistré un élément dans un autre dossier"
@@ -32930,10 +32942,6 @@
    "source": "Every list's and table's column headers",
    "text": "En-têtes de colonne de chaque liste et tableau"
   },
-  "f2157977b6251575": {
-   "source": "<g1>Its menu</g1> (the arrow next to it, or <g2>↓</g2> when the button has the keyboard's focus): the video's title, length and site; its filters, when the qualities differ: <g3>All</g3>, <g4>Video</g4> (the picture with its sound), <g5>Video only, no sound</g5> (the picture alone, in its own file type, for a site that serves the picture and the sound apart, such as YouTube; <g6>All</g6> leaves these out) or <g7>Audio only</g7>, and the file type (MP4, WEBM, M4A, MP3...) or the picture's codec (AV1, VP9, H.264), kept for the site; <g8>Download best</g8> first (the best of what the filters keep), then one numbered line per quality under <g9>VIDEO</g9> and <g10>AUDIO</g10>, with its file type, codec, frame rate or bitrate and size (<x11/> <x12/>, as the Download video window says it), the best one marked, and <g13>Most compatible (H.264 + AAC)</g13> beside the resolution of the one that plays everywhere (<g14>Choose the quality</g14>); <g15>All qualities and subtitles...</g15>, which opens the <g16>Download video from a page</g16> window; then <g17>Put the button back in its corner</g17> (once you moved it on the site), <g18>Hide on this video</g18> (<g19>Esc</g19>), <g20>Hide the download button in full screen</g20>, <g21>Never on</g21> the site (MDM remembers the site), and <g22>Button settings...</g22>, which opens MDM's Options. The arrow keys move through it, <g23>Enter</g23> picks, <g24>Esc</g24> closes it.",
-   "text": "<g1>Son menu</g1> (accessible via la flèche adjacente ou la touche <g2>↓</g2> quand le bouton a le focus clavier) détaille le titre, la durée et le site de la vidéo ; ses filtres, dès lors que plusieurs qualités existent : <g3>Tous</g3>, <g4>Vidéo</g4> (l'image accompagnée du son), <g5>Vidéo uniquement, sans son</g5> (l'image seule dans son format propre, pour les sites diffusant séparément flux vidéo et flux audio comme YouTube ; le filtre <g6>Tous</g6> les exclut) ou <g7>Audio seulement</g7>, ainsi que le format de fichier (MP4, WEBM, M4A, MP3...) ou le codec vidéo (AV1, VP9, H.264), mémorisés pour ce site ; <g8>Télécharger la meilleure qualité</g8> en tête (la qualité optimale retenue par les filtres), suivie d'une ligne numérotée par qualité sous les rubriques <g9>VIDÉO</g9> et <g10>AUDIO</g10>, précisant format, codec, cadence ou débit et taille (<x11/> <x12/>, comme dans la fenêtre Télécharger la vidéo), la meilleure option étant signalée, ainsi que la mention <g13>Le plus compatible (H.264 + AAC)</g13> en regard de la résolution lisible sur tous les appareils (<g14>Choisir la qualité</g14>) ; <g15>Toutes les qualités et les sous-titres...</g15>, qui ouvre la boîte de dialogue <g16>Télécharger une vidéo depuis une page</g16> ; puis <g17>Remettre le bouton à sa place</g17> (si vous l'avez déplacé sur ce site), <g18>Masquer sur cette vidéo</g18> (<g19>Échap</g19>), <g20>Masquer le bouton de téléchargement en plein écran</g20>, <g21>Jamais sur</g21> ce site (MDM conserve le site en mémoire) et <g22>Paramètres du bouton...</g22>, ouvrant les Options de MDM. La navigation s'effectue avec les touches fléchées, <g23>Entrée</g23> valide le choix et <g24>Échap</g24> referme le menu."
-  },
   "f22b810473d7413d": {
    "source": "Check <g1>Save to</g1> and <g2>File name</g2>, then click <g3>Download Now</g3> (or <g4>Later</g4> to queue it).",
    "text": "Vérifiez <g1>Enregistrer dans</g1> et <g2>Nom du fichier</g2>, puis cliquez sur <g3>Télécharger maintenant</g3> (ou sur <g4>Plus tard</g4> pour mettre en file d’attente)."
@@ -33834,6 +33842,10 @@
    "source": "Set <g1>Maximum download speed for one file</g1> in KBytes/sec. It starts at 10, so set it before you turn the limiter on.",
    "text": "Définissez la <g1>Vitesse de téléchargement maximale pour un fichier</g1> en Ko/s. Elle est de 10 au départ, donc réglez-la avant d’activer le limiteur."
   },
+  "f98f96f8b140a5e9": {
+   "source": "<g1>Subtitles only</g1>, the last line of the qualities when the video has subtitles, saves only the subtitles chosen in <g2>Subtitles</g2>, without the video: <x3/>, named as the video would be (see <g4>Only the subtitles</g4>). The browser's video button offers it too.",
+   "text": "<g1>Sous-titres uniquement</g1>, la dernière ligne des qualités lorsque la vidéo comporte des sous-titres, enregistre seulement les sous-titres choisis dans <g2>Sous-titres</g2>, sans la vidéo : <x3/>, nommés comme le serait la vidéo (voir <g4>Seulement les sous-titres</g4>). Le bouton vidéo du navigateur le propose également."
+  },
   "f9954a428332a813": {
    "source": "<g1>Network adapter:</g1> while one is chosen (<g2>Options → Proxy / Socks → <g3>Network adapter</g3></g2>), galleries go through it too, as video pages do: MDM gives gallery-dl a proxy of its own on this computer, opens every connection through the adapter and looks the names up with the DNS you chose. When the adapter disconnects, the gallery stops with the other downloads; nothing goes out through your normal connection.",
    "text": "<g1>Carte réseau :</g1> si vous en choisissez une (<g2>Options → Proxy / Socks → <g3>Carte réseau</g3></g2>), les galeries l’utilisent aussi, comme les pages vidéo : MDM fournit à gallery-dl un proxy sur cet ordinateur, ouvre chaque connexion via la carte réseau et résout les noms avec le DNS que vous avez choisi. Lorsque la carte réseau se déconnecte, la galerie s’arrête avec les autres téléchargements ; rien ne passe par votre connexion normale."
@@ -34322,6 +34334,10 @@
    "source": "Watch a video or play a song while it is still downloading",
    "text": "Regarder une vidéo ou écouter un morceau pendant son téléchargement"
   },
+  "fc7b6da584e71881": {
+   "source": "<g1>Its menu</g1> (the arrow next to it, or <g2>↓</g2> when the button has the keyboard's focus): the video's title, length and site; its filters, when the qualities differ: <g3>All</g3>, <g4>Video</g4> (the picture with its sound), <g5>Video only, no sound</g5> (the picture alone, in its own file type, for a site that serves the picture and the sound apart, such as YouTube; <g6>All</g6> leaves these out) or <g7>Audio only</g7>, and the file type (MP4, WEBM, M4A, MP3...) or the picture's codec (AV1, VP9, H.264), kept for the site; the video's <g8>Subtitles</g8>, when it has some (with MDM 0.6.1 or later): <g9>None</g9> and one chip per language, the one MDM would save checked (the subtitles last chosen in Download video, when the video has them), the one you pick going with the quality you click (<g10>None</g10>: the video without subtitles); <g11>Download best</g11> first (the best of what the filters keep), then one numbered line per quality under <g12>VIDEO</g12> and <g13>AUDIO</g13>, with its file type, codec, frame rate or bitrate and size (<x14/> <x15/>, as the Download video window says it), the best one marked, and <g16>Most compatible (H.264 + AAC)</g16> beside the resolution of the one that plays everywhere (<g17>Choose the quality</g17>); <g18>All qualities and subtitles...</g18>, which opens the <g19>Download video from a page</g19> window; then <g20>Put the button back in its corner</g20> (once you moved it on the site), <g21>Hide on this video</g21> (<g22>Esc</g22>), <g23>Hide the download button in full screen</g23>, <g24>Never on</g24> the site (MDM remembers the site), and <g25>Button settings...</g25>, which opens MDM's Options. The arrow keys move through it, <g26>Enter</g26> picks, <g27>Esc</g27> closes it.",
+   "text": "<g1>Son menu</g1> (la flèche à côté, ou <g2>↓</g2> lorsque le bouton a le focus) : le titre, la durée et le site de la vidéo ; ses filtres, lorsque les qualités diffèrent : <g3>Tout</g3>, <g4>Vidéo</g4> (l’image avec le son), <g5>Vidéo uniquement, sans son</g5> (l’image seule, dans son format de fichier propre, pour les sites qui diffusent l’image et le son séparément, comme YouTube ; <g6>Tout</g6> les exclut) ou <g7>Audio seulement</g7>, ainsi que le format de fichier (MP4, WEBM, M4A, MP3...) ou le codec vidéo (AV1, VP9, H.264), mémorisés pour ce site ; les <g8>Sous-titres</g8> de la vidéo, lorsqu’elle en comporte (avec MDM 0.6.1 ou une version ultérieure) : <g9>Aucun</g9> et une pastille par langue, celle que MDM enregistrerait étant cochée (les derniers sous-titres choisis dans Télécharger la vidéo, si la vidéo en dispose), celle sélectionnée étant associée à la qualité sur laquelle vous cliquez (<g10>Aucun</g10> : la vidéo sans sous-titres) ; <g11>Télécharger la meilleure qualité</g11> en premier (la meilleure selon les filtres actifs), puis une ligne numérotée par qualité sous <g12>VIDÉO</g12> et <g13>AUDIO</g13>, avec le format de fichier, le codec, la fréquence d’images ou le débit binaire et la taille (<x14/> <x15/>, comme indiqué dans la fenêtre Télécharger la vidéo), la meilleure étant indiquée, et <g16>Le plus compatible (H.264 + AAC)</g16> à côté de la définition de celle lisible partout (<g17>Choisir la qualité</g17>) ; <g18>Toutes les qualités et les sous-titres...</g18>, qui ouvre la fenêtre <g19>Télécharger une vidéo depuis une page</g19> ; puis <g20>Remettre le bouton à sa place</g20> (si vous l’avez déplacé sur le site), <g21>Masquer sur cette vidéo</g21> (<g22>Échap</g22>), <g23>Masquer le bouton de téléchargement en plein écran</g23>, <g24>Jamais sur</g24> ce site (MDM retient le site), et <g25>Paramètres du bouton...</g25>, qui ouvre les Options de MDM. Utilisez les touches fléchées pour naviguer, <g26>Entrée</g26> pour sélectionner et <g27>Échap</g27> pour fermer."
+  },
   "fc80e6d7a3cc65b1": {
    "source": "Link grabber",
    "text": "Récupérateur de liens"
@@ -34705,10 +34721,6 @@
   "ff71942d9ac7e304": {
    "source": "<g1>Your AI assistant, only if you connect one.</g1> MDM's MCP server (<x2/>) talks only to the MDM on your computer. But if you add it to an AI assistant (Claude, Cursor, VS Code…) and turn on the automation API, the assistant can read your download list, and what it reads (file names, addresses, folders) goes to that assistant's AI service, under its privacy terms. Nothing of this happens unless you set it up; see <g3>AI assistants</g3>.",
    "text": "<g1>Votre assistant IA, uniquement si vous en connectez un.</g1> Le serveur MCP de MDM (<x2/>) ne communique qu’avec MDM sur votre ordinateur. Mais si vous l’ajoutez à un assistant IA (Claude, Cursor, VS Code…) et activez l’API d’automatisation, l’assistant peut lire votre liste de téléchargements, et ce qu’il lit (noms de fichiers, adresses, dossiers) est envoyé au service IA de cet assistant, selon ses conditions de confidentialité. Rien de tout cela ne se produit à moins que vous ne le configuriez ; voir <g3>Assistants IA</g3>."
-  },
-  "ff735c2867c46ca6": {
-   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg. <g2>Subtitles only</g2> saves just the subtitle files, without the video.",
-   "text": "<g1>Sous-titres</g1> : d’abord les langues fournies par l’auteur, puis les sous-titres automatiques du site. Ils sont enregistrés à côté de la vidéo ou intégrés dans un fichier MP4 ou MKV grâce à ffmpeg. L’option <g2>Sous-titres uniquement</g2> enregistre seulement les fichiers de sous-titres, sans la vidéo."
   },
   "ff7459be5ff75e63": {
    "source": "<g1>Chrome, Edge and Brave on Windows</g1> lock their cookies to themselves (Chrome 127 and later, \"app-bound encryption\"), and yt-dlp can't read them while the browser is open either. The window says so; choose Firefox, or use the button over the video, which works with any browser.",

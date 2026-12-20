@@ -754,6 +754,10 @@
    "source": "<g1>Help → Report a problem</g1> filled the form's System and Installed with only for a moment; they stay filled now.",
    "text": "现在，<g1>帮助 → 报告问题</g1>填写的表单中，“系统”和“已安装”信息不会再只显示片刻，而会一直保留。"
   },
+  "0535b6970e797b0d": {
+   "source": "<g1>Browser add-on: the video menu's subtitles</g1> (<g2>#2731</g2>): the menu of the button over a video shows the video's subtitles, as chips under the filters (None and each language, the one MDM would save checked), and the one chosen goes with the quality clicked. Before, the chips never showed, so a quality from the menu always took the subtitles set in Options.",
+   "text": "<g1>浏览器扩展：视频菜单中的字幕选项</g1>（<g2>#2731</g2>）：视频上方按钮的菜单现可在过滤条件下方以标签形式显示视频字幕（包括“无”和各语言选项，并默认勾选 MDM 预选的语言），所选字幕会随点击的画质一同下载。此前这些标签从未显示，导致从菜单选择画质时一律采用“选项”中设置的字幕。"
+  },
   "053936d71dc4053e": {
    "source": "<g1>First day of the week</g1>: <g2>Sunday</g2>, <g3>Monday</g3> or <g4>Saturday</g4>, for the Scheduler's calendar.",
    "text": "<g1>一周的第一天</g1>：<g2>星期日</g2>、<g3>星期一</g3>或<g4>星期六</g4>，用于计划任务的日历。"
@@ -929,6 +933,10 @@
   "06689a44c067c45c": {
    "source": "A column that shows how fast a torrent is sending to others.",
    "text": "新增一列，用于显示种子正在向他人上传的速度。"
+  },
+  "066b16b02adc93f9": {
+   "source": "What's new in version 0.6.1 <g1>2026-12-20</g1>",
+   "text": "0.6.1 版本更新内容 <g1>2026-12-20</g1>"
   },
   "0679d081a8cd40ea": {
    "source": "Turns the API on or off: <x1/>.",
@@ -5446,10 +5454,6 @@
    "source": "<g1>the server is busy (503 Service Unavailable); try again later</g1> (or <g2>429 Too Many Requests</g2>): the server turns MDM away for now, often because it lets each visitor download only a few files at once. MDM waits and tries again, and stops only once the server has stayed busy for 5 minutes with none of MDM's connections to it open. Close other downloads from the same site (in the browser too), then <g3>Resume</g3>.",
    "text": "<g1>the server is busy (503 Service Unavailable); try again later</g1>（或 <g2>429 Too Many Requests</g2>）：服务器暂时拒绝 MDM，通常是因为该站点限制访客同时下载的文件数量。MDM 会等待并重试，仅当服务器持续繁忙达 5 分钟且 MDM 与其无任何连接时才会停止。关闭来自同一站点的其他下载（包括浏览器中的下载），然后点击<g3>续传</g3>。"
   },
-  "260a5905618d15e6": {
-   "source": "In the list of qualities, pick <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines.",
-   "text": "在画质列表中，选择位于<g2>仅音频</g2>选项下方的<g1>仅字幕</g1>。"
-  },
   "260aedba82916fcb": {
    "source": "<g1>Not available:</g1> sharing the browser's proxy or VPN, and a download from a form.",
    "text": "<g1>不可用：</g1>共享浏览器的代理或 VPN，以及表单下载。"
@@ -7282,10 +7286,6 @@
    "source": "When you need it",
    "text": "适用场景"
   },
-  "33d47c1e98a87aa7": {
-   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9.",
-   "text": "修复了 0.6.0 发布以来报告的最严重问题：打开“下载完成”窗口时程序卡死、通过站点人机验证的视频下载失败、回退到旧版本后下载列表丢失、已完成的种子重新下载已删除的文件、“无代理”未能直接连接，以及 Android 应用无法在 Android 8 和 9 上启动。"
-  },
   "33d7f9590bf4cc4c": {
    "source": "Command line and automation: an MDM busy for a moment answers that it timed out, instead of being taken for an MDM that isn't running (thanks to <g1>@riyazalsodie</g1>).",
    "text": "命令行与自动化：暂时繁忙的 MDM 会回复超时，而不再被误判为 MDM 未运行（感谢 <g1>@riyazalsodie</g1>）。"
@@ -8658,10 +8658,6 @@
    "source": "Paste the address, get the pictures",
    "text": "粘贴地址，获取图片"
   },
-  "3f439d6845c8a3af": {
-   "source": "<g1>Subtitles only</g1>, the last line of the qualities when the video has subtitles, saves only the subtitles you choose in <g2>Subtitles</g2>, without the video: <x3/>, named as the video would be (see <g4>Only the subtitles</g4>).",
-   "text": "<g1>仅字幕</g1>是视频包含字幕时显示在画质列表末尾的选项，用于仅保存您在<g2>字幕</g2>中选择的字幕，不下载视频：格式为 <x3/>，文件名与视频同名（参见<g4>仅下载字幕</g4>）。"
-  },
   "3f43ddcd2c375491": {
    "source": "YouTube needs a JavaScript runtime to list its video qualities",
    "text": "YouTube 需要 JavaScript 运行时来获取视频清晰度列表"
@@ -8881,6 +8877,10 @@
   "412000d195a89724": {
    "source": "Yes, built in: open a <x1/> file or paste a magnet link, tick the files you want in the folder tree, and the torrent downloads in the same list as everything else, with its peers, trackers and pieces one tab away. From version 0.6.0 you can also watch a film while it is still downloading (see \"Can I watch a video while it is still downloading?\" below). See <g2>Torrents</g2>.",
    "text": "支持，且内置该功能：打开 <x1/> 文件或粘贴磁力链接，在目录树中勾选所需文件，种子任务便会与其他下载一起显示在同一列表中，切换标签页即可查看 Peer、Tracker 和分块信息。从 0.6.0 版本起，还可以在影片下载过程中直接观看（请参阅下文“可以在视频下载时直接观看吗？”）。请参阅<g2>种子</g2>。"
+  },
+  "412bee326d544fe5": {
+   "source": "In the list of qualities, pick <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines. MDM picks a language in <g3>Subtitles</g3> at once (MDM's own language when the video has it, else the video's own, else the first one); change it if you want another.",
+   "text": "在清晰度列表中，选择位于 <g2>仅音频</g2> 选项下方的 <g1>仅字幕</g1>。MDM 会立即在 <g3>字幕</g3> 中选择一种语言（若视频包含 MDM 当前语言则优先选用，否则选择视频原语言，再否则选用第一种）；如需其他语言可自行更改。"
   },
   "412ccdcd26114f1a": {
    "source": "Manual proxy/socks configuration for your own proxy; Network adapter for a VPN.",
@@ -10617,6 +10617,10 @@
   "4e7c89dfb9c735e8": {
    "source": "Pick the quality, the sound and the part you want.",
    "text": "随心选择画质、音频和下载片段。"
+  },
+  "4e8382045acb27af": {
+   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg. <g2>Subtitles only</g2> saves just the subtitle files, without the video, in one click: from the window, where it picks a language for you, or from the browser's video button.",
+   "text": "<g1>字幕</g1>：优先提供上传者提供的语言版本，其次是网站自动生成的字幕。字幕可保存在视频同级目录下，也可以通过 ffmpeg 封装到 MP4 或 MKV 文件中。<g2>仅字幕</g2>可一键仅保存字幕文件而不下载视频：既可以在窗口中操作（会自动为您选择语言），也可以通过浏览器的视频下载按钮操作。"
   },
   "4e85ae1088aafc25": {
    "source": "For a download that is running",
@@ -13518,6 +13522,10 @@
    "source": "Not mentioned on its website",
    "text": "官网未提及"
   },
+  "645f1fcee64b5330": {
+   "source": "From the browser: open the menu of the download button over the video and choose <g1>Subtitles only</g1>. It is there once MDM has looked the video up and found subtitles, and it saves them without opening MDM's window.",
+   "text": "在浏览器中：打开视频上方下载按钮的菜单，并选择 <g1>仅字幕</g1>。MDM 检索视频并找到字幕后便会显示该选项，无需打开 MDM 窗口即可直接保存字幕。"
+  },
   "647a6ba9cf8c0dae": {
    "source": "the <x1/> file, and its folder of icons if it has one;",
    "text": "该 <x1/> 文件，以及其图标文件夹（如果有）；"
@@ -15446,6 +15454,10 @@
    "source": "Select it and click <g1>Resume</g1>.",
    "text": "选择它并点击<g1>恢复</g1>。"
   },
+  "73187a296cb0e773": {
+   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9. It also adds Subtitles only in one click, from Download video and from the browser's video button.",
+   "text": "修复了 0.6.0 发布以来反馈的最严重问题：打开“下载完成”窗口时程序卡死、通过网站人机验证的视频下载失败、降级到旧版本后下载列表丢失、已完成的种子重新下载已删除的文件、“无代理”未直接连接，以及 Android 应用无法在 Android 8 和 9 上启动。此外，还支持在“下载视频”窗口及浏览器的视频按钮中一键选择“仅字幕”。"
+  },
   "732e4e43dec0a4d8": {
    "source": "If it stops partway (MDM closed, the download deleted, the disk filled by something else), the files extracted so far stay in that folder and the rest is still in the archive. <g1>Extract</g1> continues where it stopped, even with the option off: only HatchZip can finish such an archive. MDM continues only a run it started itself (it keeps a note of it in its own data): a HatchZip progress file (<x2/>) that comes with a download or a torrent starts nothing, and that archive is extracted as usual.",
    "text": "如果中途停止（MDM 关闭、下载被删除、磁盘被其他程序占满），已解压的文件会保留在该文件夹中，其余部分仍在压缩包中。<g1>解压</g1>会从停止的地方继续，即使该选项已关闭：只有 HatchZip 才能完成此类压缩包的解压。MDM 仅继续其自身启动的运行（它会在其自身数据中记录此信息）：随下载或种子文件而来的 HatchZip 进度文件（<x2/>）不会启动任何操作，并且该压缩包会像往常一样解压。"
@@ -15969,10 +15981,6 @@
   "773cad2b0e40c996": {
    "source": "Choose <g1>Daily</g1> and tick the days, or <g2>Once at</g2> and pick a date.",
    "text": "选择<g1>每日</g1>并勾选日期，或选择<g2>一次在</g2>并选择一个日期。"
-  },
-  "774d9d804f7772d7": {
-   "source": "Choose the language in <g1>Subtitles</g1>. <g2>Download Now</g2> stays greyed until one is chosen.",
-   "text": "在<g1>字幕</g1>中选择语言。在选好语言前，<g2>立即下载</g2>按钮会保持灰色不可用状态。"
   },
   "775ff017f13cc6a8": {
    "source": "What's new in version 0.2.1 <g1>2026-10-31</g1>",
@@ -18882,10 +18890,6 @@
    "source": "Pick the file. The <g1>Import download list</g1> window says how many downloads it holds and how many it adds.",
    "text": "选择该文件。<g1>导入下载列表</g1> 窗口会显示其中包含的下载任务数以及新增的任务数。"
   },
-  "8d04f806eff9dca0": {
-   "source": "To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines, then the language in <g3>Subtitles</g3>: the uploader's own, <g4>All the uploader's</g4>, or the site's automatic captions. <g5>Download Now</g5> stays greyed until a language is chosen.",
-   "text": "如果只需保存视频字幕而不需要视频本身（用于阅读、翻译，或添加到已有视频中），可在<g2>仅音频</g2>下方选择<g1>仅字幕</g1>，然后在<g3>字幕</g3>中选取语言：上传者原生字幕、<g4>上传者提供的所有字幕</g4>或网站自动生成的字幕。在选定语言前，<g5>立即下载</g5>按钮保持置灰状态。"
-  },
   "8d2423b47e19f2d5": {
    "source": ": Microsoft's Visual C++ runtime is missing (Windows).",
    "text": "：缺少 Microsoft Visual C++ 运行时（Windows）。"
@@ -18941,6 +18945,10 @@
   "8d7660823d559056": {
    "source": "Click the box beside the label. It says <g1>Press keys...</g1>.",
    "text": "点击标签旁的输入框。其中会显示<g1>请按下组合键…</g1>。"
+  },
+  "8d7a008ff9bf34da": {
+   "source": "To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines, and click <g3>Download Now</g3>. If <g4>Subtitles</g4> was on <g5>None</g5>, MDM picks a language at once: MDM's own language when the video has it (the uploader's subtitles before the site's automatic captions), else the video's own language, else the first one listed. Change it in <g6>Subtitles</g6> if you want another: the uploader's own, <g7>All the uploader's</g7>, or the site's automatic captions. Choosing a video again puts <g8>Subtitles</g8> back as it was, unless you changed the language MDM picked. <g9>Download Now</g9> is greyed only while <g10>Subtitles</g10> says <g11>None</g11>.",
+   "text": "若只需保留视频字幕而不下载视频（便于阅读、翻译或添加到已有视频中），可在 <g2>仅音频</g2> 项之后选择 <g1>仅字幕</g1>，然后点击 <g3>立即下载</g3>。若 <g4>字幕</g4> 原本设为 <g5>无</g5>，MDM 会自动选择一种语言：若视频提供与 MDM 界面语言相同的字幕则优先使用（上传者提供的字幕优先于网站自动生成的字幕），否则选用视频原生语言，若仍没有则选用列表中的第一种语言。如需其他语言，可在 <g6>字幕</g6> 中更改：可选择上传者提供的特定字幕、<g7>上传者提供的所有字幕</g7> 或网站自动生成的字幕。再次选择视频时，除非您已更改 MDM 自动选中的语言，否则 <g8>字幕</g8> 会恢复原有设置。仅当 <g10>字幕</g10> 选为 <g11>无</g11> 时，<g9>立即下载</g9> 才会变灰禁用。"
   },
   "8d7fde088e7495dc": {
    "source": "For a <x1/> file: <g2>Open magnet links and .torrent files with Mister Download Manager</g2> (or <g3>Save .torrent links as a normal download</g3>) is on in <g4>Tasks → Torrent settings</g4>.",
@@ -20074,10 +20082,6 @@
    "source": "Download File Info for a ZIP file: its address, the Compressed category, the folder it goes to, its size, and the Download Later, Start Download and Cancel buttons",
    "text": "ZIP文件的下载文件信息：其地址、压缩文件类别、保存文件夹、大小，以及稍后下载、开始下载和取消按钮"
   },
-  "961fb1e25d57624b": {
-   "source": "What's new in version 0.6.1 <g1>2026-12-19</g1>",
-   "text": "0.6.1 版更新内容 <g1>2026-12-19</g1>"
-  },
   "96213037f232186b": {
    "source": "\"The site sent a web page instead of the file\"",
    "text": "“站点发送了网页而非文件”"
@@ -21185,6 +21189,10 @@
   "9dd7bf966ea23c37": {
    "source": "<g1>Options → Remote</g1>.",
    "text": "<g1>选项 → 远程</g1>。"
+  },
+  "9de2c79235d22c8e": {
+   "source": "From the browser, the video button's menu has <g1>Subtitles only</g1> once MDM has looked the video up and found subtitles: one click saves them without opening the window, in the language picked among the menu's <g2>Subtitles</g2> chips (the one checked when the menu opens is the subtitles last chosen in <g3>Download video</g3>, when the video has them), else the one the window would pick (unless Options ask to see Download File Info first, as for a quality chosen there).",
+   "text": "在浏览器中，MDM 解析视频并检测到字幕后，视频按钮菜单中便会出现 <g1>仅字幕</g1>：点击即可直接保存字幕而无需打开下载窗口，语言将采用菜单中 <g2>字幕</g2> 标签所选的语言（菜单打开时默认勾选的是上次在 <g3>下载视频</g3> 中选择的字幕，前提是该视频提供相应字幕），否则将自动采用窗口中预选的语言（除非在选项中设置了必须先显示“下载文件信息”，此时与在菜单中选择清晰度的处理方式一致）。"
   },
   "9de9b540602e3210": {
    "source": "Shown on its own, in the window Why MDM can't connect, after downloads fail to connect",
@@ -28826,6 +28834,10 @@
    "source": "Yes (yt-dlp)",
    "text": "是 (yt-dlp)"
   },
+  "d46aab277847f82b": {
+   "source": "<g1>Videos: Subtitles only in one click</g1> (<g2>#2731</g2>): choosing <g3>Subtitles only</g3> in Download video picks a language at once when Subtitles says None (MDM's own language when the video has it, else the video's own, else the first), so Download Now no longer stays greyed; choosing a video again puts Subtitles back. The browser's video button has <g4>Subtitles only</g4> in its menu when the video has subtitles: one click saves them alone, without opening the window.",
+   "text": "<g1>视频：一键“仅字幕”</g1>（<g2>#2731</g2>）：在“下载视频”中选择<g3>仅字幕</g3>时，若“字幕”显示为“无”，会立即自动选择一种语言（视频包含 MDM 自有界面语言时优先选用，否则选用视频原语言，再否则选用第一种），使“立即下载”不再保持灰色禁用状态；重新选择视频文件即可恢复原字幕设置。当视频包含字幕时，浏览器的视频浮动按钮菜单中也会显示<g4>仅字幕</g4>：点击即可单独保存字幕，无需打开下载窗口。"
+  },
   "d470446eecbe03a5": {
    "source": "MDM saved something in another folder",
    "text": "MDM 将文件保存到了其他文件夹"
@@ -32930,10 +32942,6 @@
    "source": "Every list's and table's column headers",
    "text": "所有列表和表格的列标题"
   },
-  "f2157977b6251575": {
-   "source": "<g1>Its menu</g1> (the arrow next to it, or <g2>↓</g2> when the button has the keyboard's focus): the video's title, length and site; its filters, when the qualities differ: <g3>All</g3>, <g4>Video</g4> (the picture with its sound), <g5>Video only, no sound</g5> (the picture alone, in its own file type, for a site that serves the picture and the sound apart, such as YouTube; <g6>All</g6> leaves these out) or <g7>Audio only</g7>, and the file type (MP4, WEBM, M4A, MP3...) or the picture's codec (AV1, VP9, H.264), kept for the site; <g8>Download best</g8> first (the best of what the filters keep), then one numbered line per quality under <g9>VIDEO</g9> and <g10>AUDIO</g10>, with its file type, codec, frame rate or bitrate and size (<x11/> <x12/>, as the Download video window says it), the best one marked, and <g13>Most compatible (H.264 + AAC)</g13> beside the resolution of the one that plays everywhere (<g14>Choose the quality</g14>); <g15>All qualities and subtitles...</g15>, which opens the <g16>Download video from a page</g16> window; then <g17>Put the button back in its corner</g17> (once you moved it on the site), <g18>Hide on this video</g18> (<g19>Esc</g19>), <g20>Hide the download button in full screen</g20>, <g21>Never on</g21> the site (MDM remembers the site), and <g22>Button settings...</g22>, which opens MDM's Options. The arrow keys move through it, <g23>Enter</g23> picks, <g24>Esc</g24> closes it.",
-   "text": "<g1>其菜单</g1>（点击旁边的小箭头，或在按钮获取键盘焦点时按 <g2>↓</g2> 打开）：显示视频标题、时长及所在网站；当提供不同画质时显示过滤器：<g3>全部</g3>、<g4>视频</g4>（画面及声音）、<g5>仅视频，无声音</g5>（仅画面，为其独立文件格式，用于像 YouTube 这样音画分离提供的网站；<g6>全部</g6>不包含此类项目）或<g7>仅音频</g7>，以及针对该网站记住的文件类型（MP4、WEBM、M4A、MP3…）或画面编解码器（AV1、VP9、H.264）；顶部优先显示<g8>下载最佳</g8>（当前过滤条件下的最佳版本），随后在 <g9>VIDEO</g9>（视频）和 <g10>AUDIO</g10>（音频）下方按编号逐行罗列各画质，注明文件类型、编解码器、帧率或比特率及大小（如“下载视频”窗口中所示的 <x11/> <x12/>），并标出最佳画质，在可在所有设备上播放的画质分辨率旁标注<g13>最兼容（H.264 + AAC）</g13>（<g14>选择画质</g14>）；<g15>所有画质和字幕…</g15>可打开<g16>从页面下载视频</g16>窗口；随后是<g17>将按钮放回原位</g17>（在网站上移动过按钮后显示）、<g18>仅在此视频上隐藏</g18>（<g19>Esc</g19>）、<g20>全屏时隐藏下载按钮</g20>、<g21>绝不在此网站显示</g21>（MDM 会记住该网站），以及可打开 MDM 选项的<g22>按钮设置…</g22>。可用方向键移动浏览，按 <g23>Enter</g23> 选择，按 <g24>Esc</g24> 关闭菜单。"
-  },
   "f22b810473d7413d": {
    "source": "Check <g1>Save to</g1> and <g2>File name</g2>, then click <g3>Download Now</g3> (or <g4>Later</g4> to queue it).",
    "text": "确认<g1>保存到</g1>和<g2>文件名</g2>，然后点击<g3>立即下载</g3>（或点击<g4>稍后</g4>加入队列）。"
@@ -33834,6 +33842,10 @@
    "source": "Set <g1>Maximum download speed for one file</g1> in KBytes/sec. It starts at 10, so set it before you turn the limiter on.",
    "text": "以千字节/秒为单位设置<g1>单个文件的最大下载速度</g1>。默认值为 10，因此请在开启速度限制器前设置。"
   },
+  "f98f96f8b140a5e9": {
+   "source": "<g1>Subtitles only</g1>, the last line of the qualities when the video has subtitles, saves only the subtitles chosen in <g2>Subtitles</g2>, without the video: <x3/>, named as the video would be (see <g4>Only the subtitles</g4>). The browser's video button offers it too.",
+   "text": "若视频含有字幕，清晰度列表最后一行会显示 <g1>仅字幕</g1>，选中后仅保存 <g2>字幕</g2> 中所选的字幕文件，不下载视频：<x3/>，文件名与原视频相同（详见<g4>仅下载字幕</g4>）。浏览器中的视频下载按钮也提供此选项。"
+  },
   "f9954a428332a813": {
    "source": "<g1>Network adapter:</g1> while one is chosen (<g2>Options → Proxy / Socks → <g3>Network adapter</g3></g2>), galleries go through it too, as video pages do: MDM gives gallery-dl a proxy of its own on this computer, opens every connection through the adapter and looks the names up with the DNS you chose. When the adapter disconnects, the gallery stops with the other downloads; nothing goes out through your normal connection.",
    "text": "<g1>网络适配器：</g1> 如果选择了某个适配器（<g2>选项 → 代理/SOCKS → <g3>网络适配器</g3></g2>），图库也会像视频页面一样通过它下载：MDM 会在您的电脑上为 gallery-dl 提供一个自己的代理，所有连接都通过该适配器打开，并使用您选择的 DNS 进行名称查找。当适配器断开连接时，图库会与其他下载一起停止；不会通过您的常规连接传输任何数据。"
@@ -34322,6 +34334,10 @@
    "source": "Watch a video or play a song while it is still downloading",
    "text": "边下载边观看视频或播放音乐"
   },
+  "fc7b6da584e71881": {
+   "source": "<g1>Its menu</g1> (the arrow next to it, or <g2>↓</g2> when the button has the keyboard's focus): the video's title, length and site; its filters, when the qualities differ: <g3>All</g3>, <g4>Video</g4> (the picture with its sound), <g5>Video only, no sound</g5> (the picture alone, in its own file type, for a site that serves the picture and the sound apart, such as YouTube; <g6>All</g6> leaves these out) or <g7>Audio only</g7>, and the file type (MP4, WEBM, M4A, MP3...) or the picture's codec (AV1, VP9, H.264), kept for the site; the video's <g8>Subtitles</g8>, when it has some (with MDM 0.6.1 or later): <g9>None</g9> and one chip per language, the one MDM would save checked (the subtitles last chosen in Download video, when the video has them), the one you pick going with the quality you click (<g10>None</g10>: the video without subtitles); <g11>Download best</g11> first (the best of what the filters keep), then one numbered line per quality under <g12>VIDEO</g12> and <g13>AUDIO</g13>, with its file type, codec, frame rate or bitrate and size (<x14/> <x15/>, as the Download video window says it), the best one marked, and <g16>Most compatible (H.264 + AAC)</g16> beside the resolution of the one that plays everywhere (<g17>Choose the quality</g17>); <g18>All qualities and subtitles...</g18>, which opens the <g19>Download video from a page</g19> window; then <g20>Put the button back in its corner</g20> (once you moved it on the site), <g21>Hide on this video</g21> (<g22>Esc</g22>), <g23>Hide the download button in full screen</g23>, <g24>Never on</g24> the site (MDM remembers the site), and <g25>Button settings...</g25>, which opens MDM's Options. The arrow keys move through it, <g26>Enter</g26> picks, <g27>Esc</g27> closes it.",
+   "text": "<g1>其菜单</g1>（点击旁边的箭头，或在按钮获得键盘焦点时按 <g2>↓</g2>）：显示视频标题、时长和网站；画质不同时的筛选条件：<g3>全部</g3>、<g4>视频</g4>（包含画质和声音）、<g5>仅视频，无声音</g5>（仅画面，为其自带文件类型，适用于 YouTube 等音视频分离的网站；<g6>全部</g6>不包含这些）或<g7>仅音频</g7>，以及针对该网站保存的文件类型（MP4、WEBM、M4A、MP3…）或画面编码格式（AV1、VP9、H.264）；视频的<g8>字幕</g8>（如果有，需 MDM 0.6.1 或更高版本）：<g9>无</g9>及每种语言的标签，MDM 默认勾选待保存项（如果该视频包含，则为上次在“下载视频”中选择的字幕），所选项会随点击的画质一起下载（<g10>无</g10>：下载不带字幕的视频）；排在首位的是<g11>下载最佳</g11>（筛选结果中的最佳画质），其后在 <g12>VIDEO</g12> 和 <g13>AUDIO</g13> 下按编号每行显示一种画质，包含文件类型、编码格式、帧率或码率以及大小（按“下载视频”窗口的显示格式为 <x14/> <x15/>），并标记出最佳项，在兼容性最好的分辨率旁标注<g16>最兼容（H.264 + AAC）</g16>（<g17>选择画质</g17>）；<g18>所有画质和字幕…</g18>，用于打开<g19>从页面下载视频</g19>窗口；接下来是<g20>将按钮放回原位</g20>（在该网站上移动过按钮后显示）、<g21>仅在此视频上隐藏</g21>（<g22>Esc</g22>）、<g23>全屏时隐藏下载按钮</g23>、在此网站上<g24>一律不显示</g24>（MDM 会记住该网站），以及用于打开 MDM 选项的<g25>按钮设置…</g25>。使用方向键可移动浏览，按 <g26>Enter</g26> 选择，按 <g27>Esc</g27> 关闭。"
+  },
   "fc80e6d7a3cc65b1": {
    "source": "Link grabber",
    "text": "链接抓取器"
@@ -34705,10 +34721,6 @@
   "ff71942d9ac7e304": {
    "source": "<g1>Your AI assistant, only if you connect one.</g1> MDM's MCP server (<x2/>) talks only to the MDM on your computer. But if you add it to an AI assistant (Claude, Cursor, VS Code…) and turn on the automation API, the assistant can read your download list, and what it reads (file names, addresses, folders) goes to that assistant's AI service, under its privacy terms. Nothing of this happens unless you set it up; see <g3>AI assistants</g3>.",
    "text": "<g1>您的 AI 助手，仅当您连接了一个时。</g1> MDM 的 MCP 服务器（<x2/>）只与您电脑上的 MDM 通信。但是，如果您将其添加到 AI 助手（Claude、Cursor、VS Code 等）并打开自动化 API，助手可以读取您的下载列表，它读取的内容（文件名、地址、文件夹）会根据该助手的隐私条款发送到其 AI 服务。除非您进行设置，否则不会发生这种情况；请参阅<g3>AI 助手</g3>。"
-  },
-  "ff735c2867c46ca6": {
-   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg. <g2>Subtitles only</g2> saves just the subtitle files, without the video.",
-   "text": "<g1>字幕</g1>：优先下载上传者提供的语言，其次是网站自动生成的字幕。字幕既可保存在视频旁边，也可以通过 ffmpeg 封装进 MP4 或 MKV 文件中。<g2>仅字幕</g2>选项则只保存字幕文件，不下载视频。"
   },
   "ff7459be5ff75e63": {
    "source": "<g1>Chrome, Edge and Brave on Windows</g1> lock their cookies to themselves (Chrome 127 and later, \"app-bound encryption\"), and yt-dlp can't read them while the browser is open either. The window says so; choose Firefox, or use the button over the video, which works with any browser.",

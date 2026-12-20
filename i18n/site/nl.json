@@ -754,6 +754,10 @@
    "source": "<g1>Help → Report a problem</g1> filled the form's System and Installed with only for a moment; they stay filled now.",
    "text": "<g1>Help → Een probleem melden</g1> vulde de velden Systeem en Geïnstalleerd in het formulier maar heel even in; nu blijven ze ingevuld."
   },
+  "0535b6970e797b0d": {
+   "source": "<g1>Browser add-on: the video menu's subtitles</g1> (<g2>#2731</g2>): the menu of the button over a video shows the video's subtitles, as chips under the filters (None and each language, the one MDM would save checked), and the one chosen goes with the quality clicked. Before, the chips never showed, so a quality from the menu always took the subtitles set in Options.",
+   "text": "<g1>Browseruitbreiding: ondertitels in het videomenu</g1> (<g2>#2731</g2>): het menu van de knop boven een video toont de ondertitels van de video als labels onder de filters (Geen en elke taal, met de optie aangevinkt die MDM zou opslaan), en de gekozen optie hoort bij de aangeklikte kwaliteit. Voorheen werden de labels nooit getoond, waardoor een kwaliteit uit het menu altijd de ondertitels gebruikte die waren ingesteld in Opties."
+  },
   "053936d71dc4053e": {
    "source": "<g1>First day of the week</g1>: <g2>Sunday</g2>, <g3>Monday</g3> or <g4>Saturday</g4>, for the Scheduler's calendar.",
    "text": "<g1>Eerste dag van de week</g1>: <g2>Zondag</g2>, <g3>Maandag</g3> of <g4>Zaterdag</g4>, voor de kalender van de Planner."
@@ -929,6 +933,10 @@
   "06689a44c067c45c": {
    "source": "A column that shows how fast a torrent is sending to others.",
    "text": "Een kolom die toont hoe snel een torrent naar anderen uploadt."
+  },
+  "066b16b02adc93f9": {
+   "source": "What's new in version 0.6.1 <g1>2026-12-20</g1>",
+   "text": "Wat is er nieuw in versie 0.6.1 <g1>20-12-2026</g1>"
   },
   "0679d081a8cd40ea": {
    "source": "Turns the API on or off: <x1/>.",
@@ -5446,10 +5454,6 @@
    "source": "<g1>the server is busy (503 Service Unavailable); try again later</g1> (or <g2>429 Too Many Requests</g2>): the server turns MDM away for now, often because it lets each visitor download only a few files at once. MDM waits and tries again, and stops only once the server has stayed busy for 5 minutes with none of MDM's connections to it open. Close other downloads from the same site (in the browser too), then <g3>Resume</g3>.",
    "text": "<g1>the server is busy (503 Service Unavailable); try again later</g1> (of <g2>429 Too Many Requests</g2>): de server weigert MDM voorlopig, vaak omdat elke bezoeker slechts een paar bestanden tegelijk mag downloaden. MDM wacht even en probeert het opnieuw, en stopt pas als de server gedurende 5 minuten bezet blijft terwijl er geen verbindingen van MDM mee openstaan. Sluit andere downloads van dezelfde website (ook in de browser) en klik daarna op <g3>Hervatten</g3>."
   },
-  "260a5905618d15e6": {
-   "source": "In the list of qualities, pick <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines.",
-   "text": "Kies in de kwaliteitslijst <g1>Alleen ondertitels</g1>, na de regels voor <g2>Alleen audio</g2>."
-  },
   "260aedba82916fcb": {
    "source": "<g1>Not available:</g1> sharing the browser's proxy or VPN, and a download from a form.",
    "text": "<g1>Niet beschikbaar:</g1> het delen van de proxy of VPN van de browser, en een download vanuit een formulier."
@@ -7282,10 +7286,6 @@
    "source": "When you need it",
    "text": "Wanneer u dit nodig hebt"
   },
-  "33d47c1e98a87aa7": {
-   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9.",
-   "text": "Verhelpt de schadelijkste bugs gemeld sinds 0.6.0: een vastloper wanneer Download voltooid opende, mislukte video's achter een botcontrole van een site, een downloadlijst die verloren ging na het teruggaan naar een oudere versie, voltooide torrents die hun verwijderde bestanden opnieuw downloadden, Geen proxy die geen directe verbinding maakte en de Android-app die niet startte op Android 8 en 9."
-  },
   "33d7f9590bf4cc4c": {
    "source": "Command line and automation: an MDM busy for a moment answers that it timed out, instead of being taken for an MDM that isn't running (thanks to <g1>@riyazalsodie</g1>).",
    "text": "Opdrachtregel en automatisering: als MDM even bezet is, meldt het een time-out in plaats van te worden aangezien voor een MDM dat niet actief is (met dank aan <g1>@riyazalsodie</g1>)."
@@ -8658,10 +8658,6 @@
    "source": "Paste the address, get the pictures",
    "text": "Plak het adres, krijg de afbeeldingen"
   },
-  "3f439d6845c8a3af": {
-   "source": "<g1>Subtitles only</g1>, the last line of the qualities when the video has subtitles, saves only the subtitles you choose in <g2>Subtitles</g2>, without the video: <x3/>, named as the video would be (see <g4>Only the subtitles</g4>).",
-   "text": "<g1>Alleen ondertitels</g1>, de laatste regel bij de kwaliteiten als de video ondertitels heeft, slaat alleen de ondertitels op die u kiest bij <g2>Ondertitels</g2>, zonder de video: <x3/>, met dezelfde naam als de video zou krijgen (zie <g4>Alleen de ondertitels</g4>)."
-  },
   "3f43ddcd2c375491": {
    "source": "YouTube needs a JavaScript runtime to list its video qualities",
    "text": "YouTube heeft een JavaScript-runtime nodig om de videokwaliteiten weer te geven"
@@ -8881,6 +8877,10 @@
   "412000d195a89724": {
    "source": "Yes, built in: open a <x1/> file or paste a magnet link, tick the files you want in the folder tree, and the torrent downloads in the same list as everything else, with its peers, trackers and pieces one tab away. From version 0.6.0 you can also watch a film while it is still downloading (see \"Can I watch a video while it is still downloading?\" below). See <g2>Torrents</g2>.",
    "text": "Ja, ingebouwd: open een <x1/>-bestand of plak een magnet-link, vink de gewenste bestanden in de mappenstructuur aan en de torrent wordt in dezelfde lijst als al het andere gedownload, met de peers, trackers en delen op een apart tabblad. Vanaf versie 0.6.0 kunt u een film ook al bekijken terwijl deze nog wordt gedownload (zie \"Kan ik een video bekijken terwijl deze nog wordt gedownload?\" hieronder). Zie <g2>Torrents</g2>."
+  },
+  "412bee326d544fe5": {
+   "source": "In the list of qualities, pick <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines. MDM picks a language in <g3>Subtitles</g3> at once (MDM's own language when the video has it, else the video's own, else the first one); change it if you want another.",
+   "text": "Kies in de lijst met kwaliteiten voor <g1>Alleen ondertitels</g1>, onder de regels voor <g2>Alleen audio</g2>. MDM selecteert direct een taal bij <g3>Ondertitels</g3> (de taal van MDM zelf als de video die heeft, anders de oorspronkelijke taal van de video, en anders de eerste optie); pas dit desgewenst aan."
   },
   "412ccdcd26114f1a": {
    "source": "Manual proxy/socks configuration for your own proxy; Network adapter for a VPN.",
@@ -10617,6 +10617,10 @@
   "4e7c89dfb9c735e8": {
    "source": "Pick the quality, the sound and the part you want.",
    "text": "Kies de gewenste kwaliteit, audio en het gewenste fragment."
+  },
+  "4e8382045acb27af": {
+   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg. <g2>Subtitles only</g2> saves just the subtitle files, without the video, in one click: from the window, where it picks a language for you, or from the browser's video button.",
+   "text": "<g1>Ondertitels</g1>: eerst de talen van de uploader, daarna de automatische ondertiteling van de site. Ze worden naast de video opgeslagen, of met ffmpeg in een MP4- of MKV-bestand geplaatst. Met <g2>Alleen ondertitels</g2> slaat u met één klik alleen de ondertitelbestanden op, zonder de video: vanuit het venster, waar automatisch een taal voor u wordt gekozen, of via de videoknop van de browser."
   },
   "4e85ae1088aafc25": {
    "source": "For a download that is running",
@@ -13518,6 +13522,10 @@
    "source": "Not mentioned on its website",
    "text": "Niet vermeld op de website"
   },
+  "645f1fcee64b5330": {
+   "source": "From the browser: open the menu of the download button over the video and choose <g1>Subtitles only</g1>. It is there once MDM has looked the video up and found subtitles, and it saves them without opening MDM's window.",
+   "text": "Vanuit de browser: open het menu van de downloadknop boven de video en kies <g1>Alleen ondertitels</g1>. Deze optie verschijnt zodra MDM de video heeft geanalyseerd en ondertitels heeft gevonden; ze worden direct opgeslagen zonder het venster van MDM te openen."
+  },
   "647a6ba9cf8c0dae": {
    "source": "the <x1/> file, and its folder of icons if it has one;",
    "text": "het <x1/>-bestand, en de map met pictogrammen als die er is;"
@@ -15446,6 +15454,10 @@
    "source": "Select it and click <g1>Resume</g1>.",
    "text": "Selecteer de download en klik op <g1>Hervatten</g1>."
   },
+  "73187a296cb0e773": {
+   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9. It also adds Subtitles only in one click, from Download video and from the browser's video button.",
+   "text": "Lost de schadelijkste problemen op die sinds 0.6.0 zijn gemeld: het vastlopen bij het openen van Download voltooid, het mislukken van video's achter een botcontrole van een website, het verlies van de downloadlijst na het terugkeren naar een oudere versie, voltooide torrents die hun verwijderde bestanden opnieuw downloaden, Geen proxy die niet direct verbinding maakt, en de Android-app die niet start op Android 8 en 9. Ook voegt het Alleen ondertitels toe met één klik, vanuit Video downloaden en via de videoknop in de browser."
+  },
   "732e4e43dec0a4d8": {
    "source": "If it stops partway (MDM closed, the download deleted, the disk filled by something else), the files extracted so far stay in that folder and the rest is still in the archive. <g1>Extract</g1> continues where it stopped, even with the option off: only HatchZip can finish such an archive. MDM continues only a run it started itself (it keeps a note of it in its own data): a HatchZip progress file (<x2/>) that comes with a download or a torrent starts nothing, and that archive is extracted as usual.",
    "text": "Als het halverwege stopt (MDM gesloten, de download verwijderd, de schijf gevuld door iets anders), blijven de tot dan toe uitgepakte bestanden in die map en de rest zit nog steeds in het archief. <g1>Uitpakken</g1> gaat verder waar het stopte, zelfs als de optie is uitgeschakeld: alleen HatchZip kan zo'n archief afmaken. MDM vervolgt alleen een run die het zelf is gestart (het bewaart er een notitie van in zijn eigen gegevens): een HatchZip-voortgangsbestand (<x2/>) dat met een download of een torrent komt, start niets, en dat archief wordt zoals gewoonlijk uitgepakt."
@@ -15969,10 +15981,6 @@
   "773cad2b0e40c996": {
    "source": "Choose <g1>Daily</g1> and tick the days, or <g2>Once at</g2> and pick a date.",
    "text": "Kies <g1>Dagelijks</g1> en vink de dagen aan, of <g2>Eenmaal om</g2> en kies een datum."
-  },
-  "774d9d804f7772d7": {
-   "source": "Choose the language in <g1>Subtitles</g1>. <g2>Download Now</g2> stays greyed until one is chosen.",
-   "text": "Kies de taal bij <g1>Ondertitels</g1>. <g2>Nu downloaden</g2> blijft grijs totdat er een is gekozen."
   },
   "775ff017f13cc6a8": {
    "source": "What's new in version 0.2.1 <g1>2026-10-31</g1>",
@@ -18882,10 +18890,6 @@
    "source": "Pick the file. The <g1>Import download list</g1> window says how many downloads it holds and how many it adds.",
    "text": "Selecteer het bestand. Het venster <g1>Downloadlijst importeren</g1> toont hoeveel downloads het bevat en hoeveel er worden toegevoegd."
   },
-  "8d04f806eff9dca0": {
-   "source": "To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines, then the language in <g3>Subtitles</g3>: the uploader's own, <g4>All the uploader's</g4>, or the site's automatic captions. <g5>Download Now</g5> stays greyed until a language is chosen.",
-   "text": "Om de ondertitels van een video te bewaren zonder de video (om ze te lezen, te vertalen of toe te voegen aan een kopie die u al hebt), kiest u <g1>Alleen ondertitels</g1> onder de regels van <g2>Alleen audio</g2>, en vervolgens de taal bij <g3>Ondertitels</g3>: die van de uploader zelf, <g4>Alle ondertitels van de uploader</g4> of de automatische ondertitels van de site. <g5>Nu downloaden</g5> blijft grijs totdat er een taal is gekozen."
-  },
   "8d2423b47e19f2d5": {
    "source": ": Microsoft's Visual C++ runtime is missing (Windows).",
    "text": ": de Visual C++-runtime van Microsoft ontbreekt (Windows)."
@@ -18941,6 +18945,10 @@
   "8d7660823d559056": {
    "source": "Click the box beside the label. It says <g1>Press keys...</g1>.",
    "text": "Klik op het vak naast het label. Er verschijnt <g1>Druk op toetsen…</g1>."
+  },
+  "8d7a008ff9bf34da": {
+   "source": "To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines, and click <g3>Download Now</g3>. If <g4>Subtitles</g4> was on <g5>None</g5>, MDM picks a language at once: MDM's own language when the video has it (the uploader's subtitles before the site's automatic captions), else the video's own language, else the first one listed. Change it in <g6>Subtitles</g6> if you want another: the uploader's own, <g7>All the uploader's</g7>, or the site's automatic captions. Choosing a video again puts <g8>Subtitles</g8> back as it was, unless you changed the language MDM picked. <g9>Download Now</g9> is greyed only while <g10>Subtitles</g10> says <g11>None</g11>.",
+   "text": "Kies <g1>Alleen ondertitels</g1> na de regels voor <g2>Alleen audio</g2> en klik op <g3>Nu downloaden</g3> om de ondertitels van een video zonder de video te bewaren (om ze te lezen, te vertalen of toe te voegen aan een bestand dat u al hebt). Als <g4>Ondertitels</g4> op <g5>Geen</g5> stond, kiest MDM meteen een taal: de taal van MDM zelf wanneer de video die heeft (de ondertitels van de uploader vóór de automatische ondertiteling van de site), anders de eigen taal van de video, of anders de eerste in de lijst. Pas dit aan bij <g6>Ondertitels</g6> als u een andere wilt: die van de uploader zelf, <g7>Alle ondertitels van de uploader</g7> of de automatische ondertiteling van de site. Als u opnieuw een video kiest, wordt <g8>Ondertitels</g8> hersteld naar de vorige instelling, tenzij u de door MDM gekozen taal hebt gewijzigd. <g9>Nu downloaden</g9> is alleen grijs zolang <g10>Ondertitels</g10> op <g11>Geen</g11> staat."
   },
   "8d7fde088e7495dc": {
    "source": "For a <x1/> file: <g2>Open magnet links and .torrent files with Mister Download Manager</g2> (or <g3>Save .torrent links as a normal download</g3>) is on in <g4>Tasks → Torrent settings</g4>.",
@@ -20074,10 +20082,6 @@
    "source": "Download File Info for a ZIP file: its address, the Compressed category, the folder it goes to, its size, and the Download Later, Start Download and Cancel buttons",
    "text": "Bestandsinfo downloaden voor een ZIP-bestand: het adres, de categorie Gecomprimeerd, de map waar het naartoe gaat, de grootte, en de knoppen Later downloaden, Download starten en Annuleren"
   },
-  "961fb1e25d57624b": {
-   "source": "What's new in version 0.6.1 <g1>2026-12-19</g1>",
-   "text": "Nieuw in versie 0.6.1 <g1>19-12-2026</g1>"
-  },
   "96213037f232186b": {
    "source": "\"The site sent a web page instead of the file\"",
    "text": "‘De site stuurde een webpagina in plaats van het bestand’"
@@ -21185,6 +21189,10 @@
   "9dd7bf966ea23c37": {
    "source": "<g1>Options → Remote</g1>.",
    "text": "<g1>Opties → Afstandsbediening</g1>."
+  },
+  "9de2c79235d22c8e": {
+   "source": "From the browser, the video button's menu has <g1>Subtitles only</g1> once MDM has looked the video up and found subtitles: one click saves them without opening the window, in the language picked among the menu's <g2>Subtitles</g2> chips (the one checked when the menu opens is the subtitles last chosen in <g3>Download video</g3>, when the video has them), else the one the window would pick (unless Options ask to see Download File Info first, as for a quality chosen there).",
+   "text": "In de browser bevat het menu van de videoknop de optie <g1>Alleen ondertitels</g1> zodra MDM de video heeft gecontroleerd en ondertitels heeft gevonden: met één klik slaat u ze op zonder het venster te openen, in de taal die is gekozen tussen de labels voor <g2>Ondertitels</g2> in het menu (het label dat is aangevinkt wanneer het menu opent, is de ondertiteling die het laatst is gekozen in <g3>Video downloaden</g3>, mits de video die heeft), of anders de taal die het venster zou kiezen (tenzij in de opties is ingesteld om eerst Bestandsinfo downloaden weer te geven, zoals bij een daar gekozen kwaliteit)."
   },
   "9de9b540602e3210": {
    "source": "Shown on its own, in the window Why MDM can't connect, after downloads fail to connect",
@@ -28826,6 +28834,10 @@
    "source": "Yes (yt-dlp)",
    "text": "Ja (yt-dlp)"
   },
+  "d46aab277847f82b": {
+   "source": "<g1>Videos: Subtitles only in one click</g1> (<g2>#2731</g2>): choosing <g3>Subtitles only</g3> in Download video picks a language at once when Subtitles says None (MDM's own language when the video has it, else the video's own, else the first), so Download Now no longer stays greyed; choosing a video again puts Subtitles back. The browser's video button has <g4>Subtitles only</g4> in its menu when the video has subtitles: one click saves them alone, without opening the window.",
+   "text": "<g1>Video's: Alleen ondertitels met één klik</g1> (<g2>#2731</g2>): bij het kiezen van <g3>Alleen ondertitels</g3> in Video downloaden wordt direct een taal gekozen als Ondertitels op Geen staat (MDM's eigen taal als de video die heeft, anders die van de video zelf, anders de eerste), zodat Nu downloaden niet langer grijs blijft; door weer een video te kiezen wordt Ondertitels hersteld. De videoknop van de browser bevat <g4>Alleen ondertitels</g4> in het menu wanneer de video ondertitels heeft: met één klik worden alleen deze opgeslagen, zonder het venster te openen."
+  },
   "d470446eecbe03a5": {
    "source": "MDM saved something in another folder",
    "text": "MDM heeft iets in een andere map opgeslagen"
@@ -32930,10 +32942,6 @@
    "source": "Every list's and table's column headers",
    "text": "Kolomkoppen van elke lijst en tabel"
   },
-  "f2157977b6251575": {
-   "source": "<g1>Its menu</g1> (the arrow next to it, or <g2>↓</g2> when the button has the keyboard's focus): the video's title, length and site; its filters, when the qualities differ: <g3>All</g3>, <g4>Video</g4> (the picture with its sound), <g5>Video only, no sound</g5> (the picture alone, in its own file type, for a site that serves the picture and the sound apart, such as YouTube; <g6>All</g6> leaves these out) or <g7>Audio only</g7>, and the file type (MP4, WEBM, M4A, MP3...) or the picture's codec (AV1, VP9, H.264), kept for the site; <g8>Download best</g8> first (the best of what the filters keep), then one numbered line per quality under <g9>VIDEO</g9> and <g10>AUDIO</g10>, with its file type, codec, frame rate or bitrate and size (<x11/> <x12/>, as the Download video window says it), the best one marked, and <g13>Most compatible (H.264 + AAC)</g13> beside the resolution of the one that plays everywhere (<g14>Choose the quality</g14>); <g15>All qualities and subtitles...</g15>, which opens the <g16>Download video from a page</g16> window; then <g17>Put the button back in its corner</g17> (once you moved it on the site), <g18>Hide on this video</g18> (<g19>Esc</g19>), <g20>Hide the download button in full screen</g20>, <g21>Never on</g21> the site (MDM remembers the site), and <g22>Button settings...</g22>, which opens MDM's Options. The arrow keys move through it, <g23>Enter</g23> picks, <g24>Esc</g24> closes it.",
-   "text": "<g1>Het bijbehorende menu</g1> (het pijltje ernaast, of <g2>↓</g2> wanneer de knop toetsenbordfocus heeft): de titel, duur en site van de video; de filters, wanneer de kwaliteiten verschillen: <g3>Alle</g3>, <g4>Video</g4> (beeld met geluid), <g5>Alleen video, zonder geluid</g5> (alleen beeld, in het eigen bestandsformaat, voor sites die beeld en geluid apart aanbieden, zoals YouTube; <g6>Alle</g6> laat deze weg) of <g7>Alleen audio</g7>, en het bestandstype (MP4, WEBM, M4A, MP3...) of de videocodec (AV1, VP9, H.264), onthouden per site; <g8>Beste downloaden</g8> bovenaan (de beste optie binnen de filters), gevolgd door een genummerde regel per kwaliteit onder <g9>VIDEO</g9> en <g10>AUDIO</g10>, met bestandstype, codec, beeldsnelheid of bitrate en grootte (<x11/> <x12/>, zoals weergegeven in het venster Video downloaden), met de beste gemarkeerd, en <g13>Meest compatibel (H.264 + AAC)</g13> naast de resolutie van de optie die overal afspeelt (<g14>Kies de kwaliteit</g14>); <g15>Alle kwaliteiten en ondertitels...</g15>, wat het venster <g16>Video downloaden van een pagina</g16> opent; vervolgens <g17>Knop terug op zijn plek zetten</g17> (als u deze op de site verplaatst hebt), <g18>Verbergen op deze video</g18> (<g19>Esc</g19>), <g20>Downloadknop verbergen in volledig scherm</g20>, <g21>Nooit op</g21> deze site (MDM onthoudt de site), en <g22>Knopinstellingen...</g22>, wat de Opties van MDM opent. Navigeer met de pijltjestoetsen, kies met <g23>Enter</g23> en sluit met <g24>Esc</g24>."
-  },
   "f22b810473d7413d": {
    "source": "Check <g1>Save to</g1> and <g2>File name</g2>, then click <g3>Download Now</g3> (or <g4>Later</g4> to queue it).",
    "text": "Controleer <g1>Opslaan in</g1> en <g2>Bestandsnaam</g2>, en klik daarna op <g3>Nu downloaden</g3> (of <g4>Later</g4> om het in de wachtrij te zetten)."
@@ -33834,6 +33842,10 @@
    "source": "Set <g1>Maximum download speed for one file</g1> in KBytes/sec. It starts at 10, so set it before you turn the limiter on.",
    "text": "Stel <g1>Maximale downloadsnelheid voor één bestand</g1> in op KB/sec. De beginsnelheid is 10, dus stel deze waarde in voordat u de snelheidsbegrenzer inschakelt."
   },
+  "f98f96f8b140a5e9": {
+   "source": "<g1>Subtitles only</g1>, the last line of the qualities when the video has subtitles, saves only the subtitles chosen in <g2>Subtitles</g2>, without the video: <x3/>, named as the video would be (see <g4>Only the subtitles</g4>). The browser's video button offers it too.",
+   "text": "<g1>Alleen ondertitels</g1>, de laatste regel bij de kwaliteiten wanneer de video ondertitels heeft, slaat alleen de bij <g2>Ondertitels</g2> gekozen ondertitels op, zonder de video: <x3/>, met dezelfde naam als de video zou krijgen (zie <g4>Alleen de ondertitels</g4>). De videoknop in de browser biedt dit ook aan."
+  },
   "f9954a428332a813": {
    "source": "<g1>Network adapter:</g1> while one is chosen (<g2>Options → Proxy / Socks → <g3>Network adapter</g3></g2>), galleries go through it too, as video pages do: MDM gives gallery-dl a proxy of its own on this computer, opens every connection through the adapter and looks the names up with the DNS you chose. When the adapter disconnects, the gallery stops with the other downloads; nothing goes out through your normal connection.",
    "text": "<g1>Netwerkadapter:</g1> als er een is gekozen (<g2>Opties → Proxy/Socks → <g3>Netwerkadapter</g3></g2>), gaan galerijen er ook doorheen, net als videopagina's: MDM geeft gallery-dl een eigen proxy op deze computer, opent elke verbinding via de adapter en zoekt de namen op met de DNS die u hebt gekozen. Wanneer de adapter wordt losgekoppeld, stopt de galerij met de andere downloads; er gaat niets via uw normale verbinding."
@@ -34322,6 +34334,10 @@
    "source": "Watch a video or play a song while it is still downloading",
    "text": "Een video bekijken of een nummer afspelen terwijl het nog wordt gedownload"
   },
+  "fc7b6da584e71881": {
+   "source": "<g1>Its menu</g1> (the arrow next to it, or <g2>↓</g2> when the button has the keyboard's focus): the video's title, length and site; its filters, when the qualities differ: <g3>All</g3>, <g4>Video</g4> (the picture with its sound), <g5>Video only, no sound</g5> (the picture alone, in its own file type, for a site that serves the picture and the sound apart, such as YouTube; <g6>All</g6> leaves these out) or <g7>Audio only</g7>, and the file type (MP4, WEBM, M4A, MP3...) or the picture's codec (AV1, VP9, H.264), kept for the site; the video's <g8>Subtitles</g8>, when it has some (with MDM 0.6.1 or later): <g9>None</g9> and one chip per language, the one MDM would save checked (the subtitles last chosen in Download video, when the video has them), the one you pick going with the quality you click (<g10>None</g10>: the video without subtitles); <g11>Download best</g11> first (the best of what the filters keep), then one numbered line per quality under <g12>VIDEO</g12> and <g13>AUDIO</g13>, with its file type, codec, frame rate or bitrate and size (<x14/> <x15/>, as the Download video window says it), the best one marked, and <g16>Most compatible (H.264 + AAC)</g16> beside the resolution of the one that plays everywhere (<g17>Choose the quality</g17>); <g18>All qualities and subtitles...</g18>, which opens the <g19>Download video from a page</g19> window; then <g20>Put the button back in its corner</g20> (once you moved it on the site), <g21>Hide on this video</g21> (<g22>Esc</g22>), <g23>Hide the download button in full screen</g23>, <g24>Never on</g24> the site (MDM remembers the site), and <g25>Button settings...</g25>, which opens MDM's Options. The arrow keys move through it, <g26>Enter</g26> picks, <g27>Esc</g27> closes it.",
+   "text": "<g1>Het menu ervan</g1> (de pijl ernaast, of <g2>↓</g2> wanneer de knop de toetsenbordfocus heeft): de titel, duur en site van de video; de filters, wanneer de kwaliteiten verschillen: <g3>Alles</g3>, <g4>Video</g4> (het beeld met geluid), <g5>Alleen video, zonder geluid</g5> (alleen het beeld, in een eigen bestandstype, voor een site die beeld en geluid apart levert, zoals YouTube; <g6>Alles</g6> laat deze weg) of <g7>Alleen audio</g7>, en het bestandstype (MP4, WEBM, M4A, MP3...) of de videocodec (AV1, VP9, H.264), onthouden voor de site; de <g8>Ondertitels</g8> van de video, indien aanwezig (vanaf MDM 0.6.1): <g9>Geen</g9> en één selectievakje per taal, waarbij de taal die MDM zou opslaan is aangevinkt (de ondertitels die het laatst zijn gekozen in Video downloaden, als de video deze heeft), waarbij de gekozen taal meegaat met de kwaliteit waarop u klikt (<g10>Geen</g10>: de video zonder ondertitels); eerst <g11>Beste downloaden</g11> (het beste van wat de filters overlaten), daarna één genummerde regel per kwaliteit onder <g12>VIDEO</g12> en <g13>AUDIO</g13>, met bestandstype, codec, beeldsnelheid of bitrate en grootte (<x14/> <x15/>, zoals het venster Video downloaden het aangeeft), met de beste gemarkeerd, en <g16>Meest compatibel (H.264 + AAC)</g16> naast de resolutie van de versie die overal kan worden afgespeeld (<g17>Choose the quality</g17>); <g18>Alle kwaliteiten en ondertitels...</g18>, waarmee het venster <g19>Video downloaden van een pagina</g19> wordt geopend; vervolgens <g20>Knop terug op zijn plek zetten</g20> (nadat u deze op de site hebt verplaatst), <g21>Verbergen op deze video</g21> (<g22>Esc</g22>), <g23>Downloadknop verbergen in volledig scherm</g23>, <g24>Never on</g24> de site (MDM onthoudt de site) en <g25>Knopinstellingen...</g25>, waarmee de Opties van MDM worden geopend. De pijltjestoetsen navigeren erdoorheen, <g26>Enter</g26> selecteert en <g27>Esc</g27> sluit het menu."
+  },
   "fc80e6d7a3cc65b1": {
    "source": "Link grabber",
    "text": "Linkgrabber"
@@ -34705,10 +34721,6 @@
   "ff71942d9ac7e304": {
    "source": "<g1>Your AI assistant, only if you connect one.</g1> MDM's MCP server (<x2/>) talks only to the MDM on your computer. But if you add it to an AI assistant (Claude, Cursor, VS Code…) and turn on the automation API, the assistant can read your download list, and what it reads (file names, addresses, folders) goes to that assistant's AI service, under its privacy terms. Nothing of this happens unless you set it up; see <g3>AI assistants</g3>.",
    "text": "<g1>Uw AI-assistent, alleen als u er een koppelt.</g1> De MCP-server van MDM (<x2/>) communiceert alleen met MDM op uw computer. Maar als u de server toevoegt aan een AI-assistent (Claude, Cursor, VS Code…) en de automatiserings-API inschakelt, kan de assistent uw downloadlijst lezen. De gegevens die de assistent leest (bestandsnamen, adressen, mappen) worden naar de AI-service van die assistent gestuurd, onder de privacyvoorwaarden daarvan. Dit gebeurt alleen als u dit zelf instelt. Zie <g3>AI-assistenten</g3>."
-  },
-  "ff735c2867c46ca6": {
-   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg. <g2>Subtitles only</g2> saves just the subtitle files, without the video.",
-   "text": "<g1>Ondertitels</g1>: eerst de talen van de uploader, daarna de automatische ondertiteling van de website. Ze worden naast de video opgeslagen, of met ffmpeg ingesloten in een MP4- of MKV-bestand. Met <g2>Alleen ondertitels</g2> slaat u alleen de ondertitelbestanden op, zonder de video."
   },
   "ff7459be5ff75e63": {
    "source": "<g1>Chrome, Edge and Brave on Windows</g1> lock their cookies to themselves (Chrome 127 and later, \"app-bound encryption\"), and yt-dlp can't read them while the browser is open either. The window says so; choose Firefox, or use the button over the video, which works with any browser.",

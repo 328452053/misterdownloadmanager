@@ -754,6 +754,10 @@
    "source": "<g1>Help → Report a problem</g1> filled the form's System and Installed with only for a moment; they stay filled now.",
    "text": "<g1>Довідка → Повідомити про проблему</g1> заповнювало поля «Система» та «Встановлено» лише на мить; тепер ці поля залишаються заповненими."
   },
+  "0535b6970e797b0d": {
+   "source": "<g1>Browser add-on: the video menu's subtitles</g1> (<g2>#2731</g2>): the menu of the button over a video shows the video's subtitles, as chips under the filters (None and each language, the one MDM would save checked), and the one chosen goes with the quality clicked. Before, the chips never showed, so a quality from the menu always took the subtitles set in Options.",
+   "text": "<g1>Розширення для браузера: субтитри в меню відео</g1> (<g2>#2731</g2>): меню кнопки над відео тепер показує доступні субтитри у вигляді міток під фільтрами («Немає» та кожна доступна мова, причому субтитри, які MDM збереже за замовчуванням, уже позначені), а вибраний варіант завантажується разом із вибраною якістю. Раніше ці мітки не відображалися, тому під час вибору якості з меню завжди використовувалися субтитри, налаштовані в розділі «Параметри»."
+  },
   "053936d71dc4053e": {
    "source": "<g1>First day of the week</g1>: <g2>Sunday</g2>, <g3>Monday</g3> or <g4>Saturday</g4>, for the Scheduler's calendar.",
    "text": "<g1>Перший день тижня</g1>: <g2>Неділя</g2>, <g3>понеділок</g3> або <g4>Субота</g4> для календаря в Планувальнику."
@@ -929,6 +933,10 @@
   "06689a44c067c45c": {
    "source": "A column that shows how fast a torrent is sending to others.",
    "text": "Стовпець, що показує швидкість роздавання торрента іншим учасникам."
+  },
+  "066b16b02adc93f9": {
+   "source": "What's new in version 0.6.1 <g1>2026-12-20</g1>",
+   "text": "Що нового у версії 0.6.1 <g1>2026-12-20</g1>"
   },
   "0679d081a8cd40ea": {
    "source": "Turns the API on or off: <x1/>.",
@@ -5446,10 +5454,6 @@
    "source": "<g1>the server is busy (503 Service Unavailable); try again later</g1> (or <g2>429 Too Many Requests</g2>): the server turns MDM away for now, often because it lets each visitor download only a few files at once. MDM waits and tries again, and stops only once the server has stayed busy for 5 minutes with none of MDM's connections to it open. Close other downloads from the same site (in the browser too), then <g3>Resume</g3>.",
    "text": "<g1>the server is busy (503 Service Unavailable); try again later</g1> (або <g2>429 Too Many Requests</g2>): сервер тимчасово відхиляє запити MDM, часто тому, що дозволяє кожному відвідувачу завантажувати лише кілька файлів одночасно. MDM очікує і пробує знову, зупиняючись лише тоді, коли сервер залишається зайнятим протягом 5 хвилин без жодного відкритого підключення з боку MDM. Закрийте інші завантаження з цього ж сайту (зокрема у браузері), потім натисніть <g3>Відновити</g3>."
   },
-  "260a5905618d15e6": {
-   "source": "In the list of qualities, pick <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines.",
-   "text": "У списку якості виберіть <g1>Лише субтитри</g1> після рядків <g2>Лише аудіо</g2>."
-  },
   "260aedba82916fcb": {
    "source": "<g1>Not available:</g1> sharing the browser's proxy or VPN, and a download from a form.",
    "text": "<g1>Недоступно:</g1> спільне використання проксі-сервера або VPN браузера, а також завантаження з форми."
@@ -7282,10 +7286,6 @@
    "source": "When you need it",
    "text": "Коли це потрібно"
   },
-  "33d47c1e98a87aa7": {
-   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9.",
-   "text": "Виправлено найдокучливіші помилки, виявлені після виходу 0.6.0: зависання під час відкриття вікна «Завантаження завершено», збої із завантаженням відео, захищених перевіркою на ботів, втрата списку завантажень після повернення до старішої версії, повторне завантаження видалених файлів у завершених торентах, відсутність прямого підключення з налаштуванням «Без проксі», а також неможливість запуску програми на Android 8 та 9."
-  },
   "33d7f9590bf4cc4c": {
    "source": "Command line and automation: an MDM busy for a moment answers that it timed out, instead of being taken for an MDM that isn't running (thanks to <g1>@riyazalsodie</g1>).",
    "text": "Командний рядок та автоматизація: якщо MDM тимчасово зайнятий, тепер повертається повідомлення про перевищення часу очікування замість помилки про те, що MDM не запущено (дякуємо <g1>@riyazalsodie</g1>)."
@@ -8658,10 +8658,6 @@
    "source": "Paste the address, get the pictures",
    "text": "Вставте адресу, отримайте зображення"
   },
-  "3f439d6845c8a3af": {
-   "source": "<g1>Subtitles only</g1>, the last line of the qualities when the video has subtitles, saves only the subtitles you choose in <g2>Subtitles</g2>, without the video: <x3/>, named as the video would be (see <g4>Only the subtitles</g4>).",
-   "text": "<g1>Лише субтитри</g1> — останній пункт у списку якостей, якщо відео має субтитри. Він зберігає лише субтитри, вибрані в полі <g2>Субтитри</g2>, без завантаження самого відео: <x3/> з іменем, яке отримало б відео (див. <g4>Лише субтитри</g4>)."
-  },
   "3f43ddcd2c375491": {
    "source": "YouTube needs a JavaScript runtime to list its video qualities",
    "text": "Для показу списку доступної якості відео YouTube потрібне середовище виконання JavaScript"
@@ -8881,6 +8877,10 @@
   "412000d195a89724": {
    "source": "Yes, built in: open a <x1/> file or paste a magnet link, tick the files you want in the folder tree, and the torrent downloads in the same list as everything else, with its peers, trackers and pieces one tab away. From version 0.6.0 you can also watch a film while it is still downloading (see \"Can I watch a video while it is still downloading?\" below). See <g2>Torrents</g2>.",
    "text": "Так, ця можливість вбудована: відкрийте файл <x1/> або вставте magnet-посилання, позначте потрібні файли в дереві папок, і торрент завантажуватиметься у спільному списку, а його бенкети, трекери та частини будуть доступні на сусідній вкладці. Починаючи з версії 0.6.0, фільм можна дивитися просто під час завантаження (див. «Чи можна дивитися відео, поки воно ще завантажується?» нижче). Див. <g2>Торренти</g2>."
+  },
+  "412bee326d544fe5": {
+   "source": "In the list of qualities, pick <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines. MDM picks a language in <g3>Subtitles</g3> at once (MDM's own language when the video has it, else the video's own, else the first one); change it if you want another.",
+   "text": "У списку якості виберіть <g1>Лише субтитри</g1> після рядків <g2>Лише аудіо</g2>. MDM одразу вибере мову в пункті <g3>Субтитри</g3> (мову інтерфейсу MDM, якщо вона є у відео, інакше рідну мову відео або першу зі списку); змініть її, якщо потрібна інша."
   },
   "412ccdcd26114f1a": {
    "source": "Manual proxy/socks configuration for your own proxy; Network adapter for a VPN.",
@@ -10617,6 +10617,10 @@
   "4e7c89dfb9c735e8": {
    "source": "Pick the quality, the sound and the part you want.",
    "text": "Вибирайте якість, звук і потрібну частину."
+  },
+  "4e8382045acb27af": {
+   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg. <g2>Subtitles only</g2> saves just the subtitle files, without the video, in one click: from the window, where it picks a language for you, or from the browser's video button.",
+   "text": "<g1>Субтитри</g1>: спочатку мови від автора відео, потім автоматичні субтитри сайту. Їх можна зберегти поруч із відео або вбудувати у файл MP4 чи MKV за допомогою ffmpeg. Пункт <g2>Лише субтитри</g2> дозволяє зберегти лише файли субтитрів без відео в один клік: із вікна програми, де мову буде вибрано автоматично, або через кнопку завантаження відео у браузері."
   },
   "4e85ae1088aafc25": {
    "source": "For a download that is running",
@@ -13518,6 +13522,10 @@
    "source": "Not mentioned on its website",
    "text": "Не згадано на сайті"
   },
+  "645f1fcee64b5330": {
+   "source": "From the browser: open the menu of the download button over the video and choose <g1>Subtitles only</g1>. It is there once MDM has looked the video up and found subtitles, and it saves them without opening MDM's window.",
+   "text": "З браузера: відкрийте меню кнопки завантаження над відео та виберіть <g1>Лише субтитри</g1>. Цей пункт з'явиться, щойно MDM перевірить відео та знайде субтитри, і збереже їх без відкриття вікна MDM."
+  },
   "647a6ba9cf8c0dae": {
    "source": "the <x1/> file, and its folder of icons if it has one;",
    "text": "файл <x1/> та його папку з іконками, якщо вона є;"
@@ -15446,6 +15454,10 @@
    "source": "Select it and click <g1>Resume</g1>.",
    "text": "Виберіть його та натисніть <g1>Продовжити</g1>."
   },
+  "73187a296cb0e773": {
+   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9. It also adds Subtitles only in one click, from Download video and from the browser's video button.",
+   "text": "Виправлено найбільш критичні помилки, виявлені після версії 0.6.0: зависання під час відкриття вікна «Завантаження завершено», збої під час завантаження відео із захистом від ботів, втрату списку завантажень після повернення до старішої версії, повторне завантаження видалених файлів у завершених торентах, відсутність прямого з'єднання за вибраного параметра «Без проксі» та проблеми із запуском програми на Android 8 і 9. Також додано можливість завантажувати варіант «Лише субтитри» в один клік — у вікні «Завантажити відео» та через кнопку завантаження відео в браузері."
+  },
   "732e4e43dec0a4d8": {
    "source": "If it stops partway (MDM closed, the download deleted, the disk filled by something else), the files extracted so far stay in that folder and the rest is still in the archive. <g1>Extract</g1> continues where it stopped, even with the option off: only HatchZip can finish such an archive. MDM continues only a run it started itself (it keeps a note of it in its own data): a HatchZip progress file (<x2/>) that comes with a download or a torrent starts nothing, and that archive is extracted as usual.",
    "text": "Якщо він зупиняється на півдорозі (MDM закрито, завантаження видалено, диск заповнено чимось іншим), видобуті файли залишаються в цій папці, а решта все ще знаходиться в архіві. <g1>Видобути</g1> продовжує з того місця, де зупинилося, навіть якщо опція вимкнена: лише HatchZip може завершити такий архів. MDM продовжує лише запуск, який він сам розпочав (він зберігає про це запис у своїх даних): файл прогресу HatchZip (<x2/>), який поставляється із завантаженням або торрентом, нічого не починає, і цей архів видобувається як зазвичай."
@@ -15969,10 +15981,6 @@
   "773cad2b0e40c996": {
    "source": "Choose <g1>Daily</g1> and tick the days, or <g2>Once at</g2> and pick a date.",
    "text": "Виберіть <g1>Щодня</g1> і позначте дні або виберіть <g2>Один раз о</g2> і вкажіть дату."
-  },
-  "774d9d804f7772d7": {
-   "source": "Choose the language in <g1>Subtitles</g1>. <g2>Download Now</g2> stays greyed until one is chosen.",
-   "text": "Виберіть мову в списку <g1>Субтитри</g1>. Кнопка <g2>Завантажити зараз</g2> залишатиметься неактивною, доки мову не вибрано."
   },
   "775ff017f13cc6a8": {
    "source": "What's new in version 0.2.1 <g1>2026-10-31</g1>",
@@ -18882,10 +18890,6 @@
    "source": "Pick the file. The <g1>Import download list</g1> window says how many downloads it holds and how many it adds.",
    "text": "Виберіть файл. У вікні <g1>Імпорт списку завантажень</g1> буде вказано, скільки завантажень він містить і скільки буде додано."
   },
-  "8d04f806eff9dca0": {
-   "source": "To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines, then the language in <g3>Subtitles</g3>: the uploader's own, <g4>All the uploader's</g4>, or the site's automatic captions. <g5>Download Now</g5> stays greyed until a language is chosen.",
-   "text": "Щоб зберегти субтитри окремо від відео (для читання, перекладу або додавання до вже наявної копії), виберіть пункт <g1>Лише субтитри</g1> під рядками <g2>Лише аудіо</g2>, а потім у полі <g3>Субтитри</g3> виберіть мову: оригінальні субтитри автора, <g4>Усі субтитри від автора</g4> або автоматичні субтитри сайту. Кнопка <g5>Завантажити зараз</g5> залишатиметься неактивною, доки не буде вибрано мову."
-  },
   "8d2423b47e19f2d5": {
    "source": ": Microsoft's Visual C++ runtime is missing (Windows).",
    "text": ": відсутні бібліотеки Microsoft Visual C++ Runtime (Windows)."
@@ -18941,6 +18945,10 @@
   "8d7660823d559056": {
    "source": "Click the box beside the label. It says <g1>Press keys...</g1>.",
    "text": "Клацніть поле поруч із підписом. Там з'явиться напис <g1>Натисніть клавіші...</g1>."
+  },
+  "8d7a008ff9bf34da": {
+   "source": "To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines, and click <g3>Download Now</g3>. If <g4>Subtitles</g4> was on <g5>None</g5>, MDM picks a language at once: MDM's own language when the video has it (the uploader's subtitles before the site's automatic captions), else the video's own language, else the first one listed. Change it in <g6>Subtitles</g6> if you want another: the uploader's own, <g7>All the uploader's</g7>, or the site's automatic captions. Choosing a video again puts <g8>Subtitles</g8> back as it was, unless you changed the language MDM picked. <g9>Download Now</g9> is greyed only while <g10>Subtitles</g10> says <g11>None</g11>.",
+   "text": "Щоб зберегти субтитри окремо від відео (щоб прочитати їх, перекласти чи додати до вже наявної копії), виберіть пункт <g1>Лише субтитри</g1> під рядками <g2>Лише аудіо</g2> та натисніть <g3>Завантажити зараз</g3>. Якщо для параметра <g4>Субтитри</g4> було вибрано <g5>Немає</g5>, MDM одразу вибере мову: мову інтерфейсу MDM, якщо вона є у відео (субтитри від автора мають перевагу над автоматичними субтитрами сайту), інакше — мову самого відео, а якщо її немає — першу зі списку. Якщо вам потрібна інша мова, змініть її у списку <g6>Субтитри</g6>: субтитри від автора, <g7>Усі субтитри від автора</g7> або автоматичні субтитри сайту. Якщо вибрати відео знову, значення параметра <g8>Субтитри</g8> повернеться до попереднього, якщо тільки ви не змінювали вибрану програмою MDM мову вручну. Кнопка <g9>Завантажити зараз</g9> неактивна лише тоді, коли для параметра <g10>Субтитри</g10> вибрано <g11>Немає</g11>."
   },
   "8d7fde088e7495dc": {
    "source": "For a <x1/> file: <g2>Open magnet links and .torrent files with Mister Download Manager</g2> (or <g3>Save .torrent links as a normal download</g3>) is on in <g4>Tasks → Torrent settings</g4>.",
@@ -20074,10 +20082,6 @@
    "source": "Download File Info for a ZIP file: its address, the Compressed category, the folder it goes to, its size, and the Download Later, Start Download and Cancel buttons",
    "text": "Інформація про файл завантаження для ZIP-файлу: його адреса, категорія Стиснуті, папка призначення, розмір, а також кнопки Завантажити пізніше, Почати завантаження та Скасувати"
   },
-  "961fb1e25d57624b": {
-   "source": "What's new in version 0.6.1 <g1>2026-12-19</g1>",
-   "text": "Що нового у версії 0.6.1 <g1>19.12.2026</g1>"
-  },
   "96213037f232186b": {
    "source": "\"The site sent a web page instead of the file\"",
    "text": "«Сайт надіслав вебсторінку замість файлу»"
@@ -21185,6 +21189,10 @@
   "9dd7bf966ea23c37": {
    "source": "<g1>Options → Remote</g1>.",
    "text": "<g1>Параметри → Віддалений</g1>."
+  },
+  "9de2c79235d22c8e": {
+   "source": "From the browser, the video button's menu has <g1>Subtitles only</g1> once MDM has looked the video up and found subtitles: one click saves them without opening the window, in the language picked among the menu's <g2>Subtitles</g2> chips (the one checked when the menu opens is the subtitles last chosen in <g3>Download video</g3>, when the video has them), else the one the window would pick (unless Options ask to see Download File Info first, as for a quality chosen there).",
+   "text": "У браузері в меню кнопки завантаження відео з'являється пункт <g1>Лише субтитри</g1>, щойно MDM перевірить відео та знайде субтитри. Один клік зберігає їх без відкриття вікна вибраною серед міток <g2>Субтитри</g2> мовою (позначена під час відкриття меню мова відповідає субтитрам, вибраним востаннє у вікні <g3>Завантажити відео</g3>, якщо вони є для цього відео), або ж мовою, яку вибрало б вікно програми (якщо в меню «Параметри» не ввімкнено показ вікна «Інформація про файл завантаження», як і для вибраної там якості)."
   },
   "9de9b540602e3210": {
    "source": "Shown on its own, in the window Why MDM can't connect, after downloads fail to connect",
@@ -28826,6 +28834,10 @@
    "source": "Yes (yt-dlp)",
    "text": "Так (yt-dlp)"
   },
+  "d46aab277847f82b": {
+   "source": "<g1>Videos: Subtitles only in one click</g1> (<g2>#2731</g2>): choosing <g3>Subtitles only</g3> in Download video picks a language at once when Subtitles says None (MDM's own language when the video has it, else the video's own, else the first), so Download Now no longer stays greyed; choosing a video again puts Subtitles back. The browser's video button has <g4>Subtitles only</g4> in its menu when the video has subtitles: one click saves them alone, without opening the window.",
+   "text": "<g1>Відео: варіант «Лише субтитри» в один клік</g1> (<g2>#2731</g2>): вибір пункту <g3>Лише субтитри</g3> у вікні «Завантажити відео» автоматично вибирає мову, якщо в полі «Субтитри» вказано «Немає» (мову інтерфейсу MDM, якщо вона є у відео, інакше мову самого відео, або першу доступну), тому кнопка «Завантажити зараз» більше не залишається неактивною; повторний вибір відео повертає попереднє значення поля «Субтитри». У меню кнопки завантаження відео в браузері з'явився пункт <g4>Лише субтитри</g4>, якщо у відео є субтитри: один клік зберігає лише їх без відкриття окремого вікна."
+  },
   "d470446eecbe03a5": {
    "source": "MDM saved something in another folder",
    "text": "MDM зберіг файли в іншій папці"
@@ -32930,10 +32942,6 @@
    "source": "Every list's and table's column headers",
    "text": "Заголовки стовпців кожного списку та таблиці"
   },
-  "f2157977b6251575": {
-   "source": "<g1>Its menu</g1> (the arrow next to it, or <g2>↓</g2> when the button has the keyboard's focus): the video's title, length and site; its filters, when the qualities differ: <g3>All</g3>, <g4>Video</g4> (the picture with its sound), <g5>Video only, no sound</g5> (the picture alone, in its own file type, for a site that serves the picture and the sound apart, such as YouTube; <g6>All</g6> leaves these out) or <g7>Audio only</g7>, and the file type (MP4, WEBM, M4A, MP3...) or the picture's codec (AV1, VP9, H.264), kept for the site; <g8>Download best</g8> first (the best of what the filters keep), then one numbered line per quality under <g9>VIDEO</g9> and <g10>AUDIO</g10>, with its file type, codec, frame rate or bitrate and size (<x11/> <x12/>, as the Download video window says it), the best one marked, and <g13>Most compatible (H.264 + AAC)</g13> beside the resolution of the one that plays everywhere (<g14>Choose the quality</g14>); <g15>All qualities and subtitles...</g15>, which opens the <g16>Download video from a page</g16> window; then <g17>Put the button back in its corner</g17> (once you moved it on the site), <g18>Hide on this video</g18> (<g19>Esc</g19>), <g20>Hide the download button in full screen</g20>, <g21>Never on</g21> the site (MDM remembers the site), and <g22>Button settings...</g22>, which opens MDM's Options. The arrow keys move through it, <g23>Enter</g23> picks, <g24>Esc</g24> closes it.",
-   "text": "<g1>Її меню</g1> (стрілка поруч із нею або клавіша <g2>↓</g2>, коли кнопка у фокусі клавіатури): назва відео, тривалість і сайт; її фільтри, якщо варіанти якості відрізняються: <g3>Усі</g3>, <g4>Відео</g4> (зображення зі звуком), <g5>Лише відео, без звуку</g5> (тільки зображення у власному форматі для сайтів, що передають картинку та звук окремо, як-от YouTube; варіант <g6>Усі</g6> їх не містить) або <g7>Лише аудіо</g7>, а також формат файлу (MP4, WEBM, M4A, MP3…) або кодек зображення (AV1, VP9, H.264), збережений для сайту; спершу пункт <g8>Завантажити найкраще</g8> (найкращий варіант серед відібраних фільтрами), потім по одному пронумерованому рядку для кожної якості в розділах <g9>ВІДЕО</g9> та <g10>АУДІО</g10> із зазначенням формату файлу, кодека, частоти кадрів або бітрейту та розміру (<x11/> <x12/>, як у вікні «Завантажити відео»), з позначкою найкращого та приміткою <g13>Найсумісніший (H.264 + AAC)</g13> біля роздільності того варіанта, який відтворюється скрізь (<g14>Виберіть якість</g14>); пункт <g15>Усі якості та субтитри…</g15>, що відкриває вікно <g16>Завантажити відео зі сторінки</g16>; далі пункт <g17>Повернути кнопку на місце</g17> (якщо ви перемістили її на сайті), <g18>Приховати для цього відео</g18> (<g19>Esc</g19>), <g20>Приховати кнопку завантаження в повноекранному режимі</g20>, <g21>Ніколи на</g21> цьому сайті (MDM запам'ятовує сайт) і пункт <g22>Налаштування кнопки…</g22>, що відкриває вікно параметрів MDM. Клавіші зі стрілками переміщують по меню, <g23>Enter</g23> вибирає пункт, <g24>Esc</g24> закриває його."
-  },
   "f22b810473d7413d": {
    "source": "Check <g1>Save to</g1> and <g2>File name</g2>, then click <g3>Download Now</g3> (or <g4>Later</g4> to queue it).",
    "text": "Перевірте <g1>Зберегти до</g1> та <g2>Ім'я файлу</g2>, потім натисніть <g3>Завантажити зараз</g3> (або <g4>Пізніше</g4>, щоб додати до черги)."
@@ -33834,6 +33842,10 @@
    "source": "Set <g1>Maximum download speed for one file</g1> in KBytes/sec. It starts at 10, so set it before you turn the limiter on.",
    "text": "Встановіть <g1>Максимальну швидкість завантаження для одного файлу</g1> в КБ/с. За замовчуванням вона становить 10, тому встановіть її перед увімкненням обмежувача."
   },
+  "f98f96f8b140a5e9": {
+   "source": "<g1>Subtitles only</g1>, the last line of the qualities when the video has subtitles, saves only the subtitles chosen in <g2>Subtitles</g2>, without the video: <x3/>, named as the video would be (see <g4>Only the subtitles</g4>). The browser's video button offers it too.",
+   "text": "Пункт <g1>Лише субтитри</g1> — останній рядок у списку якостей, якщо відео має субтитри, — зберігає лише вибрані в меню <g2>Субтитри</g2> субтитри без самого відео: <x3/>, з такою ж назвою, як у відео (див. <g4>Лише субтитри</g4>). Кнопка завантаження відео у браузері також містить цей пункт."
+  },
   "f9954a428332a813": {
    "source": "<g1>Network adapter:</g1> while one is chosen (<g2>Options → Proxy / Socks → <g3>Network adapter</g3></g2>), galleries go through it too, as video pages do: MDM gives gallery-dl a proxy of its own on this computer, opens every connection through the adapter and looks the names up with the DNS you chose. When the adapter disconnects, the gallery stops with the other downloads; nothing goes out through your normal connection.",
    "text": "<g1>Мережевий адаптер:</g1> якщо його вибрано (<g2>Параметри → Проксі / Socks → <g3>Мережевий адаптер</g3></g2>), галереї також проходять через нього, як і відеосторінки: MDM надає gallery-dl власний проксі на цьому комп’ютері, відкриває кожне з’єднання через адаптер і шукає імена за допомогою вибраного вами DNS. Коли адаптер відключається, завантаження галереї зупиняється разом з іншими завантаженнями; нічого не виходить через ваше звичайне з’єднання."
@@ -34322,6 +34334,10 @@
    "source": "Watch a video or play a song while it is still downloading",
    "text": "Переглядайте відео або слухайте пісню просто під час завантаження"
   },
+  "fc7b6da584e71881": {
+   "source": "<g1>Its menu</g1> (the arrow next to it, or <g2>↓</g2> when the button has the keyboard's focus): the video's title, length and site; its filters, when the qualities differ: <g3>All</g3>, <g4>Video</g4> (the picture with its sound), <g5>Video only, no sound</g5> (the picture alone, in its own file type, for a site that serves the picture and the sound apart, such as YouTube; <g6>All</g6> leaves these out) or <g7>Audio only</g7>, and the file type (MP4, WEBM, M4A, MP3...) or the picture's codec (AV1, VP9, H.264), kept for the site; the video's <g8>Subtitles</g8>, when it has some (with MDM 0.6.1 or later): <g9>None</g9> and one chip per language, the one MDM would save checked (the subtitles last chosen in Download video, when the video has them), the one you pick going with the quality you click (<g10>None</g10>: the video without subtitles); <g11>Download best</g11> first (the best of what the filters keep), then one numbered line per quality under <g12>VIDEO</g12> and <g13>AUDIO</g13>, with its file type, codec, frame rate or bitrate and size (<x14/> <x15/>, as the Download video window says it), the best one marked, and <g16>Most compatible (H.264 + AAC)</g16> beside the resolution of the one that plays everywhere (<g17>Choose the quality</g17>); <g18>All qualities and subtitles...</g18>, which opens the <g19>Download video from a page</g19> window; then <g20>Put the button back in its corner</g20> (once you moved it on the site), <g21>Hide on this video</g21> (<g22>Esc</g22>), <g23>Hide the download button in full screen</g23>, <g24>Never on</g24> the site (MDM remembers the site), and <g25>Button settings...</g25>, which opens MDM's Options. The arrow keys move through it, <g26>Enter</g26> picks, <g27>Esc</g27> closes it.",
+   "text": "<g1>Його меню</g1> (стрілка поруч із нею або <g2>↓</g2>, коли кнопка у фокусі клавіатури): назва, тривалість і сайт відео; фільтри, якщо якості відрізняються: <g3>Усі</g3>, <g4>Відео</g4> (відеоряд зі звуком), <g5>Лише відео, без звуку</g5> (тільки відеоряд у власному форматі файлу для сайтів, що передають відео й звук окремо, як-от YouTube; пункт <g6>Усі</g6> їх не містить) або <g7>Лише аудіо</g7>, а також тип файлу (MP4, WEBM, M4A, MP3...) або кодек відео (AV1, VP9, H.264), запам'ятований для цього сайту; <g8>Субтитри</g8> до відео, якщо вони є (починаючи з MDM 0.6.1): <g9>Немає</g9> та по одній мітці для кожної мови, при цьому позначено мову, яку MDM збереже (субтитри, вибрані востаннє у вікні «Завантажити відео», якщо вони є у відео), а вибрана мова застосовується до якості, яку ви натиснете (<g10>Немає</g10>: відео без субтитрів); спершу <g11>Завантажити найкраще</g11> (найкраще з того, що відповідає фільтрам), потім по одному нумерованому рядку для кожної якості в розділах <g12>ВІДЕО</g12> та <g13>АУДІО</g13> із зазначенням формату, кодека, частоти кадрів або бітрейту й розміру (<x14/> <x15/>, як зазначено у вікні «Завантажити відео»), причому найкращий позначено, а пункт <g16>Найсумісніший (H.264 + AAC)</g16> розташований біля роздільності того варіанта, що відтворюється всюди (<g17>Виберіть якість</g17>); пункт <g18>Усі якості та субтитри...</g18>, який відкриває вікно <g19>Завантажити відео зі сторінки</g19>; далі <g20>Повернути кнопку на місце</g20> (якщо ви перемістили її на сайті), <g21>Приховати для цього відео</g21> (<g22>Esc</g22>), <g23>Приховати кнопку завантаження в повноекранному режимі</g23>, <g24>Ніколи на</g24> цьому сайті (MDM запам'ятовує сайт) і <g25>Налаштування кнопки...</g25>, що відкриває вікно «Параметри» MDM. Клавіші зі стрілками здійснюють навігацію меню, <g26>Enter</g26> вибирає пункт, а <g27>Esc</g27> закриває його."
+  },
   "fc80e6d7a3cc65b1": {
    "source": "Link grabber",
    "text": "Захоплення посилань"
@@ -34705,10 +34721,6 @@
   "ff71942d9ac7e304": {
    "source": "<g1>Your AI assistant, only if you connect one.</g1> MDM's MCP server (<x2/>) talks only to the MDM on your computer. But if you add it to an AI assistant (Claude, Cursor, VS Code…) and turn on the automation API, the assistant can read your download list, and what it reads (file names, addresses, folders) goes to that assistant's AI service, under its privacy terms. Nothing of this happens unless you set it up; see <g3>AI assistants</g3>.",
    "text": "<g1>Ваш помічник зі штучним інтелектом, лише якщо ви його підключаєте.</g1> Сервер MCP MDM (<x2/>) спілкується лише з MDM на вашому комп'ютері. Але якщо ви додасте його до помічника зі штучним інтелектом (Claude, Cursor, VS Code…) і ввімкнете API автоматизації, помічник зможе читати ваш список завантажень, і те, що він читає (імена файлів, адреси, папки), надходить до служби штучного інтелекту цього помічника, відповідно до його умов конфіденційності. Нічого з цього не відбувається, якщо ви це не налаштуєте; дивіться <g3>Помічники зі штучним інтелектом</g3>."
-  },
-  "ff735c2867c46ca6": {
-   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg. <g2>Subtitles only</g2> saves just the subtitle files, without the video.",
-   "text": "<g1>Субтитри</g1>: спочатку мови, завантажені автором, потім автоматичні субтитри сайту. Вони зберігаються поруч із відео або додаються у файл MP4 чи MKV за допомогою ffmpeg. Пункт <g2>Лише субтитри</g2> зберігає виключно файли субтитрів, без відео."
   },
   "ff7459be5ff75e63": {
    "source": "<g1>Chrome, Edge and Brave on Windows</g1> lock their cookies to themselves (Chrome 127 and later, \"app-bound encryption\"), and yt-dlp can't read them while the browser is open either. The window says so; choose Firefox, or use the button over the video, which works with any browser.",

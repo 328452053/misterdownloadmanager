@@ -754,6 +754,10 @@
    "source": "<g1>Help → Report a problem</g1> filled the form's System and Installed with only for a moment; they stay filled now.",
    "text": "<g1>도움말 → 문제 보고</g1>에서 양식의 시스템 및 설치 방법 정보가 잠시만 표시되던 문제가 수정되었습니다. 이제 정보가 계속 표시됩니다."
   },
+  "0535b6970e797b0d": {
+   "source": "<g1>Browser add-on: the video menu's subtitles</g1> (<g2>#2731</g2>): the menu of the button over a video shows the video's subtitles, as chips under the filters (None and each language, the one MDM would save checked), and the one chosen goes with the quality clicked. Before, the chips never showed, so a quality from the menu always took the subtitles set in Options.",
+   "text": "<g1>브라우저 확장 프로그램: 비디오 메뉴의 자막</g1> (<g2>#2731</g2>): 동영상 위에 표시되는 버튼의 메뉴에 필터 아래 칩 형태로 동영상의 자막이 표시되며(없음 및 각 언어 표시, MDM이 저장할 항목 선택됨), 선택한 자막은 클릭한 화질과 함께 다운로드됩니다. 이전에는 칩이 표시되지 않아 메뉴에서 화질을 선택하면 항상 옵션에 설정된 자막이 적용되었습니다."
+  },
   "053936d71dc4053e": {
    "source": "<g1>First day of the week</g1>: <g2>Sunday</g2>, <g3>Monday</g3> or <g4>Saturday</g4>, for the Scheduler's calendar.",
    "text": "<g1>주의 첫째 날</g1>: 예약 관리자의 달력에 적용할 요일로 <g2>일요일</g2>, <g3>월요일</g3> 또는 <g4>토요일</g4>을 선택합니다."
@@ -929,6 +933,10 @@
   "06689a44c067c45c": {
    "source": "A column that shows how fast a torrent is sending to others.",
    "text": "다른 사용자에게 전송 중인 토렌트 업로드 속도를 보여주는 열입니다."
+  },
+  "066b16b02adc93f9": {
+   "source": "What's new in version 0.6.1 <g1>2026-12-20</g1>",
+   "text": "버전 0.6.1의 새로운 기능 <g1>2026-12-20</g1>"
   },
   "0679d081a8cd40ea": {
    "source": "Turns the API on or off: <x1/>.",
@@ -5446,10 +5454,6 @@
    "source": "<g1>the server is busy (503 Service Unavailable); try again later</g1> (or <g2>429 Too Many Requests</g2>): the server turns MDM away for now, often because it lets each visitor download only a few files at once. MDM waits and tries again, and stops only once the server has stayed busy for 5 minutes with none of MDM's connections to it open. Close other downloads from the same site (in the browser too), then <g3>Resume</g3>.",
    "text": "<g1>the server is busy (503 Service Unavailable); try again later</g1>(또는 <g2>429 Too Many Requests</g2>): 현재 서버가 MDM의 연결을 거부하고 있습니다. 한 방문자당 동시에 몇 개의 파일만 다운로드하도록 제한하기 때문인 경우가 많습니다. MDM은 대기 후 다시 시도하며, MDM의 연결이 전혀 열리지 않은 상태로 서버가 5분 동안 계속 사용 중일 때만 중단합니다. 같은 사이트의 다른 다운로드를 브라우저에서도 닫은 후 <g3>다시 시작</g3>하세요."
   },
-  "260a5905618d15e6": {
-   "source": "In the list of qualities, pick <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines.",
-   "text": "화질 목록에서 <g2>오디오만</g2> 항목 아래에 있는 <g1>Subtitles only</g1>를 선택합니다."
-  },
   "260aedba82916fcb": {
    "source": "<g1>Not available:</g1> sharing the browser's proxy or VPN, and a download from a form.",
    "text": "<g1>사용할 수 없는 기능:</g1> 브라우저의 프록시 또는 VPN 공유, 양식에서 다운로드."
@@ -7282,10 +7286,6 @@
    "source": "When you need it",
    "text": "필요한 경우"
   },
-  "33d47c1e98a87aa7": {
-   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9.",
-   "text": "0.6.0 이후 보고된 심각한 버그를 수정했습니다. 다운로드 완료 창이 열릴 때 멈추는 문제, 사이트의 봇 확인에 걸린 비디오 다운로드 실패, 이전 버전으로 되돌린 후 다운로드 목록이 사라지는 문제, 완료된 토렌트에서 삭제한 파일을 다시 다운로드하는 문제, 프록시 없음 설정 시 직접 연결되지 않는 문제, Android 8 및 9에서 Android 앱이 시작되지 않는 문제를 해결했습니다."
-  },
   "33d7f9590bf4cc4c": {
    "source": "Command line and automation: an MDM busy for a moment answers that it timed out, instead of being taken for an MDM that isn't running (thanks to <g1>@riyazalsodie</g1>).",
    "text": "명령줄 및 자동화: 일시적으로 사용 중인 MDM이 실행 중이지 않은 것으로 간주되는 대신 시간 초과 응답을 반환합니다(<g1>@riyazalsodie</g1> 님께 감사드립니다)."
@@ -8658,10 +8658,6 @@
    "source": "Paste the address, get the pictures",
    "text": "주소를 붙여넣고 사진 가져오기"
   },
-  "3f439d6845c8a3af": {
-   "source": "<g1>Subtitles only</g1>, the last line of the qualities when the video has subtitles, saves only the subtitles you choose in <g2>Subtitles</g2>, without the video: <x3/>, named as the video would be (see <g4>Only the subtitles</g4>).",
-   "text": "비디오에 자막이 있는 경우 품질 목록의 마지막 줄에 <g1>자막만</g1>이 표시됩니다. 이를 선택하면 비디오 영상 없이 <g2>자막</g2>에서 선택한 자막만 저장됩니다: <x3/> (비디오와 동일한 이름으로 저장, <g4>자막만 다운로드</g4> 참조)."
-  },
   "3f43ddcd2c375491": {
    "source": "YouTube needs a JavaScript runtime to list its video qualities",
    "text": "YouTube에서 동영상 화질 목록을 가져오려면 JavaScript 런타임이 필요합니다"
@@ -8881,6 +8877,10 @@
   "412000d195a89724": {
    "source": "Yes, built in: open a <x1/> file or paste a magnet link, tick the files you want in the folder tree, and the torrent downloads in the same list as everything else, with its peers, trackers and pieces one tab away. From version 0.6.0 you can also watch a film while it is still downloading (see \"Can I watch a video while it is still downloading?\" below). See <g2>Torrents</g2>.",
    "text": "예, 기본으로 내장되어 있습니다. <x1/> 파일을 열거나 마그넷 링크를 붙여넣은 뒤 폴더 트리에서 원하는 파일을 선택하세요. 토렌트가 일반 다운로드와 같은 목록에서 다운로드되며, 탭 하나만 넘기면 피어, 트래커, 피스 정보를 확인할 수 있습니다. 버전 0.6.0부터는 다운로드 중인 영화를 바로 시청할 수도 있습니다(아래의 \"다운로드 중인 동영상을 바로 재생해 볼 수 있습니까?\" 항목 참고). <g2>토렌트</g2> 항목을 참고하세요."
+  },
+  "412bee326d544fe5": {
+   "source": "In the list of qualities, pick <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines. MDM picks a language in <g3>Subtitles</g3> at once (MDM's own language when the video has it, else the video's own, else the first one); change it if you want another.",
+   "text": "화질 목록에서 <g2>오디오만</g2> 항목 뒤에 있는 <g1>자막만</g1>을 선택합니다. MDM이 <g3>자막</g3>에서 언어를 즉시 선택합니다(동영상에 해당 언어가 있으면 MDM 자체 언어, 없으면 동영상 원어, 그것도 없으면 첫 번째 언어). 다른 언어를 원하면 변경하세요."
   },
   "412ccdcd26114f1a": {
    "source": "Manual proxy/socks configuration for your own proxy; Network adapter for a VPN.",
@@ -10617,6 +10617,10 @@
   "4e7c89dfb9c735e8": {
    "source": "Pick the quality, the sound and the part you want.",
    "text": "원하는 화질과 음성, 구간을 선택하세요."
+  },
+  "4e8382045acb27af": {
+   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg. <g2>Subtitles only</g2> saves just the subtitle files, without the video, in one click: from the window, where it picks a language for you, or from the browser's video button.",
+   "text": "<g1>자막</g1>: 업로더가 제공한 언어가 먼저 표시되고, 그 뒤에 사이트의 자동 생성 자막이 표시됩니다. 자막은 비디오 파일 옆에 따로 저장하거나, ffmpeg을 사용해 MP4 또는 MKV 파일 안에 삽입할 수 있습니다. <g2>자막만</g2>을 선택하면 비디오 없이 자막 파일만 한 번의 클릭으로 저장할 수 있습니다. 언어가 자동으로 선택되는 창에서 저장하거나 브라우저의 비디오 버튼을 통해 바로 저장할 수 있습니다."
   },
   "4e85ae1088aafc25": {
    "source": "For a download that is running",
@@ -13518,6 +13522,10 @@
    "source": "Not mentioned on its website",
    "text": "웹사이트에 언급되지 않음"
   },
+  "645f1fcee64b5330": {
+   "source": "From the browser: open the menu of the download button over the video and choose <g1>Subtitles only</g1>. It is there once MDM has looked the video up and found subtitles, and it saves them without opening MDM's window.",
+   "text": "브라우저에서 다운로드하는 경우: 동영상 위에 표시되는 다운로드 버튼 메뉴를 열고 <g1>자막만</g1>을 선택합니다. MDM이 동영상을 조회하여 자막을 찾으면 이 항목이 나타나며, MDM 창을 열지 않고 바로 저장합니다."
+  },
   "647a6ba9cf8c0dae": {
    "source": "the <x1/> file, and its folder of icons if it has one;",
    "text": "<x1/> 파일과 아이콘 폴더(있는 경우);"
@@ -15446,6 +15454,10 @@
    "source": "Select it and click <g1>Resume</g1>.",
    "text": "다운로드를 선택하고 <g1>다시 시작</g1>을 클릭합니다."
   },
+  "73187a296cb0e773": {
+   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9. It also adds Subtitles only in one click, from Download video and from the browser's video button.",
+   "text": "0.6.0 이후 보고된 주요 오류를 수정했습니다. 다운로드 완료 창이 열릴 때 멈추는 현상, 사이트의 봇 확인 뒤에 있는 비디오 다운로드 실패, 이전 버전으로 돌아간 후 다운로드 목록이 사라지는 문제, 완료된 토렌트에서 삭제한 파일을 다시 다운로드하는 문제, 프록시 없음 설정 시 직접 연결되지 않던 문제, Android 8 및 9에서 Android 앱이 시작되지 않던 문제를 해결했습니다. 또한 비디오 다운로드 창과 브라우저의 비디오 버튼에서 한 번의 클릭으로 자막만 다운로드할 수 있는 기능도 추가했습니다."
+  },
   "732e4e43dec0a4d8": {
    "source": "If it stops partway (MDM closed, the download deleted, the disk filled by something else), the files extracted so far stay in that folder and the rest is still in the archive. <g1>Extract</g1> continues where it stopped, even with the option off: only HatchZip can finish such an archive. MDM continues only a run it started itself (it keeps a note of it in its own data): a HatchZip progress file (<x2/>) that comes with a download or a torrent starts nothing, and that archive is extracted as usual.",
    "text": "중간에 중단되면(MDM 종료, 다운로드 삭제, 다른 이유로 디스크 가득 참) 지금까지 추출된 파일은 해당 폴더에 남아 있고 나머지는 압축 파일에 그대로 있습니다. <g1>추출</g1>은 옵션이 꺼져 있어도 중단된 지점부터 계속됩니다. 이러한 압축 파일은 HatchZip만 완료할 수 있습니다. MDM은 자신이 시작한 실행만 계속합니다(자체 데이터에 기록을 유지합니다). 다운로드 또는 토렌트와 함께 제공되는 HatchZip 진행 파일(<x2/>)은 아무것도 시작하지 않으며, 해당 압축 파일은 평소처럼 추출됩니다."
@@ -15969,10 +15981,6 @@
   "773cad2b0e40c996": {
    "source": "Choose <g1>Daily</g1> and tick the days, or <g2>Once at</g2> and pick a date.",
    "text": "<g1>매일</g1>을 선택하고 요일을 선택하거나, <g2>다음 시간에 한 번</g2>을 선택하고 날짜를 선택합니다."
-  },
-  "774d9d804f7772d7": {
-   "source": "Choose the language in <g1>Subtitles</g1>. <g2>Download Now</g2> stays greyed until one is chosen.",
-   "text": "<g1>자막</g1>에서 언어를 선택합니다. 언어를 선택할 때까지 <g2>지금 다운로드</g2> 버튼이 비활성화 상태로 유지됩니다."
   },
   "775ff017f13cc6a8": {
    "source": "What's new in version 0.2.1 <g1>2026-10-31</g1>",
@@ -18882,10 +18890,6 @@
    "source": "Pick the file. The <g1>Import download list</g1> window says how many downloads it holds and how many it adds.",
    "text": "파일을 선택합니다. <g1>다운로드 목록 가져오기</g1> 창에 포함된 다운로드 수와 추가할 다운로드 수가 표시됩니다."
   },
-  "8d04f806eff9dca0": {
-   "source": "To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines, then the language in <g3>Subtitles</g3>: the uploader's own, <g4>All the uploader's</g4>, or the site's automatic captions. <g5>Download Now</g5> stays greyed until a language is chosen.",
-   "text": "비디오 없이 자막만 따로 저장하려면(텍스트 읽기, 번역, 이미 소장한 비디오에 추가 등의 목적) <g2>오디오만</g2> 항목 아래의 <g1>자막만</g1>을 선택한 후, <g3>자막</g3>에서 원하는 언어를 선택하세요. 업로더 원본 자막, <g4>업로더의 모든 자막</g4>, 사이트 자동 생성 자막 중에서 고를 수 있습니다. 언어를 선택하기 전까지는 <g5>지금 다운로드</g5> 버튼이 비활성화 상태로 유지됩니다."
-  },
   "8d2423b47e19f2d5": {
    "source": ": Microsoft's Visual C++ runtime is missing (Windows).",
    "text": ": Microsoft Visual C++ 런타임이 없습니다(Windows)."
@@ -18941,6 +18945,10 @@
   "8d7660823d559056": {
    "source": "Click the box beside the label. It says <g1>Press keys...</g1>.",
    "text": "레이블 옆 상자를 클릭하세요. <g1>키를 누르세요...</g1>라는 문구가 표시됩니다."
+  },
+  "8d7a008ff9bf34da": {
+   "source": "To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines, and click <g3>Download Now</g3>. If <g4>Subtitles</g4> was on <g5>None</g5>, MDM picks a language at once: MDM's own language when the video has it (the uploader's subtitles before the site's automatic captions), else the video's own language, else the first one listed. Change it in <g6>Subtitles</g6> if you want another: the uploader's own, <g7>All the uploader's</g7>, or the site's automatic captions. Choosing a video again puts <g8>Subtitles</g8> back as it was, unless you changed the language MDM picked. <g9>Download Now</g9> is greyed only while <g10>Subtitles</g10> says <g11>None</g11>.",
+   "text": "비디오 없이 자막만 저장하려면(읽거나 번역하거나 이미 가지고 있는 파일에 추가하려는 경우) <g2>오디오만</g2> 줄 뒤에 있는 <g1>자막만</g1>을 선택하고 <g3>지금 다운로드</g3>를 클릭하세요. <g4>자막</g4>이 <g5>없음</g5>으로 설정되어 있었다면 MDM이 즉시 언어를 선택합니다. 비디오에 해당 자막이 있으면 MDM 자체 언어(사이트의 자동 생성 자막보다 업로더 자막 우선), 없으면 비디오 자체 언어, 그것도 없으면 목록의 첫 번째 언어가 선택됩니다. 다른 언어를 원하면 <g6>자막</g6>에서 업로더 자막, <g7>업로더의 모든 자막</g7> 또는 사이트의 자동 생성 자막으로 변경하세요. 비디오를 다시 선택하면 MDM이 자동으로 고른 언어를 직접 변경하지 않은 한 <g8>자막</g8>이 원래대로 복원됩니다. <g9>지금 다운로드</g9>는 <g10>자막</g10>이 <g11>없음</g11>으로 설정되어 있을 때만 비활성화됩니다."
   },
   "8d7fde088e7495dc": {
    "source": "For a <x1/> file: <g2>Open magnet links and .torrent files with Mister Download Manager</g2> (or <g3>Save .torrent links as a normal download</g3>) is on in <g4>Tasks → Torrent settings</g4>.",
@@ -20074,10 +20082,6 @@
    "source": "Download File Info for a ZIP file: its address, the Compressed category, the folder it goes to, its size, and the Download Later, Start Download and Cancel buttons",
    "text": "ZIP 파일에 대한 파일 정보 다운로드: 주소, 압축됨 카테고리, 저장될 폴더, 크기, 그리고 나중에 다운로드, 다운로드 시작 및 취소 버튼"
   },
-  "961fb1e25d57624b": {
-   "source": "What's new in version 0.6.1 <g1>2026-12-19</g1>",
-   "text": "버전 0.6.1 변경 사항 <g1>2026-12-19</g1>"
-  },
   "96213037f232186b": {
    "source": "\"The site sent a web page instead of the file\"",
    "text": "\"사이트에서 파일 대신 웹 페이지를 보냈습니다\""
@@ -21185,6 +21189,10 @@
   "9dd7bf966ea23c37": {
    "source": "<g1>Options → Remote</g1>.",
    "text": "<g1>옵션 → 원격</g1>."
+  },
+  "9de2c79235d22c8e": {
+   "source": "From the browser, the video button's menu has <g1>Subtitles only</g1> once MDM has looked the video up and found subtitles: one click saves them without opening the window, in the language picked among the menu's <g2>Subtitles</g2> chips (the one checked when the menu opens is the subtitles last chosen in <g3>Download video</g3>, when the video has them), else the one the window would pick (unless Options ask to see Download File Info first, as for a quality chosen there).",
+   "text": "브라우저의 비디오 버튼 메뉴에서는 MDM이 비디오를 조회하여 자막을 찾은 후 <g1>자막만</g1>을 표시합니다. 클릭 한 번으로 창을 열지 않고 메뉴의 <g2>자막</g2> 칩에서 선택한 언어로 자막을 저장할 수 있습니다(메뉴가 열릴 때 선택되어 있는 항목은 해당 비디오에 자막이 있는 경우 <g3>비디오 다운로드</g3>에서 마지막으로 선택했던 자막입니다). 그렇지 않으면 창에서 자동으로 선택할 언어로 저장됩니다(옵션에서 해당 화질을 선택했을 때처럼 파일 정보 다운로드를 먼저 표시하도록 설정한 경우는 제외)."
   },
   "9de9b540602e3210": {
    "source": "Shown on its own, in the window Why MDM can't connect, after downloads fail to connect",
@@ -28826,6 +28834,10 @@
    "source": "Yes (yt-dlp)",
    "text": "예 (yt-dlp)"
   },
+  "d46aab277847f82b": {
+   "source": "<g1>Videos: Subtitles only in one click</g1> (<g2>#2731</g2>): choosing <g3>Subtitles only</g3> in Download video picks a language at once when Subtitles says None (MDM's own language when the video has it, else the video's own, else the first), so Download Now no longer stays greyed; choosing a video again puts Subtitles back. The browser's video button has <g4>Subtitles only</g4> in its menu when the video has subtitles: one click saves them alone, without opening the window.",
+   "text": "<g1>동영상: 한 번의 클릭으로 자막만 다운로드</g1> (<g2>#2731</g2>): 비디오 다운로드 창에서 <g3>자막만</g3>을 선택하면 자막이 없음으로 되어 있을 때 즉시 언어가 선택되므로(동영상에 해당 언어가 있으면 MDM 자체 언어, 없으면 동영상 자체 언어, 그것도 없으면 첫 번째 언어), 지금 다운로드 버튼이 더 이상 비활성화 상태로 유지되지 않습니다. 동영상을 다시 선택하면 자막 설정이 원래대로 돌아옵니다. 브라우저의 비디오 버튼 메뉴에도 동영상에 자막이 있으면 <g4>자막만</g4> 항목이 표시되어, 창을 열지 않고 한 번의 클릭으로 자막만 저장할 수 있습니다."
+  },
   "d470446eecbe03a5": {
    "source": "MDM saved something in another folder",
    "text": "MDM이 다른 폴더에 저장함"
@@ -32930,10 +32942,6 @@
    "source": "Every list's and table's column headers",
    "text": "모든 목록 및 표 열 머리글"
   },
-  "f2157977b6251575": {
-   "source": "<g1>Its menu</g1> (the arrow next to it, or <g2>↓</g2> when the button has the keyboard's focus): the video's title, length and site; its filters, when the qualities differ: <g3>All</g3>, <g4>Video</g4> (the picture with its sound), <g5>Video only, no sound</g5> (the picture alone, in its own file type, for a site that serves the picture and the sound apart, such as YouTube; <g6>All</g6> leaves these out) or <g7>Audio only</g7>, and the file type (MP4, WEBM, M4A, MP3...) or the picture's codec (AV1, VP9, H.264), kept for the site; <g8>Download best</g8> first (the best of what the filters keep), then one numbered line per quality under <g9>VIDEO</g9> and <g10>AUDIO</g10>, with its file type, codec, frame rate or bitrate and size (<x11/> <x12/>, as the Download video window says it), the best one marked, and <g13>Most compatible (H.264 + AAC)</g13> beside the resolution of the one that plays everywhere (<g14>Choose the quality</g14>); <g15>All qualities and subtitles...</g15>, which opens the <g16>Download video from a page</g16> window; then <g17>Put the button back in its corner</g17> (once you moved it on the site), <g18>Hide on this video</g18> (<g19>Esc</g19>), <g20>Hide the download button in full screen</g20>, <g21>Never on</g21> the site (MDM remembers the site), and <g22>Button settings...</g22>, which opens MDM's Options. The arrow keys move through it, <g23>Enter</g23> picks, <g24>Esc</g24> closes it.",
-   "text": "<g1>단추 메뉴</g1>(옆에 있는 화살표를 누르거나, 단추에 키보드 포커스가 있을 때 <g2>↓</g2>): 비디오 제목, 재생 시간 및 사이트 정보가 표시됩니다. 여러 화질이 있을 때의 필터: <g3>전체</g3>, <g4>비디오</g4>(소리가 포함된 영상), <g5>영상만, 소리 없음</g5>(영상과 오디오를 따로 제공하는 YouTube와 같은 사이트에서 소리 없는 단일 영상 파일 형식; <g6>전체</g6>에서는 제외됨) 또는 <g7>오디오만</g7>, 해당 사이트용으로 유지되는 파일 형식(MP4, WEBM, M4A, MP3...)이나 영상 코덱(AV1, VP9, H.264)이 제공됩니다. 맨 위에 <g8>최고 품질 다운로드</g8>(필터가 유지하는 최상의 품질)가 있고, 그다음 <g9>비디오</g9> 및 <g10>오디오</g10> 아래에 화질별 번호가 매겨진 항목이 파일 형식, 코덱, 프레임 레이트 또는 비트레이트 및 크기(<x11/> <x12/>, 비디오 다운로드 창에 표시되는 방식)와 함께 표시됩니다. 가장 좋은 품질에는 표시가 붙고, 어디서나 재생 가능한 해상도 옆에는 <g13>최대 호환(H.264 + AAC)</g13>이 표시됩니다(<g14>화질 선택</g14>). 이어서 <g16>페이지에서 비디오 다운로드</g16> 창을 여는 <g15>모든 화질 및 자막...</g15>, 사이트에서 단추를 이동한 경우 나타나는 <g17>버튼을 제자리로 되돌리기</g17>, <g18>이 비디오에서 숨기기</g18>(<g19>Esc</g19>), <g20>전체 화면에서 다운로드 버튼 숨기기</g20>, 사이트 <g21>Never on</g21>(MDM이 사이트 기억), MDM의 옵션을 여는 <g22>단추 설정...</g22> 순으로 구성됩니다. 화살표 키로 이동하고, <g23>Enter</g23> 키로 선택하며, <g24>Esc</g24> 키로 닫습니다."
-  },
   "f22b810473d7413d": {
    "source": "Check <g1>Save to</g1> and <g2>File name</g2>, then click <g3>Download Now</g3> (or <g4>Later</g4> to queue it).",
    "text": "<g1>저장 위치</g1>와 <g2>파일 이름</g2>을 확인한 다음 <g3>지금 다운로드</g3>(대기열에 추가하려면 <g4>나중에</g4>)를 클릭합니다."
@@ -33834,6 +33842,10 @@
    "source": "Set <g1>Maximum download speed for one file</g1> in KBytes/sec. It starts at 10, so set it before you turn the limiter on.",
    "text": "<g1>파일 하나의 최대 다운로드 속도</g1>를 KB/초 단위로 설정하세요. 기본값은 10이므로 속도 제한을 켜기 전에 설정하세요."
   },
+  "f98f96f8b140a5e9": {
+   "source": "<g1>Subtitles only</g1>, the last line of the qualities when the video has subtitles, saves only the subtitles chosen in <g2>Subtitles</g2>, without the video: <x3/>, named as the video would be (see <g4>Only the subtitles</g4>). The browser's video button offers it too.",
+   "text": "비디오에 자막이 있는 경우 화질 목록의 마지막 줄에 나타나는 <g1>자막만</g1>은 비디오 없이 <g2>자막</g2>에서 선택한 자막만 저장합니다. 비디오와 같은 이름으로 저장되며(<g4>자막만</g4> 참조), <x3/> 형식입니다. 브라우저의 비디오 버튼에서도 이 옵션을 제공합니다."
+  },
   "f9954a428332a813": {
    "source": "<g1>Network adapter:</g1> while one is chosen (<g2>Options → Proxy / Socks → <g3>Network adapter</g3></g2>), galleries go through it too, as video pages do: MDM gives gallery-dl a proxy of its own on this computer, opens every connection through the adapter and looks the names up with the DNS you chose. When the adapter disconnects, the gallery stops with the other downloads; nothing goes out through your normal connection.",
    "text": "<g1>네트워크 어댑터:</g1> <g2>옵션 → 프록시/SOCKS → <g3>네트워크 어댑터</g3></g2>에서 어댑터를 선택하면, 비디오 페이지와 마찬가지로 갤러리도 해당 어댑터를 통해 연결됩니다. MDM은 이 컴퓨터에서 gallery-dl에 자체 프록시를 제공하고, 모든 연결을 어댑터를 통해 열며, 선택한 DNS로 이름을 조회합니다. 어댑터 연결이 끊어지면 다른 다운로드와 함께 갤러리도 중지되며, 일반 연결을 통해 아무것도 전송되지 않습니다."
@@ -34322,6 +34334,10 @@
    "source": "Watch a video or play a song while it is still downloading",
    "text": "다운로드 중인 동영상이나 음악 바로 재생하기"
   },
+  "fc7b6da584e71881": {
+   "source": "<g1>Its menu</g1> (the arrow next to it, or <g2>↓</g2> when the button has the keyboard's focus): the video's title, length and site; its filters, when the qualities differ: <g3>All</g3>, <g4>Video</g4> (the picture with its sound), <g5>Video only, no sound</g5> (the picture alone, in its own file type, for a site that serves the picture and the sound apart, such as YouTube; <g6>All</g6> leaves these out) or <g7>Audio only</g7>, and the file type (MP4, WEBM, M4A, MP3...) or the picture's codec (AV1, VP9, H.264), kept for the site; the video's <g8>Subtitles</g8>, when it has some (with MDM 0.6.1 or later): <g9>None</g9> and one chip per language, the one MDM would save checked (the subtitles last chosen in Download video, when the video has them), the one you pick going with the quality you click (<g10>None</g10>: the video without subtitles); <g11>Download best</g11> first (the best of what the filters keep), then one numbered line per quality under <g12>VIDEO</g12> and <g13>AUDIO</g13>, with its file type, codec, frame rate or bitrate and size (<x14/> <x15/>, as the Download video window says it), the best one marked, and <g16>Most compatible (H.264 + AAC)</g16> beside the resolution of the one that plays everywhere (<g17>Choose the quality</g17>); <g18>All qualities and subtitles...</g18>, which opens the <g19>Download video from a page</g19> window; then <g20>Put the button back in its corner</g20> (once you moved it on the site), <g21>Hide on this video</g21> (<g22>Esc</g22>), <g23>Hide the download button in full screen</g23>, <g24>Never on</g24> the site (MDM remembers the site), and <g25>Button settings...</g25>, which opens MDM's Options. The arrow keys move through it, <g26>Enter</g26> picks, <g27>Esc</g27> closes it.",
+   "text": "<g1>버튼 메뉴</g1>(버튼 옆 화살표 또는 버튼에 키보드 포커스가 있을 때 <g2>↓</g2>): 비디오 제목, 재생 시간, 사이트가 표시됩니다. 화질 옵션이 다양할 때 나타나는 필터: <g3>모두</g3>, <g4>비디오</g4>(소리가 포함된 영상), <g5>영상만, 소리 없음</g5>(YouTube처럼 영상과 소리를 따로 제공하는 사이트용 독립 파일 형식 영상. <g6>모두</g6>에서는 제외됨), <g7>오디오만</g7>, 그리고 해당 사이트별로 유지되는 파일 형식(MP4, WEBM, M4A, MP3 등)이나 영상 코덱(AV1, VP9, H.264). 비디오에 자막이 있는 경우 제공되는 <g8>자막</g8>(MDM 0.6.1 이상): <g9>없음</g9> 및 언어별 칩(MDM이 저장할 항목에 체크 표시. 비디오 다운로드 창에서 마지막으로 선택한 자막이 비디오에 있으면 해당 자막 선택), 클릭한 화질과 함께 다운로드할 자막 선택(<g10>없음</g10>: 자막 없이 비디오만 다운로드). 가장 먼저 표시되는 <g11>최고 품질 다운로드</g11>(필터로 걸러진 항목 중 최고 화질), 그다음 <g12>VIDEO</g12> 및 <g13>AUDIO</g13> 아래에 번호가 매겨진 화질별 항목(파일 형식, 코덱, 프레임 레이트 또는 비트레이트, 비디오 다운로드 창과 같은 형식의 크기 <x14/> <x15/> 표시, 최고 품질 표시, 어디서나 재생 가능한 해상도 옆에는 <g16>최대 호환(H.264 + AAC)</g16> 표시, <g17>Choose the quality</g17> 참조). <g19>페이지에서 비디오 다운로드</g19> 창을 여는 <g18>모든 화질 및 자막...</g18>. 이어서 <g20>버튼을 제자리로 되돌리기</g20>(해당 사이트에서 버튼을 이동한 경우), <g21>이 비디오에서 숨기기</g21>(<g22>Esc</g22>), <g23>전체 화면에서 다운로드 버튼 숨기기</g23>, 해당 사이트에서 <g24>표시 안 함</g24>(MDM이 사이트 기억), MDM의 옵션을 여는 <g25>단추 설정...</g25>. 방향키로 이동하고 <g26>Enter</g26>로 선택하며 <g27>Esc</g27>로 닫습니다."
+  },
   "fc80e6d7a3cc65b1": {
    "source": "Link grabber",
    "text": "링크 그래버"
@@ -34705,10 +34721,6 @@
   "ff71942d9ac7e304": {
    "source": "<g1>Your AI assistant, only if you connect one.</g1> MDM's MCP server (<x2/>) talks only to the MDM on your computer. But if you add it to an AI assistant (Claude, Cursor, VS Code…) and turn on the automation API, the assistant can read your download list, and what it reads (file names, addresses, folders) goes to that assistant's AI service, under its privacy terms. Nothing of this happens unless you set it up; see <g3>AI assistants</g3>.",
    "text": "<g1>연결한 경우에만 사용하는 AI 비서.</g1> MDM의 MCP 서버(<x2/>)는 사용자 컴퓨터의 MDM과만 통신합니다. 하지만 MDM을 AI 비서(Claude, Cursor, VS Code 등)에 추가하고 자동화 API를 켜면 비서가 다운로드 목록을 읽을 수 있습니다. 읽은 내용(파일 이름, 주소, 폴더)은 해당 비서의 AI 서비스로 전송되며 해당 서비스의 개인정보처리방침이 적용됩니다. 직접 설정하지 않으면 이런 일은 발생하지 않습니다. <g3>AI 비서</g3>를 참조하세요."
-  },
-  "ff735c2867c46ca6": {
-   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg. <g2>Subtitles only</g2> saves just the subtitle files, without the video.",
-   "text": "<g1>자막</g1>: 업로더가 제공한 언어가 먼저 표시되고, 그다음 사이트의 자동 생성 자막이 표시됩니다. 자막은 동영상 옆에 별도로 저장하거나, ffmpeg를 통해 MP4 또는 MKV 파일 안에 포함할 수 있습니다. <g2>자막만</g2>을 선택하면 동영상 없이 자막 파일만 저장합니다."
   },
   "ff7459be5ff75e63": {
    "source": "<g1>Chrome, Edge and Brave on Windows</g1> lock their cookies to themselves (Chrome 127 and later, \"app-bound encryption\"), and yt-dlp can't read them while the browser is open either. The window says so; choose Firefox, or use the button over the video, which works with any browser.",

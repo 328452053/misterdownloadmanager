@@ -754,6 +754,10 @@
    "source": "<g1>Help → Report a problem</g1> filled the form's System and Installed with only for a moment; they stay filled now.",
    "text": "<g1>Trợ giúp → Báo cáo sự cố</g1> chỉ điền các trường Hệ thống và Đã cài đặt trong biểu mẫu trong chốc lát; giờ đây, thông tin vẫn được điền."
   },
+  "0535b6970e797b0d": {
+   "source": "<g1>Browser add-on: the video menu's subtitles</g1> (<g2>#2731</g2>): the menu of the button over a video shows the video's subtitles, as chips under the filters (None and each language, the one MDM would save checked), and the one chosen goes with the quality clicked. Before, the chips never showed, so a quality from the menu always took the subtitles set in Options.",
+   "text": "<g1>Tiện ích mở rộng trình duyệt: phụ đề trong menu video</g1> (<g2>#2731</g2>): menu của nút hiển thị trên video liệt kê các phụ đề của video dưới dạng thẻ bên dưới bộ lọc (Không có và từng ngôn ngữ, với ngôn ngữ MDM sẽ lưu được đánh dấu), và lựa chọn này sẽ đi kèm với chất lượng được nhấp. Trước đây, các thẻ này không bao giờ hiển thị, nên việc chọn chất lượng từ menu luôn dùng phụ đề được đặt trong Tùy chọn."
+  },
   "053936d71dc4053e": {
    "source": "<g1>First day of the week</g1>: <g2>Sunday</g2>, <g3>Monday</g3> or <g4>Saturday</g4>, for the Scheduler's calendar.",
    "text": "<g1>Ngày đầu tuần</g1>: <g2>Chủ Nhật</g2>, <g3>Thứ Hai</g3> hoặc <g4>Thứ Bảy</g4>, áp dụng cho lịch của Bộ lập lịch."
@@ -929,6 +933,10 @@
   "06689a44c067c45c": {
    "source": "A column that shows how fast a torrent is sending to others.",
    "text": "Cột hiển thị tốc độ tải lên của torrent cho người khác."
+  },
+  "066b16b02adc93f9": {
+   "source": "What's new in version 0.6.1 <g1>2026-12-20</g1>",
+   "text": "Có gì mới trong phiên bản 0.6.1 <g1>2026-12-20</g1>"
   },
   "0679d081a8cd40ea": {
    "source": "Turns the API on or off: <x1/>.",
@@ -5446,10 +5454,6 @@
    "source": "<g1>the server is busy (503 Service Unavailable); try again later</g1> (or <g2>429 Too Many Requests</g2>): the server turns MDM away for now, often because it lets each visitor download only a few files at once. MDM waits and tries again, and stops only once the server has stayed busy for 5 minutes with none of MDM's connections to it open. Close other downloads from the same site (in the browser too), then <g3>Resume</g3>.",
    "text": "<g1>the server is busy (503 Service Unavailable); try again later</g1> (máy chủ đang bận (503 Dịch vụ không khả dụng); vui lòng thử lại sau) (hoặc <g2>429 Too Many Requests</g2> (429 Quá nhiều yêu cầu)): máy chủ tạm thời từ chối MDM, thường là do giới hạn số tệp mỗi người truy cập có thể tải cùng lúc. MDM sẽ chờ rồi thử lại, và chỉ dừng hẳn sau khi máy chủ bận liên tục trong 5 phút mà không có kết nối nào của MDM được mở. Hãy đóng các lượt tải khác từ cùng trang web đó (cả trên trình duyệt), sau đó chọn <g3>Tiếp tục</g3>."
   },
-  "260a5905618d15e6": {
-   "source": "In the list of qualities, pick <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines.",
-   "text": "Trong danh sách chất lượng, chọn <g1>Chỉ phụ đề</g1>, bên dưới các dòng <g2>Chỉ âm thanh</g2>."
-  },
   "260aedba82916fcb": {
    "source": "<g1>Not available:</g1> sharing the browser's proxy or VPN, and a download from a form.",
    "text": "<g1>Không khả dụng:</g1> chia sẻ proxy hoặc VPN của trình duyệt, và tải xuống từ một biểu mẫu."
@@ -7282,10 +7286,6 @@
    "source": "When you need it",
    "text": "Khi nào bạn cần"
   },
-  "33d47c1e98a87aa7": {
-   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9.",
-   "text": "Khắc phục các lỗi nghiêm trọng nhất được báo cáo từ bản 0.6.0: bị đơ khi mở Tải xuống hoàn tất, video bị lỗi khi qua bước kiểm tra bot của trang web, mất danh sách tải xuống sau khi quay về phiên bản cũ hơn, tệp torrent đã xong tự tải lại các tệp đã xóa, Không dùng proxy không kết nối trực tiếp, và ứng dụng Android không khởi động được trên Android 8 và 9."
-  },
   "33d7f9590bf4cc4c": {
    "source": "Command line and automation: an MDM busy for a moment answers that it timed out, instead of being taken for an MDM that isn't running (thanks to <g1>@riyazalsodie</g1>).",
    "text": "Dòng lệnh và tự động hóa: MDM đang bận trong giây lát sẽ phản hồi là đã hết thời gian chờ, thay vì bị coi là MDM không chạy (cảm ơn <g1>@riyazalsodie</g1>)."
@@ -8658,10 +8658,6 @@
    "source": "Paste the address, get the pictures",
    "text": "Dán địa chỉ, lấy ảnh"
   },
-  "3f439d6845c8a3af": {
-   "source": "<g1>Subtitles only</g1>, the last line of the qualities when the video has subtitles, saves only the subtitles you choose in <g2>Subtitles</g2>, without the video: <x3/>, named as the video would be (see <g4>Only the subtitles</g4>).",
-   "text": "<g1>Chỉ phụ đề</g1>, dòng cuối cùng trong danh sách chất lượng khi video có phụ đề, chỉ lưu phụ đề bạn chọn trong <g2>Phụ đề</g2> mà không tải video: <x3/>, được đặt tên giống như tên video (xem <g4>Chỉ phụ đề</g4>)."
-  },
   "3f43ddcd2c375491": {
    "source": "YouTube needs a JavaScript runtime to list its video qualities",
    "text": "YouTube cần môi trường thực thi JavaScript để liệt kê các chất lượng video"
@@ -8881,6 +8877,10 @@
   "412000d195a89724": {
    "source": "Yes, built in: open a <x1/> file or paste a magnet link, tick the files you want in the folder tree, and the torrent downloads in the same list as everything else, with its peers, trackers and pieces one tab away. From version 0.6.0 you can also watch a film while it is still downloading (see \"Can I watch a video while it is still downloading?\" below). See <g2>Torrents</g2>.",
    "text": "Có, tính năng được tích hợp sẵn: mở tệp <x1/> hoặc dán liên kết magnet, đánh dấu chọn các tệp bạn muốn trong cây thư mục, và torrent sẽ tải xuống trong cùng danh sách như mọi mục khác, với các peer, tracker và phần dữ liệu nằm ngay ở thẻ bên cạnh. Từ phiên bản 0.6.0, bạn cũng có thể xem phim khi phim vẫn đang tải xuống (xem mục “Tôi có thể xem video khi video vẫn đang tải xuống không?” bên dưới). Xem <g2>Torrent</g2>."
+  },
+  "412bee326d544fe5": {
+   "source": "In the list of qualities, pick <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines. MDM picks a language in <g3>Subtitles</g3> at once (MDM's own language when the video has it, else the video's own, else the first one); change it if you want another.",
+   "text": "Trong danh sách chất lượng, chọn <g1>Chỉ phụ đề</g1>, sau các dòng <g2>Chỉ âm thanh</g2>. MDM sẽ tự động chọn một ngôn ngữ trong mục <g3>Phụ đề</g3> (ngôn ngữ của riêng MDM nếu video có hỗ trợ, nếu không thì dùng ngôn ngữ gốc của video, hoặc ngôn ngữ đầu tiên); hãy đổi ngôn ngữ nếu bạn muốn chọn loại khác."
   },
   "412ccdcd26114f1a": {
    "source": "Manual proxy/socks configuration for your own proxy; Network adapter for a VPN.",
@@ -10617,6 +10617,10 @@
   "4e7c89dfb9c735e8": {
    "source": "Pick the quality, the sound and the part you want.",
    "text": "Chọn chất lượng, âm thanh và đoạn bạn muốn."
+  },
+  "4e8382045acb27af": {
+   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg. <g2>Subtitles only</g2> saves just the subtitle files, without the video, in one click: from the window, where it picks a language for you, or from the browser's video button.",
+   "text": "<g1>Phụ đề</g1>: ưu tiên ngôn ngữ của người tải lên trước, sau đó là phụ đề tự động của trang web. Phụ đề được lưu cạnh video, hoặc ghép vào tệp MP4 hay MKV bằng ffmpeg. <g2>Chỉ phụ đề</g2> chỉ lưu các tệp phụ đề mà không tải video, chỉ bằng một cú nhấp: từ cửa sổ tải xuống, nơi ngôn ngữ được chọn sẵn cho bạn, hoặc từ nút video của trình duyệt."
   },
   "4e85ae1088aafc25": {
    "source": "For a download that is running",
@@ -13518,6 +13522,10 @@
    "source": "Not mentioned on its website",
    "text": "Không được đề cập trên trang web"
   },
+  "645f1fcee64b5330": {
+   "source": "From the browser: open the menu of the download button over the video and choose <g1>Subtitles only</g1>. It is there once MDM has looked the video up and found subtitles, and it saves them without opening MDM's window.",
+   "text": "Từ trình duyệt: mở menu của nút tải xuống phía trên video rồi chọn <g1>Chỉ phụ đề</g1>. Tùy chọn này sẽ xuất hiện sau khi MDM tìm thấy video và phát hiện phụ đề, đồng thời lưu phụ đề mà không cần mở cửa sổ MDM."
+  },
   "647a6ba9cf8c0dae": {
    "source": "the <x1/> file, and its folder of icons if it has one;",
    "text": "tệp <x1/>, và thư mục biểu tượng của nó nếu có;"
@@ -15446,6 +15454,10 @@
    "source": "Select it and click <g1>Resume</g1>.",
    "text": "Chọn mục đó rồi nhấp <g1>Tiếp tục</g1>."
   },
+  "73187a296cb0e773": {
+   "source": "Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9. It also adds Subtitles only in one click, from Download video and from the browser's video button.",
+   "text": "Sửa các lỗi nghiêm trọng nhất được báo cáo từ bản 0.6.0: bị treo khi cửa sổ Tải xuống hoàn tất mở ra, video yêu cầu kiểm tra bot của trang web bị lỗi tải, danh sách tải xuống bị mất sau khi quay về phiên bản cũ hơn, tệp đã xóa trong torrent đã hoàn tất bị tải lại, Không dùng proxy không kết nối trực tiếp, và ứng dụng Android không khởi động được trên Android 8 và 9. Bản cập nhật cũng thêm tính năng Chỉ phụ đề chỉ với một cú nhấp, từ Tải xuống video và từ nút video của trình duyệt."
+  },
   "732e4e43dec0a4d8": {
    "source": "If it stops partway (MDM closed, the download deleted, the disk filled by something else), the files extracted so far stay in that folder and the rest is still in the archive. <g1>Extract</g1> continues where it stopped, even with the option off: only HatchZip can finish such an archive. MDM continues only a run it started itself (it keeps a note of it in its own data): a HatchZip progress file (<x2/>) that comes with a download or a torrent starts nothing, and that archive is extracted as usual.",
    "text": "Nếu nó dừng giữa chừng (MDM bị đóng, bản tải xuống bị xóa, đĩa bị đầy bởi thứ khác), các tệp đã giải nén cho đến nay vẫn nằm trong thư mục đó và phần còn lại vẫn nằm trong kho lưu trữ. <g1>Giải nén</g1> tiếp tục từ nơi nó dừng lại, ngay cả khi tùy chọn tắt: chỉ HatchZip mới có thể hoàn thành kho lưu trữ như vậy. MDM chỉ tiếp tục một lần chạy mà nó tự bắt đầu (nó giữ một ghi chú về điều đó trong dữ liệu của riêng nó): một tệp tiến trình của HatchZip (<x2/>) đi kèm với một bản tải xuống hoặc một torrent sẽ không bắt đầu gì, và kho lưu trữ đó được giải nén như bình thường."
@@ -15969,10 +15981,6 @@
   "773cad2b0e40c996": {
    "source": "Choose <g1>Daily</g1> and tick the days, or <g2>Once at</g2> and pick a date.",
    "text": "Chọn <g1>Hàng ngày</g1> và đánh dấu các ngày, hoặc <g2>Một lần vào lúc</g2> và chọn một ngày."
-  },
-  "774d9d804f7772d7": {
-   "source": "Choose the language in <g1>Subtitles</g1>. <g2>Download Now</g2> stays greyed until one is chosen.",
-   "text": "Chọn ngôn ngữ trong mục <g1>Phụ đề</g1>. Nút <g2>Tải xuống ngay</g2> sẽ mờ đi cho đến khi bạn chọn một ngôn ngữ."
   },
   "775ff017f13cc6a8": {
    "source": "What's new in version 0.2.1 <g1>2026-10-31</g1>",
@@ -18882,10 +18890,6 @@
    "source": "Pick the file. The <g1>Import download list</g1> window says how many downloads it holds and how many it adds.",
    "text": "Chọn tệp. Cửa sổ <g1>Nhập danh sách tải xuống</g1> sẽ cho biết tệp chứa bao nhiêu mục tải xuống và sẽ thêm vào bao nhiêu mục."
   },
-  "8d04f806eff9dca0": {
-   "source": "To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines, then the language in <g3>Subtitles</g3>: the uploader's own, <g4>All the uploader's</g4>, or the site's automatic captions. <g5>Download Now</g5> stays greyed until a language is chosen.",
-   "text": "Để lưu phụ đề của video mà không tải video (để đọc, dịch hoặc thêm vào bản sao đã có), hãy chọn <g1>Chỉ phụ đề</g1> sau các dòng <g2>Chỉ âm thanh</g2>, rồi chọn ngôn ngữ trong <g3>Phụ đề</g3>: phụ đề của người tải lên, <g4>Tất cả phụ đề của người tải lên</g4> hoặc phụ đề tự động của trang web. Nút <g5>Tải xuống ngay</g5> vẫn mờ cho đến khi bạn chọn ngôn ngữ."
-  },
   "8d2423b47e19f2d5": {
    "source": ": Microsoft's Visual C++ runtime is missing (Windows).",
    "text": ": thiếu môi trường thực thi Visual C++ của Microsoft (Windows)."
@@ -18941,6 +18945,10 @@
   "8d7660823d559056": {
    "source": "Click the box beside the label. It says <g1>Press keys...</g1>.",
    "text": "Nhấp vào ô cạnh nhãn. Ô sẽ hiển thị <g1>Nhấn phím...</g1>."
+  },
+  "8d7a008ff9bf34da": {
+   "source": "To keep a video's subtitles without the video (to read them, translate them, or add them to a copy you already have), choose <g1>Subtitles only</g1>, after the <g2>Audio only</g2> lines, and click <g3>Download Now</g3>. If <g4>Subtitles</g4> was on <g5>None</g5>, MDM picks a language at once: MDM's own language when the video has it (the uploader's subtitles before the site's automatic captions), else the video's own language, else the first one listed. Change it in <g6>Subtitles</g6> if you want another: the uploader's own, <g7>All the uploader's</g7>, or the site's automatic captions. Choosing a video again puts <g8>Subtitles</g8> back as it was, unless you changed the language MDM picked. <g9>Download Now</g9> is greyed only while <g10>Subtitles</g10> says <g11>None</g11>.",
+   "text": "Để lưu phụ đề của video mà không tải video (để đọc, dịch hoặc thêm vào bản sao bạn đã có), hãy chọn <g1>Chỉ phụ đề</g1>, sau các dòng <g2>Chỉ âm thanh</g2>, rồi nhấp vào <g3>Tải xuống ngay</g3>. Nếu mục <g4>Phụ đề</g4> đang ở chế độ <g5>Không có</g5>, MDM sẽ tự động chọn một ngôn ngữ ngay: ngôn ngữ của riêng MDM nếu video có hỗ trợ (ưu tiên phụ đề của người tải lên trước phụ đề tự động của trang web), nếu không sẽ là ngôn ngữ gốc của video, hoặc ngôn ngữ đầu tiên trong danh sách. Hãy đổi lại trong mục <g6>Phụ đề</g6> nếu bạn muốn ngôn ngữ khác: phụ đề riêng của người tải lên, <g7>Tất cả phụ đề của người tải lên</g7>, hoặc phụ đề tự động của trang web. Việc chọn lại một video sẽ đưa mục <g8>Phụ đề</g8> về trạng thái trước đó, trừ khi bạn đã đổi ngôn ngữ mà MDM tự chọn. Nút <g9>Tải xuống ngay</g9> chỉ bị mờ đi khi mục <g10>Phụ đề</g10> hiển thị là <g11>Không có</g11>."
   },
   "8d7fde088e7495dc": {
    "source": "For a <x1/> file: <g2>Open magnet links and .torrent files with Mister Download Manager</g2> (or <g3>Save .torrent links as a normal download</g3>) is on in <g4>Tasks → Torrent settings</g4>.",
@@ -20074,10 +20082,6 @@
    "source": "Download File Info for a ZIP file: its address, the Compressed category, the folder it goes to, its size, and the Download Later, Start Download and Cancel buttons",
    "text": "Thông tin tệp tải xuống cho tệp ZIP: địa chỉ của nó, danh mục Đã nén, thư mục lưu trữ, kích thước và các nút Tải xuống sau, Bắt đầu tải xuống và Hủy"
   },
-  "961fb1e25d57624b": {
-   "source": "What's new in version 0.6.1 <g1>2026-12-19</g1>",
-   "text": "Điểm mới trong phiên bản 0.6.1 <g1>2026-12-19</g1>"
-  },
   "96213037f232186b": {
    "source": "\"The site sent a web page instead of the file\"",
    "text": "“Trang web đã gửi một trang web thay vì tệp”"
@@ -21185,6 +21189,10 @@
   "9dd7bf966ea23c37": {
    "source": "<g1>Options → Remote</g1>.",
    "text": "<g1>Tùy chọn → Điều khiển từ xa</g1>."
+  },
+  "9de2c79235d22c8e": {
+   "source": "From the browser, the video button's menu has <g1>Subtitles only</g1> once MDM has looked the video up and found subtitles: one click saves them without opening the window, in the language picked among the menu's <g2>Subtitles</g2> chips (the one checked when the menu opens is the subtitles last chosen in <g3>Download video</g3>, when the video has them), else the one the window would pick (unless Options ask to see Download File Info first, as for a quality chosen there).",
+   "text": "Từ trình duyệt, menu của nút video sẽ có tùy chọn <g1>Chỉ phụ đề</g1> sau khi MDM tra cứu video và tìm thấy phụ đề: chỉ cần một cú nhấp là có thể lưu phụ đề mà không cần mở cửa sổ, theo ngôn ngữ được chọn trong các thẻ <g2>Phụ đề</g2> của menu (thẻ được đánh dấu khi mở menu là phụ đề được chọn gần nhất trong <g3>Tải xuống video</g3>, nếu video có phụ đề đó), hoặc ngôn ngữ mà cửa sổ tải xuống sẽ tự chọn (trừ khi Tùy chọn yêu cầu hiển thị Thông tin tệp tải xuống trước, tương tự như khi chọn chất lượng ở đó)."
   },
   "9de9b540602e3210": {
    "source": "Shown on its own, in the window Why MDM can't connect, after downloads fail to connect",
@@ -28826,6 +28834,10 @@
    "source": "Yes (yt-dlp)",
    "text": "Có (yt-dlp)"
   },
+  "d46aab277847f82b": {
+   "source": "<g1>Videos: Subtitles only in one click</g1> (<g2>#2731</g2>): choosing <g3>Subtitles only</g3> in Download video picks a language at once when Subtitles says None (MDM's own language when the video has it, else the video's own, else the first), so Download Now no longer stays greyed; choosing a video again puts Subtitles back. The browser's video button has <g4>Subtitles only</g4> in its menu when the video has subtitles: one click saves them alone, without opening the window.",
+   "text": "<g1>Video: Chỉ phụ đề chỉ với một cú nhấp</g1> (<g2>#2731</g2>): chọn <g3>Chỉ phụ đề</g3> trong Tải xuống video sẽ chọn ngay một ngôn ngữ khi mục Phụ đề đang là Không có (ngôn ngữ Của riêng MDM nếu video có, nếu không thì ngôn ngữ gốc của video, hoặc ngôn ngữ đầu tiên), do đó Tải xuống ngay không còn bị mờ; chọn lại video sẽ khôi phục Phụ đề. Nút video của trình duyệt có tùy chọn <g4>Chỉ phụ đề</g4> trong menu khi video có phụ đề: một cú nhấp sẽ chỉ lưu phụ đề mà không cần mở cửa sổ."
+  },
   "d470446eecbe03a5": {
    "source": "MDM saved something in another folder",
    "text": "MDM đã lưu tệp vào một thư mục khác"
@@ -32930,10 +32942,6 @@
    "source": "Every list's and table's column headers",
    "text": "Tiêu đề cột của mọi danh sách và bảng"
   },
-  "f2157977b6251575": {
-   "source": "<g1>Its menu</g1> (the arrow next to it, or <g2>↓</g2> when the button has the keyboard's focus): the video's title, length and site; its filters, when the qualities differ: <g3>All</g3>, <g4>Video</g4> (the picture with its sound), <g5>Video only, no sound</g5> (the picture alone, in its own file type, for a site that serves the picture and the sound apart, such as YouTube; <g6>All</g6> leaves these out) or <g7>Audio only</g7>, and the file type (MP4, WEBM, M4A, MP3...) or the picture's codec (AV1, VP9, H.264), kept for the site; <g8>Download best</g8> first (the best of what the filters keep), then one numbered line per quality under <g9>VIDEO</g9> and <g10>AUDIO</g10>, with its file type, codec, frame rate or bitrate and size (<x11/> <x12/>, as the Download video window says it), the best one marked, and <g13>Most compatible (H.264 + AAC)</g13> beside the resolution of the one that plays everywhere (<g14>Choose the quality</g14>); <g15>All qualities and subtitles...</g15>, which opens the <g16>Download video from a page</g16> window; then <g17>Put the button back in its corner</g17> (once you moved it on the site), <g18>Hide on this video</g18> (<g19>Esc</g19>), <g20>Hide the download button in full screen</g20>, <g21>Never on</g21> the site (MDM remembers the site), and <g22>Button settings...</g22>, which opens MDM's Options. The arrow keys move through it, <g23>Enter</g23> picks, <g24>Esc</g24> closes it.",
-   "text": "<g1>Menu của nút</g1> (mũi tên cạnh nút, hoặc phím <g2>↓</g2> khi nút đang nhận tiêu điểm bàn phím): tiêu đề, thời lượng và trang web của video; các bộ lọc khi có nhiều chất lượng khác nhau: <g3>All</g3>, <g4>Video</g4> (hình ảnh kèm âm thanh), <g5>Chỉ video, không có âm thanh</g5> (chỉ hình ảnh, lưu ở định dạng tệp riêng, dành cho trang web phân tách riêng hình ảnh và âm thanh như YouTube; tùy chọn <g6>All</g6> sẽ bỏ qua các mục này) hoặc <g7>Chỉ âm thanh</g7>, cùng với định dạng tệp (MP4, WEBM, M4A, MP3...) hoặc codec hình ảnh (AV1, VP9, H.264), được lưu lại cho trang đó; đầu tiên là <g8>Tải xuống chất lượng tốt nhất</g8> (chất lượng tốt nhất trong số các mục theo bộ lọc), sau đó là từng dòng đánh số cho mỗi chất lượng dưới mục <g9>VIDEO</g9> và <g10>AUDIO</g10>, kèm định dạng tệp, codec, tốc độ khung hình hoặc tốc độ bit và kích thước (<x11/> <x12/>, giống như hiển thị trong cửa sổ Tải xuống video), mục tốt nhất sẽ được đánh dấu, và dòng <g13>Tương thích nhất (H.264 + AAC)</g13> nằm cạnh độ phân giải phát được trên mọi thiết bị (<g14>Choose the quality</g14>); mục <g15>Tất cả chất lượng và phụ đề...</g15> sẽ mở cửa sổ <g16>Tải xuống video từ một trang</g16>; tiếp theo là <g17>Đặt lại nút về vị trí cũ</g17> (sau khi bạn đã di chuyển nút trên trang), <g18>Ẩn trên video này</g18> (<g19>Esc</g19>), <g20>Ẩn nút tải xuống ở chế độ toàn màn hình</g20>, <g21>Never on</g21> trang này (MDM sẽ ghi nhớ trang web), và <g22>Cài đặt nút...</g22> để mở mục Tùy chọn của MDM. Dùng các phím mũi tên để di chuyển trong menu, nhấn <g23>Enter</g23> để chọn và nhấn <g24>Esc</g24> để đóng."
-  },
   "f22b810473d7413d": {
    "source": "Check <g1>Save to</g1> and <g2>File name</g2>, then click <g3>Download Now</g3> (or <g4>Later</g4> to queue it).",
    "text": "Kiểm tra <g1>Lưu vào</g1> và <g2>Tên tệp</g2>, sau đó nhấp vào <g3>Tải xuống ngay</g3> (hoặc <g4>Sau</g4> để đưa vào hàng đợi)."
@@ -33834,6 +33842,10 @@
    "source": "Set <g1>Maximum download speed for one file</g1> in KBytes/sec. It starts at 10, so set it before you turn the limiter on.",
    "text": "Đặt <g1>Tốc độ tải xuống tối đa cho một tệp</g1> theo KB/giây. Mặc định là 10, vì vậy hãy đặt nó trước khi bạn bật bộ giới hạn."
   },
+  "f98f96f8b140a5e9": {
+   "source": "<g1>Subtitles only</g1>, the last line of the qualities when the video has subtitles, saves only the subtitles chosen in <g2>Subtitles</g2>, without the video: <x3/>, named as the video would be (see <g4>Only the subtitles</g4>). The browser's video button offers it too.",
+   "text": "<g1>Chỉ phụ đề</g1>, dòng cuối cùng trong danh sách chất lượng khi video có phụ đề, chỉ lưu phụ đề được chọn trong <g2>Phụ đề</g2> mà không kèm video: <x3/>, được đặt tên giống như tên video (xem <g4>Chỉ phụ đề</g4>). Nút tải video trên trình duyệt cũng có tùy chọn này."
+  },
   "f9954a428332a813": {
    "source": "<g1>Network adapter:</g1> while one is chosen (<g2>Options → Proxy / Socks → <g3>Network adapter</g3></g2>), galleries go through it too, as video pages do: MDM gives gallery-dl a proxy of its own on this computer, opens every connection through the adapter and looks the names up with the DNS you chose. When the adapter disconnects, the gallery stops with the other downloads; nothing goes out through your normal connection.",
    "text": "<g1>Bộ điều hợp mạng:</g1> Khi một bộ điều hợp được chọn (<g2>Tùy chọn → Proxy / Socks → <g3>Bộ điều hợp mạng</g3></g2>), các bộ sưu tập cũng sẽ đi qua đó, giống như các trang video: MDM cung cấp cho gallery-dl một proxy riêng trên máy tính này, mở mọi kết nối thông qua bộ điều hợp và tra cứu tên bằng DNS bạn đã chọn. Khi bộ điều hợp bị ngắt kết nối, bộ sưu tập sẽ dừng cùng với các lượt tải xuống khác; không có gì thoát ra qua kết nối thông thường của bạn."
@@ -34322,6 +34334,10 @@
    "source": "Watch a video or play a song while it is still downloading",
    "text": "Xem video hoặc nghe nhạc ngay khi đang tải xuống"
   },
+  "fc7b6da584e71881": {
+   "source": "<g1>Its menu</g1> (the arrow next to it, or <g2>↓</g2> when the button has the keyboard's focus): the video's title, length and site; its filters, when the qualities differ: <g3>All</g3>, <g4>Video</g4> (the picture with its sound), <g5>Video only, no sound</g5> (the picture alone, in its own file type, for a site that serves the picture and the sound apart, such as YouTube; <g6>All</g6> leaves these out) or <g7>Audio only</g7>, and the file type (MP4, WEBM, M4A, MP3...) or the picture's codec (AV1, VP9, H.264), kept for the site; the video's <g8>Subtitles</g8>, when it has some (with MDM 0.6.1 or later): <g9>None</g9> and one chip per language, the one MDM would save checked (the subtitles last chosen in Download video, when the video has them), the one you pick going with the quality you click (<g10>None</g10>: the video without subtitles); <g11>Download best</g11> first (the best of what the filters keep), then one numbered line per quality under <g12>VIDEO</g12> and <g13>AUDIO</g13>, with its file type, codec, frame rate or bitrate and size (<x14/> <x15/>, as the Download video window says it), the best one marked, and <g16>Most compatible (H.264 + AAC)</g16> beside the resolution of the one that plays everywhere (<g17>Choose the quality</g17>); <g18>All qualities and subtitles...</g18>, which opens the <g19>Download video from a page</g19> window; then <g20>Put the button back in its corner</g20> (once you moved it on the site), <g21>Hide on this video</g21> (<g22>Esc</g22>), <g23>Hide the download button in full screen</g23>, <g24>Never on</g24> the site (MDM remembers the site), and <g25>Button settings...</g25>, which opens MDM's Options. The arrow keys move through it, <g26>Enter</g26> picks, <g27>Esc</g27> closes it.",
+   "text": "<g1>Menu của nút</g1> (mũi tên bên cạnh nút, hoặc phím <g2>↓</g2> khi nút đang được chọn): tiêu đề, thời lượng và trang web của video; các bộ lọc khi có nhiều chất lượng khác nhau: <g3>Tất cả</g3>, <g4>Video</g4> (hình ảnh kèm âm thanh), <g5>Chỉ video, không có âm thanh</g5> (chỉ riêng hình ảnh ở định dạng tệp riêng, dành cho trang web phân tách hình ảnh và âm thanh như YouTube; <g6>Tất cả</g6> sẽ bỏ qua các mục này) hoặc <g7>Chỉ âm thanh</g7>, cùng định dạng tệp (MP4, WEBM, M4A, MP3...) hoặc codec hình ảnh (AV1, VP9, H.264) được lưu riêng cho từng trang; <g8>Phụ đề</g8> của video nếu có (từ MDM 0.6.1 trở lên): <g9>Không có</g9> và mỗi ngôn ngữ là một thẻ lựa chọn, mục MDM dự định lưu sẽ được đánh dấu (phụ đề được chọn gần nhất trong Tải xuống video nếu video có phụ đề đó), lựa chọn của bạn sẽ áp dụng cùng với chất lượng bạn nhấp (<g10>Không có</g10>: tải video không kèm phụ đề); mục <g11>Tải xuống chất lượng tốt nhất</g11> ở đầu (chất lượng tốt nhất trong số các mục được bộ lọc giữ lại), tiếp theo là từng dòng đánh số cho mỗi chất lượng trong phần <g12>VIDEO</g12> và <g13>AUDIO</g13>, kèm định dạng tệp, codec, tốc độ khung hình hoặc tốc độ bit và kích thước (<x14/> <x15/>, tương tự như hiển thị trong cửa sổ Tải xuống video), trong đó mục tốt nhất được đánh dấu, và nhãn <g16>Tương thích nhất (H.264 + AAC)</g16> bên cạnh độ phân giải có thể phát trên mọi thiết bị (<g17>Chọn chất lượng</g17>); <g18>Tất cả chất lượng và phụ đề...</g18> để mở cửa sổ <g19>Tải xuống video từ một trang</g19>; tiếp theo là <g20>Đặt lại nút về vị trí cũ</g20> (sau khi bạn đã di chuyển nút trên trang web đó), <g21>Ẩn trên video này</g21> (<g22>Esc</g22>), <g23>Ẩn nút tải xuống ở chế độ toàn màn hình</g23>, <g24>Không bao giờ trên</g24> trang web này (MDM sẽ ghi nhớ trang web), và <g25>Cài đặt nút...</g25> để mở Tùy chọn của MDM. Dùng các phím mũi tên để di chuyển, phím <g26>Enter</g26> để chọn và phím <g27>Esc</g27> để đóng menu."
+  },
   "fc80e6d7a3cc65b1": {
    "source": "Link grabber",
    "text": "Trình lấy liên kết"
@@ -34705,10 +34721,6 @@
   "ff71942d9ac7e304": {
    "source": "<g1>Your AI assistant, only if you connect one.</g1> MDM's MCP server (<x2/>) talks only to the MDM on your computer. But if you add it to an AI assistant (Claude, Cursor, VS Code…) and turn on the automation API, the assistant can read your download list, and what it reads (file names, addresses, folders) goes to that assistant's AI service, under its privacy terms. Nothing of this happens unless you set it up; see <g3>AI assistants</g3>.",
    "text": "<g1>Trợ lý AI của bạn, chỉ khi bạn kết nối trợ lý đó.</g1> Máy chủ MCP của MDM (<x2/>) chỉ kết nối với MDM trên máy tính của bạn. Nhưng nếu bạn thêm máy chủ này vào trợ lý AI (Claude, Cursor, VS Code…) và bật API tự động hóa, trợ lý có thể đọc danh sách tải xuống của bạn. Những thông tin trợ lý đọc được (tên tệp, địa chỉ, thư mục) sẽ được gửi đến dịch vụ AI của trợ lý đó theo chính sách quyền riêng tư của dịch vụ. Việc này chỉ xảy ra khi bạn tự thiết lập; xem <g3>Trợ lý AI</g3>."
-  },
-  "ff735c2867c46ca6": {
-   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg. <g2>Subtitles only</g2> saves just the subtitle files, without the video.",
-   "text": "<g1>Phụ đề</g1>: ưu tiên ngôn ngữ do người tải lên cung cấp trước, sau đó đến phụ đề tự động của trang web. Phụ đề được lưu bên cạnh video hoặc được ghép vào tệp MP4 hay MKV bằng ffmpeg. Tùy chọn <g2>Chỉ tải phụ đề</g2> chỉ lưu các tệp phụ đề mà không tải video."
   },
   "ff7459be5ff75e63": {
    "source": "<g1>Chrome, Edge and Brave on Windows</g1> lock their cookies to themselves (Chrome 127 and later, \"app-bound encryption\"), and yt-dlp can't read them while the browser is open either. The window says so; choose Firefox, or use the button over the video, which works with any browser.",
