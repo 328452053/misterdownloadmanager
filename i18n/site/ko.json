@@ -10466,6 +10466,10 @@
    "source": "Quit MDM with <g1>Tasks → Exit</g1> before you unplug the stick, so it saves the list.",
    "text": "USB 메모리를 뽑기 전에 <g1>작업 → 끝내기</g1>로 MDM을 종료해 목록을 저장하세요."
   },
+  "4d6ead86e262e424": {
+   "source": "<g1>The browser add-on from Microsoft Edge Add-ons works with MDM:</g1> the add-on installed from Edge's own store, which gives it an ID of its own, reaches Mister Download Manager like the Chrome Web Store's copy and the one in MDM's folder.",
+   "text": "<g1>Microsoft Edge 추가 기능 스토어의 브라우저 확장 프로그램이 MDM과 연동됩니다:</g1> 고유 ID가 부여되는 Edge 자체 스토어에서 설치한 확장 프로그램도 Chrome 웹 스토어 버전 및 MDM 폴더의 확장 프로그램과 마찬가지로 Mister Download Manager에 정상적으로 연결됩니다."
+  },
   "4d7641a944d6ac96": {
    "source": "Upload speed",
    "text": "업로드 속도"

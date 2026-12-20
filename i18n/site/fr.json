@@ -10466,6 +10466,10 @@
    "source": "Quit MDM with <g1>Tasks → Exit</g1> before you unplug the stick, so it saves the list.",
    "text": "Quittez MDM avec <g1>Tâches → Quitter</g1> avant de débrancher la clé, afin que la liste soit enregistrée."
   },
+  "4d6ead86e262e424": {
+   "source": "<g1>The browser add-on from Microsoft Edge Add-ons works with MDM:</g1> the add-on installed from Edge's own store, which gives it an ID of its own, reaches Mister Download Manager like the Chrome Web Store's copy and the one in MDM's folder.",
+   "text": "<g1>L’extension issue du site des modules pour Microsoft Edge fonctionne avec MDM :</g1> l’extension installée depuis le catalogue propre à Edge, qui lui attribue son propre identifiant, communique désormais avec Mister Download Manager, tout comme celle du Chrome Web Store ou celle située dans le dossier de MDM."
+  },
   "4d7641a944d6ac96": {
    "source": "Upload speed",
    "text": "Vitesse d'envoi"

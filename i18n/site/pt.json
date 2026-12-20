@@ -10466,6 +10466,10 @@
    "source": "Quit MDM with <g1>Tasks → Exit</g1> before you unplug the stick, so it saves the list.",
    "text": "Saia do MDM com <g1>Tarefas → Sair</g1> antes de desligar a pen, para que guarde a lista."
   },
+  "4d6ead86e262e424": {
+   "source": "<g1>The browser add-on from Microsoft Edge Add-ons works with MDM:</g1> the add-on installed from Edge's own store, which gives it an ID of its own, reaches Mister Download Manager like the Chrome Web Store's copy and the one in MDM's folder.",
+   "text": "<g1>O suplemento do browser do Microsoft Edge Add-ons funciona com o MDM:</g1> o suplemento instalado a partir da própria loja do Edge, que lhe atribui um ID próprio, comunica com o Mister Download Manager tal como a versão da Chrome Web Store e a existente na pasta do MDM."
+  },
   "4d7641a944d6ac96": {
    "source": "Upload speed",
    "text": "Velocidade de envio"

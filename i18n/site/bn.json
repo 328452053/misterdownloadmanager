@@ -10466,6 +10466,10 @@
    "source": "Quit MDM with <g1>Tasks → Exit</g1> before you unplug the stick, so it saves the list.",
    "text": "স্টিকটি আনপ্লাগ করার আগে <g1>কাজগুলি → প্রস্থান</g1> দিয়ে MDM বন্ধ করুন, যাতে এটি তালিকাটি সংরক্ষণ করে।"
   },
+  "4d6ead86e262e424": {
+   "source": "<g1>The browser add-on from Microsoft Edge Add-ons works with MDM:</g1> the add-on installed from Edge's own store, which gives it an ID of its own, reaches Mister Download Manager like the Chrome Web Store's copy and the one in MDM's folder.",
+   "text": "<g1>Microsoft Edge Add-ons থেকে পাওয়া ব্রাউজার অ্যাড-অন MDM-এর সাথে কাজ করে:</g1> Edge-এর নিজস্ব স্টোর থেকে ইনস্টল করা অ্যাড-অনটির আলাদা একটি ID থাকে, যা Chrome Web Store-এর সংস্করণ এবং MDM-এর ফোল্ডারে থাকা সংস্করণের মতোই Mister Download Manager-এর সাথে সংযুক্ত হতে পারে।"
+  },
   "4d7641a944d6ac96": {
    "source": "Upload speed",
    "text": "আপলোড গতি"

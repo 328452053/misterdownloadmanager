@@ -10466,6 +10466,10 @@
    "source": "Quit MDM with <g1>Tasks → Exit</g1> before you unplug the stick, so it saves the list.",
    "text": "स्टिक को अनप्लग करने से पहले <g1>कार्य → बाहर निकलें</g1> के साथ MDM से बाहर निकलें, ताकि यह सूची को सहेज सके।"
   },
+  "4d6ead86e262e424": {
+   "source": "<g1>The browser add-on from Microsoft Edge Add-ons works with MDM:</g1> the add-on installed from Edge's own store, which gives it an ID of its own, reaches Mister Download Manager like the Chrome Web Store's copy and the one in MDM's folder.",
+   "text": "<g1>Microsoft Edge Add-ons का ब्राउज़र ऐड-ऑन MDM के साथ काम करता है:</g1> Edge के अपने स्टोर से इंस्टॉल किया गया ऐड-ऑन, जिसे एक अलग ID मिलती है, Chrome Web Store के ऐड-ऑन और MDM के फ़ोल्डर में मौजूद ऐड-ऑन की तरह ही Mister Download Manager से जुड़ता है।"
+  },
   "4d7641a944d6ac96": {
    "source": "Upload speed",
    "text": "अपलोड गति"

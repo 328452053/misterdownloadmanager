@@ -10466,6 +10466,10 @@
    "source": "Quit MDM with <g1>Tasks → Exit</g1> before you unplug the stick, so it saves the list.",
    "text": "USB メモリを取り外す前に、<g1>タスク → 終了</g1> で MDM を終了してください。リストが保存されます。"
   },
+  "4d6ead86e262e424": {
+   "source": "<g1>The browser add-on from Microsoft Edge Add-ons works with MDM:</g1> the add-on installed from Edge's own store, which gives it an ID of its own, reaches Mister Download Manager like the Chrome Web Store's copy and the one in MDM's folder.",
+   "text": "<g1>Microsoft Edge アドオンのブラウザー拡張機能が MDM と連携可能に:</g1> 固有の ID が割り当てられる Edge 独自のストアからインストールされた拡張機能でも、Chrome ウェブストア版や MDM のフォルダー内にある拡張機能と同様に Mister Download Manager と通信できるようになりました。"
+  },
   "4d7641a944d6ac96": {
    "source": "Upload speed",
    "text": "アップロード速度"

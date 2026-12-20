@@ -10466,6 +10466,10 @@
    "source": "Quit MDM with <g1>Tasks → Exit</g1> before you unplug the stick, so it saves the list.",
    "text": "قبل از جدا کردن فلش، MDM را با <g1>وظایف → خروج</g1> ببندید تا لیست را ذخیره کند."
   },
+  "4d6ead86e262e424": {
+   "source": "<g1>The browser add-on from Microsoft Edge Add-ons works with MDM:</g1> the add-on installed from Edge's own store, which gives it an ID of its own, reaches Mister Download Manager like the Chrome Web Store's copy and the one in MDM's folder.",
+   "text": "<g1>افزونه مرورگر ارائه‌شده در Microsoft Edge Add-ons با MDM کار می‌کند:</g1> افزونه‌ای که از فروشگاه اختصاصی Edge نصب می‌شود و شناسه ویژه خود را دریافت می‌کند، مانند نسخه Chrome Web Store و نسخه موجود در پوشه MDM، با Mister Download Manager ارتباط برقرار می‌کند."
+  },
   "4d7641a944d6ac96": {
    "source": "Upload speed",
    "text": "سرعت آپلود"
