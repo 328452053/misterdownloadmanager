@@ -12868,6 +12868,11 @@ msgstr "取得此檔案的網頁："
 msgid "The whole guide"
 msgstr "完整指南"
 
+#. text in a dialog box
+#. button: download every video of the playlist the pasted link names
+msgid "The whole playlist"
+msgstr ""
+
 #. text in errors.rs
 #. why a file can't be taken out of a ZIP on its server (#1775): the ZIP was replaced on the server after its files were listed; Zip preview is the window that lists them
 msgid "the ZIP changed on the server since its files were listed: open its Zip preview again"
@@ -13179,6 +13184,11 @@ msgstr "這不是 MDM 可以在伺服器上查看內部的 ZIP 封存檔：請�
 msgid "This isn't Mister Download Manager settings. Copy them with Copy as text, or save them with Export to a file, in the other MDM."
 msgstr "這不是 Mister Download Manager 的設定。請在另一個 MDM 中使用「複製為文字」複製，或使用「匯出至檔案」儲存。"
 
+#. text in a dialog box
+#. asked when a pasted YouTube link names a video and the playlist it was opened from: download the one video or every video of the playlist
+msgid "This link opens a video in a playlist. Download only this video, or every video of the playlist?"
+msgstr ""
+
 #. text in playlistdlg.rs
 #. in Download video, a playlist or channel that lists no video
 msgid "This list has no videos"
@@ -13327,6 +13337,11 @@ msgstr "此版本的 Mister Download Manager (來自 Google Play) 不會從 {sit
 #. text in errors.rs
 msgid "this version's helpers come with the app and are updated with it"
 msgstr "此版本的輔助程式隨應用程式提供並隨應用程式更新"
+
+#. text in a dialog box
+#. button: download only the video the pasted link opens, not its playlist
+msgid "This video"
+msgstr ""
 
 #. text in videophone.rs
 #. the phone's Download video page: why Subtitles can't be chosen: the video has none
@@ -14391,6 +14406,11 @@ msgstr "視訊小幫手"
 #. a field of a playlist's file name template: the video's id on its site
 msgid "Video id"
 msgstr "影片 ID"
+
+#. text in a dialog box
+#. title of the question asked when a pasted YouTube link names a video and its playlist
+msgid "Video in a playlist"
+msgstr ""
 
 #. text in the Download video window
 msgid "Video lookups use yt-dlp (about 23 MB, checked against its signature)."

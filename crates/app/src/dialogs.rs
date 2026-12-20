@@ -8721,6 +8721,121 @@ impl Confirm {
     }
 }
 
+/// A YouTube link that names a video and the playlist it was opened from (#2737,
+/// `pages::video_in_playlist`), asked before anything is looked up: this video, or the whole
+/// playlist. `Done(false)` for the video (Enter), `Done(true)` for the playlist; `Closed`
+/// (Escape, the window's X, Back on a phone) adds nothing. The caller keeps what it asks about.
+pub struct VideoOrPlaylist {
+    /// The link as it was given: "This video" looks it up as it is, as before the question.
+    pub page: String,
+    /// The playlist's own page, looked up for "The whole playlist".
+    pub playlist: String,
+    /// The link came with these (a phone's Share).
+    pub context: mdm_ipc::Command,
+}
+
+/// [`VideoOrPlaylist`]'s client width.
+const VIDEO_OR_LIST_W: f32 = 400.0;
+
+impl VideoOrPlaylist {
+    pub fn new(
+        page: &str,
+        found: mdm_tools::pages::VideoInPlaylist,
+        context: mdm_ipc::Command,
+    ) -> Self {
+        VideoOrPlaylist {
+            page: page.to_owned(),
+            playlist: found.playlist,
+            context,
+        }
+    }
+
+    /// The question, translated.
+    pub fn text(&self) -> &'static str {
+        crate::i18n::t(
+            // i18n: asked when a pasted YouTube link names a video and the playlist it was opened from: download the one video or every video of the playlist
+            "This link opens a video in a playlist. Download only this video, or every video of the playlist?",
+        )
+    }
+
+    pub fn show(&mut self, ctx: &egui::Context) -> Outcome<bool> {
+        // i18n: title of the question asked when a pasted YouTube link names a video and its playlist
+        let title = crate::i18n::mark("Video in a playlist");
+        // i18n: button: download only the video the pasted link opens, not its playlist
+        let one = crate::i18n::mark("This video");
+        // i18n: button: download every video of the playlist the pasted link names
+        let whole = crate::i18n::mark("The whole playlist");
+        // A phone: phonekit's choice (a tap chooses, Back cancels), not a desktop window.
+        if crate::app::phone::active(ctx) {
+            let mut d = crate::phonekit::Dialog::choice(
+                self.text(),
+                vec![
+                    crate::i18n::t(one).to_owned(),
+                    crate::i18n::t(whole).to_owned(),
+                ],
+                None,
+            );
+            return match crate::phonekit::dialog(
+                ctx,
+                egui::Id::unique("phone-video-or-playlist"),
+                &mut d,
+            ) {
+                crate::phonekit::DialogOut::Chose(k) => Outcome::Done(k == 1),
+                crate::phonekit::DialogOut::Cancelled => Outcome::Closed,
+                _ => Outcome::Open,
+            };
+        }
+        let text = self.text();
+        let key = "video-or-playlist";
+        let extra = grow_extra(ctx, key);
+        question(
+            ctx,
+            key,
+            title,
+            [VIDEO_OR_LIST_W, 96.0 + extra],
+            false,
+            winui::BG(),
+            |ui, o| {
+                let p = ui.painter().clone();
+                let right = VIDEO_OR_LIST_W - 11.0;
+                let lines = winui::readable_paragraph(
+                    ui,
+                    &p,
+                    o.x + 11.0,
+                    o.y + 22.0,
+                    text,
+                    winui::TEXT(),
+                    o.x + right,
+                    13.0,
+                    (key, "text"),
+                );
+                grow_to(ui.ctx(), key, lines, 3);
+                // Right-aligned, each as wide as its label; on two lines only where a language
+                // needs more room than the window has.
+                let need =
+                    winui::button_width(&p, one, 73.0) + winui::button_width(&p, whole, 73.0) + 8.0;
+                let row =
+                    winui::fit_button_row(&p, &[one, whole], (right - need).max(11.0), right, 8.0);
+                let top = 85.0 + extra - row.height;
+                let at = |i: usize| r(o, row.places[i].0, top, row.places[i].1, row.height);
+                let video =
+                    winui::button_shown(ui, at(0), &row.labels[0], ButtonKind::Default).clicked();
+                let list =
+                    winui::button_shown(ui, at(1), &row.labels[1], ButtonKind::Normal).clicked();
+                if winui::escape_pressed(ui) {
+                    Outcome::Closed
+                } else if list {
+                    Outcome::Done(true)
+                } else if video || winui::enter_pressed(ui) {
+                    Outcome::Done(false)
+                } else {
+                    Outcome::Open
+                }
+            },
+        )
+    }
+}
+
 /// A question a novice answers once, knowing what each answer does (#2577's "Keep sharing?"):
 /// a headline, what it means in a short paragraph and a few plain points, and two big buttons
 /// that say what they do, the recommended one first. `Done(true)` on Yes, `Done(false)` on No,

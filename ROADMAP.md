@@ -3776,6 +3776,12 @@ These ship in a later version, when they're ready.
 
 ### Being built
 
+- ✅ Videos: a YouTube link to a video opened from a playlist (`watch?v=…&list=…`,
+  `youtu.be/…?list=…`, YouTube Music's), pasted into Add URL or shared with MDM on a phone, asks
+  first, before anything is looked up: **This video** downloads it as before, **The whole
+  playlist** lists the playlist as a link to the playlist does; a link to the playlist alone still
+  opens it at once, and a video in one of YouTube's mixes stays the one video
+  ([#2737](https://github.com/anefzaoui/misterdownloadmanager/issues/2737))
 - 🔄 Linux: MDM as a Flatpak. Its description for software centres and its desktop entry are
   ready, and a copy running as a Flatpak leaves its updates to Flatpak; the Flathub listing comes
   next ([#2742](https://github.com/anefzaoui/misterdownloadmanager/issues/2742))

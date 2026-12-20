@@ -284,7 +284,7 @@ The line under the box shows the first ticked video's file name. For example, `{
 - The fields are what the site lists with the playlist, without looking each video up. A field it doesn't list for a video is left out with the text that joins it: `{channel} - {date} - {title}` without a date gives `Video Lab - Segmented downloads, explained.mp4`. YouTube's playlists and channels don't list upload dates.
 - Names are cleaned as every name a site gives is: characters Windows doesn't allow become `_`, a name too long for its folder is shortened, and a name already taken gets a number, `(1)`.
 
-A page address that points at one video inside a playlist or a mix (for example `watch?v=…&list=…`) downloads that one video, never the whole list.
+A YouTube address that points at one video inside a playlist (for example `watch?v=…&list=…`), pasted into **Add URL** or shared with MDM on a phone, asks first, before anything is looked up: **This video** downloads that one video, **The whole playlist** lists the playlist as its own address (`youtube.com/playlist?list=…`) does. Closing the question adds nothing. A video inside one of YouTube's automatic mixes (`list=RD…`) or your own **Watch later** or liked videos (`list=WL`, `LL`, `LM`) downloads that one video without asking, as YouTube doesn't show a mix, nor your own lists without your sign-in, as a playlist to list (YouTube Music's own playlists, `list=RDCLAK5uy_…`, do ask); so does an address looked up in **Page address**.
 
 ## Speed limits
 

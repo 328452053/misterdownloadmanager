@@ -7648,6 +7648,9 @@
 #. text in phonesystem.rs
 #. the phone's Help page: the user guide's contents (its first page)
 	The whole guide	The whole guide
+#. text in a dialog box
+#. button: download every video of the playlist the pasted link names
+	The whole playlist	The whole playlist
 #. text in errors.rs
 #. why a file can't be taken out of a ZIP on its server (#1775): the ZIP was replaced on the server after its files were listed; Zip preview is the window that lists them
 	the ZIP changed on the server since its files were listed: open its Zip preview again	the ZIP changed on the server since its files were listed: open its Zip preview again
@@ -7831,6 +7834,9 @@
 #. text in settingsio.rs
 #. Options → Export / Import settings: what was pasted or picked is something else than settings copied or exported from Mister Download Manager
 	This isn't Mister Download Manager settings. Copy them with Copy as text, or save them with Export to a file, in the other MDM.	This isn't Mister Download Manager settings. Copy them with Copy as text, or save them with Export to a file, in the other MDM.
+#. text in a dialog box
+#. asked when a pasted YouTube link names a video and the playlist it was opened from: download the one video or every video of the playlist
+	This link opens a video in a playlist. Download only this video, or every video of the playlist?	This link opens a video in a playlist. Download only this video, or every video of the playlist?
 #. text in playlistdlg.rs
 #. in Download video, a playlist or channel that lists no video
 	This list has no videos	This list has no videos
@@ -7922,6 +7928,9 @@
 	This version of Mister Download Manager, from Google Play, doesn't download from {site}.	This version of Mister Download Manager, from Google Play, doesn't download from {site}.
 #. text in errors.rs
 	this version's helpers come with the app and are updated with it	this version's helpers come with the app and are updated with it
+#. text in a dialog box
+#. button: download only the video the pasted link opens, not its playlist
+	This video	This video
 #. text in videophone.rs
 #. the phone's Download video page: why Subtitles can't be chosen: the video has none
 	This video has no subtitles	This video has no subtitles
@@ -8562,6 +8571,9 @@
 #. text in playlistdlg.rs
 #. a field of a playlist's file name template: the video's id on its site
 	Video id	Video id
+#. text in a dialog box
+#. title of the question asked when a pasted YouTube link names a video and its playlist
+	Video in a playlist	Video in a playlist
 #. text in the Download video window
 	Video lookups use yt-dlp (about 23 MB, checked against its signature).	Video lookups use yt-dlp (about 23 MB, checked against its signature).
 #. text in the Download video window

@@ -57,6 +57,8 @@ newest one at once.
 - **Playlists and channels**: paste a playlist's or a channel's address and the window lists its
   videos, all ticked. One quality applies to all of them, and they go into a folder named after
   the list. A channel is listed 50 videos at a time, with **Load more**.
+- **A video opened from a playlist**: paste a YouTube link that names both (`watch?v=…&list=…`)
+  and MDM asks first, before looking anything up: **This video**, or **The whole playlist**.
 - **A playlist's file names**: name every video from a template, its number in the list (with
   leading zeros, so the files sort in order), title, channel, upload date and id, such as
   `01 - Title`. The window shows the first file's name as you type.

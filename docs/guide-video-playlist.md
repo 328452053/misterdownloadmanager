@@ -27,9 +27,11 @@ Paste the playlist's address (`youtube.com/playlist?list=…`) or the channel's 
 
 **Subtitles** applies to every video, as for a single one. The box after **Quality** saves every video as an MP4 or an MKV.
 
-## Only one video of the playlist
+## A video opened from a playlist
 
-An address that points at one video inside a playlist (`watch?v=…&list=…`) downloads that one video, never the whole list. To keep only a stretch of one video, tick **Only a part** in the video window: see [Download only a part](video.md#part).
+A YouTube address that points at one video inside a playlist (`watch?v=…&list=…`, or `youtu.be/…?list=…` from **Share**) names both. Pasted into **Add URL**, MDM asks first, before looking anything up: **This video** downloads that one video, **The whole playlist** lists the playlist's videos as above. Escape or the window's close button adds nothing. A video in one of YouTube's automatic mixes (`list=RD…`) is downloaded alone without asking: YouTube doesn't show a mix as a playlist that can be listed. So is a video in your own **Watch later** or liked videos (`list=WL`, `LL`, YouTube Music's `LM`), which YouTube lists only to you, signed in. YouTube Music's own playlists (`list=RDCLAK5uy_…`) are playlists like any other and ask. In **Download video from a page**, an address typed or pasted into **Page address** is looked up as the one video.
+
+To keep only a stretch of one video, tick **Only a part** in the video window: see [Download only a part](video.md#part).
 
 ## Next steps
 

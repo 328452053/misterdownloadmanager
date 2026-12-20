@@ -12953,6 +12953,11 @@ msgstr "वह वेब पेज जिससे यह फ़ाइल प्
 msgid "The whole guide"
 msgstr "पूरी गाइड"
 
+#. text in a dialog box
+#. button: download every video of the playlist the pasted link names
+msgid "The whole playlist"
+msgstr ""
+
 #. text in errors.rs
 #. why a file can't be taken out of a ZIP on its server (#1775): the ZIP was replaced on the server after its files were listed; Zip preview is the window that lists them
 msgid "the ZIP changed on the server since its files were listed: open its Zip preview again"
@@ -13264,6 +13269,11 @@ msgstr "यह ऐसा ZIP संग्रह नहीं है जिसक
 msgid "This isn't Mister Download Manager settings. Copy them with Copy as text, or save them with Export to a file, in the other MDM."
 msgstr "यह Mister Download Manager की सेटिंग्स नहीं हैं। दूसरे MDM में इन्हें “टेक्स्ट के रूप में कॉपी करें” से कॉपी करें, या “फ़ाइल में निर्यात करें” से सहेजें।"
 
+#. text in a dialog box
+#. asked when a pasted YouTube link names a video and the playlist it was opened from: download the one video or every video of the playlist
+msgid "This link opens a video in a playlist. Download only this video, or every video of the playlist?"
+msgstr ""
+
 #. text in playlistdlg.rs
 #. in Download video, a playlist or channel that lists no video
 msgid "This list has no videos"
@@ -13412,6 +13422,11 @@ msgstr "Google Play से Mister Download Manager का यह संस्क
 #. text in errors.rs
 msgid "this version's helpers come with the app and are updated with it"
 msgstr "इस संस्करण के सहायक ऐप के साथ आते हैं और इसके साथ अपडेट होते हैं"
+
+#. text in a dialog box
+#. button: download only the video the pasted link opens, not its playlist
+msgid "This video"
+msgstr ""
 
 #. text in videophone.rs
 #. the phone's Download video page: why Subtitles can't be chosen: the video has none
@@ -14476,6 +14491,11 @@ msgstr "वीडियो सहायक"
 #. a field of a playlist's file name template: the video's id on its site
 msgid "Video id"
 msgstr "वीडियो आईडी"
+
+#. text in a dialog box
+#. title of the question asked when a pasted YouTube link names a video and its playlist
+msgid "Video in a playlist"
+msgstr ""
 
 #. text in the Download video window
 msgid "Video lookups use yt-dlp (about 23 MB, checked against its signature)."

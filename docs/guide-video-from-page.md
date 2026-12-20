@@ -27,7 +27,7 @@ The video appears in the list and downloads like any other file.
 
 ## Good to know
 
-- A link to one video inside a playlist or a mix downloads just that video, not the whole list.
+- A YouTube link to one video inside a playlist, pasted into **Add URL**, asks first whether you want **This video** or **The whole playlist** ([more](guide-video-playlist.md#a-video-opened-from-a-playlist)). One inside a mix downloads just that video.
 - Videos protected with DRM (most paid streaming services) can't be downloaded.
 - Downloading may be against some sites' terms; that is up to you to check.
 
