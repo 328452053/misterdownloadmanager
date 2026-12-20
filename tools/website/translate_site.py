@@ -324,7 +324,9 @@ LOOKALIKE = str.maketrans("АВЕКМНОРСТХаеорсхіІјЈѕЅΑΒΕ�
 # one by one (a guess from the sentence's shape let real names through: "Windows may ask", "Safari
 # lets"). A new one is refused once, and a person adds its phrase here.
 WORD_USES = {
-    "Windows": ("Windows that stack in a corner", "Windows now open centred on the main window"),
+    "Windows": ("Windows that stack in a corner", "Windows now open centred on the main window",
+                # Firefox's own setting, shown in the reader's Firefox language.
+                "Run in Private Windows"),
 }
 
 

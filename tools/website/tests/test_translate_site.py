@@ -206,6 +206,8 @@ class NamesCheck(unittest.TestCase):
             ("ko", "MDM opens a small window on Windows.", "MDM은 Windows에서 작은 윈도우를 엽니다."),
             # "Windows" as the word, first in a sentence (#3483's run refused it in 16 languages).
             ("fr", "Windows that stack in a corner", "Fenêtres qui s’empilent dans un coin"),
+            # Firefox's own setting is shown in the reader's Firefox language (the 12-20 run).
+            ("fr", "Run in Private Windows: choose Allow.", "Exécuter dans les fenêtres privées : choisissez Autoriser."),
             ("de", "<g1>Dialogs:</g1> the window was out of sight. Windows now open centred on the main window.",
              "<g1>Dialoge:</g1> Das Fenster war nicht zu sehen. Fenster öffnen sich jetzt mittig über dem Hauptfenster."),
         ]
