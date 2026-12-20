@@ -44,7 +44,7 @@ resumes, and uses your proxy settings:
 
 You can install them ahead of time too: in **Helpers...**, a helper that isn't there yet says *Not installed yet*, and **Install yt-dlp**, **Install ffmpeg** or **Install gallery-dl** in its row downloads MDM's own copy, checked the same way, and keeps it up to date from then on. Where MDM has no copy for your system, the button is greyed out and the row says what to do instead.
 
-Both are kept in a `tools` folder in MDM's data folder. For YouTube, yt-dlp also needs a JavaScript runtime, which MDM can download too: see [A JavaScript runtime for YouTube](#javascript-runtime).
+Both are kept in a `tools` folder in MDM's data folder. For YouTube, yt-dlp also needs a JavaScript runtime, which MDM can download too: see [A JavaScript runtime for YouTube](#javascript-runtime). To have yt-dlp read your own config file for MDM's videos as well (subtitles, thumbnails, SponsorBlock), tick **Use my yt-dlp config file**: see [Use my own yt-dlp settings](options-sites-logins.md#ytdlp-config).
 
 ### Keeping them up to date {#helper-updates}
 

@@ -25,6 +25,7 @@ Short answers to the questions people ask about Mister Download Manager, each wi
 - [How do I stop MDM from seeding after a torrent finishes?](guide-stop-seeding.md) Also: share limits and the upload speed.
 - [How do I download only some files of a torrent?](guide-torrent-some-files.md)
 - [Why does Windows Firewall ask about MDM when a torrent starts?](guide-torrent-firewall.md)
+- [How do I put a torrent's files straight into my folder, without a folder of its own?](guide-torrent-some-files.md#no-folder) Also: why RSS and the command line still make one.
 - [How do I watch a torrent's video while it downloads (sequential download)?](torrents.md#download-in-order)
 
 ## Video
@@ -34,6 +35,9 @@ Short answers to the questions people ask about Mister Download Manager, each wi
 - [How do I choose a video's quality, MKV or only the sound?](guide-video-quality-format.md)
 - [How do I download a video's subtitles?](guide-video-subtitles.md)
 - [How do I download a whole YouTube playlist or channel?](guide-video-playlist.md) Also: numbered file names.
+- [Why does MDM want Node.js or Deno for YouTube?](video.md#javascript-runtime) Also: using a runtime you already have.
+- [How do I make MDM use my own yt-dlp settings (my config file)?](options-sites-logins.md#ytdlp-config)
+- [How do I record a live stream, then stop and save it?](video.md#recording-a-live-stream)
 - [Tutorial: download a video from a page](guide-video-from-page.md)
 - [Which sites can MDM download videos from? (Instagram, Facebook, TikTok, X...)](video.md)
 
@@ -69,6 +73,10 @@ Short answers to the questions people ask about Mister Download Manager, each wi
 
 - [How do I send a download to my phone, or control MDM from it?](guide-send-to-phone.md)
 - [How do I move MDM's settings and download list to a new computer?](guide-move-to-new-computer.md) Also: only the settings.
+
+## Scripts and the command line
+
+- [How do I add a download from a script or the command line?](command-line.md#misterdownloadmanager-cli) Also: `--private` for a private window's download, starting and stopping a queue.
 
 ## Starting, updating and closing MDM
 

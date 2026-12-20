@@ -22,6 +22,10 @@ The search box over the files finds them by name or by pattern: `*.srt` finds ev
 
 To leave the same files out of every torrent (a `.lnk` or `.exe` next to a video, for example), **Excluded names...** next to **Select none** keeps a list of names that start unticked.
 
+## Put the files straight into your folder {#no-folder}
+
+A torrent of several files gets a folder of its own inside **Save to**, the torrent's outer folder. To put its files directly into **Save to** instead, untick **Create a folder for this torrent** in **Add torrent**: the torrent's own folders are kept inside, and **Files go to** shows where they will be. MDM remembers how you left it for the next torrent of several files. Torrents added by RSS rules, the command line or the remote control always get a folder of their own, and the box is greyed out for a torrent downloaded through a debrid account.
+
 ## Change the files later
 
 Right-click the torrent in the list → **Torrent** → **Files...** (or open its progress window's **Files** tab). Tick a file to download it, or untick it to stop. You can also right-click files there and choose a priority: **Maximum**, **High**, **Normal** or **Skip**. **Skip** is the same as unticking.

@@ -43,7 +43,7 @@ MDM is made by Ahmed Nefzaoui, an independent developer, and is open to contribu
 
 ### Which systems does it run on? {#systems}
 
-Windows 10 and 11 is the main platform, on 64-bit PCs (x64); from version 0.6.0, on Windows on ARM PCs and 32-bit Windows 10 too, each with files of its own. Linux is supported too, with an AppImage, a .deb, an .rpm and a .tar.gz in every release: since version 0.5.0 it isn't experimental any more, and it is checked on GNOME, KDE Plasma, Xfce and Cinnamon, in Wayland sessions too, and its packages in clean Ubuntu, Debian and Fedora systems. Still to come there: the Flatpak Firefox isn't checked yet, and screen readers (Orca) don't read MDM's windows yet. macOS builds (.dmg) come with every release too. For phones, an Android app comes with version 0.6.0: see "Is there an Android app?" below. See [Windows, Mac and Linux](/features/systems.html) and [Download](/download.html).
+Windows 10 and 11 is the main platform, on 64-bit PCs (x64); from version 0.6.0, on Windows on ARM PCs and 32-bit Windows 10 too, each with files of its own. Linux is supported too, with an AppImage, a .deb, an .rpm and a .tar.gz in every release: since version 0.5.0 it isn't experimental any more, and it is checked on GNOME, KDE Plasma, Xfce and Cinnamon, in Wayland sessions too, and its packages in clean Ubuntu, Debian and Fedora systems. Still to come there: the Flatpak Firefox isn't checked yet, and screen readers (Orca) don't read MDM's windows yet. macOS builds (.dmg) come with every release too. For phones, there is an Android app: see "Is there an Android app?" below. See [Windows, Mac and Linux](/features/systems.html) and [Download](/download.html).
 
 ### Does it run on Windows 7 or 8? {#windows-7}
 
@@ -136,6 +136,18 @@ MDM downloads yt-dlp, ffmpeg and gallery-dl from their official releases on GitH
 
 See [Proxy / Socks](/help/options.html#proxy--socks) and [Use your own copies](/help/video.html#use-your-own-copies).
 
+### Why does MDM want Node.js or Deno for YouTube? {#javascript-runtime}
+
+YouTube hides most of a video's qualities behind small puzzles that yt-dlp solves with a JavaScript runtime: Node.js, Deno, QuickJS or Bun. Without one, the list of qualities is short or the look-up fails, and MDM says *YouTube needs a JavaScript runtime to list its video qualities*. Click **Install Node.js** beside that message, or in **Download video from a page → Helpers...**: MDM downloads Node.js's official build, checks it, and keeps it up to date. A runtime already on your computer (Deno, Node.js 22 or newer, QuickJS or Bun) is used first, and nothing is downloaded. Other sites don't need one. See [A JavaScript runtime for YouTube](/help/video.html#javascript-runtime).
+
+### Can MDM use my own yt-dlp settings? {#ytdlp-config}
+
+Yes. Tick **Options → Sites Logins → Use my yt-dlp config file** (off by default), and yt-dlp also reads its own config file (`%APPDATA%\yt-dlp\config.txt` on Windows, `~/.config/yt-dlp/config` on Linux and macOS) for the videos MDM downloads, so your subtitle, thumbnail, metadata or SponsorBlock choices apply there too. MDM's own choices still win for the folder, the file name, the quality and the proxy. See [Use my own yt-dlp settings](/help/options-sites-logins.html#ytdlp-config).
+
+### Can MDM record a live stream? {#live-stream}
+
+Yes. Download a live stream's page like any video: while it records, the progress window says **Recording...**, and the pause button reads **Stop and save**. Click it (or **Stop** in the list) and MDM ends the recording and saves it as an MP4; a stream that ends by itself is saved the same way. Closing MDM while it records stops it without saving. See [Recording a live stream](/help/video.html#recording-a-live-stream) and [Live streams and parts of videos](/features/live-and-parts.html).
+
 ### Can it download a video's subtitles? {#subtitles}
 
 Yes. When a video has subtitles, the **Subtitles** list in the video window offers them: the uploader's languages and the site's automatic captions. They're saved beside the video as an `.srt` file, or put inside it with **Put them into the video**. See [Subtitles](/help/video.html#subtitles).
@@ -147,6 +159,10 @@ No. MDM doesn't break copy protection (DRM), by design. Videos that are protecte
 ### Does it download torrents? {#torrents}
 
 Yes, built in: open a `.torrent` file or paste a magnet link, tick the files you want in the folder tree, and the torrent downloads in the same list as everything else, with its peers, trackers and pieces one tab away. From version 0.6.0 you can also watch a film while it is still downloading (see "Can I watch a video while it is still downloading?" below). See [Torrents](/help/torrents.html).
+
+### Can a torrent's files go straight into my folder, without a folder of its own? {#torrent-folder}
+
+Yes. In **Add torrent**, untick **Create a folder for this torrent**: the files go directly into **Save to**, keeping the torrent's own folders inside it, and **Files go to** shows where. MDM remembers your choice for the next torrent of several files. It is ticked by default, and torrents added by RSS rules, the command line or the remote control always get a folder of their own. See [Add a torrent](/help/torrents.html#add-a-torrent).
 
 ### Does it keep uploading after a torrent finishes? {#seeding}
 
@@ -166,7 +182,7 @@ From version 0.6.0, yes. Right-click a download, choose **Send to** and pick a p
 
 ### Does it run on an ARM computer or 32-bit Windows? {#arm}
 
-Files for Windows on ARM, 32-bit Windows 10 and Linux on ARM come with version 0.6.0. They are new files, not yet proven on every kind of computer, so please [tell us how they go](https://github.com/anefzaoui/misterdownloadmanager/issues/new/choose). See [Windows, Mac and Linux](/features/systems.html).
+Yes. From version 0.6.0, every release has files for Windows on ARM, 32-bit Windows 10 and Linux on ARM. They are newer files, not yet proven on every kind of computer, so please [tell us how they go](https://github.com/anefzaoui/misterdownloadmanager/issues/new/choose). See [Windows, Mac and Linux](/features/systems.html).
 
 ### Is MDM available in my language? {#languages}
 

@@ -277,13 +277,13 @@ MDM on your phone: downloads that keep going in the background, video, torrents,
 
 ### Play edition and APK edition {#f35}
 
-Two editions: the Google Play one does not download from YouTube; the APK from GitHub does, and keeps its own helpers current. Not released yet.
+Two editions: the APK from GitHub, out now, downloads from YouTube too and keeps its own helpers current; the Google Play edition, which does not download from YouTube, comes later.
 
 *Coming in 0.6* · Android · [Android](/android.html)
 
 ### A browser with ads blocked {#f36}
 
-MDM's own browser on Android blocks ads and trackers, hands downloads to MDM with the right name and sign-in, and shows Video found on pages that play a video. Not released yet.
+MDM's own browser on Android blocks ads and trackers, hands downloads to MDM with the right name and sign-in, and shows Video found on pages that play a video.
 
 *Coming in 0.6* · Android · [Android](/android.html)
 

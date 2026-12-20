@@ -632,6 +632,7 @@ NAV = [
     ("Themes", "/themes.html", "themes"),
     ("Download", "/download.html", "download"),
     ("Help", "/help/", "help"),
+    ("Guides", "/help/how-to.html", "guides"),
     ("FAQ", "/faq/", "faq"),
     ("Benchmark", "/benchmark.html", "bench"),
     ("News", "/news.html", "news"),
@@ -1830,7 +1831,10 @@ def build_help() -> None:
             # A tutorial or how-to guide (docs/guide-*.md) is a HowTo too, and one whose title is
             # a question an FAQPage.
             ld += guide_ld(heading, desc, path, md(rest), first_para)
-        write(path, title, desc, body, section="help", jsonld=ld, og_type="article", src=[f"docs/{f.name}"],
+        # The how-to index and its guides light up Guides in the header; the rest, Help.
+        guides = f.stem == "how-to" or f.stem.startswith("guide-")
+        write(path, title, desc, body, section="guides" if guides else "help", jsonld=ld, og_type="article",
+              src=[f"docs/{f.name}"],
               priority="0.7" if f.stem.startswith("guide-") or is_index else "0.6",
               extra=f'\n  <link rel="alternate" type="text/markdown" href="{md_path}">')
     dst = OUT / "help" / "images"

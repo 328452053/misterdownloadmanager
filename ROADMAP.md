@@ -3872,6 +3872,11 @@ These ship in a later version, when they're ready.
   checksums, its sources and a build attestation; a weekly check opens a pull request for each new
   FFmpeg release. On Windows 7, ffmpeg's HTTPS asks for TLS 1.2
   ([#2733](https://github.com/anefzaoui/misterdownloadmanager/issues/2733))
+- 🔄 Website: **Guides** in the menu and on the home page, for the how-to guides; What's new in 0.6
+  and the questions no longer call the Android APK still to come; questions and how-to lines for
+  recording a live stream, the JavaScript runtime YouTube needs, your own yt-dlp config file, a
+  torrent's files without a folder of their own and the command line's private downloads
+  ([#3154](https://github.com/anefzaoui/misterdownloadmanager/issues/3154)): in review
 
 ### Bugs being looked into
 
