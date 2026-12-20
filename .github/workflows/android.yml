@@ -275,10 +275,11 @@ jobs:
 
       # The Play release notes built from CHANGELOG.md (release-meta.mjs): Play's limit, whole
       # entries only, nothing the Play edition doesn't do (#2552); the coming release's entries
-      # read from changes/ as tools/release/changelog.py reads them (changelog-cases.json).
-      - name: Play release notes
+      # read from changes/ as tools/release/changelog.py reads them (changelog-cases.json). And
+      # the GitHub release's Android files (attach-release.mjs): their names and SHA256SUMS.
+      - name: Play release notes, release files
         if: matrix.edition == 'full'
-        run: node --test tools/android/release-meta.test.mjs
+        run: node --test tools/android/release-meta.test.mjs tools/android/attach-release.test.mjs
 
       - name: Rust for Android
         run: |

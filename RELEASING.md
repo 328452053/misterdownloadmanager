@@ -62,7 +62,12 @@ winget, AUR or any other package.
    language must have every text the English site shows, today's and release day's.
    Pull requests are not gated: they add English only.
 3. Once it is merged and verified, the tag `vX.Y.Z` on that commit. The release workflow checks
-   the tag (`version.py check`), then builds, signs and publishes as before. Once the release is
+   the tag (`version.py check`), then builds, signs and publishes as before. The same tag builds
+   the Android app (`.github/workflows/android-release.yml`), signs it with the release key on
+   GitHub's runners and attaches its four APKs and their SHA256SUMS to the release by itself,
+   whichever of the two workflows finishes last; the signed Google Play bundle is that run's
+   artifact `android-release-play` ([android/RELEASING.md](android/RELEASING.md#making-a-release)
+   has the steps, and the fallback on the maintainer's computer). Once the release is
    published it builds the Docker image (`.github/workflows/docker.yml`); when that didn't happen,
    `gh workflow run docker.yml -f tag=vX.Y.Z` builds it from the tag (`-f latest=false` for a
    release that isn't the newest).

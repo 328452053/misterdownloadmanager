@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Signs a release GitHub's runners built (.github/workflows/android-release.yml) with the
-// maintainer's key, on the maintainer's computer: the key never goes to CI.
+// release key. A release tag's run signs itself with it, in its `sign` job (the key comes from
+// the `android-release` environment's secrets, which only a v* tag's run can read); the
+// maintainer's computer is the fallback, with the key from its own keys folder.
 //
 //   node tools/android/sign-release.mjs --run <run id | latest> [--out <dir>]
 //       [--expect-cert <sha256>] [--repo <owner/name>] [--any-branch]
@@ -11,14 +13,20 @@
 // android-release.yml, on main or a tag (--any-branch: any branch, to try the pipeline), for the
 // commit checked out here, and then each file's build provenance (gh attestation verify: built
 // by that workflow, from that commit, on GitHub's runners). --from takes a folder that
-// `build-android.mjs release --unsigned` wrote instead.
+// `build-android.mjs release --unsigned` wrote instead (CI's signing job: the artifact of its
+// own run).
+//
+// The key: the properties file MDM_ANDROID_KEYSTORE_PROPS names (the maintainer's computer), or,
+// when MDM_ANDROID_KEYSTORE is set instead (CI), the keystore it names with
+// MDM_ANDROID_KEY_ALIAS, MDM_ANDROID_STORE_PASSWORD and MDM_ANDROID_KEY_PASSWORD from the
+// environment (tools/android/toolchain.mjs, keystoreFromEnv).
 //
 // Then: build-info.json must name the commit checked out and its versionCode, SHA256SUMS.txt
 // must match every file, and the files must be the ones a release has (the same names the
 // release build writes). Each APK is signed with apksigner (v1, v2 and v3, as the Gradle build
 // signs them) and the AAB with jarsigner (SHA-256 digests, SHA384withRSA, as the Gradle build's
-// signer does), with the key MDM_ANDROID_KEYSTORE_PROPS names; its passwords go to those
-// programs through their environment only. Signing must leave every entry of every file as it
+// signer does); the passwords go to those programs through their environment only, never on a
+// command line. Signing must leave every entry of every file as it
 // was (the AAB gains only its JAR signature's files). The signed release (--out,
 // target/android-release by default, which must be empty) then has the same files and names as
 // `build-android.mjs release` makes, and is checked with verify-release.mjs --expect-cert
@@ -37,7 +45,7 @@ import {
   signingChanges,
   writeSums,
 } from "./release-files.mjs";
-import { ROOT, apksignerCommand, buildTools, gitHead, gitVersionCode, keystoreProps, resolveJdk, resolveSdk, run } from "./toolchain.mjs";
+import { ROOT, apksignerCommand, buildTools, gitHead, gitVersionCode, keystoreFromEnv, keystoreProps, resolveJdk, resolveSdk, run } from "./toolchain.mjs";
 
 const WIN = process.platform === "win32";
 const WORKFLOW = ".github/workflows/android-release.yml";
@@ -95,7 +103,7 @@ const out = path.resolve(option("--out", path.join(ROOT, "target", "android-rele
 const expectCert = option("--expect-cert", RELEASE_CERT_SHA256).replaceAll(":", "").toLowerCase();
 if (fs.existsSync(out) && fs.readdirSync(out).length) fail(`${out} isn't empty: pick another --out or empty it`);
 
-const key = keystoreProps();
+const key = process.env.MDM_ANDROID_KEYSTORE ? keystoreFromEnv() : keystoreProps();
 if (key.error) fail(`${key.error} (android/RELEASING.md, "The signing key")`);
 const jdk = resolveJdk();
 const sdk = resolveSdk();

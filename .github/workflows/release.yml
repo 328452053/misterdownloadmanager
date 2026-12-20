@@ -1068,6 +1068,27 @@ jobs:
           # there (a release made with this token starts no workflow by itself).
           gh workflow run pages.yml --ref main
 
+      # The Android app's APKs: android-release.yml signs them with the release key on this tag
+      # and attaches them itself if this release exists by then; when it finished first (it takes
+      # about 40 minutes, this release waits for the Windows signing's approval), they are
+      # attached here from its `android-release-signed` artifact, checked first (names, sums, the
+      # release certificate), and the website rebuilt again. Whichever of the two comes second
+      # attaches them (tools/android/attach-release.mjs). Never stops the release: the Docker
+      # image waits for this job.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        continue-on-error: true
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Android APKs
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          COMMIT: ${{ github.sha }}
+        run: node tools/android/attach-release.mjs --tag "$TAG" --find-run "$COMMIT" --pages
+
   docker:
     # A published Docker image for servers and NAS systems: docker.yml, which also builds an
     # earlier release's image by hand. It runs when publish succeeded, whatever the jobs before

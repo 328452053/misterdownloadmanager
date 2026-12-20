@@ -1,20 +1,28 @@
-# The Android release, built by GitHub's runners instead of the maintainer's computer, unsigned:
+# The Android release, built by GitHub's runners instead of the maintainer's computer:
 # libmdm.so with the release profile (fat LTO) for each edition and ABI in parallel (six jobs),
 # then one job makes the Google Play edition's AAB and the full edition's APKs from them with the
 # same script a release built locally uses (tools/android/build-android.mjs release --unsigned
 # --native), checks them (tools/android/verify-release.mjs) and records their build provenance.
 # Then both editions' x86_64 APKs of that release run in an emulator (the `smoke` job, signed
-# there with a throwaway key). The maintainer then signs them on their own computer (tools/android/sign-release.mjs, which
-# checks this run, the provenance and every file first): the signing key never comes here, no
-# secret holds it. android/RELEASING.md says how.
+# there with a throwaway key). Then the `sign` job signs them with tools/android/sign-release.mjs
+# (its own checks, then verify-release.mjs --expect-cert):
+# - on a pushed release tag (v*) with the release key, from the `android-release` environment,
+#   whose secrets only a v* tag's run can read (its deployment rule); the `attach` job then puts
+#   the four APKs and their SHA256SUMS on the tag's GitHub release (tools/android/attach-release.mjs,
+#   which release.yml's publish job runs too: whichever finishes second attaches them) and keeps
+#   the signed AAB for Google Play as the artifact `android-release-play`;
+# - run by hand or from a branch, with a throwaway key made in the job (no environment, no
+#   secret), checked against that key's certificate, attaching nothing.
+# The maintainer's computer can still sign a run (sign-release.mjs --run): android/RELEASING.md.
 name: Android release
 
 on:
   push:
     tags: ["v*"]
     # To try a change to this workflow or the release build before it reaches main: push the
-    # commit to a branch of its own (android-release/<name>). sign-release.mjs signs a run from
-    # there only with --any-branch.
+    # commit to a branch of its own (android-release/<name>), or run it by hand on a branch. Such
+    # a run is signed with a throwaway key only (the `sign` job); sign-release.mjs signs one with
+    # the release key only with --any-branch, to test.
     branches: ["android-release/**"]
   workflow_dispatch:
     inputs:
@@ -269,7 +277,7 @@ jobs:
             ls -l "$RUNNER_TEMP/release"
             cat "$RUNNER_TEMP/release/SHA256SUMS.txt"
             echo '```'
-            echo "Sign it on the maintainer's computer: node tools/android/sign-release.mjs --run ${{ github.run_id }} (android/RELEASING.md)"
+            echo "A release tag's run signs it in its sign job; the fallback, on the maintainer's computer: node tools/android/sign-release.mjs --run ${{ github.run_id }} (android/RELEASING.md)"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -408,3 +416,162 @@ jobs:
           path: ${{ runner.temp }}/smoke
           if-no-files-found: warn
           retention-days: 30
+
+  # The release signed, by the same script and checks as on the maintainer's computer
+  # (tools/android/sign-release.mjs --from: the run's commit and versionCode, SHA256SUMS.txt,
+  # apksigner v1+v2+v3 and jarsigner, no entry changed by signing, then verify-release.mjs
+  # --expect-cert). Only after the smoke test passed.
+  # - A pushed v* tag: the release key. The `android-release` environment holds it (its keystore
+  #   in base64, its alias and passwords) and lets only v* tags deploy, so no run for a branch, a
+  #   pull request or a fork can read it. The keystore is written under RUNNER_TEMP only for the
+  #   signing step and deleted right after it, whatever happened; the passwords stay in that
+  #   step's environment (apksigner and jarsigner read them from there, never a command line).
+  # - Anything else (run by hand, a branch): a throwaway key made here, checked against its own
+  #   certificate; nothing is attached, and its files are kept 3 days under other names.
+  sign:
+    name: Signed (${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && 'release key' || 'throwaway key' }})
+    needs: [package, smoke]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && 'android-release' || '' }}
+    permissions:
+      contents: read
+    env:
+      RELEASE_KEY: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+    defaults:
+      run:
+        shell: bash # -eo pipefail: a failed step of a pipe fails the step
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-release-unsigned
+          path: ${{ runner.temp }}/unsigned
+
+      - name: Signed with the release key
+        if: env.RELEASE_KEY == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          MDM_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          MDM_ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          MDM_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "the android-release environment has no ANDROID_KEYSTORE_B64" >&2
+            exit 1
+          fi
+          umask 077
+          mkdir -p "$RUNNER_TEMP/key"
+          export MDM_ANDROID_KEYSTORE="$RUNNER_TEMP/key/release.keystore"
+          printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$MDM_ANDROID_KEYSTORE"
+          unset KEYSTORE_B64
+          node tools/android/sign-release.mjs --from "$RUNNER_TEMP/unsigned" --out "$RUNNER_TEMP/signed"
+
+      - name: Signed with a throwaway key
+        if: env.RELEASE_KEY != 'true'
+        env:
+          MDM_ANDROID_KEY_ALIAS: throwaway
+          MDM_ANDROID_STORE_PASSWORD: throwaway-not-secret
+          MDM_ANDROID_KEY_PASSWORD: throwaway-not-secret
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/key"
+          export MDM_ANDROID_KEYSTORE="$RUNNER_TEMP/key/throwaway.p12"
+          # As the release key: RSA 4096 in a PKCS12 keystore (android/RELEASING.md).
+          keytool -genkeypair -keystore "$MDM_ANDROID_KEYSTORE" -storetype PKCS12 \
+            -storepass:env MDM_ANDROID_STORE_PASSWORD -keypass:env MDM_ANDROID_KEY_PASSWORD \
+            -alias "$MDM_ANDROID_KEY_ALIAS" -keyalg RSA -keysize 4096 -validity 2 -dname "CN=MDM CI throwaway" -noprompt
+          cert=$(keytool -list -v -keystore "$MDM_ANDROID_KEYSTORE" -storepass:env MDM_ANDROID_STORE_PASSWORD -alias "$MDM_ANDROID_KEY_ALIAS" \
+            | sed -n 's/^[[:space:]]*SHA256: //p' | tr -d ':' | tr 'A-F' 'a-f')
+          echo "throwaway certificate SHA-256: $cert"
+          [ "${#cert}" = 64 ] || { echo "no certificate SHA-256 from keytool" >&2; exit 1; }
+          echo "EXPECT_CERT=$cert" >> "$GITHUB_ENV"
+          node tools/android/sign-release.mjs --from "$RUNNER_TEMP/unsigned" --out "$RUNNER_TEMP/signed" --expect-cert "$cert"
+
+      # Before anything else runs: the keystore's file is gone, whatever the signing did.
+      - name: Keystore deleted
+        if: always()
+        run: |
+          if [ -d "$RUNNER_TEMP/key" ]; then
+            find "$RUNNER_TEMP/key" -type f -exec shred -u {} +
+            rm -rf "$RUNNER_TEMP/key"
+          fi
+          test ! -e "$RUNNER_TEMP/key"
+
+      # The GitHub release's files: the four APKs and their sums, checked again (names for the
+      # tag's version, sums, the certificate); the AAB and the Play Console's texts apart.
+      - name: The release's files
+        env:
+          TAG: ${{ env.RELEASE_KEY == 'true' && github.ref_name || '' }}
+        run: |
+          node tools/android/attach-release.mjs --assets-from "$RUNNER_TEMP/signed" --out "$RUNNER_TEMP/assets" \
+            ${TAG:+--tag "$TAG"} ${EXPECT_CERT:+--expect-cert "$EXPECT_CERT"}
+          mkdir -p "$RUNNER_TEMP/play"
+          cp "$RUNNER_TEMP"/signed/MisterDownloadManager-*-android-play.aab "$RUNNER_TEMP"/signed/release-name.txt \
+            "$RUNNER_TEMP"/signed/release-notes.txt "$RUNNER_TEMP"/signed/SHA256SUMS.txt "$RUNNER_TEMP/play/"
+          {
+            echo "### Signed with the ${{ env.RELEASE_KEY == 'true' && 'release key' || 'throwaway key (a test: nothing is attached)' }}"
+            echo '```'
+            ls -l "$RUNNER_TEMP/assets" "$RUNNER_TEMP/play"
+            cat "$RUNNER_TEMP"/assets/*-android-SHA256SUMS.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.RELEASE_KEY == 'true' && 'android-release-signed' || 'android-throwaway-signed' }}
+          path: ${{ runner.temp }}/assets
+          if-no-files-found: error
+          retention-days: ${{ env.RELEASE_KEY == 'true' && 30 || 3 }}
+
+      # The Google Play edition's AAB, signed with the upload key, for the Play Console.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.RELEASE_KEY == 'true' && 'android-release-play' || 'android-throwaway-play' }}
+          path: ${{ runner.temp }}/play
+          if-no-files-found: error
+          retention-days: ${{ env.RELEASE_KEY == 'true' && 90 || 3 }}
+
+  # The four APKs and their sums on the tag's GitHub release, then the website rebuilt (its APK
+  # button links them). release.yml publishes that release, maybe hours later (its Windows
+  # signing waits for the maintainer's approval): if it isn't there yet, this ends quietly and
+  # release.yml's publish job attaches them from `android-release-signed` when it publishes
+  # (tools/android/attach-release.mjs says why one of the two always does).
+  attach:
+    name: Attached to the GitHub release
+    needs: sign
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # uploads the APKs to the tag's release
+      actions: write # starts the website's rebuild (pages.yml)
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      # apksigner (the runner's Android SDK) checks the certificate before anything is uploaded.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-release-signed
+          path: ${{ runner.temp }}/assets
+
+      - name: Attached
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: node tools/android/attach-release.mjs --tag "$TAG" --dir "$RUNNER_TEMP/assets" --pages

@@ -323,18 +323,48 @@ export function keystoreProps() {
   if (missing.length) return { error: `${file} lacks ${missing.join(", ")}` };
   const store = path.resolve(path.dirname(file), props.storeFile);
   if (!fs.existsSync(store)) return { error: `the keystore ${store} (storeFile in ${file}) isn't there` };
-  // Never in the repository's tracked files.
-  for (const f of [file, store]) {
+  const outside = outsideTrackedFiles([file, store]);
+  if (outside) return outside;
+  return withPasswords({ file, store, alias: props.keyAlias }, props.storePassword, props.keyPassword);
+}
+
+/**
+ * The release key from the environment instead of a properties file, as CI's signing job
+ * (.github/workflows/android-release.yml) hands it over: MDM_ANDROID_KEYSTORE names the keystore
+ * (a file the job writes under its RUNNER_TEMP and deletes), MDM_ANDROID_KEY_ALIAS its alias, and
+ * MDM_ANDROID_STORE_PASSWORD and MDM_ANDROID_KEY_PASSWORD its passwords, which stay in the
+ * environment: no file holds them. Checked without showing a secret.
+ */
+export function keystoreFromEnv() {
+  const env = process.env;
+  const names = ["MDM_ANDROID_KEYSTORE", "MDM_ANDROID_KEY_ALIAS", "MDM_ANDROID_STORE_PASSWORD", "MDM_ANDROID_KEY_PASSWORD"];
+  const missing = names.filter((n) => !env[n]);
+  if (missing.length) return { error: `${missing.join(", ")} ${missing.length > 1 ? "aren't" : "isn't"} set` };
+  const store = path.resolve(env.MDM_ANDROID_KEYSTORE);
+  if (!fs.existsSync(store)) return { error: `MDM_ANDROID_KEYSTORE names ${store}, which isn't there` };
+  const outside = outsideTrackedFiles([store]);
+  if (outside) return outside;
+  return withPasswords({ file: null, store, alias: env.MDM_ANDROID_KEY_ALIAS }, env.MDM_ANDROID_STORE_PASSWORD, env.MDM_ANDROID_KEY_PASSWORD);
+}
+
+/** An error when one of the files is inside the repository and git doesn't ignore it, else null. */
+function outsideTrackedFiles(files) {
+  for (const f of files) {
     const rel = path.relative(ROOT, path.resolve(f));
     if (!rel.startsWith("..") && !path.isAbsolute(rel)) {
       const ignored = run("git", ["-C", ROOT, "check-ignore", "-q", rel]).ok;
       if (!ignored) return { error: `${f} is inside the repository and not ignored by git: move it out (android/RELEASING.md)` };
     }
   }
-  const key = { file, store, alias: props.keyAlias };
-  // The passwords, for the signing step's programs only (sign-release.mjs hands them over in
-  // their environment): not enumerable, so that no printing of this object shows them.
-  Object.defineProperty(key, "passwords", { value: { store: props.storePassword, key: props.keyPassword }, enumerable: false });
+  return null;
+}
+
+/**
+ * The passwords, for the signing step's programs only (sign-release.mjs hands them over in their
+ * environment): not enumerable, so that no printing of the key shows them.
+ */
+function withPasswords(key, store, keyPassword) {
+  Object.defineProperty(key, "passwords", { value: { store, key: keyPassword }, enumerable: false });
   return key;
 }
 
