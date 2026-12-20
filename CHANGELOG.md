@@ -9,6 +9,236 @@ These changes come in the next version.
 
 Until the release, each one is a file of its own in [changes/](changes/) ([how to add one](CONTRIBUTING.md#changelog-entries)); `python tools/release/changelog.py show` prints this changelog with them here.
 
+## [0.6.1] - 2026-12-20
+
+Fixes the most harmful bugs reported since 0.6.0: a freeze when Download complete opened, videos behind a site's bot check failing, a download list lost after going back to an older version, finished torrents downloading their deleted files again, No proxy not connecting directly, and the Android app not starting on Android 8 and 9. It also adds Subtitles only in one click, from Download video and from the browser's video button.
+
+### Added
+
+- **Help: more answers in the words people search with** ([#556](https://github.com/anefzaoui/misterdownloadmanager/issues/556)):
+  how to keep every category's folder inside one folder by setting General's, why a download went
+  to another folder or the folder box is greyed, how to rename or move a download, and how to
+  download many links at once, in [the how-to guides](https://misterdownloadmanager.com/help/how-to.html).
+- **Help: what a download's error means** ([#3154](https://github.com/anefzaoui/misterdownloadmanager/issues/3154)):
+  403 Forbidden, 404 Not Found, an expired link, a busy server or a missing drive, each with what
+  to do; and why a download starts before you click Start Download, which two windows a download
+  opens, and one Download complete window for many downloads, in
+  [the how-to guides](https://misterdownloadmanager.com/help/how-to.html).
+- **Help: more questions in the words people search with** ([#3154](https://github.com/anefzaoui/misterdownloadmanager/issues/3154)):
+  sequential torrent downloads, a black or blank window, Google Drive, a whole FTP folder or
+  "Index of" page, Instagram and Facebook videos, and Open folder's file manager on Linux, in
+  [the how-to guides](https://misterdownloadmanager.com/help/how-to.html); and that MDM's own
+  motion stops while Windows' Animation effects are off, in
+  [Keyboard shortcuts](https://misterdownloadmanager.com/help/keyboard-shortcuts.html).
+- **Videos: Subtitles only in one click**
+  ([#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731)): choosing
+  **Subtitles only** in Download video picks a language at once when Subtitles says None (MDM's
+  own language when the video has it, else the video's own, else the first), so Download Now no
+  longer stays greyed; choosing a video again puts Subtitles back. The browser's video button
+  has **Subtitles only** in its menu when the video has subtitles: one click saves them alone,
+  without opening the window.
+- **MCP `download_video` tool:** an AI assistant can open MDM's **Download video** window for the video on any web page, also one `add_download` doesn't know as a video's page, where you pick the quality and start it (#3163).
+
+### Changed
+
+- **Android: the APKs carry a v1 (JAR) signature as well as v2 and v3**, for package installers
+  that read only the oldest kind of signature. The release check makes sure all three are there.
+
+### Fixed
+
+- **Android: Download later's sheet no longer shows the download in the list before you choose**
+  ([#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736)): the download
+  appeared as waiting behind the sheet, then left the list when Back closed it (Back cancels
+  the add). It is now listed once a queue is chosen.
+- **Downloads you paused stay paused when you add more** ([#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736)):
+  starting a playlist, Batch download's links or Link grabber's links resumed every download
+  paused by hand in the same queue first, and the new ones waited behind them. Now only the new
+  ones start; a queue's own Start still starts everything in it.
+- **Downloads started together no longer outgrow the free space** ([#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736)):
+  each download's space check counts what the downloads already under way on the same drive still
+  need. A playlist's videos (or a queue's files) started together each saw the whole free space,
+  so 4 GB of videos could start with 2 GB free; now the ones that can't fit stop at once with
+  "not enough disk space".
+- **A TikTok or Facebook share link goes to Download video** ([#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736)):
+  the short links TikTok's Share gives (`vm.tiktok.com`, `vt.tiktok.com`, `tiktok.com/t/`) and
+  Facebook's reel and video share links (`facebook.com/share/r/`, `share/v/`, also on
+  `web.facebook.com`), pasted in Add a link or shared to MDM, are looked up as videos instead of
+  being downloaded as a small page or failing with "400 Bad Request".
+- **Archives:** an archive downloaded again under the same name is extracted again. With "delete the archive after extracting" on, the new download had the path of the one extracted before, and MDM skipped it as already done, without a word (#3389).
+- **MCP: a video's page opens Download video** ([#3163](https://github.com/anefzaoui/misterdownloadmanager/issues/3163)):
+  `add_download` given a video's page (YouTube, Vimeo, ...) opens the Download video window, with
+  the folder, file name and sign-in it was given, for you to pick the quality, instead of saving
+  the page as a file and saying Complete. MDM started without its window says it can't.
+- **Android browser: the shield's count and the address follow the page** ([#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736)):
+  on a site that moves to its next page without loading one, the shield counted on from the
+  page before and the address bar kept the old address; a fast page's first requests could be
+  left out of its count, or the last ones of the page before counted in; after Close private
+  tabs the address bar was empty over the page shown.
+- **Android browser: no more flicker near the bottom of a page a little taller than the screen**
+  ([#3248](https://github.com/anefzaoui/misterdownloadmanager/issues/3248)): the bottom bars no
+  longer hide when the page has less left below than their own height, which made them and the
+  page jump back and forth (Google's home page, scrolled to its end).
+- **Android browser: room for the page with the phone on its side** ([#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736)): MDM's
+  pages move to a rail along the side and the browser's buttons into its address bar, as in
+  the app, so the page is no longer left a third of the screen.
+- **Android browser: an "open in app" link MDM itself would take stays in the browser**
+  ([#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736)): a file's address
+  a page handed to apps reached MDM as if another app had shared it, without the page's
+  cookies or the tab's private mode, and left the browser for the downloads list. It now opens
+  in the tab like any link, so the file goes through the browser's own download and you come
+  back to the page.
+- **Android: MDM is offered for Firefox's downloads again** ([#3233](https://github.com/anefzaoui/misterdownloadmanager/issues/3233)): with Firefox for
+  Android set to use an external download manager, its list of apps for a download shows MDM
+  once more. It had dropped MDM since MDM became a browser too.
+- **Android: Helpers no longer offers Node.js, whose install could only fail**
+  ([#3359](https://github.com/anefzaoui/misterdownloadmanager/issues/3359)): Node.js has no build
+  for Android, and Android runs no program an app downloads; video pages run their JavaScript with
+  the QuickJS the app carries.
+- **Android: a downloaded .apk installs from MDM**
+  ([#3248](https://github.com/anefzaoui/misterdownloadmanager/issues/3248)): Open hands it to
+  Android's installer, which asks once to allow MDM under "Install unknown apps", instead of doing
+  nothing. In the Google Play edition, which may not install apps, Open shows the file in its
+  folder, where the Files app installs it.
+- **Android: tapping or typing in a search box no longer risks closing the app**
+  ([#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736)): until the keyboard
+  had sent any text, the app read an empty text the wrong way (Settings → Language → Find, for
+  one).
+- **Android: downloads to an SD card or a USB drive**
+  ([#3243](https://github.com/anefzaoui/misterdownloadmanager/issues/3243)): a download folder
+  picked on a removable drive failed with "Permission denied" on Android 11 and later. MDM now
+  writes there through the access you give the folder in the picker, and keeps that access after
+  a restart. A file of the same name that is already there is never overwritten: the download
+  gets a numbered name, as elsewhere. A folder picked on such a drive with an earlier version
+  needs to be picked again once. Not yet in such a folder: video downloads (yt-dlp and ffmpeg),
+  torrents, moving or renaming a finished download, and Repair; "Replace existing" saves a
+  numbered copy there instead of replacing the file.
+- **Android 8 and 9: the app starts again**
+  ([#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736),
+  [discussion #3281](https://github.com/anefzaoui/misterdownloadmanager/discussions/3281)): 0.6.0
+  stopped as it started on Android 8.0 to 9, before its first screen, while it set up what screen
+  readers read.
+- **Local website builds** check for Git history once. In a shallow checkout the build used to start Git and print the same warning for every help page.
+- **Browser add-on** Links from a paused or excluded site to a separate download server stay in the browser when the page hides the referrer and the browser identifies the source site ([#2741](https://github.com/anefzaoui/misterdownloadmanager/issues/2741)).
+- **A damaged download list is told at the start**: when the list was cut short or couldn't be
+  read, MDM opened an earlier copy or started empty without a word, and downloads seemed to
+  vanish. A notice now says which it was and where the damaged file is kept.
+- **Android: a download deleted just before leaving MDM stays deleted**: it no longer comes
+  back when MDM is closed from the recent apps while its Undo is still offered.
+- **No freeze when Download complete opens while the graphics card is busy** ([#3345](https://github.com/anefzaoui/misterdownloadmanager/issues/3345)):
+  a new window (Download complete, a download's progress window, a dialog) waited for the graphics card to finish everything MDM had sent it, and a card held up by its driver or another program froze MDM's window for seconds. The window now opens once the card is done, and MDM's window keeps answering meanwhile.
+- **Lab menu screenshots** ([#2916](https://github.com/anefzaoui/misterdownloadmanager/issues/2916)) now wait for the requested menu or submenu. If it never opens, the script names the failed shot and stops.
+- **Download windows open where you last moved them** ([#2728](https://github.com/anefzaoui/misterdownloadmanager/issues/2728)):
+  since 0.6.0 every progress window and Download complete window opened in the stack in the corner of
+  the screen, even after you had moved the last one to the middle. Each kind of window now remembers
+  where you last moved one and the next one opens there, kept inside the screen (a step further for
+  each one already there), with the stack on or off, after a restart too. A kind you never moved
+  still opens in the stack. Turning "Stack download windows" on or off in Options forgets those
+  places, so one accidental drag doesn't stay for good.
+- **Firefox and Waterfox** respect the minimum download size when a server sends `Content-Encoding: identity`. Small files below the limit stay in the browser.
+- **Browser add-on** A link to an address used by a recent form now downloads the file without submitting the form again. Refresh download address opens the page where the new download started.
+- **The log no longer fills with the FTP library's "transfer stream dropped" notice**: every
+  stopped part of an FTP download wrote it at warning level, drowning the lines that matter.
+  The FTP library now logs errors only.
+- **Video helpers: MDM uses its own yt-dlp, ffmpeg and gallery-dl, not whatever it finds on the
+  computer** ([#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731)): a copy on
+  the `PATH` (an old pip install, say) was used in place of MDM's own, and a yt-dlp that old made
+  every video look-up fail ("no such option: --no-exec"). Wherever MDM has a copy of its own for
+  the system, it now offers and keeps that one; a program you pick with **Use another program...**
+  is still used, and the system's only where MDM has none.
+- **Videos: a stream whose key comes compressed downloads again**
+  ([#3430](https://github.com/anefzaoui/misterdownloadmanager/issues/3430)): an encrypted HLS
+  stream whose server sent its key compressed (gzip or deflate) stopped with "the key is 36
+  bytes, not 16". The key, and a playlist or pieces sent the same way, are now uncompressed
+  first, as browsers and yt-dlp do.
+- **Translation imports** now stop and name the affected file and entry when a translation field is missing. An incomplete PO file could erase a translation or mark a broken plural as reviewed.
+- **Going back to an older MDM and then forward again no longer loses your download list**
+  ([#3043](https://github.com/anefzaoui/misterdownloadmanager/issues/3043)): MDM 0.5.2 can't read
+  a list 0.6 saved with something it doesn't know (a TorBox or Mega-Debrid account), put it aside
+  and started an empty one, and 0.6 then kept that empty list. Now MDM keeps a copy of its list
+  that older versions never touch, and when it starts after one that couldn't read the list, it
+  brings the list back, settings included, with the downloads added meanwhile. The downloads of a
+  list 0.6.0 saved come back too, from the copy 0.5.2 put aside. The older version still removes
+  the passwords and keys its own list doesn't name from the keychain, so those may need typing
+  again.
+- **macOS: every window besides the main one has its title bar again**
+  ([#2735](https://github.com/anefzaoui/misterdownloadmanager/issues/2735)): on macOS 26 and
+  later, Download status, Check for updates and the other dialogs showed their title and their
+  three buttons over whatever was behind them, and the bar didn't respond properly to clicks or
+  drags. They are opaque windows with macOS's own title bar again, as the main window is.
+- **Browser add-on: the video menu's subtitles**
+  ([#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731)): the menu of the
+  button over a video shows the video's subtitles, as chips under the filters (None and
+  each language, the one MDM would save checked), and the one chosen goes with the quality
+  clicked. Before, the chips never showed, so a quality from the menu always took the subtitles
+  set in Options.
+- **"Why MDM can't connect" no longer opens at start when nothing is downloading**
+  ([#3335](https://github.com/anefzaoui/misterdownloadmanager/issues/3335)): with no internet
+  yet when MDM starts (a VPN still to connect), the failed update check opened it. A failure of
+  MDM's own request now stays in its log, and the notice opens only when one of your downloads
+  can't connect.
+- **"No proxy/socks" connects directly**
+  ([discussion #3214](https://github.com/anefzaoui/misterdownloadmanager/discussions/3214),
+  [#2730](https://github.com/anefzaoui/misterdownloadmanager/issues/2730)): with "Use proxy/socks
+  from a browser's request if there are download errors" ticked, as it is by default, choosing No
+  proxy/socks still sent downloads through the system's proxy. No proxy/socks now goes directly
+  for everything: downloads, MDM's own requests (crash reports too), torrents' HTTP trackers, and video pages and galleries (yt-dlp,
+  gallery-dl and the ffmpeg they start), never through the system's proxy or the
+  `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY` variables. The default is now **Use system
+  settings**, which is how the old default behaved: updating switches a No proxy/socks that went
+  through the system's proxy to Use system settings once (settings exported from an earlier version too), so nothing changes for you. If you want
+  direct connections, choose No proxy/socks again.
+- **YouTube: a Look up that fails on an outdated system yt-dlp says so and offers MDM's own copy**
+  ([#2973](https://github.com/anefzaoui/misterdownloadmanager/issues/2973)): YouTube's
+  `"The page needs to be reloaded"` error (returned to outdated yt-dlp releases with signed-in
+  browser cookies) is now recognised as an out-of-date yt-dlp failure, so MDM's own copy updates
+  automatically. When MDM ran a system-installed yt-dlp (which MDM never updates automatically)
+  and a Look up fails with an outdated-yt-dlp error, **Download video** now explains why and offers
+  **Use MDM's own copy** (looking the page up again once it is installed), and the browser's video
+  menu shows the same note with its help link.
+- **A free connection helps the part that would finish last**: it used to split the part with the
+  most bytes left in half, whatever the speeds. It now picks the part that would finish last and
+  takes a share that matches the two connections' speeds, so both end together and the end of a
+  download waits less for a slow connection.
+- **Download video: a playlist that lists only part of its videos says why**
+  ([#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731)): when yt-dlp gave up
+  on the site's next page without an error (YouTube's "Incomplete data received. Giving up after
+  3 retries"), the list stopped short of the size the site gives with nothing said, and List the
+  rest came back the same. The window now says after how many videos it stopped and shows yt-dlp's
+  warning, and List the rest stays offered; `playlist-info` prints the warning too.
+- **Safari** The extension now recognises file types in links such as Report%2Ezip and respects the setting for files Safari can open itself.
+- **Website checks** report invalid calendar dates and times in sitemaps and structured data. A date such as 31 April could stop the check before it produced a report.
+- **Website** The build accepts links to a parent folder and catches broken links to the site that start with `//misterdownloadmanager.com/`.
+- **Videos behind a site's bot check download again** ([#3370](https://github.com/anefzaoui/misterdownloadmanager/issues/3370)):
+  since 0.6.0 such a video failed at once with "the playlist: the server answered 403
+  Forbidden". A playlist or first pieces the site refuses to MDM's own connection are now asked
+  again the way a browser connects; refused that way too (or with no such connection, as on
+  Windows 7), yt-dlp downloads the video itself, as it did before 0.6.0, and the download's log
+  says why. A look-up the site's bot check refuses is
+  made once more as yt-dlp suggests, impersonating a browser.
+- **Finished torrents no longer download their deleted files again by themselves** ([#2732](https://github.com/anefzaoui/misterdownloadmanager/issues/2732)):
+  with **Keep sharing torrents after they finish** on, a finished torrent whose files were deleted
+  made them again when MDM started and downloaded them out of sight, while its row still said
+  Complete, so **Stop** had nothing to stop. Now such a torrent isn't shared (**Recheck** shows
+  what is missing, and **Resume** then downloads it); one that finds pieces missing while it is
+  shared stops and says so in its event log, and **Resume** downloads them again.
+- **Release preparation** restores the original `Cargo.toml` if Cargo fails to update the lock file. An edit made while Cargo was running is kept and the command warns about it.
+- **A video with a piece gone from the site downloads, as yt-dlp downloads it** ([#3285](https://github.com/anefzaoui/misterdownloadmanager/issues/3285)):
+  when one piece of an HLS or DASH video answered 404 for good, MDM asked for a new list of
+  pieces and, when that failed too (a playlist whose link works only a few times), the whole
+  download failed at that piece, again on every try. Such a piece is now skipped as yt-dlp skips
+  it, and the download's log says which one; the video plays its full length with those few
+  seconds missing. The first piece, or several gone one after another, still stop the download.
+- **Browser add-on** Wildcards such as `MP*` and `*` in File types now work for PDFs, music and videos when **Also take files the browser would open** is on.
+- **Chinese: the extension's "Take downloads from this browser" switch no longer reads backwards**
+  ([#3305](https://github.com/anefzaoui/misterdownloadmanager/issues/3305)): the Simplified
+  (`从此浏览器接管下载任务`) and Traditional (`從此瀏覽器接管下載`) texts began with `从此`/`從此`,
+  which Chinese also reads as the adverb "from now on", so `从此` + 「浏览器接管下载任务」 parsed as
+  "from now on the browser takes the downloads" — the opposite of the switch. They now read
+  `接管此浏览器的下载任务` and `接管此瀏覽器的下載`.
+- **The Statistics window, torrents, the link grabber and the delete options now appear in your language** ([#3256](https://github.com/anefzaoui/misterdownloadmanager/issues/3256)):
+  the texts added for 0.6 were still in English in every language. They are translated now (machine translations, marked for review).
+- **Linux:** a video from the browser's button that MDM had to start no longer ends with "yt-dlp said it saved the file, but it isn't there". Vivaldi starts everything with its own copy of a video library preloaded (`LD_PRELOAD`), MDM inherited it, and the system ffmpeg crashed when joining the video and its sound. MDM now starts without the browser's preloaded libraries (#3212).
+
 ## [0.6.0] - 2026-12-14
 
 🎉 The biggest Mister Download Manager update yet: nearly 1,000 changes since 0.5.2, close to 800 of them new features, improvements and fixes, in five weeks. MDM comes to Android, Windows 7 SP1, Windows on ARM and 32-bit Windows; torrents get file priorities, share limits, trackers you can edit and a watched folder; and there are mirrors, site rules, a preview pane, statistics, mini mode, and sending a download to a phone or another computer.
