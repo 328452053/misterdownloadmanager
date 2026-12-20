@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Norwegian Nynorsk (Norsk nynorsk): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Ferdige og feila nedlastingar</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM kunne ikkje starte</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Appmotoren stoppa før vindauget vart teikna. Detaljane nedanfor viser kvar han stoppa, og hjelper til med å løyse problemet.</string>
+    <!-- machine -->
+    <string name="startup_stage">Stoppa ved: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Appmotoren teikna ikkje den første ramma si innan %1$s sekund (stoppa ved: %2$s).</item>
+        <item quantity="other">Appmotoren teikna ikkje den første ramma si innan %1$s sekund (stoppa ved: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Klarte ikkje å laste det innebygde biblioteket i appen (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Prøv på nytt</string>
+    <!-- machine -->
+    <string name="startup_copy">Kopier detaljar</string>
+    <!-- machine -->
+    <string name="startup_copied">Detaljane er på utklippstavla</string>
+    <!-- machine -->
+    <string name="startup_share">Del logg</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM kunne ikkje starte</string>
+    <!-- machine -->
+    <string name="startup_details_title">Tekniske detaljar</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">oppstart</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">lasting av det innebygde biblioteket i appen</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">start av appmotoren</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">klargjering av vindauget</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">teikning av den første ramma</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">gjenoppretting</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">klar</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">eit ukjent steg</string>
+</resources>

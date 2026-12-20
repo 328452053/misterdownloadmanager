@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Thai (ไทย): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">รายการดาวน์โหลดที่เสร็จสิ้นและล้มเหลว</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM ไม่สามารถเริ่มการทำงานได้</string>
+    <!-- machine -->
+    <string name="startup_failed_body">กลไกของแอปหยุดทำงานก่อนที่จะแสดงหน้าจอ รายละเอียดด้านล่างระบุตำแหน่งที่หยุดทำงาน ซึ่งจะช่วยแก้ปัญหาได้</string>
+    <!-- machine -->
+    <string name="startup_stage">หยุดที่: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="other">กลไกของแอปไม่ได้วาดเฟรมแรกภายใน %1$s วินาที (หยุดที่: %2$s)</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">ไม่สามารถโหลดไลบรารีเนทีฟของแอปได้ (%1$s: %2$s)</string>
+    <!-- machine -->
+    <string name="startup_retry">ลองอีกครั้ง</string>
+    <!-- machine -->
+    <string name="startup_copy">คัดลอกรายละเอียด</string>
+    <!-- machine -->
+    <string name="startup_copied">คัดลอกรายละเอียดไปยังคลิปบอร์ดแล้ว</string>
+    <!-- machine -->
+    <string name="startup_share">แชร์บันทึก</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM ไม่สามารถเริ่มการทำงานได้</string>
+    <!-- machine -->
+    <string name="startup_details_title">รายละเอียดทางเทคนิค</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">กำลังเริ่มทำงาน</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">กำลังโหลดไลบรารีเนทีฟของแอป</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">กำลังเริ่มกลไกของแอป</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">กำลังเตรียมหน้าต่าง</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">กำลังวาดเฟรมแรก</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">กำลังกู้คืน</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">พร้อม</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">ขั้นตอนที่ไม่ทราบ</string>
+</resources>

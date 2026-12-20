@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Hebrew (עברית): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">הורדות שהושלמו ושנכשלו</string>
+    <!-- machine -->
+    <string name="startup_failed_title">הפעלת MDM נכשלה</string>
+    <!-- machine -->
+    <string name="startup_failed_body">מנוע היישום נעצר לפני שהציג את החלון שלו. הפרטים שלהלן מציינים היכן הוא נעצר; הם מסייעים לפתור את הבעיה.</string>
+    <!-- machine -->
+    <string name="startup_stage">נעצר בשלב: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">מנוע היישום לא צייר את הפריים הראשון שלו בתוך שנייה %1$s (נעצר בשלב: %2$s).</item>
+        <item quantity="two">מנוע היישום לא צייר את הפריים הראשון שלו בתוך %1$s שניות (נעצר בשלב: %2$s).</item>
+        <item quantity="other">מנוע היישום לא צייר את הפריים הראשון שלו בתוך %1$s שניות (נעצר בשלב: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">לא ניתן היה לטעון את הספרייה המקורית של היישום (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">נסה שוב</string>
+    <!-- machine -->
+    <string name="startup_copy">העתק פרטים</string>
+    <!-- machine -->
+    <string name="startup_copied">הפרטים הועתקו ללוח</string>
+    <!-- machine -->
+    <string name="startup_share">שתף יומן</string>
+    <!-- machine -->
+    <string name="startup_share_subject">הפעלת MDM נכשלה</string>
+    <!-- machine -->
+    <string name="startup_details_title">פרטים טכניים</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">הפעלה</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">טעינת הספרייה המקורית של היישום</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">הפעלת מנוע היישום</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">הכנת החלון</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">ציור הפריים הראשון</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">שחזור</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">מוכן</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">שלב לא ידוע</string>
+</resources>

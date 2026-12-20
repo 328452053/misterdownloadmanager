@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Basque (Euskara): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Amaitutako eta huts egindako deskargak</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Ezin izan da MDM abiarazi</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Aplikazioaren motorra gelditu egin da leihoa bistaratu aurretik. Beheko xehetasunek non gelditu den adierazten dute; arazoa konpontzen laguntzen dute.</string>
+    <!-- machine -->
+    <string name="startup_stage">Hemen gelditu da: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Aplikazioaren motorrak ez du lehen kadernoa bistaratu segundo %1$s igaro baino lehen (hemen gelditu da: %2$s).</item>
+        <item quantity="other">Aplikazioaren motorrak ez du lehen kadernoa bistaratu %1$s segundo igaro baino lehen (hemen gelditu da: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Ezin izan da aplikazioaren liburutegi natiboa kargatu (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Saiatu berriro</string>
+    <!-- machine -->
+    <string name="startup_copy">Kopiatu xehetasunak</string>
+    <!-- machine -->
+    <string name="startup_copied">Xehetasunak arbelean daude</string>
+    <!-- machine -->
+    <string name="startup_share">Partekatu erregistroa</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Ezin izan da MDM abiarazi</string>
+    <!-- machine -->
+    <string name="startup_details_title">Xehetasun teknikoak</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">abiarazten</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">aplikazioaren liburutegi natiboa kargatzen</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">aplikazioaren motorra abiarazten</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">leihoa prestatzen</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">lehen kadernoa marrazten</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">berreskuratzen</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">prestatuta</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">fase ezezagun batean</string>
+</resources>

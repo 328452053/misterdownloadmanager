@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Serbian (Latin) (Srpski (latinica)): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Završena i neuspela preuzimanja</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM nije mogao da se pokrene</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Jezgro aplikacije se zaustavilo pre nego što je prikazalo svoj prozor. Detalji u nastavku navode gde je došlo do zaustavljanja; oni pomažu pri rešavanju problema.</string>
+    <!-- machine -->
+    <string name="startup_stage">Zaustavljeno u: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Jezgro aplikacije nije prikazalo prvi kadar u roku od %1$s sekunde (zaustavljeno u: %2$s).</item>
+        <item quantity="few">Jezgro aplikacije nije prikazalo prvi kadar u roku od %1$s sekunde (zaustavljeno u: %2$s).</item>
+        <item quantity="other">Jezgro aplikacije nije prikazalo prvi kadar u roku od %1$s sekundi (zaustavljeno u: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Nije moguće učitati izvornu biblioteku aplikacije (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Pokušajte ponovo</string>
+    <!-- machine -->
+    <string name="startup_copy">Kopirajte detalje</string>
+    <!-- machine -->
+    <string name="startup_copied">Detalji su u ostavi</string>
+    <!-- machine -->
+    <string name="startup_share">Deli evidenciju</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM nije mogao da se pokrene</string>
+    <!-- machine -->
+    <string name="startup_details_title">Tehnički detalji</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">pokretanje</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">učitavanje izvorne biblioteke aplikacije</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">pokretanje jezgra aplikacije</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">priprema prozora</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">iscrtavanje prvog kadra</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">oporavak</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">spremno</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">nepoznata faza</string>
+</resources>

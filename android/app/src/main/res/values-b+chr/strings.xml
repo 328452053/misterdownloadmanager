@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Cherokee (ᏣᎳᎩ): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">ᎤᏍᏆᏛ ᎠᎴ ᎠᏎᎢ ᏗᎦᏃᏍᏓᏁᏗ</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM ᎥᏝ ᏳᎴᏅᎮᎢ</string>
+    <!-- machine -->
+    <string name="startup_failed_body">ᎠᏂᎧᏅᎢ Ꭴ moteur ᎤᏲᏨ ᎠᏏᏉ ᏫᏂᏚᏛᏁᎸᎾ ᏦᎳᏂ. ᎭᏫᏂᏗᏢ ᎠᏎᏍᏗ ᎢᎸᎯᏢ ᎤᏲᏨᎢ; ᎾᏍᎩ ᎠᎵᏍᏕᎵᏍᎩ ᎣᏍᏛ ᎢᎬᏁᏗᏱ.</string>
+    <!-- machine -->
+    <string name="startup_stage">ᎤᏲᏨ ᎢᎸᎯᏢ: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">ᎠᏂᎧᏅᎢ Ꭴ moteur ᎥᏝ ᏱᏚᏟᎶᏍᏔᏁ ᎢᎬᏱᏱ ᎦᏟᎶᏍᏔᏅᎯ %1$s ᏓᏎᎮᎢ ᎭᏫᏂᏗᏢ (ᎤᏲᏨ ᎢᎸᎯᏢ: %2$s).</item>
+        <item quantity="other">ᎠᏂᎧᏅᎢ Ꭴ moteur ᎥᏝ ᏱᏚᏟᎶᏍᏔᏁ ᎢᎬᏱᏱ ᎦᏟᎶᏍᏔᏅᎯ %1$s ᎢᏳᏓᏎᎮᎢ ᎭᏫᏂᏗᏢ (ᎤᏲᏨ ᎢᎸᎯᏢ: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">ᎠᏂᎧᏅᎢ Ꭴ native library ᎥᏝ ᏯᎾᎵᏏᏂ (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">ᏔᎵᏁ ᎪᏂᎨᏍᏗ</string>
+    <!-- machine -->
+    <string name="startup_copy">ᎠᏓᏁᏟᏴᏍᏗ ᏄᏍᏛᎢ</string>
+    <!-- machine -->
+    <string name="startup_copied">ᏄᏍᏛ ᏚᏃᏪᎸ ᏗᏟᎶᏍᏔᏅᎯ ᏄᎵᏍᏔᏅ</string>
+    <!-- machine -->
+    <string name="startup_share">ᏗᏯᏙᎯ ᏄᎵᏍᏔᏂᏙᎸᎢ</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM ᎥᏝ ᏳᎴᏅᎮᎢ</string>
+    <!-- machine -->
+    <string name="startup_details_title">ᏄᏍᏛ ᏚᏃᏪᎸᎢ</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">ᎠᎴᏂᏍᎬᎢ</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">ᎠᏂᎧᏅᎢ Ꭴ native library ᎠᏝᎥᏍᎬᎢ</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">ᎠᏂᎧᏅᎢ Ꭴ moteur ᎠᎴᏂᏍᎬᎢ</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">ᏦᎳᏂ ᎤᏛᏅᎢᏍᏗᏍᎬᎢ</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">ᎢᎬᏱᏱ ᎦᏟᎶᏍᏔᏅᎯ ᎦᏟᎶᏍᏗᏍᎬᎢ</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">ᎤᏗᏫᏍᎬᎢ</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">ᎤᏛᏅᎢᏍᏗ</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">ᏄᏬᎵᏍᏔᏅᎾ ᏄᏍᏛᎢ</string>
+</resources>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Nepali (नेपाली): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">समाप्त भएका र असफल भएका डाउनलोडहरू</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM सुरु हुन सकेन</string>
+    <!-- machine -->
+    <string name="startup_failed_body">अनुप्रयोगको इन्जिनले विन्डो देखाउनुअघि नै काम गर्न छोड्यो। तलका विवरणहरूले कहाँ रोकियो भन्ने बताउँछन्; समस्या समाधान गर्न मद्दत गर्छन्।</string>
+    <!-- machine -->
+    <string name="startup_stage">रोकिएको चरण: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">अनुप्रयोगको इन्जिनले %1$s सेकेन्डभित्र आफ्नो पहिलो फ्रेम देखाएन (रोकिएको चरण: %2$s)।</item>
+        <item quantity="other">अनुप्रयोगको इन्जिनले %1$s सेकेन्डभित्र आफ्नो पहिलो फ्रेम देखाएन (रोकिएको चरण: %2$s)।</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">अनुप्रयोगको नेटिभ लाइब्रेरी लोड गर्न सकिएन (%1$s: %2$s)।</string>
+    <!-- machine -->
+    <string name="startup_retry">फेरि प्रयास गर्नुहोस्</string>
+    <!-- machine -->
+    <string name="startup_copy">विवरण प्रतिलिपि गर्नुहोस्</string>
+    <!-- machine -->
+    <string name="startup_copied">विवरणहरू क्लिपबोर्डमा छन्</string>
+    <!-- machine -->
+    <string name="startup_share">लग साझेदारी गर्नुहोस्</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM सुरु हुन सकेन</string>
+    <!-- machine -->
+    <string name="startup_details_title">प्राविधिक विवरणहरू</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">सुरु गर्दै</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">अनुप्रयोगको नेटिभ लाइब्रेरी लोड गर्दै</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">अनुप्रयोगको इन्जिन सुरु गर्दै</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">विन्डो तयार गर्दै</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">पहिलो फ्रेम कोर्दै</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">पुनर्प्राप्त गर्दै</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">तयार</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">अज्ञात चरण</string>
+</resources>

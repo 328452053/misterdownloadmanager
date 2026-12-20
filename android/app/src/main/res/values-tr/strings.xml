@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Turkish (Türkçe): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Tamamlanan ve başarısız olan indirmeler</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM başlatılamadı</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Uygulamanın motoru ekranı çizmeden önce durdu. Aşağıdaki ayrıntılar hangi aşamada durduğunu gösterir; sorunun çözülmesine yardımcı olur.</string>
+    <!-- machine -->
+    <string name="startup_stage">Durduğu aşama: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Uygulamanın motoru ilk kareyi %1$s saniye içinde çizmedi (durduğu aşama: %2$s).</item>
+        <item quantity="other">Uygulamanın motoru ilk kareyi %1$s saniye içinde çizmedi (durduğu aşama: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Uygulamanın yerel kitaplığı yüklenemedi (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Tekrar dene</string>
+    <!-- machine -->
+    <string name="startup_copy">Ayrıntıları kopyala</string>
+    <!-- machine -->
+    <string name="startup_copied">Ayrıntılar panoya kopyalandı</string>
+    <!-- machine -->
+    <string name="startup_share">Günlüğü paylaş</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM başlatılamadı</string>
+    <!-- machine -->
+    <string name="startup_details_title">Teknik ayrıntılar</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">başlatılıyor</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">uygulamanın yerel kitaplığı yükleniyor</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">uygulama motoru başlatılıyor</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">pencere hazırlanıyor</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">ilk kare çiziliyor</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">kurtarılıyor</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">hazır</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">bilinmeyen bir aşama</string>
+</resources>

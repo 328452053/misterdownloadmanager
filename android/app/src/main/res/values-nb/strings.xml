@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Norwegian Bokmål (Norsk bokmål): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Fullførte og mislykkede nedlastinger</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM kunne ikke starte</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Appens motor stoppet før den tegnet vinduet. Detaljene nedenfor viser hvor den stoppet, og kan hjelpe med å løse problemet.</string>
+    <!-- machine -->
+    <string name="startup_stage">Stoppet ved: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Appens motor tegnet ikke opp det første bildet innen %1$s sekund (stoppet ved: %2$s).</item>
+        <item quantity="other">Appens motor tegnet ikke opp det første bildet innen %1$s sekunder (stoppet ved: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Kunne ikke laste inn appens opprinnelige bibliotek (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Prøv igjen</string>
+    <!-- machine -->
+    <string name="startup_copy">Kopier detaljer</string>
+    <!-- machine -->
+    <string name="startup_copied">Detaljene er kopiert til utklippstavlen</string>
+    <!-- machine -->
+    <string name="startup_share">Del logg</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM kunne ikke starte</string>
+    <!-- machine -->
+    <string name="startup_details_title">Tekniske detaljer</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">starter</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">laster inn appens opprinnelige bibliotek</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">starter appens motor</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">klargjør vinduet</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">tegner det første bildet</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">gjenoppretter</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">klar</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">et ukjent trinn</string>
+</resources>

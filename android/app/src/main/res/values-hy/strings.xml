@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Armenian (Հայերեն): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Ավարտված և ձախողված ներբեռնումներ</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Չհաջողվեց գործարկել MDM-ը</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Հավելվածի շարժիչը դադարեցրել է աշխատանքը՝ նախքան պատուհանը ցուցադրելը։ Ստորև նշված մանրամասները ցույց են տալիս, թե որտեղ է այն կանգ առել, և օգնում են լուծել խնդիրը։</string>
+    <!-- machine -->
+    <string name="startup_stage">Դադարեցվել է հետևյալ փուլում՝ %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Հավելվածի շարժիչը չի ցուցադրել առաջին կադրը %1$s վայրկյանի ընթացքում (կանգ է առել՝ %2$s)։</item>
+        <item quantity="other">Հավելվածի շարժիչը չի ցուցադրել առաջին կադրը %1$s վայրկյանի ընթացքում (կանգ է առել՝ %2$s)։</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Չհաջողվեց բեռնել հավելվածի բնիկ գրադարանը (%1$s՝ %2$s):</string>
+    <!-- machine -->
+    <string name="startup_retry">Կրկին փորձել</string>
+    <!-- machine -->
+    <string name="startup_copy">Պատճենել մանրամասները</string>
+    <!-- machine -->
+    <string name="startup_copied">Մանրամասները պատճենված են սեղմատախտակին</string>
+    <!-- machine -->
+    <string name="startup_share">Կիսվել գրանցամատյանով</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Չհաջողվեց գործարկել MDM-ը</string>
+    <!-- machine -->
+    <string name="startup_details_title">Տեխնիկական մանրամասներ</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">գործարկում</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">հավելվածի բնիկ գրադարանի բեռնում</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">հավելվածի շարժիչի գործարկում</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">պատուհանի նախապատրաստում</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">առաջին կադրի ցուցադրում</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">վերականգնում</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">պատրաստ վիճակ</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">անհայտ փուլ</string>
+</resources>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Croatian (Hrvatski): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Završena i neuspjela preuzimanja</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM se nije mogao pokrenuti</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Pogon aplikacije zaustavio se prije nego što je prikazao prozor. Pojedinosti u nastavku pokazuju gdje se zaustavio i pomažu u rješavanju problema.</string>
+    <!-- machine -->
+    <string name="startup_stage">Zaustavljeno na: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Pogon aplikacije nije prikazao prvi okvir u roku od %1$s sekunde (zaustavljeno na: %2$s).</item>
+        <item quantity="few">Pogon aplikacije nije prikazao prvi okvir u roku od %1$s sekunde (zaustavljeno na: %2$s).</item>
+        <item quantity="other">Pogon aplikacije nije prikazao prvi okvir u roku od %1$s sekundi (zaustavljeno na: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Nativnu biblioteku aplikacije nije bilo moguće učitati (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Pokušaj ponovo</string>
+    <!-- machine -->
+    <string name="startup_copy">Kopiraj pojedinosti</string>
+    <!-- machine -->
+    <string name="startup_copied">Pojedinosti su kopirane u međuspremnik</string>
+    <!-- machine -->
+    <string name="startup_share">Podijeli zapisnik</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM se nije mogao pokrenuti</string>
+    <!-- machine -->
+    <string name="startup_details_title">Tehničke pojedinosti</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">pokretanje</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">učitavanje nativne biblioteke aplikacije</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">pokretanje pogona aplikacije</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">priprema prozora</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">iscrtavanje prvog okvira</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">oporavak</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">spremno</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">nepoznato</string>
+</resources>

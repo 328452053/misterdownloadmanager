@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Greek (Ελληνικά): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Ολοκληρωμένες και αποτυχημένες λήψεις</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Δεν ήταν δυνατή η εκκίνηση του MDM</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Η μηχανή της εφαρμογής σταμάτησε προτού εμφανίσει το παράθυρό της. Τα παρακάτω στοιχεία αναφέρουν σε ποιο σημείο σταμάτησε και βοηθούν στην επίλυση του προβλήματος.</string>
+    <!-- machine -->
+    <string name="startup_stage">Σταμάτησε στο: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Η μηχανή της εφαρμογής δεν εμφάνισε το πρώτο καρέ μέσα σε %1$s δευτερόλεπτο (σταμάτησε στο: %2$s).</item>
+        <item quantity="other">Η μηχανή της εφαρμογής δεν εμφάνισε το πρώτο καρέ μέσα σε %1$s δευτερόλεπτα (σταμάτησε στο: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Δεν ήταν δυνατή η φόρτωση της εγγενούς βιβλιοθήκης της εφαρμογής (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Προσπαθήστε ξανά</string>
+    <!-- machine -->
+    <string name="startup_copy">Αντιγραφή λεπτομερειών</string>
+    <!-- machine -->
+    <string name="startup_copied">Οι λεπτομέρειες αντιγράφηκαν στο Πρόχειρο</string>
+    <!-- machine -->
+    <string name="startup_share">Κοινή χρήση αρχείου καταγραφής</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Δεν ήταν δυνατή η εκκίνηση του MDM</string>
+    <!-- machine -->
+    <string name="startup_details_title">Τεχνικές λεπτομέρειες</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">εκκίνηση</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">φόρτωση της εγγενούς βιβλιοθήκης της εφαρμογής</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">εκκίνηση του μηχανισμού της εφαρμογής</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">προετοιμασία του παραθύρου</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">σχεδίαση του πρώτου καρέ</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">ανάκτηση</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">έτοιμο</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">άγνωστο στάδιο</string>
+</resources>

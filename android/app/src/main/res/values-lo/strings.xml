@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Lao (ລາວ): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">ການດາວໂຫຼດທີ່ສຳເລັດແລ້ວ ແລະ ລົ້ມເຫຼວ</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM ບໍ່ສາມາດເລີ່ມຕົ້ນໄດ້</string>
+    <!-- machine -->
+    <string name="startup_failed_body">ໂປຣແກຣມຫຼັກຂອງແອັບຢຸດເຮັດວຽກກ່ອນສະແດງໜ້າຈໍ. ລາຍລະອຽດດ້ານລຸ່ມຈະບອກຈຸດທີ່ມັນຢຸດ ເຊິ່ງຊ່ວຍແກ້ໄຂບັນຫາໄດ້.</string>
+    <!-- machine -->
+    <string name="startup_stage">ຢຸດຢູ່ທີ່: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="other">ໂປຣແກຣມຫຼັກຂອງແອັບບໍ່ໄດ້ສະແດງເຟຣມທຳອິດພາຍໃນ %1$s ວິນາທີ (ຢຸດຢູ່ທີ່: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">ບໍ່ສາມາດໂຫຼດໄລບຣາຣີ native ຂອງແອັບໄດ້ (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">ລອງໃໝ່</string>
+    <!-- machine -->
+    <string name="startup_copy">ສຳເນົາລາຍລະອຽດ</string>
+    <!-- machine -->
+    <string name="startup_copied">ສຳເນົາລາຍລະອຽດໄປໃສ່ຄລິບບອດແລ້ວ</string>
+    <!-- machine -->
+    <string name="startup_share">ແບ່ງປັນບັນທຶກ</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM ບໍ່ສາມາດເລີ່ມຕົ້ນໄດ້</string>
+    <!-- machine -->
+    <string name="startup_details_title">ລາຍລະອຽດທາງເຕັກນິກ</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">ກຳລັງເລີ່ມຕົ້ນ</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">ກຳລັງໂຫຼດໄລບຣາຣີ native ຂອງແອັບ</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">ກຳລັງເລີ່ມຕົ້ນໂປຣແກຣມຫຼັກຂອງແອັບ</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">ກຳລັງກຽມໜ້າຈໍ</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">ກຳລັງສະແດງເຟຣມທຳອິດ</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">ກຳລັງກູ້ຄືນ</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">ພ້ອມແລ້ວ</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">ຂັ້ນຕອນທີ່ບໍ່ຮູ້ຈັກ</string>
+</resources>

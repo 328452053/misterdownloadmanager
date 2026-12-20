@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Gujarati (ગુજરાતી): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">પૂર્ણ થયેલ અને નિષ્ફળ ડાઉનલોડ</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM શરૂ થઈ શક્યું નથી</string>
+    <!-- machine -->
+    <string name="startup_failed_body">એપ્લિકેશનનું એન્જિન તેની વિંડો પ્રદર્શિત કરે તે પહેલાં જ બંધ થઈ ગયું. નીચેની વિગતો દર્શાવે છે કે તે ક્યાં અટકી ગયું; તે સમસ્યાનું નિરાકરણ કરવામાં મદદ કરે છે.</string>
+    <!-- machine -->
+    <string name="startup_stage">અહીં અટક્યું: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">એપ્લિકેશનના એન્જિને %1$s સેકન્ડમાં તેની પ્રથમ ફ્રેમ પ્રદર્શિત કરી નથી (અહીં અટક્યું: %2$s).</item>
+        <item quantity="other">એપ્લિકેશનના એન્જિને %1$s સેકન્ડમાં તેની પ્રથમ ફ્રેમ પ્રદર્શિત કરી નથી (અહીં અટક્યું: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">એપ્લિકેશનની નેટિવ લાઇબ્રેરી લોડ કરી શકાઈ નથી (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">ફરીથી પ્રયાસ કરો</string>
+    <!-- machine -->
+    <string name="startup_copy">વિગતો કૉપિ કરો</string>
+    <!-- machine -->
+    <string name="startup_copied">વિગતો ક્લિપબોર્ડ પર કૉપિ કરવામાં આવી છે</string>
+    <!-- machine -->
+    <string name="startup_share">લૉગ શેર કરો</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM શરૂ થઈ શક્યું નથી</string>
+    <!-- machine -->
+    <string name="startup_details_title">તકનીકી વિગતો</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">શરૂ થઈ રહ્યું છે</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">એપ્લિકેશનની નેટિવ લાઇબ્રેરી લોડ થઈ રહી છે</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">એપ્લિકેશનનું એન્જિન શરૂ થઈ રહ્યું છે</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">વિંડો તૈયાર થઈ રહી છે</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">પ્રથમ ફ્રેમ પ્રદર્શિત થઈ રહી છે</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">રિકવર થઈ રહ્યું છે</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">તૈયાર છે</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">અજાણ્યો તબક્કો</string>
+</resources>

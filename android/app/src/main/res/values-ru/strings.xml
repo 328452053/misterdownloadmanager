@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Russian (Русский): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Завершённые и неудачные загрузки</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Не удалось запустить MDM</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Движок приложения остановился до отрисовки окна. Подробные сведения ниже указывают, где произошла остановка; они помогут устранить проблему.</string>
+    <!-- machine -->
+    <string name="startup_stage">Остановка на этапе: %1$s</string>
+    <!-- machine -->
+    <string name="startup_library_failed">Не удалось загрузить нативную библиотеку приложения (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Повторить</string>
+    <!-- machine -->
+    <string name="startup_copy">Копировать сведения</string>
+    <!-- machine -->
+    <string name="startup_copied">Сведения скопированы в буфер обмена</string>
+    <!-- machine -->
+    <string name="startup_share">Поделиться журналом</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Не удалось запустить MDM</string>
+    <!-- machine -->
+    <string name="startup_details_title">Технические сведения</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">запуск</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">загрузка нативной библиотеки приложения</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">запуск движка приложения</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">подготовка окна</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">отрисовка первого кадра</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">восстановление</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">готовность</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">неизвестный этап</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Движок приложения не отрисовал первый кадр за %1$s секунду (остановка на этапе: %2$s).</item>
+        <item quantity="few">Движок приложения не отрисовал первый кадр за %1$s секунды (остановка на этапе: %2$s).</item>
+        <item quantity="many">Движок приложения не отрисовал первый кадр за %1$s секунд (остановка на этапе: %2$s).</item>
+        <item quantity="other">Движок приложения не отрисовал первый кадр за %1$s секунды (остановка на этапе: %2$s).</item>
+    </plurals>
+</resources>

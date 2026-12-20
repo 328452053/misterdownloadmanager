@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Filipino (Filipino): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Mga tapos na at nabigong download</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Hindi masimulan ang MDM</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Huminto ang engine ng app bago nito naiguhit ang window nito. Ipinapakita ng mga detalye sa ibaba kung saan ito huminto; nakakatulong ang mga ito na ayusin ang problema.</string>
+    <!-- machine -->
+    <string name="startup_stage">Huminto sa: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Hindi naiguhit ng engine ng app ang unang frame nito sa loob ng %1$s segundo (huminto sa: %2$s).</item>
+        <item quantity="other">Hindi naiguhit ng engine ng app ang unang frame nito sa loob ng %1$s segundo (huminto sa: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Hindi ma-load ang native library ng app (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Subukan ulit</string>
+    <!-- machine -->
+    <string name="startup_copy">Kopyahin ang mga detalye</string>
+    <!-- machine -->
+    <string name="startup_copied">Nasa clipboard na ang mga detalye</string>
+    <!-- machine -->
+    <string name="startup_share">Ibahagi ang log</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Hindi masimulan ang MDM</string>
+    <!-- machine -->
+    <string name="startup_details_title">Mga teknikal na detalye</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">nagsisimula</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">nililo-load ang native library ng app</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">sinisimulan ang engine ng app</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">inihahanda ang window</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">iginuguhit ang unang frame</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">nagre-recover</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">handa</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">hindi alam na yugto</string>
+</resources>

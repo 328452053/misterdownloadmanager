@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Punjabi (ਪੰਜਾਬੀ): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">ਮੁਕੰਮਲ ਅਤੇ ਅਸਫ਼ਲ ਡਾਊਨਲੋਡ</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕਿਆ</string>
+    <!-- machine -->
+    <string name="startup_failed_body">ਐਪ ਦਾ ਇੰਜਣ ਆਪਣੀ ਵਿੰਡੋ ਬਣਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਰੁਕ ਗਿਆ। ਹੇਠਾਂ ਦਿੱਤੇ ਵੇਰਵੇ ਦੱਸਦੇ ਹਨ ਕਿ ਇਹ ਕਿੱਥੇ ਰੁਕਿਆ; ਇਹ ਸਮੱਸਿਆ ਨੂੰ ਹੱਲ ਕਰਨ ਵਿੱਚ ਮਦਦ ਕਰਦੇ ਹਨ।</string>
+    <!-- machine -->
+    <string name="startup_stage">ਇੱਥੇ ਰੁਕਿਆ: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">ਐਪ ਦਾ ਇੰਜਣ %1$s ਸਕਿੰਟ ਦੇ ਅੰਦਰ ਆਪਣਾ ਪਹਿਲਾ ਫ੍ਰੇਮ ਨਹੀਂ ਬਣਾ ਸਕਿਆ (ਇੱਥੇ ਰੁਕਿਆ: %2$s)।</item>
+        <item quantity="other">ਐਪ ਦਾ ਇੰਜਣ %1$s ਸਕਿੰਟਾਂ ਦੇ ਅੰਦਰ ਆਪਣਾ ਪਹਿਲਾ ਫ੍ਰੇਮ ਨਹੀਂ ਬਣਾ ਸਕਿਆ (ਇੱਥੇ ਰੁਕਿਆ: %2$s)।</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">ਐਪ ਦੀ ਨੇਟਿਵ ਲਾਇਬ੍ਰੇਰੀ ਲੋਡ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕੀ (%1$s: %2$s)।</string>
+    <!-- machine -->
+    <string name="startup_retry">ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ</string>
+    <!-- machine -->
+    <string name="startup_copy">ਵੇਰਵੇ ਕਾਪੀ ਕਰੋ</string>
+    <!-- machine -->
+    <string name="startup_copied">ਵੇਰਵੇ ਕਲਿੱਪਬੋਰਡ \'ਤੇ ਕਾਪੀ ਹੋ ਗਏ ਹਨ</string>
+    <!-- machine -->
+    <string name="startup_share">ਲੌਗ ਸਾਂਝਾ ਕਰੋ</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕਿਆ</string>
+    <!-- machine -->
+    <string name="startup_details_title">ਤਕਨੀਕੀ ਵੇਰਵੇ</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">ਸ਼ੁਰੂ ਹੋਣਾ</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">ਐਪ ਦੀ ਨੇਟਿਵ ਲਾਇਬ੍ਰੇਰੀ ਲੋਡ ਹੋਣੀ</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">ਐਪ ਦਾ ਇੰਜਣ ਸ਼ੁਰੂ ਹੋਣਾ</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">ਵਿੰਡੋ ਤਿਆਰ ਹੋਣੀ</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">ਪਹਿਲਾ ਫ੍ਰੇਮ ਬਣਨਾ</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">ਮੁੜ ਬਹਾਲ ਹੋਣਾ</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">ਤਿਆਰ ਹੋਣਾ</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">ਇੱਕ ਅਣਜਾਣ ਪੜਾਅ</string>
+</resources>

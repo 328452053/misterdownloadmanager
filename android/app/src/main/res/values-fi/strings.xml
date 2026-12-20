@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Finnish (Suomi): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Valmiit ja epäonnistuneet lataukset</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM ei voinut käynnistyä</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Sovelluksen moottori pysähtyi ennen kuin se piirsi ikkunan. Alla olevat tiedot kertovat, missä vaiheessa se pysähtyi, ja auttavat korjaamaan ongelman.</string>
+    <!-- machine -->
+    <string name="startup_stage">Pysähtyi kohdassa: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Sovelluksen moottori ei piirtänyt ensimmäistä kehystään %1$s sekunnissa (pysähtyi vaiheeseen: %2$s).</item>
+        <item quantity="other">Sovelluksen moottori ei piirtänyt ensimmäistä kehystään %1$s sekunnissa (pysähtyi vaiheeseen: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Sovelluksen natiivikirjastoa ei voitu ladata (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Yritä uudelleen</string>
+    <!-- machine -->
+    <string name="startup_copy">Kopioi tiedot</string>
+    <!-- machine -->
+    <string name="startup_copied">Tiedot ovat leikepöydällä</string>
+    <!-- machine -->
+    <string name="startup_share">Jaa loki</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM ei voinut käynnistyä</string>
+    <!-- machine -->
+    <string name="startup_details_title">Tekniset tiedot</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">käynnistyminen</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">sovelluksen natiivikirjaston lataaminen</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">sovelluksen moottorin käynnistäminen</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">ikkunan valmisteleminen</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">ensimmäisen kehyksen piirtäminen</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">palautuminen</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">valmis</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">tuntematon vaihe</string>
+</resources>

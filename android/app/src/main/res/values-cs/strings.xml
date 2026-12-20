@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Czech (Čeština): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Dokončená a neúspěšná stahování</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Aplikaci MDM se nepodařilo spustit</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Jádro aplikace se zastavilo dříve, než vykreslilo své okno. Níže uvedené podrobnosti uvádějí, kde se zastavilo, a pomohou problém vyřešit.</string>
+    <!-- machine -->
+    <string name="startup_stage">Zastaveno při: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Jádro aplikace nestihlo vykreslit první snímek během %1$s sekundy (zastaveno ve fázi: %2$s).</item>
+        <item quantity="few">Jádro aplikace nestihlo vykreslit první snímek během %1$s sekund (zastaveno ve fázi: %2$s).</item>
+        <item quantity="other">Jádro aplikace nestihlo vykreslit první snímek během %1$s sekund (zastaveno ve fázi: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Nativní knihovnu aplikace se nepodařilo načíst (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Zkusit znovu</string>
+    <!-- machine -->
+    <string name="startup_copy">Kopírovat podrobnosti</string>
+    <!-- machine -->
+    <string name="startup_copied">Podrobnosti byly zkopírovány do schránky</string>
+    <!-- machine -->
+    <string name="startup_share">Sdílet protokol</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Aplikaci MDM se nepodařilo spustit</string>
+    <!-- machine -->
+    <string name="startup_details_title">Technické podrobnosti</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">spouštění</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">načítání nativní knihovny aplikace</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">spouštění jádra aplikace</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">příprava okna</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">vykreslování prvního snímku</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">obnovování</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">připraveno</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">neznámá fáze</string>
+</resources>

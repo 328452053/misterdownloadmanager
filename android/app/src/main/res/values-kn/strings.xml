@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Kannada (ಕನ್ನಡ): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">ಪೂರ್ಣಗೊಂಡ ಮತ್ತು ವಿಫಲವಾದ ಡೌನ್‌ಲೋಡ್‌ಗಳು</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ</string>
+    <!-- machine -->
+    <string name="startup_failed_body">ಅಪ್ಲಿಕೇಶನ್‌ನ ಎಂಜಿನ್ ಅದರ ವಿಂಡೋವನ್ನು ಪ್ರದರ್ಶಿಸುವ ಮೊದಲೇ ನಿಂತುಹೋಯಿತು. ಕೆಳಗಿನ ವಿವರಗಳು ಅದು ಎಲ್ಲಿ ನಿಂತಿತು ಎಂಬುದನ್ನು ತಿಳಿಸುತ್ತವೆ; ಅವು ಸಮಸ್ಯೆಯನ್ನು ಪರಿಹರಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತವೆ.</string>
+    <!-- machine -->
+    <string name="startup_stage">ಇಲ್ಲಿ ನಿಂತಿದೆ: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">ಅಪ್ಲಿಕೇಶನ್‌ನ ಎಂಜಿನ್ %1$s ಸೆಕೆಂಡಿನೊಳಗೆ ತನ್ನ ಮೊದಲ ಫ್ರೇಮ್ ಅನ್ನು ಪ್ರದರ್ಶಿಸಲಿಲ್ಲ (ಇಲ್ಲಿ ನಿಂತಿದೆ: %2$s).</item>
+        <item quantity="other">ಅಪ್ಲಿಕೇಶನ್‌ನ ಎಂಜಿನ್ %1$s ಸೆಕೆಂಡುಗಳ ಒಳಗೆ ತನ್ನ ಮೊದಲ ಫ್ರೇಮ್ ಅನ್ನು ಪ್ರದರ್ಶಿಸಲಿಲ್ಲ (ಇಲ್ಲಿ ನಿಂತಿದೆ: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">ಅಪ್ಲಿಕೇಶನ್‌ನ ಸ್ಥಳೀಯ ಲೈಬ್ರರಿಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</string>
+    <!-- machine -->
+    <string name="startup_copy">ವಿವರಗಳನ್ನು ನಕಲಿಸಿ</string>
+    <!-- machine -->
+    <string name="startup_copied">ವಿವರಗಳು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿವೆ</string>
+    <!-- machine -->
+    <string name="startup_share">ಲಾಗ್ ಹಂಚಿಕೊಳ್ಳಿ</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ</string>
+    <!-- machine -->
+    <string name="startup_details_title">ತಾಂತ್ರಿಕ ವಿವರಗಳು</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">ಪ್ರಾರಂಭಿಸಲಾಗುತ್ತಿದೆ</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">ಅಪ್ಲಿಕೇಶನ್‌ನ ಸ್ಥಳೀಯ ಲೈಬ್ರರಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">ಅಪ್ಲಿಕೇಶನ್‌ನ ಎಂಜಿನ್ ಅನ್ನು ಪ್ರಾರಂಭಿಸಲಾಗುತ್ತಿದೆ</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">ವಿಂಡೋವನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">ಮೊದಲ ಫ್ರೇಮ್ ಅನ್ನು ಪ್ರದರ್ಶಿಸಲಾಗುತ್ತಿದೆ</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">ಮರುಪಡೆಯಲಾಗುತ್ತಿದೆ</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">ಸಿದ್ಧವಾಗಿದೆ</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">ಅಜ್ಞಾತ ಹಂತ</string>
+</resources>

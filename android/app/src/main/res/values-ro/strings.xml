@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Romanian (Română): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Descărcări finalizate și eșuate</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM nu a putut porni</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Motorul aplicației s-a oprit înainte de afișarea ecranului. Detaliile de mai jos indică unde s-a oprit; acestea ajută la remedierea problemei.</string>
+    <!-- machine -->
+    <string name="startup_stage">Oprit la: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Motorul aplicației nu a afișat primul cadru în %1$s secundă (oprit la: %2$s).</item>
+        <item quantity="few">Motorul aplicației nu a afișat primul cadru în %1$s secunde (oprit la: %2$s).</item>
+        <item quantity="other">Motorul aplicației nu a afișat primul cadru în %1$s de secunde (oprit la: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Biblioteca nativă a aplicației nu a putut fi încărcată (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Încercați din nou</string>
+    <!-- machine -->
+    <string name="startup_copy">Copiere detalii</string>
+    <!-- machine -->
+    <string name="startup_copied">Detaliile au fost copiate în clipboard</string>
+    <!-- machine -->
+    <string name="startup_share">Partajare jurnal</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM nu a putut porni</string>
+    <!-- machine -->
+    <string name="startup_details_title">Detalii tehnice</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">pornire</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">încărcarea bibliotecii native a aplicației</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">pornirea motorului aplicației</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">pregătirea ferestrei</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">afișarea primului cadru</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">recuperare</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">gata</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">o etapă necunoscută</string>
+</resources>

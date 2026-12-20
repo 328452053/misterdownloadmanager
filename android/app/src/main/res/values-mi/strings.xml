@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Maori (Māori): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Ngā tikiake kua oti me ngā mea i rahua</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Kāore i taea e MDM te tīmata</string>
+    <!-- machine -->
+    <string name="startup_failed_body">I mutu te pūkaha o te taupānga i mua i tana whakaatu i tōna matapihi. Kei ngā taipitopito i raro iho nei te wāhi i mutu ai; he āwhina ēnei hei whakatika i te raruraru.</string>
+    <!-- machine -->
+    <string name="startup_stage">I mutu i: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="other">Kāore te pūkaha o te taupānga i whakaatu i tōna tāpare tuatahi i roto i te %1$s hēkona (i mutu i: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Kāore i taea te uta i te whare pukapuka taketake o te taupānga (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Ngana anō</string>
+    <!-- machine -->
+    <string name="startup_copy">Tārua ngā taipitopito</string>
+    <!-- machine -->
+    <string name="startup_copied">Kei te papatopenga ngā taipitopito</string>
+    <!-- machine -->
+    <string name="startup_share">Tirihia te rangitaki</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Kāore i taea e MDM te tīmata</string>
+    <!-- machine -->
+    <string name="startup_details_title">Ngā taipitopito hangarau</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">te tīmata</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">te uta i te whare pukapuka taketake o te taupānga</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">te tīmata i te pūkaha o te taupānga</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">te whakarite i te matapihi</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">te tā i te tāpare tuatahi</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">te whakaora</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">kua rite</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">tētahi wāhanga kāore i te mōhiotia</string>
+</resources>

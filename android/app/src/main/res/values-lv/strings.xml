@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Latvian (Latviešu): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Pabeigtās un neizdevušās lejupielādes</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Nevarēja startēt MDM</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Lietotnes dzinējs apstājās, pirms tika attēlots tās ekrāns. Tālāk norādītā informācija parāda, kur tas apstājās, un palīdz novērst problēmu.</string>
+    <!-- machine -->
+    <string name="startup_stage">Apstājās posmā: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="zero">Lietotnes dzinējs neuzzīmēja pirmo kadru %1$s sekundes laikā (apstājās posmā: %2$s).</item>
+        <item quantity="one">Lietotnes dzinējs neuzzīmēja pirmo kadru %1$s sekunžu laikā (apstājās posmā: %2$s).</item>
+        <item quantity="other">Lietotnes dzinējs neuzzīmēja pirmo kadru %1$s sekunžu laikā (apstājās posmā: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Nevarēja ielādēt lietotnes vietējo bibliotēku (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Mēģināt vēlreiz</string>
+    <!-- machine -->
+    <string name="startup_copy">Kopēt informāciju</string>
+    <!-- machine -->
+    <string name="startup_copied">Informācija ir nokopēta starpliktuvē</string>
+    <!-- machine -->
+    <string name="startup_share">Kopīgot žurnālu</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Nevarēja startēt MDM</string>
+    <!-- machine -->
+    <string name="startup_details_title">Tehniskā informācija</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">palaišana</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">lietotnes vietējās bibliotēkas ielāde</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">lietotnes dzinēja palaišana</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">loga sagatavošana</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">pirmā kadra zīmēšana</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">atkopšana</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">gatavs</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">nezināms posms</string>
+</resources>

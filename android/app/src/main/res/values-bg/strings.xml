@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Bulgarian (Български): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Завършени и неуспешни изтегляния</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM не можа да стартира</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Ядрото на приложението спря, преди да покаже прозореца си. Подробностите по-долу показват къде е спряло; те помагат за отстраняването на проблема.</string>
+    <!-- machine -->
+    <string name="startup_stage">Спря при: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Ядрото на приложението не изчерта първия си кадър в рамките на %1$s секунда (спря на: %2$s).</item>
+        <item quantity="other">Ядрото на приложението не изчерта първия си кадър в рамките на %1$s секунди (спря на: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Нативната библиотека на приложението не можа да бъде заредена (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Опитайте отново</string>
+    <!-- machine -->
+    <string name="startup_copy">Копирай подробностите</string>
+    <!-- machine -->
+    <string name="startup_copied">Подробностите са копирани в клипборда</string>
+    <!-- machine -->
+    <string name="startup_share">Споделете журнала</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM не можа да стартира</string>
+    <!-- machine -->
+    <string name="startup_details_title">Технически подробности</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">стартиране</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">зареждане на нативната библиотека на приложението</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">стартиране на ядрото на приложението</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">подготовка на прозореца</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">изобразяване на първия кадър</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">възстановяване</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">в готовност</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">неизвестен етап</string>
+</resources>

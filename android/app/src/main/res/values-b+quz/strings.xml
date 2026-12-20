@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Quechua (Runasimi): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Tukusqa, mana atisqa uraykachiykuna</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM mana qallariyta atirqanchu</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Aplicacionpa motorninqa ventananta siq\'ichkaspa manaraq sayarurqan. Uraypi kaq willaykuna maypi sayasqanta willanku; sasachakuyta allichayta yanapanku.</string>
+    <!-- machine -->
+    <string name="startup_stage">Sayasqa kaypi: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="other">Aplicacionpa motorninqa manam ñawpaq kaq framenta %1$s segundopi siq\'irqanchu (sayasqa kaypi: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Aplicacionpa kikin bibliotecanta manam cargayta atikurqanchu (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Musuqmanta kargay</string>
+    <!-- machine -->
+    <string name="startup_copy">Willaykunata k\'askachiy</string>
+    <!-- machine -->
+    <string name="startup_copied">Willaykunaqa khipu qhawanapim kachkan</string>
+    <!-- machine -->
+    <string name="startup_share">Khipu willayta rakiy</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM mana qallariyta atirqanchu</string>
+    <!-- machine -->
+    <string name="startup_details_title">Técnico willaykuna</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">qallariypi</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">aplicacionpa kikin bibliotecanta cargaypi</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">aplicacionpa motorninta qallarichiypi</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">ventanata allichaypi</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">ñawpaq kaq frameta siq\'iypi</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">kutichipuypi</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">wakichisqa</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">mana riqsisqa tupupi</string>
+</resources>

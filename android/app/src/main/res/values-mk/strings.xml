@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Macedonian (Македонски): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Завршени и неуспешни преземања</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM не можеше да се стартува</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Главниот мотор на апликацијата запре пред да го прикаже прозорецот. Деталите подолу наведуваат каде запре; тие помагаат да се реши проблемот.</string>
+    <!-- machine -->
+    <string name="startup_stage">Запрено на: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Главниот мотор на апликацијата не го прикажа првиот кадар во рок од %1$s секунда (запрено на: %2$s).</item>
+        <item quantity="other">Главниот мотор на апликацијата не го прикажа првиот кадар во рок од %1$s секунди (запрено на: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Нативната библиотека на апликацијата не можеше да се вчита (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Обидете се повторно</string>
+    <!-- machine -->
+    <string name="startup_copy">Копирај детали</string>
+    <!-- machine -->
+    <string name="startup_copied">Деталите се на таблата со исечоци</string>
+    <!-- machine -->
+    <string name="startup_share">Споделете дневник</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM не можеше да се стартува</string>
+    <!-- machine -->
+    <string name="startup_details_title">Технички детали</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">стартување</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">вчитување на нативната библиотека на апликацијата</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">стартување на главниот мотор на апликацијата</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">подготовка на прозорецот</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">исцртување на првиот кадар</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">обновување</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">подготвено</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">непозната фаза</string>
+</resources>

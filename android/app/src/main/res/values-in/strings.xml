@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Indonesian (Bahasa Indonesia): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Unduhan selesai dan gagal</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM tidak dapat dimulai</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Mesin aplikasi berhenti sebelum menampilkan jendelanya. Detail di bawah ini menjelaskan di mana mesin berhenti; informasi ini membantu memperbaiki masalah tersebut.</string>
+    <!-- machine -->
+    <string name="startup_stage">Berhenti di: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="other">Mesin aplikasi tidak menampilkan bingkai pertamanya dalam %1$s detik (berhenti di: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Pustaka bawaan aplikasi tidak dapat dimuat (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Coba lagi</string>
+    <!-- machine -->
+    <string name="startup_copy">Salin detail</string>
+    <!-- machine -->
+    <string name="startup_copied">Detail ada di papan klip</string>
+    <!-- machine -->
+    <string name="startup_share">Bagikan log</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM tidak dapat dimulai</string>
+    <!-- machine -->
+    <string name="startup_details_title">Detail teknis</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">memulai</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">memuat pustaka bawaan aplikasi</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">memulai mesin aplikasi</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">menyiapkan jendela</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">menggambar bingkai pertama</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">memulihkan</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">siap</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">tahap yang tidak diketahui</string>
+</resources>

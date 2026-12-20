@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Georgian (ქართული): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">დასრულებული და წარუმატებელი ჩამოტვირთვები</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM ვერ გაეშვა</string>
+    <!-- machine -->
+    <string name="startup_failed_body">აპის ძრავა შეჩერდა მანამ, სანამ ფანჯარას ასახავდა. ქვემოთ მოცემული დეტალები მიუთითებს, სად შეჩერდა იგი; ეს დაგეხმარებათ პრობლემის მოგვარებაში.</string>
+    <!-- machine -->
+    <string name="startup_stage">შეჩერდა ეტაპზე: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">აპის ძრავამ ვერ ასახა პირველი კადრი %1$s წამში (შეჩერდა ეტაპზე: %2$s).</item>
+        <item quantity="other">აპის ძრავამ ვერ ასახა პირველი კადრი %1$s წამში (შეჩერდა ეტაპზე: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">ვერ ჩაიტვირთა აპის მშობლიური ბიბლიოთეკა (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">ხელახლა ცდა</string>
+    <!-- machine -->
+    <string name="startup_copy">დეტალების კოპირება</string>
+    <!-- machine -->
+    <string name="startup_copied">დეტალები დაკოპირებულია ბუფერში</string>
+    <!-- machine -->
+    <string name="startup_share">ჟურნალის გაზიარება</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM ვერ გაეშვა</string>
+    <!-- machine -->
+    <string name="startup_details_title">ტექნიკური დეტალები</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">გაშვება</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">აპის მშობლიური ბიბლიოთეკის ჩატვირთვა</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">აპის ძრავის გაშვება</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">ფანჯრის მომზადება</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">პირველი კადრის ასახვა</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">აღდგენა</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">მზადყოფნა</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">უცნობი ეტაპი</string>
+</resources>

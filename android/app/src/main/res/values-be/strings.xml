@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Belarusian (Беларуская): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Завершаныя і няўдалыя спампоўкі</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Не ўдалося запусціць MDM</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Рухавік праграмы спыніўся да адмалёўкі акна. Падрабязнасці ніжэй паказваюць, дзе адбыўся збой; яны дапамогуць выправіць праблему.</string>
+    <!-- machine -->
+    <string name="startup_stage">Спынена на: %1$s</string>
+    <!-- machine -->
+    <string name="startup_library_failed">Не ўдалося загрузіць натыўную бібліятэку праграмы (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Паўтарыць</string>
+    <!-- machine -->
+    <string name="startup_copy">Капіяваць падрабязнасці</string>
+    <!-- machine -->
+    <string name="startup_copied">Падрабязнасці скапіяваны ў буфер абмену</string>
+    <!-- machine -->
+    <string name="startup_share">Падзяліцца журналам</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Не ўдалося запусціць MDM</string>
+    <!-- machine -->
+    <string name="startup_details_title">Тэхнічныя падрабязнасці</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">запуску</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">загрузцы натыўнай бібліятэкі праграмы</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">запуску рухавіка праграмы</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">падрыхтоўцы акна</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">адмалёўцы першага кадра</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">аднаўленні</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">гатоўнасці</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">невядомым этапе</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Рухавік праграмы не адлюстраваў першы кадр на працягу %1$s секунды (спыніўся на: %2$s).</item>
+        <item quantity="few">Рухавік праграмы не адлюстраваў першы кадр на працягу %1$s секунд (спыніўся на: %2$s).</item>
+        <item quantity="many">Рухавік праграмы не адлюстраваў першы кадр на працягу %1$s секунд (спыніўся на: %2$s).</item>
+        <item quantity="other">Рухавік праграмы не адлюстраваў першы кадр на працягу %1$s секунды (спыніўся на: %2$s).</item>
+    </plurals>
+</resources>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Chinese (Simplified) (简体中文): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">已完成和失败的下载</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM 无法启动</string>
+    <!-- machine -->
+    <string name="startup_failed_body">应用引擎在绘制窗口前停止运行。下方的详细信息说明了停止位置，有助于排查并解决问题。</string>
+    <!-- machine -->
+    <string name="startup_stage">停止于：%1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="other">应用引擎未在 %1$s 秒内绘制首帧（停止于：%2$s）。</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">无法加载应用的原生库（%1$s：%2$s）。</string>
+    <!-- machine -->
+    <string name="startup_retry">重试</string>
+    <!-- machine -->
+    <string name="startup_copy">复制详细信息</string>
+    <!-- machine -->
+    <string name="startup_copied">详细信息已复制到剪贴板</string>
+    <!-- machine -->
+    <string name="startup_share">分享日志</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM 无法启动</string>
+    <!-- machine -->
+    <string name="startup_details_title">技术详细信息</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">正在启动</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">正在加载应用的原生库</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">正在启动应用引擎</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">正在准备窗口</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">正在绘制首帧</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">正在恢复</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">就绪</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">未知阶段</string>
+</resources>

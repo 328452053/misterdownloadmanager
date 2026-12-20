@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Assamese (অসমীয়া): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">সম্পূৰ্ণ আৰু ব্যৰ্থ ডাউনলোডসমূহ</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM আৰম্ভ হ’ব নোৱাৰিলে</string>
+    <!-- machine -->
+    <string name="startup_failed_body">উইণ্ড’খন দেখুওৱাৰ আগতেই এপৰ ইঞ্জিনটো বন্ধ হৈ গ’ল। তলৰ বিৱৰণে সেয়া ক’ত বন্ধ হৈছিল তাক দর্শাইছে; ই সমস্যাটো সমাধান কৰাত সহায় কৰিব।</string>
+    <!-- machine -->
+    <string name="startup_stage">ইয়াত বন্ধ হ’ল: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">এপৰ ইঞ্জিনটোৱে %1$s ছেকেণ্ডৰ ভিতৰত ইয়াৰ প্ৰথম ফ্ৰেমটো আঁকিব নোৱাৰিলে (ইয়াত বন্ধ হ’ল: %2$s)।</item>
+        <item quantity="other">এপৰ ইঞ্জিনটোৱে %1$s ছেকেণ্ডৰ ভিতৰত ইয়াৰ প্ৰথম ফ্ৰেমটো আঁকিব নোৱাৰিলে (ইয়াত বন্ধ হ’ল: %2$s)।</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">এপৰ নেটিভ লাইব্ৰেৰীটো ল’ড কৰিব পৰা নগ’ল (%1$s: %2$s)।</string>
+    <!-- machine -->
+    <string name="startup_retry">পুনৰ চেষ্টা কৰক</string>
+    <!-- machine -->
+    <string name="startup_copy">বিৱৰণ কপি কৰক</string>
+    <!-- machine -->
+    <string name="startup_copied">বিৱৰণ ক্লিপব’ৰ্ডত আছে</string>
+    <!-- machine -->
+    <string name="startup_share">লগ শ্বেয়াৰ কৰক</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM আৰম্ভ হ’ব নোৱাৰিলে</string>
+    <!-- machine -->
+    <string name="startup_details_title">কাৰিকৰী বিৱৰণ</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">আৰম্ভ কৰি থকা অৱস্থাত</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">এপৰ নেটিভ লাইব্ৰেৰী ল’ড কৰি থকা অৱস্থাত</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">এপৰ ইঞ্জিন আৰম্ভ কৰি থকা অৱস্থাত</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">উইণ্ড’ প্ৰস্তুত কৰি থকা অৱস্থাত</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">প্ৰথম ফ্ৰেম আঁকি থকা অৱস্থাত</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">পুনৰুদ্ধাৰ কৰি থকা অৱস্থাত</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">প্ৰস্তুত</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">এটা অজ্ঞাত স্তৰত</string>
+</resources>

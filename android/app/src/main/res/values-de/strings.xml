@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in German (Deutsch): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Abgeschlossene und fehlgeschlagene Downloads</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM konnte nicht gestartet werden</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Die Engine der App wurde angehalten, bevor das Fenster angezeigt werden konnte. Die folgenden Details geben an, wo der Vorgang stoppte; sie helfen beim Beheben des Problems.</string>
+    <!-- machine -->
+    <string name="startup_stage">Angehalten bei: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Die Engine der App hat den ersten Frame nicht innerhalb von %1$s Sekunde gerendert (angehalten bei: %2$s).</item>
+        <item quantity="other">Die Engine der App hat den ersten Frame nicht innerhalb von %1$s Sekunden gerendert (angehalten bei: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Die native Bibliothek der App konnte nicht geladen werden (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Erneut versuchen</string>
+    <!-- machine -->
+    <string name="startup_copy">Details kopieren</string>
+    <!-- machine -->
+    <string name="startup_copied">Die Details wurden in die Zwischenablage kopiert</string>
+    <!-- machine -->
+    <string name="startup_share">Protokoll teilen</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM konnte nicht gestartet werden</string>
+    <!-- machine -->
+    <string name="startup_details_title">Technische Details</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">Start</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">Laden der nativen Bibliothek der App</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">Starten der Engine der App</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">Vorbereiten des Fensters</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">Rendern des ersten Frames</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">Wiederherstellung</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">Bereit</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">einer unbekannten Phase</string>
+</resources>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Marathi (मराठी): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">पूर्ण झालेले आणि अयशस्वी डाउनलोड</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM सुरू होऊ शकले नाही</string>
+    <!-- machine -->
+    <string name="startup_failed_body">अ‍ॅपचे इंजिन विंडो दाखवण्यापूर्वीच थांबले. खालील तपशील इंजिन कुठे थांबले हे सांगतात; समस्या सोडवण्यासाठी ते उपयुक्त आहेत।</string>
+    <!-- machine -->
+    <string name="startup_stage">थांबण्याचा टप्पा: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">अ‍ॅपच्या इंजिनने %1$s सेकंदात पहिली फ्रेम रेखाटली नाही (थांबण्याचा टप्पा: %2$s)।</item>
+        <item quantity="other">अ‍ॅपच्या इंजिनने %1$s सेकंदांत पहिली फ्रेम रेखाटली नाही (थांबण्याचा टप्पा: %2$s)।</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">अ‍ॅपची नेटिव्ह लायब्ररी लोड करता आली नाही (%1$s: %2$s)।</string>
+    <!-- machine -->
+    <string name="startup_retry">पुन्हा प्रयत्न करा</string>
+    <!-- machine -->
+    <string name="startup_copy">तपशील कॉपी करा</string>
+    <!-- machine -->
+    <string name="startup_copied">तपशील क्लिपबोर्डवर कॉपी केले आहेत</string>
+    <!-- machine -->
+    <string name="startup_share">लॉग शेअर करा</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM सुरू होऊ शकले नाही</string>
+    <!-- machine -->
+    <string name="startup_details_title">तांत्रिक तपशील</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">सुरू करताना</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">अ‍ॅपची नेटिव्ह लायब्ररी लोड करताना</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">अ‍ॅपचे इंजिन सुरू करताना</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">विंडो तयार करताना</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">पहिली फ्रेम रेखाटताना</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">पुनर्प्राप्त करताना</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">तयार होताना</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">अज्ञात टप्पा</string>
+</resources>

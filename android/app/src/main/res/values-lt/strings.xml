@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Lithuanian (Lietuvių): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Baigti ir nepavykę atsisiuntimai</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM nepavyko paleisti</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Programos modulis sustojo prieš atveriant langą. Toliau pateiktoje išsamioje informacijoje nurodyta, kur jis sustojo; tai padeda išspręsti problemą.</string>
+    <!-- machine -->
+    <string name="startup_stage">Sustojo ties: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Programos modulis neatvaizdavo pirmojo kadro per %1$s sekundę (sustojo ties: %2$s).</item>
+        <item quantity="few">Programos modulis neatvaizdavo pirmojo kadro per %1$s sekundes (sustojo ties: %2$s).</item>
+        <item quantity="other">Programos modulis neatvaizdavo pirmojo kadro per %1$s sekundžių (sustojo ties: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Nepavyko įkelti programos savosios bibliotekos (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Bandyti dar kartą</string>
+    <!-- machine -->
+    <string name="startup_copy">Kopijuoti išsamią informaciją</string>
+    <!-- machine -->
+    <string name="startup_copied">Išsami informacija nukopijuota į iškarpinę</string>
+    <!-- machine -->
+    <string name="startup_share">Bendrinti žurnalą</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM nepavyko paleisti</string>
+    <!-- machine -->
+    <string name="startup_details_title">Techninė informacija</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">paleidimas</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">programos savosios bibliotekos įkėlimas</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">programos modulio paleidimas</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">lango paruošimas</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">pirmojo kadro piešimas</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">atkūrimas</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">paruošta</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">nežinomas etapas</string>
+</resources>

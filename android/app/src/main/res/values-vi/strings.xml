@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Vietnamese (Tiếng Việt): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Các mục tải xuống đã hoàn tất hoặc thất bại</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM không thể khởi động</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Công cụ của ứng dụng đã dừng trước khi vẽ cửa sổ. Chi tiết bên dưới cho biết vị trí dừng; các thông tin này giúp khắc phục sự cố.</string>
+    <!-- machine -->
+    <string name="startup_stage">Đã dừng tại: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Công cụ của ứng dụng không vẽ khung hình đầu tiên trong vòng %1$s giây (đã dừng tại: %2$s).</item>
+        <item quantity="other">Công cụ của ứng dụng không vẽ khung hình đầu tiên trong vòng %1$s giây (đã dừng tại: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Không thể tải thư viện gốc của ứng dụng (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Thử lại</string>
+    <!-- machine -->
+    <string name="startup_copy">Sao chép chi tiết</string>
+    <!-- machine -->
+    <string name="startup_copied">Chi tiết đã có trong bảng tạm</string>
+    <!-- machine -->
+    <string name="startup_share">Chia sẻ nhật ký</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM không thể khởi động</string>
+    <!-- machine -->
+    <string name="startup_details_title">Chi tiết kỹ thuật</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">đang khởi động</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">đang tải thư viện gốc của ứng dụng</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">đang khởi động công cụ của ứng dụng</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">đang chuẩn bị cửa sổ</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">đang vẽ khung hình đầu tiên</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">đang khôi phục</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">sẵn sàng</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">một giai đoạn không xác định</string>
+</resources>

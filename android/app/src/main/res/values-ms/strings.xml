@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Malay (Bahasa Melayu): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Muat turun selesai dan gagal</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM tidak dapat dimulakan</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Enjin aplikasi berhenti sebelum memaparkan skrinnya. Butiran di bawah menunjukkan tempat enjin berhenti; maklumat ini membantu menyelesaikan masalah.</string>
+    <!-- machine -->
+    <string name="startup_stage">Berhenti pada: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="other">Enjin aplikasi tidak memaparkan bingkai pertamanya dalam masa %1$s saat (berhenti pada: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Pustaka asli aplikasi tidak dapat dimuatkan (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Cuba lagi</string>
+    <!-- machine -->
+    <string name="startup_copy">Salin butiran</string>
+    <!-- machine -->
+    <string name="startup_copied">Butiran ada pada papan klip</string>
+    <!-- machine -->
+    <string name="startup_share">Kongsi log</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM tidak dapat dimulakan</string>
+    <!-- machine -->
+    <string name="startup_details_title">Butiran teknikal</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">memulakan</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">memuatkan pustaka asli aplikasi</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">memulakan enjin aplikasi</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">menyediakan tetingkap</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">memaparkan bingkai pertama</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">memulihkan</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">sedia</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">peringkat tidak diketahui</string>
+</resources>

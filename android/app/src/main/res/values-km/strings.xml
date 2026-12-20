@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Khmer (ខ្មែរ): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">ការទាញយកដែលបានបញ្ចប់ និងបានបរាជ័យ</string>
+    <!-- machine -->
+    <string name="startup_failed_title">មិនអាចចាប់ផ្តើម MDM បានទេ</string>
+    <!-- machine -->
+    <string name="startup_failed_body">ម៉ាស៊ីនរបស់កម្មវិធីបានបញ្ឈប់មុនពេលបង្ហាញផ្ទាំងរបស់វា។ ព័ត៌មានលម្អិតខាងក្រោមបង្ហាញពីដំណាក់កាលដែលវាបានបញ្ឈប់ និងជួយដោះស្រាយបញ្ហានេះ។</string>
+    <!-- machine -->
+    <string name="startup_stage">បានបញ្ឈប់នៅត្រង់៖ %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="other">ម៉ាស៊ីនដំណើរការរបស់កម្មវិធីមិនបានបង្ហាញផ្ទាំងដំបូងក្នុងរយៈពេល %1$s វិនាទីទេ (បានបញ្ឈប់នៅត្រង់៖ %2$s)។</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">មិនអាចផ្ទុកបណ្ណាល័យដើមរបស់កម្មវិធីបានទេ (%1$s: %2$s)។</string>
+    <!-- machine -->
+    <string name="startup_retry">ព្យាយាមម្ដងទៀត</string>
+    <!-- machine -->
+    <string name="startup_copy">ចម្លងព័ត៌មានលម្អិត</string>
+    <!-- machine -->
+    <string name="startup_copied">បានចម្លងព័ត៌មានលម្អិតទៅក្ដារតម្បៀតខ្ទាស់</string>
+    <!-- machine -->
+    <string name="startup_share">ចែករំលែកកំណត់ហេតុ</string>
+    <!-- machine -->
+    <string name="startup_share_subject">មិនអាចចាប់ផ្តើម MDM បានទេ</string>
+    <!-- machine -->
+    <string name="startup_details_title">ព័ត៌មានលម្អិតបច្ចេកទេស</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">កំពុងចាប់ផ្តើម</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">កំពុងផ្ទុកបណ្ណាល័យដើមរបស់កម្មវិធី</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">កំពុងចាប់ផ្តើមម៉ាស៊ីនដំណើរការរបស់កម្មវិធី</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">កំពុងរៀបចំផ្ទាំងកម្មវិធី</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">កំពុងបង្ហាញផ្ទាំងដំបូង</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">កំពុងស្តារឡើងវិញ</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">រួចរាល់</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">ដំណាក់កាលមិនស្គាល់</string>
+</resources>

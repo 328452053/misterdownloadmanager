@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Luxembourgish (Lëtzebuergesch): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Fäerdeg a feelgeschloen Downloads</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM konnt net gestart ginn</string>
+    <!-- machine -->
+    <string name="startup_failed_body">D\'Engine vun der App ass stoe bliwwen, éier d\'Fënster ugewisen konnt ginn. D\'Detailer hei drënner weisen, wou se stoe bliwwen ass; si hëllefen, de Problem ze léisen.</string>
+    <!-- machine -->
+    <string name="startup_stage">Stoe bliwwen bei: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">D\'Engine vun der App huet hiren éischte Frame net bannent %1$s Sekonn gezeechent (stoe bliwwen bei: %2$s).</item>
+        <item quantity="other">D\'Engine vun der App huet hiren éischte Frame net bannent %1$s Sekonne gezeechent (stoe bliwwen bei: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Déi nativ Bibliothéik vun der App konnt net geluede ginn (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Nach eng Kéier probéieren</string>
+    <!-- machine -->
+    <string name="startup_copy">Detailer kopéieren</string>
+    <!-- machine -->
+    <string name="startup_copied">D\'Detailer sinn am Clipboard</string>
+    <!-- machine -->
+    <string name="startup_share">Protokoll deelen</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM konnt net gestart ginn</string>
+    <!-- machine -->
+    <string name="startup_details_title">Technesch Detailer</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">beim Starten</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">beim Luede vun der natiwer Bibliothéik vun der App</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">beim Starten vun der Engine vun der App</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">beim Virbereede vun der Fënster</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">beim Zeechne vum éischte Frame</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">beim Erëmhirstellen</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">bereet</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">engem onbekannte Schratt</string>
+</resources>

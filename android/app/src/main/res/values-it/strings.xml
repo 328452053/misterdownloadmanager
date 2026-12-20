@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Italian (Italiano): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Download completati e non riusciti</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Impossibile avviare MDM</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Il motore dell\'app si è arrestato prima di visualizzare la finestra. I dettagli qui sotto indicano dove si è interrotto e aiutano a risolvere il problema.</string>
+    <!-- machine -->
+    <string name="startup_stage">Interrotto a: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Il motore dell\'app non ha disegnato il primo fotogramma entro %1$s secondo (interrotto a: %2$s).</item>
+        <item quantity="other">Il motore dell\'app non ha disegnato il primo fotogramma entro %1$s secondi (interrotto a: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Impossibile caricare la libreria nativa dell\'app (%1$s: %2$s).</string>
+    <string name="startup_retry">Riprova</string>
+    <!-- machine -->
+    <string name="startup_copy">Copia i dettagli</string>
+    <!-- machine -->
+    <string name="startup_copied">I dettagli sono negli Appunti</string>
+    <!-- machine -->
+    <string name="startup_share">Condividi il log</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Impossibile avviare MDM</string>
+    <!-- machine -->
+    <string name="startup_details_title">Dettagli tecnici</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">avvio in corso</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">caricamento della libreria nativa dell\'app in corso</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">avvio del motore dell\'app in corso</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">preparazione della finestra in corso</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">disegno del primo fotogramma in corso</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">ripristino in corso</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">pronto</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">fase sconosciuta</string>
+</resources>

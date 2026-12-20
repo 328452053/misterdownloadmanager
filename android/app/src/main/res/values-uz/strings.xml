@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Uzbek (Oʻzbek): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Tugallangan va muvaffaqiyatsiz yuklab olinganlar</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM ishga tusha olmadi</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Ilova dvigateli oynani chizishdan oldin to‘xtadi. Quyidagi tafsilotlar uning qayerda to‘xtaganini ko‘rsatadi; ular muammoni hal qilishga yordam beradi.</string>
+    <!-- machine -->
+    <string name="startup_stage">To‘xtagan joyi: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Ilova dvigateli birinchi freymni %1$s soniya ichida chiza olmadi (to‘xtagan joyi: %2$s).</item>
+        <item quantity="other">Ilova dvigateli birinchi freymni %1$s soniya ichida chiza olmadi (to‘xtagan joyi: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Ilovaning mahalliy kutubxonasini yuklab bo‘lmadi (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Qayta urinish</string>
+    <!-- machine -->
+    <string name="startup_copy">Tafsilotlarni nusxalash</string>
+    <!-- machine -->
+    <string name="startup_copied">Tafsilotlar vaqtinchalik xotiraga nusxalandi</string>
+    <!-- machine -->
+    <string name="startup_share">Jurnalni ulashish</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM ishga tusha olmadi</string>
+    <!-- machine -->
+    <string name="startup_details_title">Texnik tafsilotlar</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">ishga tushirish</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">ilova mahalliy kutubxonasini yuklash</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">ilova dvigatelini ishga tushirish</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">oynani tayyorlash</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">birinchi freymni chizish</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">qayta tiklanish</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">tayyor</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">nomaʼlum bosqich</string>
+</resources>

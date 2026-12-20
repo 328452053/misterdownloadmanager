@@ -3638,6 +3638,10 @@ Released on 2026-12-20: everything below is in version 0.6.1.
   it set up what screen readers read
   ([discussion #3281](https://github.com/anefzaoui/misterdownloadmanager/discussions/3281), in
   [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
+- ✅ Android: the screen shown when the app can't start, and the name of its notification channel
+  in Android's settings, are in every language MDM offers (only Arabic had them, in part); a
+  release now checks that every language has them
+  (in [#2736](https://github.com/anefzaoui/misterdownloadmanager/issues/2736))
 - ✅ YouTube: `"The page needs to be reloaded"` is recognised as an out-of-date yt-dlp failure, and
   a Look up that fails on a system yt-dlp says so, offers **Use MDM's own copy** and looks the page
   up again once it is in; the browser's video menu shows the same note

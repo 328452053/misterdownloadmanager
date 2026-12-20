@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Irish (Gaeilge): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Íoslódálacha críochnaithe agus ar theip orthu</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Níorbh fhéidir le MDM tosú</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Stop inneall na haipe sular tharraing sé a fhuinneog. Léiríonn na sonraí thíos cá háit ar stop sé; cabhraíonn siad leis an fhadhb a réiteach.</string>
+    <!-- machine -->
+    <string name="startup_stage">Stopadh ag: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Níor tharraing inneall na haipe a chéad fhráma laistigh de %1$s soicind amháin (stopadh ag: %2$s).</item>
+        <item quantity="two">Níor tharraing inneall na haipe a chéad fhráma laistigh de %1$s shoicind (stopadh ag: %2$s).</item>
+        <item quantity="few">Níor tharraing inneall na haipe a chéad fhráma laistigh de %1$s shoicind (stopadh ag: %2$s).</item>
+        <item quantity="many">Níor tharraing inneall na haipe a chéad fhráma laistigh de %1$s soicind (stopadh ag: %2$s).</item>
+        <item quantity="other">Níor tharraing inneall na haipe a chéad fhráma laistigh de %1$s soicind (stopadh ag: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Níorbh fhéidir leabharlann dhúchasach na haipe a lódáil (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Bain triail as arís</string>
+    <!-- machine -->
+    <string name="startup_copy">Cóipeáil na sonraí</string>
+    <!-- machine -->
+    <string name="startup_copied">Tá na sonraí ar an ngearrthaisce</string>
+    <!-- machine -->
+    <string name="startup_share">Comhroinn an logchomhad</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Níorbh fhéidir le MDM tosú</string>
+    <!-- machine -->
+    <string name="startup_details_title">Sonraí teicniúla</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">ag tosú</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">leabharlann dhúchasach na haipe á lódáil</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">inneall na haipe á thosú</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">an fhuinneog á hullmhú</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">an chéad fhráma á tharraingt</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">ag aisghabháil</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">réidh</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">céim anaithnid</string>
+</resources>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Tatar (Татар): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Тәмамланган һәм уңышсыз йөкләүләр</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM эшли башлый алмады</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Кушымтаның төп механизмы үз тәрәзәсен ачканчы туктады. Түбәндәге мәгълүмат аның кайда туктаганын күрсәтә; бу проблеманы хәл итәргә ярдәм итәчәк.</string>
+    <!-- machine -->
+    <string name="startup_stage">Туктаган этап: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="other">Кушымтаның төп компоненты беренче кадрны %1$s секунд эчендә күрсәтмәде (туктаган этап: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Кушымтаның системалы китапханәсен йөкләп булмады (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Кабатлап карау</string>
+    <!-- machine -->
+    <string name="startup_copy">Җентеклекләрне күчерү</string>
+    <!-- machine -->
+    <string name="startup_copied">Җентеклекләр буферга күчерелде</string>
+    <!-- machine -->
+    <string name="startup_share">Журнал белән уртаклашу</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM эшли башлый алмады</string>
+    <!-- machine -->
+    <string name="startup_details_title">Техник җентеклекләр</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">эшли башлау</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">кушымтаның системалы китапханәсен йөкләү</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">кушымтаның төп механизмын эшләтеп җибәрү</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">тәрәзәне әзерләү</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">беренче кадрны күрсәтү</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">торгызу</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">әзер</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">билгесез этап</string>
+</resources>

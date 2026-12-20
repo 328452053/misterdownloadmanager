@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Urdu (اردو): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">مکمل اور ناکام ڈاؤن لوڈز</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM شروع نہیں ہو سکا</string>
+    <!-- machine -->
+    <string name="startup_failed_body">ایپ کا انجن اپنی ونڈو بنانے سے پہلے رک گیا۔ نیچے دی گئی تفصیلات بتاتی ہیں کہ یہ کہاں رکا؛ ان سے مسئلہ حل کرنے میں مدد ملتی ہے۔</string>
+    <!-- machine -->
+    <string name="startup_stage">یہاں رکا: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">ایپ کے انجن نے %1$s سیکنڈ کے اندر اپنا پہلا فریم نہیں بنایا (یہاں رکا: %2$s)۔</item>
+        <item quantity="other">ایپ کے انجن نے %1$s سیکنڈوں کے اندر اپنا پہلا فریم نہیں بنایا (یہاں رکا: %2$s)۔</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">ایپ کی نیٹیو لائبریری لوڈ نہیں کی جا سکی (%1$s: %2$s)۔</string>
+    <!-- machine -->
+    <string name="startup_retry">دوبارہ کوشش کریں</string>
+    <!-- machine -->
+    <string name="startup_copy">تفصیلات کاپی کریں</string>
+    <!-- machine -->
+    <string name="startup_copied">تفصیلات کلپ بورڈ پر کاپی ہو گئی ہیں</string>
+    <!-- machine -->
+    <string name="startup_share">لاگ شیئر کریں</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM شروع نہیں ہو سکا</string>
+    <!-- machine -->
+    <string name="startup_details_title">تکنیکی تفصیلات</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">شروع ہو رہا ہے</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">ایپ کی نیٹیو لائبریری لوڈ ہو رہی ہے</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">ایپ کا انجن شروع ہو رہا ہے</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">ونڈو تیار ہو رہی ہے</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">پہلا فریم بن رہا ہے</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">بحال ہو رہا ہے</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">تیار</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">نامعلوم مرحلہ</string>
+</resources>

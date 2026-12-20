@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Afrikaans (Afrikaans): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Voltooide en mislukte aflaaie</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM kon nie begin nie</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Die toepassing se enjin het opgehou voordat dit sy venster vertoon het. Die besonderhede hieronder wys waar dit opgehou het; dit help om die probleem op te los.</string>
+    <!-- machine -->
+    <string name="startup_stage">Gestop by: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Die toepassing se enjin het nie sy eerste raam binne %1$s sekonde geteken nie (gestop by: %2$s).</item>
+        <item quantity="other">Die toepassing se enjin het nie sy eerste raam binne %1$s sekondes geteken nie (gestop by: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Die toepassing se inheemse biblioteek kon nie gelaai word nie (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Probeer weer</string>
+    <!-- machine -->
+    <string name="startup_copy">Kopieer besonderhede</string>
+    <!-- machine -->
+    <string name="startup_copied">Die besonderhede is op die knipbord</string>
+    <!-- machine -->
+    <string name="startup_share">Deel logboek</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM kon nie begin nie</string>
+    <!-- machine -->
+    <string name="startup_details_title">Tegniese besonderhede</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">begin tans</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">laai tans die toepassing se inheemse biblioteek</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">begin tans die toepassing se enjin</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">berei tans die venster voor</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">teken tans die eerste raam</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">herstel tans</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">gereed</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">\'n onbekende stadium</string>
+</resources>

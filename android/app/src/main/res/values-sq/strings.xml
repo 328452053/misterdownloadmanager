@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Albanian (Shqip): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Shkarkimet e përfunduara dhe të dështuara</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM nuk mund të nisej</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Motori i aplikacionit u ndal para se të shfaqte dritaren e vet. Hollësitë më poshtë tregojnë se ku u ndal; ato ndihmojnë në rregullimin e problemit.</string>
+    <!-- machine -->
+    <string name="startup_stage">U ndal te: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Motori i aplikacionit nuk e shfaqi kornizën e parë brenda %1$s sekonde (u ndal te: %2$s).</item>
+        <item quantity="other">Motori i aplikacionit nuk e shfaqi kornizën e parë brenda %1$s sekondash (u ndal te: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Libraria vendase e aplikacionit nuk mund të ngarkohej (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Provo përsëri</string>
+    <!-- machine -->
+    <string name="startup_copy">Kopjo hollësitë</string>
+    <!-- machine -->
+    <string name="startup_copied">Hollësitë u kopjuan në kujtesën e përkohshme</string>
+    <!-- machine -->
+    <string name="startup_share">Ndaj regjistrin</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM nuk mund të nisej</string>
+    <!-- machine -->
+    <string name="startup_details_title">Hollësi teknike</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">nisja</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">ngarkimi i librarisë vendase të aplikacionit</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">nisja e motorit të aplikacionit</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">përgatitja e dritares</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">vizatimi i kornizës së parë</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">rikthimi</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">gati</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">një fazë e panjohur</string>
+</resources>

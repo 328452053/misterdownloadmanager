@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Dutch (Nederlands): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Voltooide en mislukte downloads</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM kan niet worden gestart</string>
+    <!-- machine -->
+    <string name="startup_failed_body">De engine van de app is gestopt voordat het venster kon worden weergegeven. De details hieronder geven aan waar deze is gestopt; dit helpt het probleem op te lossen.</string>
+    <!-- machine -->
+    <string name="startup_stage">Gestopt bij: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">De engine van de app heeft het eerste frame niet binnen %1$s seconde weergegeven (gestopt bij: %2$s).</item>
+        <item quantity="other">De engine van de app heeft het eerste frame niet binnen %1$s seconden weergegeven (gestopt bij: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">De native bibliotheek van de app kan niet worden geladen (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Opnieuw proberen</string>
+    <!-- machine -->
+    <string name="startup_copy">Details kopiëren</string>
+    <!-- machine -->
+    <string name="startup_copied">De details staan op het klembord</string>
+    <!-- machine -->
+    <string name="startup_share">Logboek delen</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM kan niet worden gestart</string>
+    <!-- machine -->
+    <string name="startup_details_title">Technische gegevens</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">opstarten</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">laden van de native bibliotheek van de app</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">starten van de engine van de app</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">voorbereiden van het venster</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">weergeven van het eerste frame</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">herstellen</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">gereed</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">een onbekende fase</string>
+</resources>

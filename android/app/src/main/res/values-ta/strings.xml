@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Tamil (தமிழ்): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">முடிந்தவை மற்றும் தோல்வியுற்ற பதிவிறக்கங்கள்</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM-ஐத் தொடங்க முடியவில்லை</string>
+    <!-- machine -->
+    <string name="startup_failed_body">பயன்பாட்டின் எஞ்சின் அதன் சாளரத்தை வரைவதற்கு முன்பே நின்றுவிட்டது. கீழே உள்ள விவரங்கள் அது எங்கு நின்றது என்பதைக் காட்டுகின்றன; சிக்கலைச் சரிசெய்ய அவை உதவும்.</string>
+    <!-- machine -->
+    <string name="startup_stage">நின்ற இடம்: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">பயன்பாட்டின் எஞ்சின் %1$s வினாடிக்குள் அதன் முதல் பிரேமை வரையவில்லை (நின்ற இடம்: %2$s).</item>
+        <item quantity="other">பயன்பாட்டின் எஞ்சின் %1$s விநாடிகளுக்குள் அதன் முதல் பிரேமை வரையவில்லை (நின்ற இடம்: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">பயன்பாட்டின் நேட்டிவ் லைப்ரரியை ஏற்ற முடியவில்லை (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">மீண்டும் முயற்சிக்கவும்</string>
+    <!-- machine -->
+    <string name="startup_copy">விவரங்களை நகலெடுக்கவும்</string>
+    <!-- machine -->
+    <string name="startup_copied">விவரங்கள் கிளிப்போர்டில் உள்ளன</string>
+    <!-- machine -->
+    <string name="startup_share">பதிவைப் பகிரவும்</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM-ஐத் தொடங்க முடியவில்லை</string>
+    <!-- machine -->
+    <string name="startup_details_title">தொழில்நுட்ப விவரங்கள்</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">தொடங்குகிறது</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">பயன்பாட்டின் நேட்டிவ் லைப்ரரி ஏற்றப்படுகிறது</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">பயன்பாட்டின் எஞ்சின் தொடங்கப்படுகிறது</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">சாளரம் தயாரிக்கப்படுகிறது</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">முதல் பிரேம் வரையப்படுகிறது</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">மீட்டெடுக்கப்படுகிறது</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">தயார்</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">அறியப்படாத நிலை</string>
+</resources>

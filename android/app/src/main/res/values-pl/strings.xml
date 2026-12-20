@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Polish (Polski): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Ukończone i nieudane pobierania</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Nie można uruchomić MDM</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Silnik aplikacji zatrzymał się przed wyświetleniem okna. Poniższe szczegóły wskazują miejsce zatrzymania i pomagają rozwiązać problem.</string>
+    <!-- machine -->
+    <string name="startup_stage">Zatrzymano na etapie: %1$s</string>
+    <!-- machine -->
+    <string name="startup_library_failed">Nie można załadować biblioteki natywnej aplikacji (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Spróbuj ponownie</string>
+    <!-- machine -->
+    <string name="startup_copy">Kopiuj szczegóły</string>
+    <!-- machine -->
+    <string name="startup_copied">Szczegóły skopiowano do schowka</string>
+    <!-- machine -->
+    <string name="startup_share">Udostępnij dziennik</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Nie można uruchomić MDM</string>
+    <!-- machine -->
+    <string name="startup_details_title">Szczegóły techniczne</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">uruchamianie</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">ładowanie biblioteki natywnej aplikacji</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">uruchamianie silnika aplikacji</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">przygotowywanie okna</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">renderowanie pierwszej klatki</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">odzyskiwanie</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">gotowość</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">nieznany etap</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Silnik aplikacji nie wyrenderował pierwszej klatki w ciągu %1$s sekundy (zatrzymano na: %2$s).</item>
+        <item quantity="few">Silnik aplikacji nie wyrenderował pierwszej klatki w ciągu %1$s sekund (zatrzymano na: %2$s).</item>
+        <item quantity="many">Silnik aplikacji nie wyrenderował pierwszej klatki w ciągu %1$s sekund (zatrzymano na: %2$s).</item>
+        <item quantity="other">Silnik aplikacji nie wyrenderował pierwszej klatki w ciągu %1$s sekundy (zatrzymano na: %2$s).</item>
+    </plurals>
+</resources>

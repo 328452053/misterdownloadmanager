@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Amharic (አማርኛ): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">የተጠናቀቁ እና ያልተሳኩ ማውረዶች</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM መጀመር አልቻለም</string>
+    <!-- machine -->
+    <string name="startup_failed_body">የመተግበሪያው ሞተር መስኮቱን ከማሳየቱ በፊት ቆሟል። ከታች ያሉት ዝርዝሮች የት እንደቆመ ያሳያሉ፤ ችግሩን ለመፍታትም ያግዛሉ።</string>
+    <!-- machine -->
+    <string name="startup_stage">የቆመው እዚህ ላይ ነው፦ %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">የመተግበሪያው ሞተር በመጀመሪያው %1$s ሰከንድ ውስጥ የመጀመሪያውን ፍሬም መሳል አልቻለም (የቆመው እዚህ ላይ ነው፦ %2$s)።</item>
+        <item quantity="other">የመተግበሪያው ሞተር በመጀመሪያዎቹ %1$s ሰከንዶች ውስጥ የመጀመሪያውን ፍሬም መሳል አልቻለም (የቆመው እዚህ ላይ ነው፦ %2$s)።</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">የመተግበሪያውን ተወላጅ ቤተ-መጽሐፍት መጫን አልተቻለም (%1$s: %2$s)።</string>
+    <!-- machine -->
+    <string name="startup_retry">እንደገና ይሞክሩ</string>
+    <!-- machine -->
+    <string name="startup_copy">ዝርዝሮችን ቅዳ</string>
+    <!-- machine -->
+    <string name="startup_copied">ዝርዝሮቹ ወደ ቅንጥብ ሰሌዳ ተቀድተዋል</string>
+    <!-- machine -->
+    <string name="startup_share">ምዝግብ ማስታወሻ ያጋሩ</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM መጀመር አልቻለም</string>
+    <!-- machine -->
+    <string name="startup_details_title">ቴክኒካዊ ዝርዝሮች</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">በመጀመር ላይ</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">የመተግበሪያውን ቤተኛ ቤተ-መጽሐፍት በመጫን ላይ</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">የመተግበሪያውን ሞተር በማስነሳት ላይ</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">መስኮቱን በማዘጋጀት ላይ</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">የመጀመሪያውን ፍሬም በመሳል ላይ</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">ወደ ነበረበት በመመለስ ላይ</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">ዝግጁ</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">ያልታወቀ ደረጃ</string>
+</resources>

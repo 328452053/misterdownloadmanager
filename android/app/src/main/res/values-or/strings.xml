@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Odia (ଓଡ଼ିଆ): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">ସମାପ୍ତ ଏବଂ ବିଫଳ ଡାଉନଲୋଡ୍</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM ଆରମ୍ଭ ହୋଇପାରିଲା ନାହିଁ</string>
+    <!-- machine -->
+    <string name="startup_failed_body">ଆପ୍‌ର ୱିଣ୍ଡୋ ପ୍ରଦର୍ଶିତ ହେବା ପୂର୍ବରୁ ଏହାର ଇଞ୍ଜିନ୍ ବନ୍ଦ ହୋଇଗଲା। ଏହା କେଉଁଠି ଅଟକିଗଲା ତାହା ତଳେ ଥିବା ବିବରଣୀରୁ ଜଣାପଡ଼ିବ; ଏହା ସମସ୍ୟାର ସମାଧାନ କରିବାରେ ସାହାଯ୍ୟ କରିବ।</string>
+    <!-- machine -->
+    <string name="startup_stage">ଏଠାରେ ଅଟକିଗଲା: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">ଆପ୍‌ର ଇଞ୍ଜିନ୍ %1$s ସେକେଣ୍ଡ ମଧ୍ୟରେ ଏହାର ପ୍ରଥମ ଫ୍ରେମ୍ ପ୍ରଦର୍ଶନ କରିପାରିଲା ନାହିଁ (ଏଠାରେ ଅଟକିଗଲା: %2$s)।</item>
+        <item quantity="other">ଆପ୍‌ର ଇଞ୍ଜିନ୍ %1$s ସେକେଣ୍ଡ ମଧ୍ୟରେ ଏହାର ପ୍ରଥମ ଫ୍ରେମ୍ ପ୍ରଦର୍ଶନ କରିପାରିଲା ନାହିଁ (ଏଠାରେ ଅଟକିଗଲା: %2$s)।</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">ଆପ୍‌ର ନେଟିଭ୍ ଲାଇବ୍ରେରୀ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ (%1$s: %2$s)।</string>
+    <!-- machine -->
+    <string name="startup_retry">ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ</string>
+    <!-- machine -->
+    <string name="startup_copy">ବିବରଣୀ କପି କରନ୍ତୁ</string>
+    <!-- machine -->
+    <string name="startup_copied">ବିବରଣୀ କ୍ଲିପ୍‌ବୋର୍ଡରେ କପି ହୋଇଛି</string>
+    <!-- machine -->
+    <string name="startup_share">ଲଗ୍ ସେୟାର୍ କରନ୍ତୁ</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM ଆରମ୍ଭ ହୋଇପାରିଲା ନାହିଁ</string>
+    <!-- machine -->
+    <string name="startup_details_title">ବୈଷୟିକ ବିବରଣୀ</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">ଆରମ୍ଭ ହେଉଛି</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">ଆପ୍‌ର ନେଟିଭ୍ ଲାଇବ୍ରେରୀ ଲୋଡ୍ ହେଉଛି</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">ଆପ୍‌ର ଇଞ୍ଜିନ୍ ଆରମ୍ଭ ହେଉଛି</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">ୱିଣ୍ଡୋ ପ୍ରସ୍ତୁତ ହେଉଛି</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">ପ୍ରଥମ ଫ୍ରେମ୍ ପ୍ରଦର୍ଶିତ ହେଉଛି</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">ପୁନରୁଦ୍ଧାର ହେଉଛି</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">ପ୍ରସ୍ତୁତ</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">ଏକ ଅଜ୍ଞାତ ପର୍ଯ୍ୟାୟ</string>
+</resources>

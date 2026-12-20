@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Hungarian (Magyar): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Befejezett és sikertelen letöltések</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Az MDM nem tudott elindulni</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Az alkalmazás motorja leállt, mielőtt megjelentette volna az ablakát. Az alábbi részletek jelzik, hogy hol állt le; ezek segítenek a hiba elhárításában.</string>
+    <!-- machine -->
+    <string name="startup_stage">Leállás helye: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Az alkalmazás motorja nem rajzolta ki az első képkockát %1$s másodpercen belül (leállás helye: %2$s).</item>
+        <item quantity="other">Az alkalmazás motorja nem rajzolta ki az első képkockát %1$s másodpercen belül (leállás helye: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Az alkalmazás natív függvénytárát nem sikerült betölteni (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Újrapróbálkozás</string>
+    <!-- machine -->
+    <string name="startup_copy">Részletek másolása</string>
+    <!-- machine -->
+    <string name="startup_copied">A részletek a vágólapra másolva</string>
+    <!-- machine -->
+    <string name="startup_share">Napló megosztása</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Az MDM nem tudott elindulni</string>
+    <!-- machine -->
+    <string name="startup_details_title">Technikai részletek</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">indítás</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">az alkalmazás natív függvénytárának betöltése</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">az alkalmazás motorjának indítása</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">az ablak előkészítése</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">az első képkocka kirajzolása</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">helyreállítás</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">kész</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">ismeretlen szakasz</string>
+</resources>

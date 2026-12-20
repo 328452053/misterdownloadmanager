@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Estonian (Eesti): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Lõpetatud ja ebaõnnestunud allalaadimised</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM ei saanud käivituda</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Rakenduse mootor seiskus enne akna kuvamist. Alltoodud üksikasjad näitavad, kus see seiskus, ning aitavad probleemi lahendada.</string>
+    <!-- machine -->
+    <string name="startup_stage">Peatus etapis: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Rakenduse mootor ei kuvanud esimest kaadrit %1$s sekundi jooksul (seiskumiskoht: %2$s).</item>
+        <item quantity="other">Rakenduse mootor ei kuvanud esimest kaadrit %1$s sekundi jooksul (seiskumiskoht: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Rakenduse natiivteegi laadimine ebaõnnestus (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Proovi uuesti</string>
+    <!-- machine -->
+    <string name="startup_copy">Kopeeri üksikasjad</string>
+    <!-- machine -->
+    <string name="startup_copied">Üksikasjad on kopeeritud lõikelauale</string>
+    <!-- machine -->
+    <string name="startup_share">Jaga logi</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM ei saanud käivituda</string>
+    <!-- machine -->
+    <string name="startup_details_title">Tehnilised üksikasjad</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">käivitamine</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">rakenduse natiivteegi laadimine</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">rakenduse mootori käivitamine</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">akna ettevalmistamine</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">esimese kaadri kuvamine</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">taastamine</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">valmis</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">tundmatu etapp</string>
+</resources>

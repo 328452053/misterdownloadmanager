@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Konkani (कोंकणी): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">पूर्ण जालां आनी अपयशी डाउनलोड</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM सुरू जावंक शकलें ना</string>
+    <!-- machine -->
+    <string name="startup_failed_body">अ‍ॅपाचें इंजिन विंडो दाखोवचे पयलींच थांबलें. सकयले तपशील तें खंय थांबलें तें सांगतात; ते अडचण सोडोवपाक मदत करतात.</string>
+    <!-- machine -->
+    <string name="startup_stage">थांबलें: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">अ‍ॅपाच्या इंजिनान %1$s सेकंदांत पयली फ्रेम रेखाटली ना (थांबलें: %2$s).</item>
+        <item quantity="other">अ‍ॅपाच्या इंजिनान %1$s सेकंदांत पयली फ्रेम रेखाटली ना (थांबलें: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">अ‍ॅपाची नेटिव्ह लायब्ररी लोड करपाक शकली ना (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">परत प्रयत्न करात</string>
+    <!-- machine -->
+    <string name="startup_copy">तपशील कॉपी करात</string>
+    <!-- machine -->
+    <string name="startup_copied">तपशील क्लिपबोर्डांत आसात</string>
+    <!-- machine -->
+    <string name="startup_share">लॉग शेअर करात</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM सुरू जावंक शकलें ना</string>
+    <!-- machine -->
+    <string name="startup_details_title">तांत्रिक तपशील</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">सुरू जावप</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">अ‍ॅपाची नेटिव्ह लायब्ररी लोड जाता</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">अ‍ॅपाचें इंजिन सुरू जावप</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">विंडो तयार करप</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">पयली फ्रेम रेखाटप</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">पुनर्प्राप्ती चालू आसा</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">तयार आसा</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">अज्ञात टप्पो</string>
+</resources>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Telugu (తెలుగు): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">పూర్తయిన మరియు విఫలమైన డౌన్‌లోడ్‌లు</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM ప్రారంభం కాలేదు</string>
+    <!-- machine -->
+    <string name="startup_failed_body">యాప్ తన విండోను ప్రదర్శించడానికి ముందే దాని ఇంజిన్ ఆగిపోయింది. అది ఎక్కడ ఆగిపోయిందో దిగువ వివరాలు తెలియజేస్తాయి; సమస్యను పరిష్కరించడానికి ఇవి సహాయపడతాయి.</string>
+    <!-- machine -->
+    <string name="startup_stage">ఇక్కడ ఆగిపోయింది: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">యాప్ ఇంజిన్ %1$s సెకనులోపు తన మొదటి ఫ్రేమ్‌ను ప్రదర్శించలేకపోయింది (ఇక్కడ ఆగిపోయింది: %2$s).</item>
+        <item quantity="other">యాప్ ఇంజిన్ %1$s సెకన్లలోపు తన మొదటి ఫ్రేమ్‌ను ప్రదర్శించలేకపోయింది (ఇక్కడ ఆగిపోయింది: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">యాప్ నేటివ్ లైబ్రరీని లోడ్ చేయడం సాధ్యం కాలేదు (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">మళ్లీ ప్రయత్నించండి</string>
+    <!-- machine -->
+    <string name="startup_copy">వివరాలను కాపీ చేయి</string>
+    <!-- machine -->
+    <string name="startup_copied">వివరాలు క్లిప్‌బోర్డ్‌లో ఉన్నాయి</string>
+    <!-- machine -->
+    <string name="startup_share">లాగ్‌ను భాగస్వామ్యం చేయండి</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM ప్రారంభం కాలేదు</string>
+    <!-- machine -->
+    <string name="startup_details_title">సాంకేతిక వివరాలు</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">ప్రారంభమవుతోంది</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">యాప్ నేటివ్ లైబ్రరీని లోడ్ చేస్తోంది</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">యాప్ ఇంజిన్‌ను ప్రారంభిస్తోంది</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">విండోను సిద్ధం చేస్తోంది</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">మొదటి ఫ్రేమ్‌ను ప్రదర్శిస్తోంది</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">పునరుద్ధరిస్తోంది</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">సిద్ధంగా ఉంది</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">తెలియని దశ</string>
+</resources>

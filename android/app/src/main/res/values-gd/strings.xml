@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Scottish Gaelic (Gàidhlig): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Luchdachaidhean a-nuas crìochnaichte agus a dh’fhàillig</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Cha b’ urrainn do MDM tòiseachadh</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Sguir einnsean na h-aplacaid mus do tharraing e an uinneag aige. Tha am mion-fhiosrachadh gu h-ìosal ag innse càite an do stad e; cuidichidh seo gus an duilgheadas fhuasgladh.</string>
+    <!-- machine -->
+    <string name="startup_stage">Air a stad aig: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Cha do tharraing einnsean na h-aplacaid a’ chiad fhrèam aige taobh a-staigh %1$s diog (air a stad aig: %2$s).</item>
+        <item quantity="two">Cha do tharraing einnsean na h-aplacaid a’ chiad fhrèam aige taobh a-staigh %1$s dhiog (air a stad aig: %2$s).</item>
+        <item quantity="few">Cha do tharraing einnsean na h-aplacaid a’ chiad fhrèam aige taobh a-staigh %1$s diogan (air a stad aig: %2$s).</item>
+        <item quantity="other">Cha do tharraing einnsean na h-aplacaid a’ chiad fhrèam aige taobh a-staigh %1$s diog (air a stad aig: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Cha b’ urrainnear leabharlann dhùthchasach na h-aplacaid a luchdadh (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Feuch a-rithist</string>
+    <!-- machine -->
+    <string name="startup_copy">Dèan lethbhreac den mhion-fhiosrachadh</string>
+    <!-- machine -->
+    <string name="startup_copied">Tha am mion-fhiosrachadh air a’ chlàr-bhòrd</string>
+    <!-- machine -->
+    <string name="startup_share">Co-roinn an loga</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Cha b’ urrainn do MDM tòiseachadh</string>
+    <!-- machine -->
+    <string name="startup_details_title">Mion-fhiosrachadh teicnigeach</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">a’ tòiseachadh</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">a’ luchdadh leabharlann dhùthchasach na h-aplacaid</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">a’ tòiseachadh einnsean na h-aplacaid</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">ag ullachadh na h-uinneige</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">a’ tarraing a’ chiad fhrèam</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">a’ faighinn thairis air</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">deiseil</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">ìre neo-aithnichte</string>
+</resources>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Spanish (Spain) (Español (España)): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Descargas completadas y fallidas</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM no se pudo iniciar</string>
+    <!-- machine -->
+    <string name="startup_failed_body">El motor de la aplicación se detuvo antes de mostrar su ventana. Los detalles que aparecen a continuación indican dónde se detuvo y ayudan a solucionar el problema.</string>
+    <!-- machine -->
+    <string name="startup_stage">Se detuvo en: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">El motor de la aplicación no mostró su primer fotograma en %1$s segundo (se detuvo en: %2$s).</item>
+        <item quantity="other">El motor de la aplicación no mostró su primer fotograma en %1$s segundos (se detuvo en: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">No se pudo cargar la biblioteca nativa de la aplicación (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Volver a intentar</string>
+    <!-- machine -->
+    <string name="startup_copy">Copiar detalles</string>
+    <!-- machine -->
+    <string name="startup_copied">Los detalles se han copiado al portapapeles</string>
+    <!-- machine -->
+    <string name="startup_share">Compartir registro</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM no se pudo iniciar</string>
+    <!-- machine -->
+    <string name="startup_details_title">Detalles técnicos</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">iniciando</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">cargando la biblioteca nativa de la aplicación</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">iniciando el motor de la aplicación</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">preparando la ventana</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">mostrando el primer fotograma</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">recuperando</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">listo</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">una fase desconocida</string>
+</resources>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Swedish (Svenska): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Färdiga och misslyckade hämtningar</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Det gick inte att starta MDM</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Appens motor stoppades innan fönstret ritades upp. Informationen nedan visar var den stoppades, vilket kan hjälpa till att lösa problemet.</string>
+    <!-- machine -->
+    <string name="startup_stage">Stoppades vid: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Appens motor ritade inte upp sin första bildruta inom %1$s sekund (stoppades vid: %2$s).</item>
+        <item quantity="other">Appens motor ritade inte upp sin första bildruta inom %1$s sekunder (stoppades vid: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Appens interna bibliotek kunde inte läsas in (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Försök igen</string>
+    <!-- machine -->
+    <string name="startup_copy">Kopiera information</string>
+    <!-- machine -->
+    <string name="startup_copied">Informationen har kopierats till Urklipp</string>
+    <!-- machine -->
+    <string name="startup_share">Dela logg</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Det gick inte att starta MDM</string>
+    <!-- machine -->
+    <string name="startup_details_title">Teknisk information</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">startar</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">läser in appens interna bibliotek</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">startar appens motor</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">förbereder fönstret</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">ritar upp den första bildrutan</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">återställer</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">klar</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">ett okänt steg</string>
+</resources>

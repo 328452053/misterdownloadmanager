@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Chinese (Traditional) (繁體中文): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">已完成和失敗的下載項目</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM 無法啟動</string>
+    <!-- machine -->
+    <string name="startup_failed_body">應用程式引擎在繪製視窗前停止運作。下方的詳細資訊說明停止的位置，有助於解決問題。</string>
+    <!-- machine -->
+    <string name="startup_stage">停止於：%1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="other">應用程式引擎未在 %1$s 秒內繪製第一幀 (停止於：%2$s)。</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">無法載入應用程式的原生程式庫 (%1$s：%2$s)。</string>
+    <!-- machine -->
+    <string name="startup_retry">再試一次</string>
+    <!-- machine -->
+    <string name="startup_copy">複製詳細資料</string>
+    <!-- machine -->
+    <string name="startup_copied">詳細資料已複製到剪貼簿</string>
+    <!-- machine -->
+    <string name="startup_share">分享記錄</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM 無法啟動</string>
+    <!-- machine -->
+    <string name="startup_details_title">技術詳細資料</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">正在啟動</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">正在載入應用程式的原生程式庫</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">正在啟動應用程式引擎</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">正在準備視窗</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">正在繪製第一幀</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">正在復原</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">就緒</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">未知的階段</string>
+</resources>

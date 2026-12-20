@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Malayalam (മലയാളം): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">പൂർത്തിയായതും പരാജയപ്പെട്ടതുമായ ഡൗൺലോഡുകൾ</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM ആരംഭിക്കാനായില്ല</string>
+    <!-- machine -->
+    <string name="startup_failed_body">ആപ്പിന്റെ സ്ക്രീൻ വരയ്ക്കുന്നതിന് മുമ്പ് ആപ്പിന്റെ എഞ്ചിൻ പ്രവർത്തനം നിർത്തി. എവിടെയാണ് നിർത്തിയതെന്ന് താഴെയുള്ള വിശദാംശങ്ങൾ കാണിക്കുന്നു; പ്രശ്നം പരിഹരിക്കാൻ അവ സഹായിക്കും.</string>
+    <!-- machine -->
+    <string name="startup_stage">നിർത്തിയ ഘട്ടം: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">ആപ്പിന്റെ എഞ്ചിന് %1$s സെക്കൻഡിനുള്ളിൽ ആദ്യ ഫ്രെയിം റെൻഡർ ചെയ്യാനായില്ല (നിർത്തിയ ഘട്ടം: %2$s).</item>
+        <item quantity="other">ആപ്പിന്റെ എഞ്ചിന് %1$s സെക്കൻഡുകൾക്കുള്ളിൽ ആദ്യ ഫ്രെയിം റെൻഡർ ചെയ്യാനായില്ല (നിർത്തിയ ഘട്ടം: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">ആപ്പിന്റെ നേറ്റീവ് ലൈബ്രറി ലോഡ് ചെയ്യാനായില്ല (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">വീണ്ടും ശ്രമിക്കുക</string>
+    <!-- machine -->
+    <string name="startup_copy">വിശദാംശങ്ങൾ പകർത്തുക</string>
+    <!-- machine -->
+    <string name="startup_copied">വിശദാംശങ്ങൾ ക്ലിപ്പ്ബോർഡിലേക്ക് പകർത്തി</string>
+    <!-- machine -->
+    <string name="startup_share">ലോഗ് പങ്കിടുക</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM ആരംഭിക്കാനായില്ല</string>
+    <!-- machine -->
+    <string name="startup_details_title">സാങ്കേതിക വിശദാംശങ്ങൾ</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">ആരംഭിക്കുന്നു</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">ആപ്പിന്റെ നേറ്റീവ് ലൈബ്രറി ലോഡ് ചെയ്യുന്നു</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">ആപ്പിന്റെ എഞ്ചിൻ ആരംഭിക്കുന്നു</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">വിൻഡോ തയ്യാറാക്കുന്നു</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">ആദ്യ ഫ്രെയിം റെൻഡർ ചെയ്യുന്നു</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">വീണ്ടെടുക്കുന്നു</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">തയ്യാറാണ്</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">അജ്ഞാതമായ ഘട്ടം</string>
+</resources>

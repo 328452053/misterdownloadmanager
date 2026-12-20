@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in French (Canada) (Français (Canada)): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Téléchargements terminés et échoués</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Impossible de démarrer MDM</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Le moteur de l’application s’est arrêté avant d’afficher son écran. Les détails ci-dessous indiquent où il s’est arrêté et aident à corriger le problème.</string>
+    <!-- machine -->
+    <string name="startup_stage">Arrêté à : %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Le moteur de l’application n’a pas affiché sa première image dans les %1$s secondes (arrêt à : %2$s).</item>
+        <item quantity="other">Le moteur de l’application n’a pas affiché sa première image dans les %1$s secondes (arrêt à : %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Impossible de charger la bibliothèque native de l’application (%1$s : %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Réessayer</string>
+    <!-- machine -->
+    <string name="startup_copy">Copier les détails</string>
+    <!-- machine -->
+    <string name="startup_copied">Les détails sont dans le presse-papiers</string>
+    <!-- machine -->
+    <string name="startup_share">Partager le journal</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Impossible de démarrer MDM</string>
+    <!-- machine -->
+    <string name="startup_details_title">Détails techniques</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">démarrage</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">chargement de la bibliothèque native de l’application</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">démarrage du moteur de l’application</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">préparation de la fenêtre</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">affichage de la première image</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">récupération</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">prêt</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">étape inconnue</string>
+</resources>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Kazakh (Қазақ тілі): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Аяқталған және сәтсіз жүктеп алулар</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM іске қосылмады</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Қолданбаның ядросы терезесін көрсетпей тұрып тоқтады. Төмендегі мәліметтер оның қай жерде тоқтағанын көрсетеді; олар ақаулықты шешуге көмектеседі.</string>
+    <!-- machine -->
+    <string name="startup_stage">Тоқтаған жері: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Қолданбаның ядросы %1$s секунд ішінде алғашқы кадрды көрсете алмады (мына кезеңде тоқтады: %2$s).</item>
+        <item quantity="other">Қолданбаның ядросы %1$s секунд ішінде алғашқы кадрды көрсете алмады (мына кезеңде тоқтады: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Қолданбаның нативті кітапханасын жүктеу мүмкін болмады (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Қайталап көру</string>
+    <!-- machine -->
+    <string name="startup_copy">Мәліметтерді көшіру</string>
+    <!-- machine -->
+    <string name="startup_copied">Мәліметтер алмасу буферіне көшірілді</string>
+    <!-- machine -->
+    <string name="startup_share">Журналды бөлісу</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM іске қосылмады</string>
+    <!-- machine -->
+    <string name="startup_details_title">Техникалық мәліметтер</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">іске қосылуда</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">қолданбаның нативті кітапханасы жүктелуде</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">қолданба қозғалтқышы іске қосылуда</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">терезе дайындалуда</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">алғашқы кадр салынуда</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">қалпына келтірілуде</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">дайын</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">белгісіз кезең</string>
+</resources>

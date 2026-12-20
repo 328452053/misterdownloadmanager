@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Ukrainian (Українська): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Завершені та невдалі завантаження</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Не вдалося запустити MDM</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Рушій програми зупинився до відображення її вікна. Наведені нижче відомості вказують, де сталася зупинка; вони допоможуть усунути проблему.</string>
+    <!-- machine -->
+    <string name="startup_stage">Зупинено на етапі: %1$s</string>
+    <!-- machine -->
+    <string name="startup_library_failed">Не вдалося завантажити нативну бібліотеку програми (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Спробувати ще раз</string>
+    <!-- machine -->
+    <string name="startup_copy">Копіювати відомості</string>
+    <!-- machine -->
+    <string name="startup_copied">Відомості скопійовано в буфер обміну</string>
+    <!-- machine -->
+    <string name="startup_share">Поділитися журналом</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Не вдалося запустити MDM</string>
+    <!-- machine -->
+    <string name="startup_details_title">Технічні відомості</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">запуск</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">завантаження нативної бібліотеки програми</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">запуск рушія програми</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">підготовка вікна</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">відображення першого кадру</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">відновлення</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">готовність</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">невідомий етап</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Рушій програми не відобразив свій перший кадр протягом %1$s секунди (зупинено на: %2$s).</item>
+        <item quantity="few">Рушій програми не відобразив свій перший кадр протягом %1$s секунд (зупинено на: %2$s).</item>
+        <item quantity="many">Рушій програми не відобразив свій перший кадр протягом %1$s секунд (зупинено на: %2$s).</item>
+        <item quantity="other">Рушій програми не відобразив свій перший кадр протягом %1$s секунди (зупинено на: %2$s).</item>
+    </plurals>
+</resources>

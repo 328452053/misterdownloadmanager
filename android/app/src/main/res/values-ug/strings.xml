@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Uyghur (ئۇيغۇرچە): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">تاماملانغان ۋە مەغلۇپ بولغان چۈشۈرۈشلەر</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM قوزغىمىدى</string>
+    <!-- machine -->
+    <string name="startup_failed_body">ئەپ ماتورى كۆزنەكنى سىزىشتىن بۇرۇن توختاپ قالدى. تۆۋەندىكى تەپسىلاتلار قەيەردە توختاپ قالغانلىقىنى كۆرسىتىدۇ؛ ئۇلار مەسىلىنى ھەل قىلىشقا ياردەم بېرىدۇ.</string>
+    <!-- machine -->
+    <string name="startup_stage">توختىغان باسقۇچ: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">ئەپ ماتورى %1$s سېكۇنت ئىچىدە تۇنجى كاندۇكنى سىزالمىدى (توختىغان باسقۇچ: %2$s).</item>
+        <item quantity="other">ئەپ ماتورى %1$s سېكۇنت ئىچىدە تۇنجى كاندۇكنى سىزالمىدى (توختىغان باسقۇچ: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">ئەپنىڭ يەرلىك ئامبىرىنى يۈكلىگىلى بولمىدى (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">قايتا سىناڭ</string>
+    <!-- machine -->
+    <string name="startup_copy">تەپسىلاتلارنى كۆچۈرۈش</string>
+    <!-- machine -->
+    <string name="startup_copied">تەپسىلاتلار چاپلاش تاختىسىغا كۆچۈرۈلدى</string>
+    <!-- machine -->
+    <string name="startup_share">خاتىرىنى ھەمبەھىرلەش</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM قوزغىمىدى</string>
+    <!-- machine -->
+    <string name="startup_details_title">تېخنىكىلىق تەپسىلاتلار</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">قوزغىلىۋاتىدۇ</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">ئەپنىڭ يەرلىك ئامبىرىنى يۈكلەش</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">ئەپ ماتورىنى قوزغىتىش</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">كۆزنەكنى تەييارلاش</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">تۇنجى كاندۇكنى سىزىش</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">ئەسلىگە كېلىۋاتىدۇ</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">تەييار</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">نامەلۇم باسقۇچ</string>
+</resources>

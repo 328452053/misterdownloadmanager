@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Icelandic (Íslenska): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Lokið niðurhal og niðurhal sem mistókst</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Ekki tókst að ræsa MDM</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Forritsvélin stöðvaðist áður en hún birti gluggann sinn. Upplýsingarnar hér að neðan sýna hvar hún stöðvaðist; þær hjálpa til við að leysa vandann.</string>
+    <!-- machine -->
+    <string name="startup_stage">Stöðvaðist við: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Forritsvélin birti ekki fyrsta rammann innan %1$s sekúndu (stöðvaðist við: %2$s).</item>
+        <item quantity="other">Forritsvélin birti ekki fyrsta rammann innan %1$s sekúndna (stöðvaðist við: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Ekki tókst að hlaða innkerfissafni forritsins (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Reyna aftur</string>
+    <!-- machine -->
+    <string name="startup_copy">Afrita upplýsingar</string>
+    <!-- machine -->
+    <string name="startup_copied">Upplýsingarnar eru á klippiborðinu</string>
+    <!-- machine -->
+    <string name="startup_share">Deila ferilskrá</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Ekki tókst að ræsa MDM</string>
+    <!-- machine -->
+    <string name="startup_details_title">Tæknilegar upplýsingar</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">ræsingu</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">hleðslu á innbyggðu safni forritsins</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">ræsingu forritsvélarinnar</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">undirbúning gluggans</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">birtingu fyrsta ramma</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">endurheimt</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">tilbúið</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">óþekkt stig</string>
+</resources>

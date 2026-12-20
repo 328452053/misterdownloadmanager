@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Azerbaijani (Azərbaycan): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Bitmiş və uğursuz endirmələr</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM başlaya bilmədi</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Tətbiqin mühərriki pəncərəni göstərməzdən əvvəl dayandı. Aşağıdakı təfərrüatlar onun harada dayandığını göstərir və problemi aradan qaldırmağa kömək edir.</string>
+    <!-- machine -->
+    <string name="startup_stage">Dayandığı mərhələ: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Tətbiqin mühərriki %1$s saniyə ərzində ilk kadrı çəkmədi (dayandığı mərhələ: %2$s).</item>
+        <item quantity="other">Tətbiqin mühərriki %1$s saniyə ərzində ilk kadrı çəkmədi (dayandığı mərhələ: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Tətbiqin yerli kitabxanasını yükləmək mümkün olmadı (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Yenidən cəhd edin</string>
+    <!-- machine -->
+    <string name="startup_copy">Təfərrüatları kopyala</string>
+    <!-- machine -->
+    <string name="startup_copied">Təfərrüatlar bufer lövhəsindədir</string>
+    <!-- machine -->
+    <string name="startup_share">Jurnalı paylaş</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM başlaya bilmədi</string>
+    <!-- machine -->
+    <string name="startup_details_title">Texniki təfərrüatlar</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">başlanır</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">tətbiqin yerli kitabxanası yüklənir</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">tətbiqin mühərriki işə salınır</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">pəncərə hazırlanır</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">ilk kadr çəkilir</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">bərpa olunur</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">hazır</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">naməlum mərhələ</string>
+</resources>

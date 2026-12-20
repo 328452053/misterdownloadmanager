@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Hindi (हिन्दी): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">पूर्ण और विफल डाउनलोड</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM प्रारंभ नहीं हो सका</string>
+    <!-- machine -->
+    <string name="startup_failed_body">ऐप का इंजन विंडो रेंडर करने से पहले ही बंद हो गया। नीचे दिए गए विवरण बताते हैं कि यह कहाँ रुका था; वे समस्या को ठीक करने में मदद करते हैं।</string>
+    <!-- machine -->
+    <string name="startup_stage">यहाँ रुका: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">ऐप का इंजन %1$s सेकंड के भीतर अपना पहला फ़्रेम रेंडर नहीं कर सका (यहाँ रुका: %2$s)।</item>
+        <item quantity="other">ऐप का इंजन %1$s सेकंड के भीतर अपना पहला फ़्रेम रेंडर नहीं कर सका (यहाँ रुका: %2$s)।</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">ऐप की नेटिव लाइब्रेरी लोड नहीं की जा सकी (%1$s: %2$s)।</string>
+    <!-- machine -->
+    <string name="startup_retry">फिर से कोशिश करें</string>
+    <!-- machine -->
+    <string name="startup_copy">विवरण कॉपी करें</string>
+    <!-- machine -->
+    <string name="startup_copied">विवरण क्लिपबोर्ड पर कॉपी कर दिए गए हैं</string>
+    <!-- machine -->
+    <string name="startup_share">लॉग साझा करें</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM प्रारंभ नहीं हो सका</string>
+    <!-- machine -->
+    <string name="startup_details_title">तकनीकी विवरण</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">प्रारंभ हो रहा है</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">ऐप की नेटिव लाइब्रेरी लोड हो रही है</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">ऐप का इंजन प्रारंभ हो रहा है</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">विंडो तैयार की जा रही है</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">पहला फ़्रेम रेंडर हो रहा है</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">रिकवर किया जा रहा है</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">तैयार</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">एक अज्ञात चरण</string>
+</resources>

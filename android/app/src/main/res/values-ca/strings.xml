@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Catalan (Català): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Baixades finalitzades i fallides</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM no s\'ha pogut iniciar</string>
+    <!-- machine -->
+    <string name="startup_failed_body">El motor de l\'aplicació s\'ha aturat abans de dibuixar la finestra. Els detalls següents indiquen on s\'ha aturat; ajuden a resoldre el problema.</string>
+    <!-- machine -->
+    <string name="startup_stage">Aturat a: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">El motor de l\'aplicació no ha dibuixat el primer fotograma en %1$s segon (aturat a: %2$s).</item>
+        <item quantity="other">El motor de l\'aplicació no ha dibuixat el primer fotograma en %1$s segons (aturat a: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">No s\'ha pogut carregar la biblioteca nativa de l\'aplicació (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Torna-ho a provar</string>
+    <!-- machine -->
+    <string name="startup_copy">Copia els detalls</string>
+    <!-- machine -->
+    <string name="startup_copied">Els detalls són al porta-retalls</string>
+    <!-- machine -->
+    <string name="startup_share">Comparteix el registre</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM no s\'ha pogut iniciar</string>
+    <!-- machine -->
+    <string name="startup_details_title">Detalls tècnics</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">iniciant</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">carregant la biblioteca nativa de l\'aplicació</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">iniciant el motor de l\'aplicació</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">preparant la finestra</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">dibuixant el primer fotograma</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">recuperant</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">a punt</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">una fase desconeguda</string>
+</resources>

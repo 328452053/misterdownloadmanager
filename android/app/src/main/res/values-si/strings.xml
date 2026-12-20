@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Sinhala (සිංහල): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">අවසන් වූ සහ අසාර්ථක වූ බාගැනීම්</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM ආරම්භ කිරීමට නොහැකි විය</string>
+    <!-- machine -->
+    <string name="startup_failed_body">යෙදුමේ එන්ජිම එහි කවුළුව පෙන්වීමට පෙර නතර විය. පහත විස්තරවල එය නතර වූ තැන දක්වා ඇත; ගැටලුව විසඳීමට ඒවා උපකාරී වේ.</string>
+    <!-- machine -->
+    <string name="startup_stage">නතර වූයේ: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">යෙදුමේ එන්ජිම තත්පර %1$sක් තුළ එහි පළමු රාමුව නොඇඳීය (%2$s හිදී නතර විය).</item>
+        <item quantity="other">යෙදුමේ එන්ජිම තත්පර %1$sක් තුළ එහි පළමු රාමුව නොඇඳීය (%2$s හිදී නතර විය).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">යෙදුමේ ස්වදේශීය පුස්තකාලය පූරණය කළ නොහැකි විය (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">නැවත උත්සාහ කරන්න</string>
+    <!-- machine -->
+    <string name="startup_copy">විස්තර පිටපත් කරන්න</string>
+    <!-- machine -->
+    <string name="startup_copied">විස්තර ක්ලිප්බෝඩයට පිටපත් කර ඇත</string>
+    <!-- machine -->
+    <string name="startup_share">ලඝු-සටහන බෙදාගන්න</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM ආරම්භ කිරීමට නොහැකි විය</string>
+    <!-- machine -->
+    <string name="startup_details_title">තාක්ෂණික විස්තර</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">ආරම්භ වෙමින්</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">යෙදුමේ ස්වදේශීය පුස්තකාලය පූරණය වෙමින්</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">යෙදුමේ එන්ජිම ආරම්භ වෙමින්</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">කවුළුව සූදානම් වෙමින්</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">පළමු රාමුව අඳිමින්</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">යථා තත්ත්වයට පත් වෙමින්</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">සූදානම්</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">නොදන්නා අදියරක්</string>
+</resources>

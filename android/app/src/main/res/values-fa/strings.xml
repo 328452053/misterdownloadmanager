@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Persian (فارسی): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">بارگیری‌های تکمیل‌شده و ناموفق</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM راه‌اندازی نشد</string>
+    <!-- machine -->
+    <string name="startup_failed_body">موتور برنامه پیش از رسم پنجره متوقف شد. جزئیات زیر محل توقف را مشخص می‌کنند و به رفع مشکل کمک می‌کنند.</string>
+    <!-- machine -->
+    <string name="startup_stage">توقف در: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">موتور برنامه فریم اول را ظرف %1$s ثانیه نمایش نداد (توقف در: %2$s).</item>
+        <item quantity="other">موتور برنامه فریم اول را ظرف %1$s ثانیه نمایش نداد (توقف در: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">کتابخانه بومی برنامه بارگیری نشد (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">دوباره امتحان کنید</string>
+    <!-- machine -->
+    <string name="startup_copy">کپی جزئیات</string>
+    <!-- machine -->
+    <string name="startup_copied">جزئیات در کلیپ‌بورد کپی شد</string>
+    <!-- machine -->
+    <string name="startup_share">اشتراک‌گذاری گزارش</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM راه‌اندازی نشد</string>
+    <!-- machine -->
+    <string name="startup_details_title">جزئیات فنی</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">شروع به کار</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">بارگیری کتابخانه بومی برنامه</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">راه‌اندازی موتور برنامه</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">آماده‌سازی پنجره</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">رسم فریم اول</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">بازیابی</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">آماده</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">مرحله ناشناخته</string>
+</resources>

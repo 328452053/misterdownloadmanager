@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Welsh (Cymraeg): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Lawrlwythiadau wedi\'u cwblhau ac wedi methu</string>
+    <!-- machine -->
+    <string name="startup_failed_title">Doedd dim modd i MDM gychwyn</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Daeth peiriant yr ap i ben cyn iddo arddangos ei ffenestr. Mae\'r manylion isod yn dweud lle y daeth i ben; maen nhw\'n helpu i ddatrys y broblem.</string>
+    <!-- machine -->
+    <string name="startup_stage">Wedi stopio wrth: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="zero">Methodd peiriant yr ap ag arddangos ei ffrâm gyntaf o fewn %1$s eiliad (wedi stopio yn: %2$s).</item>
+        <item quantity="one">Methodd peiriant yr ap ag arddangos ei ffrâm gyntaf o fewn %1$s eiliad (wedi stopio yn: %2$s).</item>
+        <item quantity="two">Methodd peiriant yr ap ag arddangos ei ffrâm gyntaf o fewn %1$s eiliad (wedi stopio yn: %2$s).</item>
+        <item quantity="few">Methodd peiriant yr ap ag arddangos ei ffrâm gyntaf o fewn %1$s eiliad (wedi stopio yn: %2$s).</item>
+        <item quantity="many">Methodd peiriant yr ap ag arddangos ei ffrâm gyntaf o fewn %1$s eiliad (wedi stopio yn: %2$s).</item>
+        <item quantity="other">Methodd peiriant yr ap ag arddangos ei ffrâm gyntaf o fewn %1$s eiliad (wedi stopio yn: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Doedd dim modd llwytho llyfrgell frodorol yr ap (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Ceisio eto</string>
+    <!-- machine -->
+    <string name="startup_copy">Copïo manylion</string>
+    <!-- machine -->
+    <string name="startup_copied">Mae\'r manylion ar y clipfwrdd</string>
+    <!-- machine -->
+    <string name="startup_share">Rhannu log</string>
+    <!-- machine -->
+    <string name="startup_share_subject">Doedd dim modd i MDM gychwyn</string>
+    <!-- machine -->
+    <string name="startup_details_title">Manylion technegol</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">cychwyn</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">llwytho llyfrgell frodorol yr ap</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">cychwyn peiriant yr ap</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">paratoi\'r ffenestr</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">tynnu\'r ffrâm gyntaf</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">adfer</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">yn barod</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">cam anhysbys</string>
+</resources>

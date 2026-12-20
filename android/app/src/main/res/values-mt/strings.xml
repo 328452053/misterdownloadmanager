@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android app's own texts in Maltese (Malti): values/strings.xml, written by
+     tools/i18n/android_strings.py. A row marked machine was translated by a model; a native
+     speaker deletes that line after checking it. -->
+<resources>
+    <!-- machine -->
+    <string name="channel_done">Tniżżil lest u fallut</string>
+    <!-- machine -->
+    <string name="startup_failed_title">MDM ma setax jibda</string>
+    <!-- machine -->
+    <string name="startup_failed_body">Il-magna tal-app waqfet qabel ma fasslet it-tieqa tagħha. Id-dettalji hawn taħt juru fejn waqfet; dawn jgħinu biex tissolva l-problema.</string>
+    <!-- machine -->
+    <string name="startup_stage">Waqaf fi: %1$s</string>
+    <!-- machine -->
+    <plurals name="startup_timeout">
+        <item quantity="one">Il-magna tal-app ma rrendietx l-ewwel frejm tagħha fi żmien %1$s sekonda (waqfet fi: %2$s).</item>
+        <item quantity="two">Il-magna tal-app ma rrendietx l-ewwel frejm tagħha fi żmien %1$s sekondi (waqfet fi: %2$s).</item>
+        <item quantity="few">Il-magna tal-app ma rrendietx l-ewwel frejm tagħha fi żmien %1$s sekondi (waqfet fi: %2$s).</item>
+        <item quantity="many">Il-magna tal-app ma rrendietx l-ewwel frejm tagħha fi żmien %1$s-il sekonda (waqfet fi: %2$s).</item>
+        <item quantity="other">Il-magna tal-app ma rrendietx l-ewwel frejm tagħha fi żmien %1$s sekondi (waqfet fi: %2$s).</item>
+    </plurals>
+    <!-- machine -->
+    <string name="startup_library_failed">Il-librerija nattiva tal-app ma setgħetx titgħabba (%1$s: %2$s).</string>
+    <!-- machine -->
+    <string name="startup_retry">Erġa\' pprova</string>
+    <!-- machine -->
+    <string name="startup_copy">Ikkopja d-dettalji</string>
+    <!-- machine -->
+    <string name="startup_copied">Id-dettalji qegħdin fuq il-clipboard</string>
+    <!-- machine -->
+    <string name="startup_share">Aqsam ir-reġistru</string>
+    <!-- machine -->
+    <string name="startup_share_subject">MDM ma setax jibda</string>
+    <!-- machine -->
+    <string name="startup_details_title">Dettalji tekniċi</string>
+    <!-- machine -->
+    <string name="startup_stage_initializing">qed jibda</string>
+    <!-- machine -->
+    <string name="startup_stage_native_library">qed titgħabba l-librerija nattiva tal-app</string>
+    <!-- machine -->
+    <string name="startup_stage_engine_starting">qed tinbeda l-magna tal-app</string>
+    <!-- machine -->
+    <string name="startup_stage_ui_initializing">qed titħejja t-tieqa</string>
+    <!-- machine -->
+    <string name="startup_stage_first_frame">qed jitpinġa l-ewwel frejm</string>
+    <!-- machine -->
+    <string name="startup_stage_recovering">qed tirkupra</string>
+    <!-- machine -->
+    <string name="startup_stage_ready">lest</string>
+    <!-- machine -->
+    <string name="startup_stage_unknown">stadju mhux magħruf</string>
+</resources>
