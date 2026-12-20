@@ -1,16 +1,17 @@
 # The Android release, built by GitHub's runners instead of the maintainer's computer:
 # libmdm.so with the release profile (fat LTO) for each edition and ABI in parallel (six jobs),
-# then one job makes the Google Play edition's AAB and the full edition's APKs from them with the
-# same script a release built locally uses (tools/android/build-android.mjs release --unsigned
-# --native), checks them (tools/android/verify-release.mjs) and records their build provenance.
-# Then both editions' x86_64 APKs of that release run in an emulator (the `smoke` job, signed
+# then one job makes the Google Play edition's AAB and the full edition's universal APK from them
+# with the same script a release built locally uses (tools/android/build-android.mjs release
+# --unsigned --native), checks them (tools/android/verify-release.mjs) and records their build provenance.
+# Then both editions of that release run in an x86_64 emulator (the `smoke` job, signed
 # there with a throwaway key). Then the `sign` job signs them with tools/android/sign-release.mjs
 # (its own checks, then verify-release.mjs --expect-cert):
 # - on a pushed release tag (v*) with the release key, from the `android-release` environment,
 #   whose secrets only a v* tag's run can read (its deployment rule); the `attach` job then puts
-#   the four APKs and their SHA256SUMS on the tag's GitHub release (tools/android/attach-release.mjs,
-#   which release.yml's publish job runs too: whichever finishes second attaches them) and keeps
-#   the signed AAB for Google Play as the artifact `android-release-play`;
+#   the universal APK (no APK per ABI after 0.6.1) and its SHA256SUMS on the tag's GitHub release
+#   and starts the website's rebuild (tools/android/attach-release.mjs, which release.yml's
+#   publish job runs too: whichever finishes second attaches them) and keeps the signed AAB for
+#   Google Play as the artifact `android-release-play`;
 # - run by hand or from a branch, with a throwaway key made in the job (no environment, no
 #   secret), checked against that key's certificate, attaching nothing.
 # The maintainer's computer can still sign a run (sign-release.mjs --run): android/RELEASING.md.
@@ -196,10 +197,10 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # The AAB and the APKs from those libraries, through the release script, as a release built
-  # locally: the same Gradle runs, versionCode and file names.
+  # The AAB and the universal APK from those libraries, through the release script, as a release
+  # built locally: the same Gradle runs, versionCode and file names.
   package:
-    name: AAB and APKs (unsigned)
+    name: AAB and APK (unsigned)
     needs: native
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -310,9 +311,10 @@ jobs:
           retention-days: 1
 
   # The release build itself in an emulator (Android 14, x86_64), as android.yml runs the debug
-  # build: each edition's x86_64 APK (the Play edition's made from its AAB by bundletool, as Play
-  # makes one) installed fresh and started, its first start showing the phone's language page,
-  # one download from the lab server finishing, and no crash (tools/android/smoke.sh --release).
+  # build: each edition's APK (the full edition's universal one, the Play edition's made from its
+  # AAB by bundletool, as Play makes one) installed fresh and started, its first start showing
+  # the phone's language page, one download from the lab server finishing, and no crash
+  # (tools/android/smoke.sh --release).
   # The release is unsigned here and Android installs only a signed APK: they are signed in this
   # job with a throwaway key made in this job, never the release key, and nothing of it is kept.
   # A run whose smoke test failed isn't signed: sign-release.mjs takes only a successful run.
@@ -350,7 +352,7 @@ jobs:
             -alias throwaway -keyalg RSA -keysize 2048 -validity 2 -dname "CN=MDM CI throwaway" -noprompt
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
           echo "build-tools: $tools"
-          full=$(ls "$RUNNER_TEMP"/release/MisterDownloadManager-*-android-x86_64*.apk)
+          full=$(ls "$RUNNER_TEMP"/release/MisterDownloadManager-*-android-universal*.apk)
           aab=$(ls "$RUNNER_TEMP"/release/MisterDownloadManager-*-android-play*.aab)
           # The full edition's APK as it was built (aligned, 16 KB pages), signed. (Unsigned, the
           # release's files are named ...-unsigned.apk and ...-unsigned.aab.)
@@ -506,7 +508,7 @@ jobs:
           fi
           test ! -e "$RUNNER_TEMP/key"
 
-      # The GitHub release's files: the four APKs and their sums, checked again (names for the
+      # The GitHub release's files: the universal APK and its sums, checked again (names for the
       # tag's version, sums, the certificate); the AAB and the Play Console's texts apart.
       - name: The release's files
         env:
@@ -540,8 +542,8 @@ jobs:
           if-no-files-found: error
           retention-days: ${{ env.RELEASE_KEY == 'true' && 90 || 3 }}
 
-  # The four APKs and their sums on the tag's GitHub release, then the website rebuilt (its APK
-  # button links them). release.yml publishes that release, maybe hours later (its Windows
+  # The universal APK and its sums on the tag's GitHub release, then the website rebuilt (its APK
+  # button links it; attach-release.mjs starts pages.yml whenever it added a file). release.yml publishes that release, maybe hours later (its Windows
   # signing waits for the maintainer's approval): if it isn't there yet, this ends quietly and
   # release.yml's publish job attaches them from `android-release-signed` when it publishes
   # (tools/android/attach-release.mjs says why one of the two always does).
@@ -552,7 +554,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: write # uploads the APKs to the tag's release
+      contents: write # uploads the APK to the tag's release
       actions: write # starts the website's rebuild (pages.yml)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0

@@ -216,6 +216,9 @@ VERSION = published_version()
 SETUP_SIZE = setup_size()
 TODAY = datetime.date.today().isoformat()
 RELEASE = f"{REPO}/releases/download/v{VERSION}/MisterDownloadManager-{VERSION}"
+# The Android app's full edition: one APK for every phone, MisterDownloadManager-<version>-android-
+# universal.apk (the download page shows the name's end, as here).
+APK = "universal.apk"
 FILES = {
     "setup": f"{RELEASE}-setup.exe",
     "portable": f"{RELEASE}-portable.zip",
@@ -244,11 +247,10 @@ FILES = {
     "deb_arm64": f"{RELEASE}-linux-arm64.deb",
     "rpm_arm64": f"{RELEASE}-linux-arm64.rpm",
     "tar_arm64": f"{RELEASE}-linux-arm64.tar.gz",
-    # The Android app's full edition (android/RELEASING.md; from version 0.6.0): build.py APKS.
-    "apk_universal": f"{RELEASE}-android-universal.apk",
-    "apk_arm64": f"{RELEASE}-android-arm64-v8a.apk",
-    "apk_arm32": f"{RELEASE}-android-armeabi-v7a.apk",
-    "apk_x86_64": f"{RELEASE}-android-x86_64.apk",
+    # The Android app's full edition (android/RELEASING.md; from version 0.6.0): one universal
+    # APK, every processor's libraries in it (build.py APK). 0.6.0 and 0.6.1 also had one APK per
+    # processor; the site links the universal one only.
+    "apk_universal": f"{RELEASE}-android-{APK}",
     "chromium": f"{RELEASE}-extension-chromium.zip",
     "sums": f"{REPO}/releases/download/v{VERSION}/SHA256SUMS.txt",
     "sums_sig": f"{REPO}/releases/download/v{VERSION}/SHA256SUMS.txt.sig",
@@ -658,7 +660,7 @@ def os_menu() -> str:
         ("linux", "Linux AppImage", "any distribution", FILES["appimage"]),
         ("linux", "Linux .deb / .rpm", "Debian, Ubuntu · Fedora, openSUSE", "/download.html#linux"),
         # The phone: Play's edition (no YouTube downloads, Play's rules) and the full one, the
-        # universal APK that works on any phone (the smaller ones are on the download page).
+        # universal APK that works on any phone (the only one a release has).
         ("android", "Android · Google Play", "No YouTube downloads" + ("" if PLAY_LISTING else " · coming soon"), PLAY_HREF if PLAY_LISTING else ""),
         ("android", "Android · APK", "Full version · works on any phone"
          + ("" if apk_out() else f" · with version {ANNOUNCE[1]}"), apk_href() if apk_out() else "/download.html#android"),
@@ -859,20 +861,10 @@ PLAY_HREF = PLAY_LISTING or "/android.html#get-it"
 # filling the file's width; styles.css sizes each by the badge, so all are as tall on the page.
 PLAY_PADDED = {"en", "ar", "fa", "bn"}
 
-# The full edition's APKs (android/RELEASING.md; release.yml publishes them with 0.6.0): the
-# universal one, for any phone, then one per processor, smaller. (FILES key, the file's ending,
-# who it's for, in plain words.)
-APKS = [
-    ("apk_universal", "android-universal.apk", "Any phone or tablet: the one to take if you're not sure"),
-    ("apk_arm64", "android-arm64-v8a.apk", "Most phones (2017 and newer)"),
-    ("apk_arm32", "android-armeabi-v7a.apk", "Older phones"),
-    ("apk_x86_64", "android-x86_64.apk", "Chromebooks and emulators"),
-]
-
-
 def apk_out() -> bool:
-    """Whether the latest published release has the APKs (from version 0.6.0)."""
-    return published(APKS[0][1])
+    """Whether the latest published release has the full edition's APK (from version 0.6.0;
+    android-release.yml attaches it, then rebuilds the site: tools/android/attach-release.mjs)."""
+    return published(f"android-{APK}")
 
 
 def apk_href() -> str:
@@ -938,15 +930,12 @@ def android_credits() -> str:
 
 
 def android_files() -> str:
-    """The download page's Android rows: the universal APK first, then the smaller ones per
-    processor in plain words, then Google Play. Links only to files a release has; before that,
-    the names, and the "Coming with version" tag on the block (no dead links)."""
-    out = apk_out()
-    rows = []
-    for key, tail, who in APKS:
-        name = tail.removeprefix("android-")
-        label = f'<a class="file" href="{FILES[key]}">{name}</a>' if out else f'<span class="file">{name}</span>'
-        rows.append(f'<div><dt>{label}</dt><dd>{who}</dd></div>')
+    """The download page's Android rows: the full edition's one APK (universal, any phone), then
+    Google Play. Links only to a file a release has; before that, the name, and the "Coming with
+    version" tag on the block (no dead links)."""
+    label = (f'<a class="file" href="{FILES["apk_universal"]}">{APK}</a>' if apk_out()
+             else f'<span class="file">{APK}</span>')
+    rows = [f'<div><dt>{label}</dt><dd>Full version: works on any phone or tablet</dd></div>']
     play = (f'<a href="{PLAY_HREF}">Google Play</a>' if PLAY_LISTING
             else '<span class="file is-off" aria-disabled="true">Google Play</span>')
     rows.append(f'<div><dt>{play}</dt><dd>Everything except downloads '

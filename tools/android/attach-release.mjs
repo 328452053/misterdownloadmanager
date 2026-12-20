@@ -1,15 +1,17 @@
 #!/usr/bin/env node
-// The Android files of a GitHub release: the full edition's four APKs and their own
-// MisterDownloadManager-<version>-android-SHA256SUMS.txt, as every release since 0.6.0 has them
-// (the website's APK button links them: tools/website/build.py, apk_out()).
+// The Android files of a GitHub release: the full edition's one APK,
+// MisterDownloadManager-<version>-android-universal.apk (every ABI's libraries in it), and its own
+// MisterDownloadManager-<version>-android-SHA256SUMS.txt (the website's APK button links it:
+// tools/website/build.py, apk_out()). 0.6.0 and 0.6.1 also had an APK per ABI; from the release
+// after them, the universal one only (the owner, 2026-12-20: one file, no confusion).
 //
 //   node tools/android/attach-release.mjs --assets-from <signed release> --out <dir>
 //       [--expect-cert <sha256>] [--tag vX.Y.Z]
 //   node tools/android/attach-release.mjs --tag vX.Y.Z (--dir <dir> | --find-run <commit>)
-//       [--expect-cert <sha256>] [--repo <owner/name>] [--pages] [--dry-run]
+//       [--expect-cert <sha256>] [--repo <owner/name>] [--no-pages] [--dry-run]
 //
-// --assets-from takes the folder sign-release.mjs wrote and copies its APKs into --out with the
-// sums file beside them (--tag: the release must be that tag's version), then checks them.
+// --assets-from takes the folder sign-release.mjs wrote and copies its APK into --out with the
+// sums file beside it (--tag: the release must be that tag's version), then checks them.
 //
 // --tag attaches them to that tag's GitHub release. Two workflows run on a release tag:
 // release.yml publishes the release (after the Windows signing, which may wait hours for the
@@ -22,18 +24,22 @@
 // android-release.yml uploads the artifact before it looks for the release, and release.yml
 // publishes before it looks for the artifact, so one of the two always finds the other's part.
 //
-// Before anything is uploaded, the files are checked: exactly the four APKs and the sums file,
-// named for the tag's version, the sums matching, every APK's signature verifying (apksigner) and
-// all of them carrying the release certificate (RELEASE_CERT_SHA256, or --expect-cert). A file
-// already on the release with the same contents is left as it is; one with other contents stops
-// it (never replaced: deleting a published file is the maintainer's decision). --pages starts the
-// website's rebuild (pages.yml) once a file was added. --dry-run checks and says what it would
-// upload, and changes nothing.
+// Before anything is uploaded, the files are checked: exactly the APK and the sums file, named
+// for the tag's version, the sums matching, the APK holding lib/<abi>/libmdm.so for every ABI
+// (toolchain.mjs's ABIS), the APK's signature verifying (apksigner) and
+// carrying the release certificate (RELEASE_CERT_SHA256, or --expect-cert). A file already on
+// the release with the same contents is left as it is; one with other contents stops it (never
+// replaced: deleting a published file is the maintainer's decision). Once a file was added, the
+// website's rebuild (pages.yml) starts, whoever attached it (a workflow, or the maintainer's
+// computer): its APK button links the release's APK only once a build has seen it there, and
+// links the releases page until then. --no-pages leaves the website alone; --pages, which older
+// command lines pass, is the default. --dry-run checks and says what it would upload, and
+// changes nothing.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { RELEASE_CERT_SHA256, checkSignatures, releasePackages, sha256 } from "./release-files.mjs";
+import { RELEASE_CERT_SHA256, checkSignatures, missingAbis, releasePackages, sha256 } from "./release-files.mjs";
 import { ABIS, apksignerCommand, buildTools, resolveJdk, resolveSdk, run } from "./toolchain.mjs";
 
 const WORKFLOW = "android-release.yml";
@@ -44,7 +50,7 @@ export function sumsName(version) {
   return `MisterDownloadManager-${version}-android-SHA256SUMS.txt`;
 }
 
-/** The APKs a release attaches (all ABIs, as a release is built), in sorted order. */
+/** The APK a release attaches (the universal one: all ABIs, as a release is built), as a list. */
 export function assetApks(version) {
   return releasePackages({ versionName: version, abis: Object.keys(ABIS), unsigned: false })
     .filter((p) => p.kind === "apk")
@@ -52,7 +58,7 @@ export function assetApks(version) {
     .sort();
 }
 
-/** Every file a release attaches: the APKs and the sums file, sorted. */
+/** Every file a release attaches: the APK and the sums file, sorted. */
 export function assetNames(version) {
   return [...assetApks(version), sumsName(version)].sort();
 }
@@ -91,7 +97,7 @@ export function layoutProblems(dir, version) {
   }
   const hashes = Object.fromEntries(assetApks(version).map((n) => [n, sha256(path.join(dir, n))]));
   const sums = fs.readFileSync(path.join(dir, sumsName(version)), "utf8");
-  if (sums !== sumsText(hashes)) problems.push(`${sumsName(version)} doesn't list the APKs' SHA-256 as they are`);
+  if (sums !== sumsText(hashes)) problems.push(`${sumsName(version)} doesn't list the APK's SHA-256 as it is`);
   return problems;
 }
 
@@ -104,16 +110,30 @@ function signingTools() {
   return { jdk, apksigner };
 }
 
-/** Checks an assets folder whole: names, sums, and every APK signed with expectCert. */
+/**
+ * Problems with what the APK carries; [] when it holds libmdm.so for every ABI of ABIS, as the
+ * universal APK must. Its name alone (releasePackages names a build "universal" only for every
+ * ABI) is checked again from its contents: a renamed or hand-made file can't pass.
+ */
+export function abiProblems(dir, version) {
+  return assetApks(version).flatMap((n) => {
+    const missing = missingAbis(path.join(dir, n));
+    return missing.length ? [`${n} has no ${missing.map((a) => `lib/${a}/libmdm.so`).join(", ")}: not a universal APK`] : [];
+  });
+}
+
+/** Checks an assets folder whole: names, sums, every ABI's library, and every APK signed with expectCert. */
 export function checkAssets(dir, version, expectCert) {
   const problems = layoutProblems(dir, version);
   if (problems.length) throw new Error(problems.join("\n"));
+  const abis = abiProblems(dir, version);
+  if (abis.length) throw new Error(abis.join("\n"));
   const cert = checkSignatures(signingTools(), assetApks(version).map((n) => path.join(dir, n)));
-  if (cert !== expectCert) throw new Error(`the APKs are signed with ${cert}, not the expected ${expectCert}`);
-  console.log(`${dir}: ${assetNames(version).length} files, the sums match, every APK signed with ${cert}`);
+  if (cert !== expectCert) throw new Error(`the APK is signed with ${cert}, not the expected ${expectCert}`);
+  console.log(`${dir}: ${assetNames(version).length} files, the sums match, the APK signed with ${cert}`);
 }
 
-/** Copies a signed release's APKs into out with their sums file. */
+/** Copies a signed release's APK into out with its sums file. */
 export function makeAssets(signed, out) {
   const version = signedVersion(signed);
   if (fs.existsSync(out) && fs.readdirSync(out).length) throw new Error(`${out} isn't empty`);
@@ -241,8 +261,8 @@ function main(argv) {
     release = releaseOf(repo, tag);
     const added = upload(repo, tag, release, path.resolve(dir), version, dryRun);
     console.log(`${release.html_url}: ${added.length ? `${dryRun ? "would add" : "added"} ${added.length} files` : "had every Android file already"}`);
-    if (added.length && argv.includes("--pages") && !dryRun) {
-      // The website's APK button links the latest release's APKs once it has them.
+    if (added.length && !argv.includes("--no-pages") && !dryRun) {
+      // The website's APK button links the latest release's APK once a build saw it there.
       gh(["workflow", "run", "pages.yml", "--repo", repo, "--ref", "main"], "rebuilding the website");
       console.log("started the website's rebuild (pages.yml)");
     }

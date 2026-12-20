@@ -7,8 +7,10 @@ their notifications (`Transfers.kt`), Android's keystore, alarms, clipboard, pic
 for the app (`Platform.kt`, `Picker.kt`), and the folders picked on a removable drive, which
 Android lets MDM write only through the picker's grant (`Docs.kt`, `crates/engine/src/docs.rs`), and the helper programs the APK carries.
 
-The full edition's APKs are in the releases from version 0.6.0. Its release builds (the Google Play edition's app bundle and
-the full edition's APKs, signed by the maintainer) are made as [RELEASING.md](RELEASING.md) says.
+The full edition's APK is in the releases from version 0.6.0: one universal APK, every ABI's
+libraries in it (0.6.0 and 0.6.1 also had one per ABI). Its release builds (the Google Play
+edition's app bundle and the full edition's APK, signed by the maintainer) are made as
+[RELEASING.md](RELEASING.md) says.
 
 ## Two editions
 

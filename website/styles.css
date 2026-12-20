@@ -1868,9 +1868,9 @@ html[lang|="it"] .said-tr[data-same="it"], html[lang|="tr"] .said-tr[data-same="
 /* The download page's Android row: its name and tag, the two buttons, then the files. */
 .dl-droid { grid-template-columns: minmax(0, 220px) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; align-items: start; }
 .dl-droid > .getapp { grid-column: 2; grid-row: 1 / 3; margin-top: 4px; }
-.dl-droid > .dl-droid-files { grid-column: 2; grid-row: 3; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 6px; border-top: 1.5px solid var(--ink); padding-top: 4px; }
+/* Two rows side by side: the one universal APK, then Google Play (build.py android_files). */
+.dl-droid > .dl-droid-files { grid-column: 2; grid-row: 3; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 6px; border-top: 1.5px solid var(--ink); padding-top: 4px; }
 .dl-droid > .dl-droid-files > div:first-child { border-inline-start: 0; padding-inline-start: 0; }
-.dl-droid > .dl-droid-files > div:nth-child(5) { grid-column: 1 / -1; border-inline-start: 0; border-top: 1px solid var(--line); padding-inline-start: 0; }
 .dl-droid-files .file { font-family: var(--mono); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .dl-droid-files dt a { color: var(--link); }
 .dl-droid > .dl-droid-fine { grid-column: 2; grid-row: 4; color: var(--ink-3); }
@@ -1886,8 +1886,6 @@ html[lang|="it"] .said-tr[data-same="it"], html[lang|="tr"] .said-tr[data-same="
   [dir="rtl"] .droid-label-card { margin: -64px auto 0 0; transform: rotate(-1.2deg); }
   .dl-droid { grid-template-columns: 1fr auto; }
   .dl-droid > :is(.getapp, .dl-droid-files, .dl-droid-fine) { grid-column: 1 / -1; grid-row: auto; }
-  .dl-droid > .dl-droid-files { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dl-droid > .dl-droid-files > div:nth-child(3) { border-inline-start: 0; padding-inline-start: 0; }
 }
 @media (max-width: 720px) {
   .dl-droid > .dl-droid-files { grid-template-columns: minmax(0, 1fr); }

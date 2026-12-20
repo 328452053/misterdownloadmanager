@@ -4,7 +4,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { run } from "./toolchain.mjs";
+import { ABIS, run } from "./toolchain.mjs";
 
 const WIN = process.platform === "win32";
 
@@ -15,17 +15,34 @@ export const RELEASE_CERT_SHA256 = "c6e30c28ef5af75f9bde5b734376937c6965155eece7
 export const BUILD_INFO = "build-info.json";
 
 /**
- * The AAB and APKs of a release, in the order they are written: [{ name, kind, part }], where
- * part is "play" for the AAB, else the ABI (or "universal") of a full-edition APK.
+ * What a release build's APK is named for: "universal" only when it holds every ABI of ABIS, else
+ * the ABIs it holds, in ABIS's order, joined with "+" (a pull request's check or an emulator builds
+ * x86_64 alone). A build missing an ABI is thus never named as the release's APK, the one name
+ * attach-release.mjs attaches.
+ */
+export function apkPart(abis) {
+  const unknown = abis.filter((a) => !Object.hasOwn(ABIS, a));
+  const held = Object.keys(ABIS).filter((a) => abis.includes(a));
+  if (unknown.length || !held.length) {
+    throw new Error(`the ABIs ${abis.join(", ") || "(none)"}: each must be one of ${Object.keys(ABIS).join(", ")}`);
+  }
+  return held.length === Object.keys(ABIS).length ? "universal" : held.join("+");
+}
+
+/**
+ * The AAB and the APK of a release, in the order they are written: [{ name, kind, part }], where
+ * part is "play" for the AAB, else apkPart(abis): "universal" for the full edition's one APK
+ * (every ABI's libraries in it; 0.6.0 and 0.6.1 also had one APK per ABI), or the ABIs a build
+ * for fewer holds.
  */
 export function releasePackages({ versionName, abis, unsigned }) {
   const prefix = `MisterDownloadManager-${versionName}-android`;
   const suffix = unsigned ? "-unsigned" : "";
-  const list = [{ name: `${prefix}-play${suffix}.aab`, kind: "aab", part: "play" }];
-  // One ABI builds no splits: a single APK, named for its ABI.
-  const parts = abis.length > 1 ? [...abis, "universal"] : abis;
-  for (const p of parts) list.push({ name: `${prefix}-${p}${suffix}.apk`, kind: "apk", part: p });
-  return list;
+  const part = apkPart(abis);
+  return [
+    { name: `${prefix}-play${suffix}.aab`, kind: "aab", part: "play" },
+    { name: `${prefix}-${part}${suffix}.apk`, kind: "apk", part },
+  ];
 }
 
 export function sha256(file) {
@@ -173,6 +190,12 @@ export function signingChanges(unsigned, signed) {
   }
   const added = [...b.keys()].filter((n) => !a.has(n));
   return { count: a.size, changed, removed, added };
+}
+
+/** The ABIs of ABIS an APK lacks lib/<abi>/libmdm.so for; [] when it carries every one. */
+export function missingAbis(apk) {
+  const entries = zipEntries(apk);
+  return Object.keys(ABIS).filter((abi) => !entries.has(`lib/${abi}/libmdm.so`));
 }
 
 /** A JAR signature's own files (what jarsigner adds to an AAB, and v1 signing to an APK). */

@@ -176,17 +176,9 @@ android {
         }
     }
 
-    splits {
-        abi {
-            // Not while building an app bundle: AGP refuses a bundle from shrunk resources split
-            // per ABI (issuetracker.google.com/402800800), and Play splits a bundle itself. So
-            // the release script builds the AAB and the APKs in two Gradle runs.
-            isEnable = abis.size > 1 && gradle.startParameter.taskNames.none { it.contains("bundle", ignoreCase = true) }
-            reset()
-            include(*abis.toTypedArray())
-            isUniversalApk = true
-        }
-    }
+    // No APK split per ABI: an APK carries every ABI it is built for (`mdm.abis`), so a release's
+    // full edition is one universal APK, the only one GitHub and the website offer. Google Play
+    // makes each phone's own APK from the AAB itself.
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

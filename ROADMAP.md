@@ -3702,9 +3702,6 @@ Released on 2026-12-20: everything below is in version 0.6.1.
   Chrome Web Store's and the app folder's
   ([#2742](https://github.com/anefzaoui/misterdownloadmanager/issues/2742))
 - ✅ Release tools: a failed Cargo update restores the previous version in `Cargo.toml` unless the file changed while Cargo ran
-- ✅ Release: each release tag signs the Android app on GitHub's runners and puts its APKs and
-  their checksums on the GitHub release by itself (the website's APK button follows), the Google
-  Play bundle kept for its upload; the maintainer's computer signs only as a fallback
 - ✅ Website: the build follows relative links from each page and checks links to the site that omit the scheme
 - ✅ Safari: links with a percent-encoded file extension follow the same file type settings as ordinary links
 - ✅ Windows 7: the first secure connection no longer waits 20 seconds to over a minute (Check for
@@ -3761,6 +3758,17 @@ Released on 2026-12-20: everything below is in version 0.6.1.
   to come, and a release now checks that every language has every text of the site (a reply
   from GitHub cut off mid-way is asked again instead of failing that check)
   ([#3154](https://github.com/anefzaoui/misterdownloadmanager/issues/3154))
+
+## Done since 0.6.1
+
+These ship in the next version.
+
+- ✅ Release: each release tag signs the Android app on GitHub's runners and puts its APKs and
+  their checksums on the GitHub release by itself (the website's APK button follows), the Google
+  Play bundle kept for its upload; the maintainer's computer signs only as a fallback
+- ✅ Android: one APK to download, the universal one for any phone or tablet (no more APK per
+  processor; Google Play still gets its bundle with every processor), and the website rebuilds
+  itself as soon as a release's APK is attached, so its Android button links it at once
 
 ## Being worked on
 

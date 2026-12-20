@@ -7,17 +7,12 @@ download engine as on a computer and an interface laid out for a finger.
 
 ## Get it
 
-The Android files are on the [Releases](https://github.com/anefzaoui/misterdownloadmanager/releases)
-page, with `android` in their names:
+The Android app is one file on the [Releases](https://github.com/anefzaoui/misterdownloadmanager/releases)
+page, ending in `-android-universal.apk`: it works on any phone or tablet. (0.6.0 and 0.6.1 also
+had a smaller APK for each kind of processor; from the next release there is only the universal
+one.)
 
-| File ending | For |
-|---|---|
-| `-android-universal.apk` | Any phone or tablet: take this one if you're not sure. |
-| `-android-arm64-v8a.apk` | Most phones (2017 and newer), smaller. |
-| `-android-armeabi-v7a.apk` | Older phones. |
-| `-android-x86_64.apk` | Chromebooks and emulators. |
-
-Open the file on the phone and let Android install it. The APKs are the **full edition**. A
+Open the file on the phone and let Android install it. The APK is the **full edition**. A
 **Google Play edition** is coming to Google Play; it never downloads from YouTube or its video
 servers, and never updates its helper programs by itself (the store updates the app). Everything
 else is the same. How the computer treats the two editions when you send a download:

@@ -566,7 +566,7 @@ jobs:
           if-no-files-found: warn
 
   # The release pipeline the maintainer signs with (android/RELEASING.md), run here without the
-  # key: the Play edition's AAB and the full edition's APKs, unsigned, through the same script
+  # key: the Play edition's AAB and the full edition's APK, unsigned, through the same script
   # (tools/android/build-android.mjs release --unsigned), then checked as the stores read them
   # (tools/android/verify-release.mjs: bundletool validate, API 36, no REQUEST_INSTALL_PACKAGES,
   # no locked orientation, no updater in the Play edition). The signing key never comes here: no
@@ -577,7 +577,8 @@ jobs:
   # emulator's ABI only, and its libmdm.so is the `apk` job's (`--native`): the same cargo-ndk
   # build (crates/android, each edition's features, the android-ci profile, x86_64, API 26) that
   # job's Gradle run made for the debug APKs, so it is compiled once. Everything after it (the
-  # Gradle release runs, the AAB, the APKs, their checks) is as before.
+  # Gradle release runs, the AAB, the APK, their checks) is as before. (Main's APK is the
+  # universal one a release publishes; a pull request's, for x86_64 alone, is named for it.)
   release:
     name: Release build (unsigned)
     needs: [plan, apk]

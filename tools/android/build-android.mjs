@@ -19,9 +19,9 @@
 //   node tools/android/build-android.mjs release [--out <dir>] [--version-name 0.6.0]
 //       [--abis arm64-v8a,armeabi-v7a,x86_64] [--unsigned] [--cargo-profile release]
 //       [--native <dir>] [--fix] [-- <more Gradle options>]
-//       The release: the Google Play edition's AAB and the full edition's APKs (one per ABI and
-//       a universal one), signed with the key MDM_ANDROID_KEYSTORE_PROPS names (--unsigned: CI's,
-//       no key), with release-name.txt, release-notes.txt and SHA256SUMS.txt, in --out
+//       The release: the Google Play edition's AAB and the full edition's one universal APK
+//       (every ABI's libraries in it), signed with the key MDM_ANDROID_KEYSTORE_PROPS names
+//       (--unsigned: CI's, no key), with release-name.txt, release-notes.txt and SHA256SUMS.txt, in --out
 //       (target/android-release by default). Signed, each file's signature is checked, and all
 //       must carry the same certificate. Unsigned, build-info.json says what it was built from
 //       (tools/android/sign-release.mjs signs such a folder). --native takes each edition's
@@ -120,8 +120,8 @@ async function release(argv) {
   for (const d of ["apk", "bundle"]) fs.rmSync(path.join(outputs, d), { recursive: true, force: true });
   if (native) takeNative(path.resolve(native), abis);
 
-  // Two Gradle runs with the same version: AGP builds no app bundle while APKs are split per
-  // ABI (android/app/build.gradle.kts, splits), so the AAB first, then the split APKs.
+  // Two Gradle runs with the same version and options: the AAB, then the full edition's APK (one
+  // APK with every ABI's libraries: android/app/build.gradle.kts splits nothing per ABI).
   for (const task of ["bundlePlayRelease", "assembleFullRelease"]) {
     const status = gradle(tools, [
       task,
@@ -141,14 +141,15 @@ async function release(argv) {
   fs.mkdirSync(out, { recursive: true });
   const picked = [];
   const apkDir = path.join(outputs, "apk", "full", "release");
-  const apkOf = (part) => {
-    // One ABI builds no splits: a single APK, named for its ABI.
-    if (abis.length === 1) return path.join(apkDir, fs.readdirSync(apkDir).find((f) => f.endsWith(".apk")) ?? "none.apk");
-    const signed = path.join(apkDir, `app-full-${part}-release.apk`);
-    return fs.existsSync(signed) ? signed : path.join(apkDir, `app-full-${part}-release-unsigned.apk`);
+  // The one APK Gradle left (app-full-release.apk, or ...-unsigned.apk without a key); more than
+  // one would be a split this release doesn't publish.
+  const apkOf = () => {
+    const apks = fs.existsSync(apkDir) ? fs.readdirSync(apkDir).filter((f) => f.endsWith(".apk")) : [];
+    if (apks.length !== 1) throw new Error(`${apkDir} holds ${apks.length} APKs (${apks.join(", ") || "none"}), not one`);
+    return path.join(apkDir, apks[0]);
   };
   for (const p of releasePackages({ versionName, abis, unsigned })) {
-    const from = p.kind === "aab" ? path.join(outputs, "bundle", "playRelease", "app-play-release.aab") : apkOf(p.part);
+    const from = p.kind === "aab" ? path.join(outputs, "bundle", "playRelease", "app-play-release.aab") : apkOf();
     if (!fs.existsSync(from)) throw new Error(`the build left no ${from}`);
     const to = path.join(out, p.name);
     fs.copyFileSync(from, to);

@@ -207,8 +207,8 @@ on in the background with their notifications, and links shared to it from other
 its own web browser, with tabs, private tabs and an ad and tracker blocker that is on to begin
 with (Brave's adblock-rust over EasyList and EasyPrivacy, a shield per site to turn it off),
 whose downloads and videos go straight to MDM ([docs/android-browser.md](docs/android-browser.md)).
-From version 0.6.0 the download page has its APKs, named `...-android-<processor>.apk`; the
-`-android-universal.apk` fits any phone or tablet (Android 8.0 or later). It's coming soon to Google
+From version 0.6.0 the download page has its APK, `...-android-universal.apk`, one file for any
+phone or tablet (Android 8.0 or later). It's coming soon to Google
 Play too. [MDM on Android](docs/android.md) says what is in it; to build it yourself, see
 [android/README.md](android/README.md).
 
