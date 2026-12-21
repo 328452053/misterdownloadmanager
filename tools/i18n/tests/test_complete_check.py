@@ -36,8 +36,30 @@ class CompleteCheck(unittest.TestCase):
                            "#, machine\nmenu\tClose\tSchlie\u00dfen\n")
         self.assertEqual(complete_check.missing(root), {})
 
+    def test_a_listed_language_without_a_catalog_lacks_every_row(self):
+        root = self.folder(EN)
+        (root / "languages.tsv").write_text("# code\tenglish\tnative\nen\tEnglish\tEnglish\n"
+                                            "de\tGerman\tDeutsch\nfr\tFrench\tFrançais\n", encoding="utf-8")
+        expected = [("@id", "language.name"), ("menu", "Open"), ("menu", "Close")]
+        self.assertEqual(complete_check.missing(root), {"fr": expected})
+
+    def test_blank_translations_and_empty_plural_forms_are_missing(self):
+        plural = "@plural\tFile|Files\t"
+        root = self.folder("@id\tlanguage.name\tDeutsch\nmenu\tOpen\t\nmenu\tClose\t  \n"
+                           + plural + "Datei|\n")
+        (root / "en.tsv").write_text(EN + plural + "File|Files\n", encoding="utf-8")
+        expected = [("menu", "Open"), ("menu", "Close"), ("@plural", "File|Files")]
+        self.assertEqual(complete_check.missing(root), {"de": expected})
+
     def test_real_catalogs_run(self):
         self.assertIsInstance(complete_check.missing(complete_check.ROOT / "i18n"), dict)
+
+    def test_standalone_catalogs_without_a_language_list_still_check_their_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "en.tsv").write_text(EN, encoding="utf-8")
+            (root / "de.tsv").write_text("@id\tlanguage.name\tDeutsch\nmenu\tOpen\tÖffnen\n", encoding="utf-8")
+            self.assertEqual(complete_check.missing(root), {"de": [("menu", "Close")]})
 
 
 SOURCE = """<?xml version="1.0" encoding="utf-8"?>
