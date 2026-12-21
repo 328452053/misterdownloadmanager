@@ -3931,6 +3931,7 @@ These ship in a later version, when they're ready.
   browser installed as a Snap or a Flatpak on Linux; linked from the add-on's install steps,
   troubleshooting and the questions
   ([#3154](https://github.com/anefzaoui/misterdownloadmanager/issues/3154)): in review
+- ✅ The website checker identifies a broken sitemap and still reports on the remaining files.
 - 🔄 **MDM's ffmpeg from its own repository,
   [mdm-ffmpeg](https://github.com/anefzaoui/mdm-ffmpeg)**: built in GitHub Actions from FFmpeg's
   release source (its signature checked), LGPL, for Windows (64-bit and 32-bit for Windows 7 SP1

@@ -335,7 +335,17 @@ def read_sitemaps(out: Path, site: str) -> tuple[dict[str, str], list[str]]:
     idx = out / "sitemap.xml"
     if not idx.is_file():
         return urls, ["sitemap.xml missing"]
-    root = ET.parse(idx).getroot()
+
+    def read_root(path: Path) -> ET.Element | None:
+        try:
+            return ET.parse(path).getroot()
+        except (ET.ParseError, LookupError, OSError, ValueError) as exc:
+            probs.append(f"{path.name}: cannot read sitemap XML: {exc}")
+            return None
+
+    root = read_root(idx)
+    if root is None:
+        return urls, probs
     maps = []
     if root.tag == f"{SM}sitemapindex":
         for s in root.findall(f"{SM}sitemap"):
@@ -349,7 +359,13 @@ def read_sitemaps(out: Path, site: str) -> tuple[dict[str, str], list[str]]:
         maps.append(idx)
     today = datetime.date.today()
     for m in maps:
-        for u in ET.parse(m).getroot().findall(f"{SM}url"):
+        doc = root if m == idx else read_root(m)
+        if doc is None:
+            continue
+        if doc.tag != f"{SM}urlset":
+            probs.append(f"{m.name}: expected a sitemap urlset, got {doc.tag}")
+            continue
+        for u in doc.findall(f"{SM}url"):
             loc = u.findtext(f"{SM}loc", "")
             if not loc.startswith(site):
                 probs.append(f"{m.name}: {loc} is not on {site}")

@@ -111,6 +111,29 @@ class SeoCheckTest(unittest.TestCase):
         self.site.listed.append("/404.html")
         self.assertIn("sitemap lists only built, indexable pages", self.failed())
 
+    def test_unreadable_sitemap_is_reported_by_name(self) -> None:
+        check = "sitemaps: readable, each address on the site, dates valid"
+        for name in ("sitemap.xml", "sitemap-en.xml"):
+            with self.subTest(name=name):
+                out = self.site.write()
+                (out / name).write_text("<unfinished>", "utf-8")
+                report = seo_check.audit(out, SITE)
+                self.assertIn(check, report.failed())
+                self.assertIn(name, report.failures[check][0])
+
+    def test_bad_sitemap_does_not_hide_the_next_language(self) -> None:
+        out = self.site.write()
+        index = out / "sitemap.xml"
+        first = f"<sitemap><loc>{SITE}/broken.xml</loc></sitemap>"
+        index.write_text(index.read_text("utf-8").replace("<sitemap>", first + "<sitemap>"), "utf-8")
+        for body in ("<unfinished>", "<html/>"):
+            with self.subTest(body=body):
+                (out / "broken.xml").write_text(body, "utf-8")
+                urls, problems = seo_check.read_sitemaps(out, SITE)
+                self.assertCountEqual(urls, self.site.listed)
+                self.assertEqual(len(problems), 1)
+                self.assertIn("broken.xml", problems[0])
+
     def test_invalid_dates_are_reported_in_sitemaps_and_structured_data(self) -> None:
         for date in ("2025-02-29", "2026-04-31", "2026-01-01T25:00:00Z", "2026-01-01T12:00+01:60"):
             with self.subTest(date=date):
