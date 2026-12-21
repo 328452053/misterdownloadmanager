@@ -3798,6 +3798,10 @@ These ship in the next version.
   Resume: the other copy's bytes are compared with the download's, as for copies without an ETag
   ([#3486](https://github.com/anefzaoui/misterdownloadmanager/issues/3486),
   [#3535](https://github.com/anefzaoui/misterdownloadmanager/issues/3535))
+- ✅ Android: Browser settings opened from Settings → Browser (search engine, home page, clear
+  browsing data) no longer load the home page under them, so they no longer freeze where the
+  browser's page does (clearing the data itself still starts the browser's engine); Back returns
+  to Settings ([#3532](https://github.com/anefzaoui/misterdownloadmanager/issues/3532))
 
 ## Being worked on
 
@@ -3950,6 +3954,10 @@ These ship in a later version, when they're ready.
 
 ### Bugs being looked into
 
+- 🔍 Android: the built-in browser's page stays black, and Android may say MDM isn't responding,
+  on some Android 15 and 16 phones (one with a Mali graphics chip)
+  ([#3266](https://github.com/anefzaoui/misterdownloadmanager/issues/3266),
+  [#3532](https://github.com/anefzaoui/misterdownloadmanager/issues/3532))
 - 🔍 Options: page icons that came out crumpled at 125 % and 150 % in 0.5.2, and tab names cut
   with "..." in long languages such as Russian
   ([#2250](https://github.com/anefzaoui/misterdownloadmanager/issues/2250))

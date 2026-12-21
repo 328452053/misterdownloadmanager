@@ -108,6 +108,15 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
     private var pullArmed = false
     /** What's over the page (the tab switcher, the history, the settings), the top one last. */
     private val overlays = ArrayList<View>()
+
+    /** Opened for its settings alone, no page shown yet ([BrowserOpening.Page.NONE]): none is made for them. */
+    private var pageless = false
+
+    /**
+     * The settings were asked for by MDM's screen (Settings → Browser), not from the browser's
+     * menu: Back from them goes back there, the way the screen came, page or no page under them.
+     */
+    private var backToApp = false
     private var fullView: View? = null
     private var fullDone: WebChromeClient.CustomViewCallback? = null
     private var fileCallback: ValueCallback<Array<Uri>>? = null
@@ -158,10 +167,15 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
         Browser.onChange = onChange
         if (BrowserTabs.all().isEmpty()) restoreTabs()
         val asked = intent.getStringExtra(Browser.EXTRA_URL)
-        when {
-            asked != null -> openTab(asked, false, null).also { show(it) }
-            BrowserTabs.current != null -> show(BrowserTabs.current!!)
-            else -> show(openTab(Browser.home, false, null))
+        val current = BrowserTabs.current
+        val own = intent.getStringExtra(Browser.EXTRA_SHOW)
+        backToApp = own != null && asked == null
+        when (BrowserOpening.page(asked, own, current != null, current?.web != null)) {
+            BrowserOpening.Page.ASKED -> openTab(asked!!, false, null).also { show(it) }
+            BrowserOpening.Page.CURRENT -> show(current!!)
+            BrowserOpening.Page.HOME -> show(openTab(Browser.home, false, null))
+            // Its settings alone (Settings → Browser): no page under them (BrowserOpening).
+            BrowserOpening.Page.NONE -> pageless = true
         }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = back()
@@ -216,7 +230,16 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.getStringExtra(Browser.EXTRA_URL)?.let { show(openTab(it, false, null)) }
+        val url = intent.getStringExtra(Browser.EXTRA_URL)
+        // The browser itself asked for (a link, its tab): Back from the settings now goes to its page.
+        if (url != null || intent.getStringExtra(Browser.EXTRA_SHOW) == null) backToApp = false
+        if (url != null) {
+            show(openTab(url, false, null))
+        } else if (pageless && intent.getStringExtra(Browser.EXTRA_SHOW) == null) {
+            // The browser itself asked for over its settings opened alone: its page now, under
+            // them, as when the settings are opened from the browser.
+            show(BrowserTabs.current ?: openTab(Browser.home, false, null))
+        }
         showAsked(intent)
     }
 
@@ -264,7 +287,10 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
         k = Tokens(this)
         overlays.clear()
         build()
-        current?.let { show(it) }
+        // The settings MDM's screen asked for stay, drawn again in the new look (still over no
+        // page when they were opened alone).
+        if (!pageless) current?.let { show(it) }
+        if (backToApp) settingsPage()
     }
 
     // ---- the screen ----
@@ -757,6 +783,7 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
         }
         BrowserTabs.select(t)
         t.screen = this
+        pageless = false
         pageHolder.removeAllViews()
         val w = t.view(this)
         (w.parent as? ViewGroup)?.removeView(w)
@@ -946,6 +973,12 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
      * to be drawn again in place.
      */
     private fun closeOverlay(back: Boolean = false) {
+        if (back && backToApp && overlays.size == 1) {
+            // The settings MDM's screen asked for: back there, the way the screen came (a push
+            // reversed). No page is made on the way out.
+            Browser.entry.finish(this, Browser.rtl)
+            return
+        }
         val v = overlays.removeLastOrNull() ?: return
         if (back) {
             // Out of the list already (Back goes to what is under it); drawn until out of sight.
@@ -957,6 +990,8 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
         } else {
             root.removeView(v)
         }
+        // Drawn again in place (refresh) over no page: still none.
+        if (pageless) return
         if (BrowserTabs.current == null) show(openTab(Browser.home, false, null))
     }
 

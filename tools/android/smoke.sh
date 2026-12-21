@@ -568,6 +568,35 @@ sleep 2
 shot 09-queue-done-in-background
 adb shell cmd statusbar collapse
 
+# Browser settings opened alone, as Settings → Browser opens them (its search engine, home page,
+# clear data): no page is made under them, so they never wait on WebView's start or a page's
+# drawing (#3532). The browser hasn't been opened in this process yet: a page under the settings
+# would start WebView in it (its library loaded, a page process started for the app).
+browser_on() {
+  adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' \
+    | grep -q "BrowserActivity"
+}
+app_on() { in_front && ! browser_on; }
+webview_started() {
+  local pid
+  pid=$(adb shell pidof "$PKG" | tr -d '\r')
+  adb logcat -d --pid "$pid" | grep -q "libwebviewchromium" \
+    || adb logcat -d | grep -qE "webview:sandboxed_process.*$PKG"
+}
+echo "== Browser settings alone: no page under them"
+adb logcat -c
+adb shell am start -n "$PKG/$ACTIVITY" --es "$TEST" "show:browser-settings"
+wait_for 30 browser_on || fail "Browser settings didn't open"
+sleep 8
+shot 10-browser-settings
+if webview_started; then
+  adb logcat -d | grep -E "libwebviewchromium|sandboxed_process|mdm-browser" | head -n 20 || true
+  fail "Browser settings made a page under them: WebView started (above)"
+fi
+adb shell input keyevent KEYCODE_BACK
+wait_for 15 app_on || fail "Back from Browser settings didn't return to MDM's screen"
+echo "browser settings: shown alone, WebView not started; Back returned to MDM"
+
 # The phone's browser (BrowserActivity): it opens, and its ad blocker downloads EasyList and
 # EasyPrivacy with MDM's engine and compiles them. Advisory: the lists come from easylist.to over
 # the runner's network, which a test shouldn't fail on; the result is in the log either way
