@@ -45,6 +45,11 @@ fn main() -> ExitCode {
             println!("fake_ytdlp: the bot check's checks ok");
             return ExitCode::SUCCESS;
         }
+        // `MDM_FAKE_ONLY=unmerged`: only the checks of streams yt-dlp left apart (#3540).
+        if std::env::var_os("MDM_FAKE_ONLY").is_some_and(|o| o == "unmerged") {
+            unmerged_checks(&me);
+            return ExitCode::SUCCESS;
+        }
         private_cookie_checks(&me);
         proxy_checks(&me);
         held_output_checks(&me);
@@ -56,6 +61,7 @@ fn main() -> ExitCode {
         list_checks(&me);
         preloaded_checks(&me);
         engine_checks(&me);
+        unmerged_checks(&me);
         start_stage_checks(&me);
         recording_checks(&me);
         live_ends_checks(&me);
@@ -683,6 +689,36 @@ fn fake_ytdlp() -> ExitCode {
                 .collect(),
             None => vec![output.clone()],
         };
+        // #3540: several streams are joined only with an ffmpeg it can run, the one
+        // `--ffmpeg-location` names (the program, or `ffmpeg` in the folder named). One it can't
+        // start (a library of it missing or blocked, a file that is no program) or doesn't find
+        // there: as yt-dlp, a warning, the streams left apart, the run ended well, and the
+        // joined file named all the same.
+        if streams.len() > 1
+            && let Some(location) = after("--ffmpeg-location")
+        {
+            let named = Path::new(&location);
+            let program = if named.is_dir() {
+                named.join(format!("ffmpeg{}", std::env::consts::EXE_SUFFIX))
+            } else {
+                named.to_owned()
+            };
+            let runs = Command::new(&program)
+                .arg("-version")
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status()
+                .is_ok_and(|s| s.success());
+            if !runs {
+                println!("MDMQ {} 1920x1080", chosen["format_id"].as_str().unwrap());
+                eprintln!(
+                    "WARNING: You have requested merging of multiple formats but ffmpeg is not installed. The formats won't be merged"
+                );
+                println!("MDMF {output}");
+                return ExitCode::SUCCESS;
+            }
+        }
         let mut merged = Vec::new();
         for s in &streams {
             match std::fs::read(s) {
@@ -1406,6 +1442,11 @@ fn fake_ffprobe() -> ExitCode {
 /// error) or `linger` (its file there 2 s before it ends).
 fn fake_ffmpeg() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    // #3540: asked its version, as yt-dlp asks it before it joins streams.
+    if args.iter().any(|a| a == "-version") {
+        println!("ffmpeg version 9.1-fake Copyright (c) the fake");
+        return ExitCode::SUCCESS;
+    }
     // #1662: its encoders, as MDM's own Windows build (LGPL: no x264) lists them.
     if args.iter().any(|a| a == "-encoders") {
         println!(
@@ -2865,6 +2906,125 @@ fn engine_checks(me: &Path) {
     pieces_checks(me, &rt, &lab, &engine, &expected_audio());
     bot_check_checks(me, &lab, &engine);
     println!("fake_ytdlp: the engine's checks ok");
+}
+
+/// #3540: a video whose picture and sound MDM's engine downloaded, then joined by yt-dlp with the
+/// ffmpeg MDM names. yt-dlp joins them only with an ffmpeg it can start: one it can't (a library
+/// of it missing or blocked: Windows ends it at once, 0xC0000135), or one it doesn't find where
+/// it was told (a program the person chose under another name, given by its folder), and yt-dlp
+/// only warns, leaves the streams apart, ends well and names the joined file it never made. The
+/// download said "yt-dlp said it saved the file, but it isn't there", every time it was tried
+/// again. MDM names the program itself, so one under any name is found and the video is saved;
+/// one that can't start fails the download saying so, why, and that the streams are kept.
+fn unmerged_checks(me: &Path) {
+    use mdm_labserver::{Config, LabServer};
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let lab = rt.block_on(LabServer::start(Config::default())).unwrap();
+    let page = format!(
+        r#"{{"id": "talk", "title": "Talk", "ext": "mp4", "formats": [
+        {{"format_id": "137", "ext": "mp4", "protocol": "https", "filesize": 262144,
+          "vcodec": "avc1", "acodec": "none", "url": "{}"}},
+        {{"format_id": "140", "ext": "m4a", "protocol": "https", "filesize": 65536,
+          "vcodec": "none", "acodec": "mp4a", "url": "{}"}}]}}"#,
+        lab.url("/gen/256K/v.mp4?seed=1"),
+        lab.url("/gen/64K/a.m4a?seed=2")
+    );
+    let run = |ffmpeg: &Path| {
+        let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        std::fs::write(tools.path().join("page.json"), &page).unwrap();
+        let exe = fake_in(me, tools.path());
+        let job = VideoJob::start(
+            &exe,
+            "https://video.example/talk",
+            "bv*+ba/b",
+            out.path(),
+            "Talk",
+            None,
+            Some(ffmpeg),
+            None,
+            &Default::default(),
+            &Subs::default(),
+            Some(mdm_tools::streams::Engine {
+                handle: rt.handle().clone(),
+                opts: mdm_engine::Options {
+                    retry_delay: Duration::from_millis(50),
+                    ..Default::default()
+                },
+            }),
+        )
+        .expect("started");
+        let end = Instant::now() + Duration::from_secs(120);
+        let p = loop {
+            let p = job.progress();
+            if p.state != State::Running {
+                break p;
+            }
+            assert!(Instant::now() < end, "still running: {:?}", log_of(&p));
+            // sleep-ok: the pause between polls of the job, under the deadline above
+            std::thread::sleep(Duration::from_millis(50));
+        };
+        let mut files: Vec<String> = std::fs::read_dir(out.path())
+            .unwrap()
+            .filter_map(Result::ok)
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            // The fake's own notes beside the download.
+            .filter(|n| !n.ends_with(".txt") && !n.ends_with(".log"))
+            .collect();
+        files.sort();
+        let kept: Vec<String> = p
+            .merge_failed
+            .iter()
+            .flatten()
+            .filter_map(|f| f.file_name())
+            .map(|n| n.to_string_lossy().into_owned())
+            .collect();
+        (p.state, files, kept)
+    };
+    let exe = |name: &str| format!("{name}{}", std::env::consts::EXE_SUFFIX);
+
+    // The person's own ffmpeg, under a name of its own (here the fake's), alone in its folder:
+    // found, and the video saved.
+    let mine = tempfile::tempdir().unwrap();
+    let named = mine.path().join(exe("fake-ffmpeg"));
+    std::fs::copy(me, &named).unwrap();
+    let (state, files, _) = run(&named);
+    println!("unmerged_checks: an ffmpeg under another name: {state:?}, {files:?}");
+    assert!(
+        matches!(&state, State::Done(f) if f.file_name().is_some_and(|n| n == "Talk.mp4")),
+        "an ffmpeg under another name is used: {state:?}, files {files:?}"
+    );
+    assert_eq!(files, ["Talk.mp4"], "joined, nothing left apart");
+
+    // An ffmpeg that can't start (a file that is no program, as a program whose library is
+    // missing or blocked looks to yt-dlp): the download fails saying so, the streams kept.
+    let broken = tempfile::tempdir().unwrap();
+    let dead = broken.path().join(exe("ffmpeg"));
+    std::fs::write(&dead, b"").unwrap();
+    let (state, files, kept) = run(&dead);
+    println!("unmerged_checks: an ffmpeg that can't start: {state:?}, {files:?}, kept {kept:?}");
+    let State::Failed(e) = &state else {
+        panic!("an ffmpeg that can't start fails the download: {state:?}, files {files:?}")
+    };
+    assert!(
+        e.contains("yt-dlp couldn't use ffmpeg") && e.contains(&dead.display().to_string()),
+        "the failure names ffmpeg and which one: {e}"
+    );
+    assert!(
+        e.contains("can't be started"),
+        "the failure says why ffmpeg couldn't be used: {e}"
+    );
+    assert!(!e.contains("said it saved"), "not the old words: {e}");
+    assert_eq!(
+        kept,
+        ["Talk.f137.mp4", "Talk.f140.m4a"],
+        "a merge that failed, its streams kept (the app says so, and Delete removes them): {e}"
+    );
+    assert_eq!(
+        files,
+        ["Talk.f137.mp4", "Talk.f140.m4a"],
+        "the streams kept for a Resume"
+    );
+    println!("unmerged_checks: ok");
 }
 
 /// A live stream's recording, stopped and saved (`VideoJob::save`): yt-dlp (the fake, `live`
