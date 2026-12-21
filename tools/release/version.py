@@ -46,7 +46,10 @@ CASES = Path(__file__).resolve().with_name("version-cases.json")
 NUM = r"(0|[1-9][0-9]{0,3})"
 FORMAT = re.compile(rf"{NUM}\.{NUM}\.{NUM}(?:-pre\.([1-9][0-9]{{0,3}}))?")
 # The [workspace.package] table's version line (the only one this file reads or writes).
-LINE = re.compile(r'(?ms)^\[workspace\.package\]\s*$.*?^version\s*=\s*"([^"]*)"')
+# Stop at the next table: a dependency can have its own version line.
+LINE = re.compile(r'(?m)^\[workspace\.package\][ \t]*\r?\n'
+                  r'(?:(?![ \t]*\[)[^\n]*\n)*?'
+                  r'^version[ \t]*=[ \t]*"([^"\r\n]*)"')
 FORMS = ("display", "base", "pre", "tag", "win4", "apple", "deb", "rpm", "addon", "addon_name")
 TOP = 65535
 

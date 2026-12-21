@@ -191,6 +191,31 @@ class SetAndCheck(unittest.TestCase):
             with self.assertRaises(ValueError):
                 version.set_version(root, "0.6.0-pre", lock=False)
 
+    def test_version_after_other_fields_in_the_same_table(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            path = root / "Cargo.toml"
+            before = (b'[workspace.package]\r\nauthors = ["Example"]\r\n\r\n# Release\r\n'
+                      b'version = "0.6.0"\r\n[workspace.dependencies.example]\r\nversion = "1.2.3"\r\n')
+            path.write_bytes(before)
+            self.assertEqual(version.source(root), "0.6.0")
+            version.set_version(root, "0.6.1", lock=False)
+            self.assertEqual(path.read_bytes(), before.replace(b"0.6.0", b"0.6.1"))
+
+    def test_missing_workspace_version_never_uses_a_later_table(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            path = root / "Cargo.toml"
+            before = (b'[workspace.package]\r\nedition = "2024"\r\n'
+                      b'  [workspace.dependencies.example]\r\nversion = "1.2.3"\r\n')
+            path.write_bytes(before)
+            with self.assertRaisesRegex(SystemExit, "no .* version in Cargo.toml"):
+                version.source(root)
+            with patch("subprocess.run") as run, self.assertRaisesRegex(SystemExit, "no .* version in Cargo.toml"):
+                version.set_version(root, "0.6.1")
+            run.assert_not_called()
+            self.assertEqual(path.read_bytes(), before)
+
     def test_failed_cargo_update_restores_the_original_manifest(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
