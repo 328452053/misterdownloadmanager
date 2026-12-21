@@ -3770,6 +3770,11 @@ These ship in the next version.
   processor; Google Play still gets its bundle with every processor), and the website rebuilds
   itself as soon as a release's APK is attached, so its Android button links it at once
 - ✅ Website: the new help guides, the **Is it safe?** page, installing on a Mac and the three comparisons translated into all 21 other languages
+- ✅ Browser add-on: **Media on this page** lists the sounds a page played from MDM's Options →
+  File types → **Don't take files smaller than**, 0 included, instead of a fixed 64 KB (short
+  sound effects were missing); while MDM can't be reached it keeps 64 KB, so a page's clicks and
+  chimes stay out ([#3572](https://github.com/anefzaoui/misterdownloadmanager/issues/3572),
+  part of [#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
 - ✅ Idle: MDM hidden in the notification area with nothing to do stops waking the computer: its
   clock looks every 10 s instead of twice a second (a queue's start time still on time), the
   freeze watchdog rests between frames, and the crash monitor waits for the app instead of

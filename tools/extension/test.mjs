@@ -2855,17 +2855,32 @@ const videoPageOn = (() => {
     const off = await message(listeners, { type: "media", tab: 2 }, popup);
     assert.deepEqual([off.keptOff, off.streamed], [false, true], "elsewhere it isn't kept off");
   }
-  // A page's short sound isn't listed as its media (a click, a voice-search chime), a real file is.
+  // #3572: the sounds a page played are listed from MDM's Options → File types → "Don't take
+  // files smaller than", even 0 (a 50 KB sound effect); while MDM hasn't answered, from 64 KB (a
+  // click, a voice-search chime).
   {
-    const { api, listeners } = fakeApi({ firefox: false });
-    load(api, false);
-    const sound = (url, length) => listeners.responseStarted({ tabId: 3, frameId: 0, type: "media", url, statusCode: 200, responseHeaders: [{ name: "content-type", value: "audio/mpeg" }, { name: "content-length", value: String(length) }] });
-    sound("https://x.test/open.mp3", 6000);
-    sound("https://x.test/song.mp3", 5 << 20);
-    await settle();
-    const popup = { id: "ours", url: api.runtime.getURL("popup.html") };
-    const list = await message(listeners, { type: "media", tab: 3 }, popup);
-    assert.deepEqual(list.media.map((m) => m.url), ["https://x.test/song.mp3"]);
+    const listed = async (opts, remote = null) => {
+      const { api, listeners } = fakeApi({ firefox: false, ...opts });
+      if (remote) await api.storage.local.set({ remote });
+      load(api, false);
+      const sound = (url, length) => listeners.responseStarted({ tabId: 3, frameId: 0, type: "media", url, statusCode: 200, responseHeaders: [{ name: "content-type", value: "audio/mpeg" }, { name: "content-length", value: String(length) }] });
+      sound("https://x.test/open.mp3", 6000);
+      sound("https://x.test/sfx50.mp3", 50 << 10);
+      sound("https://x.test/sfx101.mp3", 101 << 10);
+      sound("https://x.test/song.mp3", 5 << 20);
+      await settle();
+      const popup = { id: "ours", url: api.runtime.getURL("popup.html") };
+      const list = await message(listeners, { type: "media", tab: 3 }, popup);
+      return list.media.map((m) => m.url.replace("https://x.test/", ""));
+    };
+    assert.deepEqual(await listed({}), ["open.mp3", "sfx50.mp3", "sfx101.mp3", "song.mp3"], "MDM's minimum at 0: every sound the page played");
+    assert.deepEqual(await listed({ rules: { minKb: 100 } }), ["sfx101.mp3", "song.mp3"], "MDM's minimum at 100 KB");
+    assert.deepEqual(await listed({ rules: { minKb: 200 } }), ["song.mp3"], "MDM's minimum at 200 KB: a 101 KB sound too");
+    assert.deepEqual(await listed({ host: false }), ["sfx101.mp3", "song.mp3"], "MDM not reached: from 64 KB");
+    // Another computer's MDM chosen (Send downloads to): its minimum isn't known here.
+    assert.deepEqual(await listed({ host: false }, { url: "https://other.test:8463/", token: "t" }), ["sfx101.mp3", "song.mp3"], "another MDM: from 64 KB");
+    // The same with this computer's rules (at 0) stored from before: they aren't the other MDM's.
+    assert.deepEqual(await listed({}, { url: "https://other.test:8463/", token: "t" }), ["sfx101.mp3", "song.mp3"], "another MDM, this one's rules stored: from 64 KB");
   }
   ok("in-place navigation and YouTube's player: the video playing now, or nothing");
 }
@@ -7347,6 +7362,56 @@ const MP4 = (() => {
   const sent = natives(calls).filter((x) => x.video).at(-1);
   assert.deepEqual([sent.src, sent.direct, sent.mime], [R, true, "audio/wav"]);
   ok("#2324: a sound the page fetched and plays from memory goes as its sound player's own file, never listed");
+}
+
+// #3572: a page's own short sound (an <audio>'s 6 KB chime) is listed while MDM's minimum is 0,
+// but the button never offers it as what the tab played, and a page whose player streams still
+// says so beside it.
+{
+  const page = "https://tube.test/watch";
+  const tabs = { 6: { id: 6, url: page, title: "Watch", incognito: false } };
+  const frames = { 0: { href: page, players: [{ src: "blob:https://tube.test/1" }] } };
+  const { api, listeners } = fakeApi({ firefox: false, tabs, frames });
+  load(api, false);
+  listeners.tabUpdated(6, { url: page });
+  await settle();
+  listeners.responseStarted(res("https://tube.test/s/chime.mp3", "media", H("audio/mpeg", { "Content-Length": "6000" }), { tabId: 6 }));
+  await settle();
+  const listed = await popupAsk(listeners, { type: "media", tab: 6 });
+  assert.deepEqual([listed.media.map((m) => m.url), listed.streamed], [["https://tube.test/s/chime.mp3"], true], "listed, and the streamed player still said");
+  const message = (m) => new Promise((r) => listeners.message(m, { id: "ours", url: page, frameId: 0, tab: tabs[6] }, (x) => r(JSON.parse(JSON.stringify(x)))));
+  assert.deepEqual(await message({ type: "video-played", duration: 1, height: 0, audio: true, began: 0, nextBegan: 0, alone: true }), {}, "never the button's sound");
+  ok("#3572: a page's chime listed at MDM's minimum 0, never the button's, the streamed player still said");
+}
+
+// #3572: a page's short sounds never push its video out of the tab's media (a dictionary's page
+// playing 61 different 10 KB pronunciations after its lesson video): the video is still listed,
+// sent from the list and read by the button as what the tab played; a short file's header is
+// never read for the button.
+{
+  const page = "https://words.test/entry";
+  const tabs = { 7: { id: 7, url: page, title: "Entry", incognito: false } };
+  const { api, listeners } = fakeApi({ firefox: false, tabs });
+  load(api, false);
+  listeners.tabUpdated(7, { url: page });
+  await settle();
+  const V = "https://words.test/v/lesson.mp4";
+  const T = "https://words.test/v/tick.mp4";
+  listeners.responseStarted(res(V, "media", H("video/mp4", { "Content-Length": String(5 << 20) }), { tabId: 7 }));
+  for (let i = 0; i < 61; i++) listeners.responseStarted(res(`https://words.test/say/${i}.mp3`, "media", H("audio/mpeg", { "Content-Length": "10240" }), { tabId: 7 }));
+  listeners.responseStarted(res(T, "media", H("video/mp4", { "Content-Length": "6000" }), { tabId: 7 }));
+  await settle();
+  const listed = (await popupAsk(listeners, { type: "media", tab: 7 })).media.map((m) => m.url);
+  assert.ok(listed.includes(V), `the video still listed (${listed.length} listed, first ${listed[0]})`);
+  assert.ok(listed.includes(T) && listed.length <= 60, `the newest short files listed, within the cap (${listed.length})`);
+  const message = (m) => new Promise((r) => listeners.message(m, { id: "ours", url: page, frameId: 0, tab: tabs[7] }, (x) => r(JSON.parse(JSON.stringify(x)))));
+  fetched.length = 0;
+  await message({ type: "video-played", duration: 30, height: 720, audio: false, alone: true });
+  const read = fetched.map(([u]) => u);
+  assert.ok(read.includes(V), `the video read as the button's candidate (read: ${JSON.stringify(read)})`);
+  assert.ok(!read.includes(T), "a short file's header never read");
+  assert.equal((await popupAsk(listeners, { type: "media-download", tab: 7, url: V })).ok, true, "sent from the list");
+  ok("#3572: a page's short sounds never push its video out of the list or the button's files");
 }
 
 // #1092: Douyin names its posts (a slide's data-e2e-vid, ?modal_id=), and the button asks what the

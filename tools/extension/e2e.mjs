@@ -56,7 +56,8 @@
 // .m3u8 or .mpd, served as text/plain or octet-stream, #171), sniffed (#171 without yt-dlp: such
 // streams found only when asked, by the button and the media list, a text decoy never), media (the
 // toolbar button's list of the media a tab loaded: streams, files, a protected stream; #38),
-// images (its Find images on a gallery: the largest sizes listed, each once, never a CSS
+// soundmin (that list's sounds a page played follow Options' "Don't take files smaller than",
+// 0 included, #3572), images (its Find images on a gallery: the largest sizes listed, each once, never a CSS
 // background, filtered by size and type, the kept ones only to Link grabber, #1781), imageslinks
 // (the right-click menu's Download all links and Download selected links on that gallery: the
 // links, and the <img> pictures marked as located on the page, #1781),
@@ -5481,6 +5482,75 @@ thumb.addEventListener("mouseleave", () => { preview.classList.add("off"); docum
     } finally {
       await popup.close();
     }
+  },
+
+  // #3572: the sounds a page played, listed from MDM's Options → File types → "Don't take files
+  // smaller than" (`capture_min_kb`): at 0 (this run's, MDM's default) a 50 KB sound and a 101 KB
+  // one; at 100 KB the 101 KB one alone; at 200 KB neither. E2E_SHOTS (Chromium):
+  // <lang>-<scheme>-sound-min-0.png and -sound-min-100.png, the popup's list. E2E_SOUNDMIN_BEFORE=1:
+  // only <lang>-<scheme>-sound-min-before.png (the add-on as it was, its minimum at 0).
+  async soundmin(t) {
+    const shots = process.env.E2E_SHOTS && t.kind === "chromium" ? path.resolve(process.env.E2E_SHOTS) : "";
+    const tag = `${process.env.E2E_LANG || "en"}-${process.env.E2E_COLOR_SCHEME || "system"}`;
+    const small = `e2e-sfx-${t.name}-50k.mp3`;
+    const big = `e2e-sfx-${t.name}-101k.mp3`;
+    const src = (size, name) => encodeURIComponent(`/gen/${size}/${name}?inline=1`);
+    await t.session.navigate(`${LAB}/page?title=${encodeURIComponent("Sound effects")}&video=${src("101K", big)}&audio=${src("50K", small)}`);
+    const page = await t.session.evaluate("location.href");
+    // Both files asked for by their players before the list is read.
+    await until("the page's two sounds", 15000, async () => (await requests(`/gen/50K/${small}`)).length && (await requests(`/gen/101K/${big}`)).length);
+    const names = (kb) => [...(kb <= 50 ? [small] : []), ...(kb <= 101 ? [big] : [])].sort();
+    // The popup's list (its page, in a tab of its own), opened again until it shows `want`: the
+    // add-on asks MDM for its Options when its copy is a minute old (Firefox; Chromium asks now).
+    const listedAt = async (kb, shot) => {
+      const want = JSON.stringify(names(kb));
+      let seen = "";
+      const deadline = Date.now() + (t.session.inExtension ? 15000 : 75000);
+      for (;;) {
+        const popup = await t.session.tab(`${t.session.base}popup.html?page=${encodeURIComponent(page)}`);
+        try {
+          await until("the popup's This page tab", 15000, () => popup.evaluate(`!document.getElementById("media").hidden`));
+          // The list is drawn once its answer came (the tab's count shown or the empty note).
+          await until("the popup's media answer", 15000, () => popup.evaluate(`!document.getElementById("tab-media").hidden || !document.getElementById("media-none").hidden`));
+          seen = JSON.stringify((await popup.evaluate(`[...document.querySelectorAll("#media-list li .name")].map((n) => n.textContent)`)).sort());
+          if (seen === want || Date.now() > deadline) {
+            if (shot && popup.shot) {
+              // The list's end in sight (its rows sit below the page's video at this height).
+              await popup.evaluate(`(() => { document.getElementById("media").scrollIntoView({ block: "end" }); return true; })()`);
+              await sleep(300); // sleep-ok: the scroll painted before the picture.
+              await popup.shot(path.join(shots, `${tag}-${shot}.png`));
+            }
+            break;
+          }
+        } finally {
+          await popup.close();
+        }
+        // sleep-ok: a poll interval while the add-on's copy of MDM's Options ages (Firefox).
+        await sleep(5000);
+      }
+      if (seen !== want && process.env.E2E_SOUNDMIN_BEFORE !== "1") throw new Error(`MDM's minimum at ${kb} KB: the list shows ${seen}, not ${want}`);
+      return seen;
+    };
+    const minimum = async (kb) => {
+      await panelSettings({ capture_min_kb: kb });
+      if (t.session.inExtension) await t.session.inExtension("refreshRules().then(() => true)");
+    };
+    if (process.env.E2E_SOUNDMIN_BEFORE === "1") {
+      const seen = await listedAt(0, shots && "sound-min-before");
+      return `the add-on as it was, MDM's minimum at 0: ${seen} (pictures only, E2E_SOUNDMIN_BEFORE)`;
+    }
+    const said = [];
+    try {
+      said.push(`0 KB: ${await listedAt(0, shots && "sound-min-0")}`);
+      await minimum(100);
+      said.push(`100 KB: ${await listedAt(100, shots && "sound-min-100")}`);
+      await minimum(200);
+      said.push(`200 KB: ${await listedAt(200, "")}`);
+    } finally {
+      await minimum(0);
+    }
+    await keptNothing(t.dl);
+    return `listed, MDM's minimum at ${said.join("; ")}`;
   },
 
   // #404: the toolbar button's "Never take downloads from localhost" says it worked, with Undo,
