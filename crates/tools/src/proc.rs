@@ -1200,6 +1200,9 @@ fn cookie_file_in(dir: &Path, text: &str) -> std::io::Result<CookieFile> {
         std::process::id(),
         N.fetch_add(1, Ordering::Relaxed)
     ));
+    // The name holds this process's id, which no other running process has: a file already
+    // there is a killed process's of the same (reused) id, and would fail `create_new`.
+    let _ = std::fs::remove_file(&path);
     let mut open = std::fs::OpenOptions::new();
     open.write(true).create_new(true);
     // The temporary folder is the user's own on Windows; elsewhere it may be shared.
@@ -4017,6 +4020,32 @@ foreach ($d in $env:PATH.Split(';')) {
         let gone = dir.path().join("gone.txt");
         let (args, file) = plain.args_with(page, Some(&gone)).unwrap();
         assert!(!args.contains(&"--cookies".to_owned()) && file.is_none());
+    }
+
+    /// A cookie file a killed process left under the same process id (ids are reused) doesn't
+    /// fail the next run's.
+    #[test]
+    fn a_killed_runs_cookie_file_is_replaced() {
+        let dir = tempfile::tempdir().unwrap();
+        let first = cookie_file_in(dir.path(), NETSCAPE).unwrap();
+        let name = first.0.file_name().unwrap().to_str().unwrap().to_owned();
+        let (id, n) = name
+            .trim_start_matches(COOKIE_FILE_PREFIX)
+            .trim_end_matches(".txt")
+            .split_once('-')
+            .unwrap();
+        let n: u64 = n.parse().unwrap();
+        // Every name the next runs could take, left behind as if by a killed run.
+        for k in 1..=200 {
+            std::fs::write(
+                dir.path()
+                    .join(format!("{COOKIE_FILE_PREFIX}{id}-{}.txt", n + k)),
+                "left behind",
+            )
+            .unwrap();
+        }
+        let next = cookie_file_in(dir.path(), NETSCAPE).unwrap();
+        assert_eq!(std::fs::read_to_string(&next.0).unwrap(), NETSCAPE);
     }
 
     /// Cookie files left by a run that never cleaned up are removed once old; a newer one, or a
