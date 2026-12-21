@@ -11414,7 +11414,7 @@ msgstr "Iniciando a fila “{queue}” no horário programado"
 #. text in the download list (sizes, speeds, status); text in phonekit.rs
 #. a video download's status once its page is read, while the video tool chooses its streams and the first connection is made, before any byte comes
 msgid "Starting the video's download…"
-msgstr ""
+msgstr "Iniciando o download do vídeo…"
 
 #. text in helpers.rs; text in the download list (sizes, speeds, status)
 #. the first start's video helpers: a helper's download has started, its size not known yet
@@ -12970,7 +12970,7 @@ msgstr "O guia completo"
 #. text in a dialog box
 #. button: download every video of the playlist the pasted link names
 msgid "The whole playlist"
-msgstr ""
+msgstr "Toda a playlist"
 
 #. text in errors.rs
 #. why a file can't be taken out of a ZIP on its server (#1775): the ZIP was replaced on the server after its files were listed; Zip preview is the window that lists them
@@ -13286,7 +13286,7 @@ msgstr "Estas não são configurações do Mister Download Manager. Copie-as com
 #. text in a dialog box
 #. asked when a pasted YouTube link names a video and the playlist it was opened from: download the one video or every video of the playlist
 msgid "This link opens a video in a playlist. Download only this video, or every video of the playlist?"
-msgstr ""
+msgstr "Este link abre um vídeo em uma playlist. Baixar apenas este vídeo ou todos os vídeos da playlist?"
 
 #. text in playlistdlg.rs
 #. in Download video, a playlist or channel that lists no video
@@ -13440,7 +13440,7 @@ msgstr "os ajudantes desta versão vêm com o app e são atualizados com ele"
 #. text in a dialog box
 #. button: download only the video the pasted link opens, not its playlist
 msgid "This video"
-msgstr ""
+msgstr "Este vídeo"
 
 #. text in videophone.rs
 #. the phone's Download video page: why Subtitles can't be chosen: the video has none
@@ -14510,7 +14510,7 @@ msgstr "ID do vídeo"
 #. text in a dialog box
 #. title of the question asked when a pasted YouTube link names a video and its playlist
 msgid "Video in a playlist"
-msgstr ""
+msgstr "Vídeo em uma playlist"
 
 #. text in the Download video window
 msgid "Video lookups use yt-dlp (about 23 MB, checked against its signature)."
@@ -19014,7 +19014,7 @@ msgstr "Visualização"
 #. Torrent settings: tab title: settings about sharing/seeding (sharing finished torrents, where it stops, and the upload speed); a noun or heading, not the status "sharing now"
 msgctxt "tab"
 msgid "Sharing"
-msgstr ""
+msgstr "Compartilhamento"
 
 #. text in phonesel.rs
 #. the phone's text selection toolbar: take the selected text out to the clipboard
