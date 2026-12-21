@@ -94,6 +94,13 @@ desktop's icon theme).
 
 MDM contains no artwork, text or code from Internet Download Manager (see the README).
 
+## Crash reports (mdm-crash)
+
+The crash monitor's server is [minidumper](https://crates.io/crates/minidumper) 0.11.0 by
+Embark Studios and its contributors (MIT OR Apache-2.0), kept in `third_party/minidumper/` with
+its licence files and one change of MDM's in `src/ipc/server.rs` (marked "MDM:"): it waits for
+the app's messages instead of waking every 10 ms to look.
+
 ## The Android app (android/)
 
 What the APK carries besides MDM's own code, each fetched by the build from its source (see

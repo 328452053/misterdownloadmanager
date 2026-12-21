@@ -9,6 +9,7 @@ unsafe-code | crates/engine/src/sparse.rs | | the engine's sparse-file and compr
 unsafe-code | crates/engine/src/disk.rs | | the free-space probe's calls (two on Windows, one on macOS), each marked where it is allowed
 unsafe-code | crates/engine/src/ram.rs | | the memory-size reads (one Windows call, two macOS sysctl reads)
 unsafe-code | crates/crash/examples/crashy.rs | | test program that crashes on purpose (a null write, the crash handler)
+unsafe-code | third_party/minidumper/src/** | | minidumper 0.11.0 as published (its IPC's system calls), patched in; MDM's one change (marked MDM:) adds no unsafe code
 
 # loopback
 loopback | crates/remote/tests/server.rs | for listen in ["0.0.0.0" | addresses the test makes the server refuse; nothing listens on them

@@ -55,12 +55,17 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
             }
         });
     }
-    // An app that died before it connected never disconnects: leave once it is gone.
+    // An app that died before it connected never disconnects: leave once it is gone. Once it
+    // has said something its connection's end says it (`monitor::heard`), and the look every
+    // 2 s ends (#3542).
     {
         let parent = m.parent;
         std::thread::spawn(move || {
             loop {
                 std::thread::sleep(Duration::from_secs(2));
+                if mdm_crash::monitor::heard() {
+                    return;
+                }
                 if !alive(parent) {
                     std::thread::sleep(Duration::from_secs(8));
                     let _ = tx.send(Event::Gone {

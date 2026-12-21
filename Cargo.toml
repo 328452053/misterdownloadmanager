@@ -2,7 +2,7 @@
 resolver = "3"
 members = ["crates/*"]
 # The fuzz targets are a workspace of their own (nightly, libFuzzer): see fuzz/Cargo.toml.
-exclude = ["fuzz"]
+exclude = ["fuzz", "third_party"]
 
 [workspace.package]
 version = "0.6.1"
@@ -317,6 +317,10 @@ overflow-checks = false
 # reads its few texels without copying the atlas (crate::pixels).
 # craft-libs can take the same commits to share one egui again.
 [patch.crates-io]
+# minidumper 0.11.0 (the crash monitor's server) as published, with one change (third_party/
+# minidumper, its Cargo.toml says which): it waits for the app's messages instead of waking every
+# 10 ms to look, about a hundred times a second for as long as MDM runs (#3542).
+minidumper = { path = "third_party/minidumper" }
 # Windows 7's build (docs/windows-7.md): windows-link, through which windows-rs (windows-core,
 # windows-result...) names each function's DLL, with one change that acts on Rust's win7 targets
 # only: what it links from Windows 8's combase.dll comes from ole32.dll, which Windows 7 has.

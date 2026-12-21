@@ -1523,6 +1523,20 @@ fn next_trim(done: u32) -> Duration {
     }
 }
 
+/// The hidden clock's wait while nothing goes on (#3538, `App::hidden_tick`): one look every
+/// 10 s, where it was two a second. A queue's start time cuts it short.
+const HIDDEN_IDLE_TICK: Duration = Duration::from_secs(10);
+
+/// The hidden clock's wait: a second while something goes on (`busy`), else until the next
+/// queue's start (`next_start`, at least a second away) or [`HIDDEN_IDLE_TICK`].
+fn hidden_tick(busy: bool, next_start: Option<Duration>) -> Duration {
+    const BUSY: Duration = Duration::from_secs(1);
+    if busy {
+        return BUSY;
+    }
+    next_start.map_or(HIDDEN_IDLE_TICK, |left| left.clamp(BUSY, HIDDEN_IDLE_TICK))
+}
+
 /// How long every window of MDM's must have been out of sight, with no command from outside
 /// either, before its memory is given back (#2446): the pages a click or a window that comes back
 /// needs are then not taken away under it.
@@ -8192,6 +8206,7 @@ impl App {
         #[cfg(target_os = "linux")]
         crate::unix::withdraw_main_window();
         self.hidden = true;
+        tracing::info!("hidden in the notification area");
         #[cfg(target_os = "macos")]
         if self.settings.hide_dock_on_close
             && self
@@ -8717,8 +8732,41 @@ impl App {
                     .is_some_and(|t| t.icon() == crate::tray::Icon::There);
                 crate::unix::macos_show_in_dock(!(self.settings.hide_dock_on_close && icon_there));
             }
-            ctx.request_repaint_after(Duration::from_secs(1));
+            ctx.request_repaint_after(self.hidden_tick());
         }
+    }
+
+    /// How often the clock runs while the window is hidden ([`HIDDEN_TICK`]): once a second
+    /// while anything goes on, else seldom (#3538: an idle MDM in the notification area ran its
+    /// clock twice a second, and never let the computer rest). Nothing in it is late for that:
+    /// what arrives (a browser's download, a copied link, the icon's menu) wakes the window, and
+    /// a queue's start time cuts the wait short. The end of each tick asks no sooner.
+    fn hidden_tick(&self) -> Duration {
+        let now = crate::clock::now().naive_local();
+        let next_start = self
+            .queues
+            .iter()
+            .filter(|q| !q.running)
+            .filter_map(|q| crate::wake::next_start(&q.schedule, now))
+            .min()
+            .and_then(|at| (at - now).to_std().ok());
+        hidden_tick(self.hidden_busy(), next_start)
+    }
+
+    /// Something goes on that the hidden clock follows each second: a download running or
+    /// finishing, a queue running, a torrent sharing with peers, a window (a progress window, a
+    /// notice) or one waiting to show.
+    fn hidden_busy(&self) -> bool {
+        self.busy_downloads() > 0
+            || self.queues.iter().any(|q| q.running)
+            || !self.progress.is_empty()
+            || self.notice.is_some()
+            || self.hold.next_pass(Instant::now()).is_some()
+            || self.items.iter().any(|i| {
+                i.torrent
+                    .as_ref()
+                    .is_some_and(|t| t.peers > 0 || t.up_speed > 0.0)
+            })
     }
 
     /// While an assistive technology is listening (a screen reader running, #131), every window
@@ -22679,7 +22727,10 @@ impl App {
         if !self.headless {
             self.trim_tick(away, handled);
         }
-        ctx.request_repaint_after(Duration::from_secs(2));
+        // Hidden and idle, the hidden clock's wait (`hidden_tick`, #3538) is the only one.
+        if !(self.hidden && !self.headless) {
+            ctx.request_repaint_after(Duration::from_secs(2));
+        }
         crate::crash::logic_end();
     }
 
@@ -23952,6 +24003,26 @@ mod at_login_tests {
         // No icon at all (the tray couldn't be made): the grace from the start.
         assert_eq!(at_login(TRAY_GRACE, None, false), AtLogin::Minimize);
         assert_eq!(at_login(s(60), None, true), AtLogin::Minimize);
+    }
+}
+
+#[cfg(test)]
+mod hidden_tick_tests {
+    use super::{HIDDEN_IDLE_TICK, hidden_tick};
+    use std::time::Duration;
+
+    /// #3538: hidden and idle, the clock looks seldom; anything going on, each second; a queue's
+    /// start cuts the wait short, never under a second.
+    #[test]
+    fn an_idle_hidden_clock_waits() {
+        let s = Duration::from_secs;
+        assert_eq!(hidden_tick(false, None), HIDDEN_IDLE_TICK);
+        assert!(HIDDEN_IDLE_TICK >= s(10));
+        assert_eq!(hidden_tick(true, None), s(1));
+        assert_eq!(hidden_tick(true, Some(s(3600))), s(1));
+        assert_eq!(hidden_tick(false, Some(s(4))), s(4));
+        assert_eq!(hidden_tick(false, Some(Duration::from_millis(200))), s(1));
+        assert_eq!(hidden_tick(false, Some(s(3600))), HIDDEN_IDLE_TICK);
     }
 }
 

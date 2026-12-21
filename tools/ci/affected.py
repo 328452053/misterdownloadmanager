@@ -90,6 +90,10 @@ RULES = [
     Rule("crates/nmhost/**", flags=("windows", "macos"), why="the native host (Windows, Safari)"),
     # crates/crash/tests/in_frame.rs reads the app's unix.rs; remote serves the app's icon.
     Rule("crates/app/src/unix.rs", crates=("mdm-crash",), why="read by mdm-crash's tests"),
+    # minidumper, patched in from third_party/ (Cargo.toml's [patch.crates-io]): the crash
+    # monitor's server, with code for each system.
+    Rule("third_party/minidumper/**", crates=("mdm-crash",), flags=("windows", "macos"),
+         why="minidumper, patched in: the crash monitor's server"),
     Rule("crates/app/assets/icons/app/mdm-256.png", crates=("mdm-remote",), why="mdm-remote serves it"),
     Rule("crates/app/assets/icons/app/mdm.ico", crates=("mdm-cli", "mdm-mcp", "mdm-nmhost"),
          why="the helper programs' build scripts embed it"),

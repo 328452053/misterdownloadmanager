@@ -6,6 +6,10 @@
 //! scheduled to start a few seconds ahead. Every file must come down, one after the other, and
 //! the Download complete windows open.
 //!
+//! #3538: the same hidden in the notification area (`/show tray`, its icon MDM_TEST_TRAY's),
+//! where an idle MDM's clock looks only every 10 s: the queue still starts on time, its start
+//! time cutting the wait short.
+//!
 //! It opens windows, which needs OpenGL or Direct3D, so it runs on request:
 //! `cargo test -p mdm-app --test minimized_clock -- --ignored`.
 
@@ -45,11 +49,19 @@ fn wait_until(app: &mut Child, data: &Path, what: &str, wait: Duration, done: im
     }
 }
 
-fn second_launch(data: &Path, args: &[&str]) {
-    let status = Command::new(APP)
-        .args(args)
-        .env("MDM_DATA_DIR", data)
-        .env("MDM_OFFSCREEN", "1")
+/// The app's environment: its data folder, off the screens; hidden in the notification area
+/// (`tray`), with a tray icon (MDM_TEST_TRAY: off-screen copies have none otherwise).
+fn env<'a>(cmd: &'a mut Command, data: &Path, tray: bool) -> &'a mut Command {
+    cmd.env("MDM_DATA_DIR", data).env("MDM_OFFSCREEN", "1");
+    if tray {
+        cmd.env("MDM_TEST_TRAY", "1")
+            .env("MDM_TEST_TRAY_VISIBLE", "1");
+    }
+    cmd
+}
+
+fn second_launch(data: &Path, args: &[&str], tray: bool) {
+    let status = env(Command::new(APP).args(args), data, tray)
         .status()
         .unwrap();
     assert!(status.success(), "second launch {args:?}: {status}");
@@ -58,7 +70,23 @@ fn second_launch(data: &Path, args: &[&str]) {
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "opens the app's windows (off-screen): needs OpenGL or Direct3D; run with --ignored"]
 async fn a_scheduled_queue_runs_while_minimized() {
+    scheduled_queue(false).await;
+}
+
+/// #3538: hidden in the notification area, idle until the queue's start: on time all the same.
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "opens the app's windows (off-screen): needs OpenGL or Direct3D; run with --ignored"]
+async fn a_scheduled_queue_starts_on_time_while_hidden() {
+    scheduled_queue(true).await;
+}
+
+/// A queue of three files scheduled a little ahead, the main window minimized, or hidden in the
+/// notification area (`tray`): every file comes down, one after the other, the first asked for
+/// within 3 s of the start time.
+async fn scheduled_queue(tray: bool) {
     let server = LabServer::start(Config::default()).await.unwrap();
+    // The lab server's clock (its log's times) starts no later than this.
+    let t0 = Instant::now();
     let dir = tempfile::tempdir().unwrap();
     let data = dir.path().join("data");
     let files = dir.path().join("files");
@@ -78,8 +106,12 @@ async fn a_scheduled_queue_runs_while_minimized() {
         })
         .collect();
     // The start: a little ahead, so the window is minimized well before it.
-    let at = chrono::Local::now() + chrono::Duration::seconds(12);
+    let now = chrono::Local::now();
+    let at = now + chrono::Duration::seconds(12);
     use chrono::Timelike;
+    // When the start comes, in the server's clock: its whole second (the schedule has no less).
+    let due_ms =
+        (at.with_nanosecond(0).unwrap() - now).num_milliseconds() + t0.elapsed().as_millis() as i64;
     let schedule = serde_json::json!({
         "start_at": [at.hour(), at.minute(), at.second()], "days": [true, true, true, true, true, true, true],
     });
@@ -100,17 +132,20 @@ async fn a_scheduled_queue_runs_while_minimized() {
     });
     std::fs::write(data.join("downloads.json"), list.to_string()).unwrap();
     let result = tokio::task::spawn_blocking(move || {
-        let mut app = Command::new(APP)
-            .env("MDM_DATA_DIR", &data)
-            .env("MDM_OFFSCREEN", "1")
-            .spawn()
-            .unwrap();
+        let mut app = env(&mut Command::new(APP), &data, tray).spawn().unwrap();
         let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             let wait = Duration::from_secs(60);
             wait_until(&mut app, &data, "main window", wait, || {
                 log(&data).contains("window opened: main")
             });
-            second_launch(&data, &["/show", "minimized"]);
+            if tray {
+                second_launch(&data, &["/show", "tray"], tray);
+                wait_until(&mut app, &data, "the window hidden", wait, || {
+                    log(&data).contains("hidden in the notification area")
+                });
+            } else {
+                second_launch(&data, &["/show", "minimized"], tray);
+            }
             let done = |i: u32| {
                 std::fs::metadata(files.join(format!("q{i}.bin"))).is_ok_and(|m| m.len() == 1 << 20)
             };
@@ -122,11 +157,7 @@ async fn a_scheduled_queue_runs_while_minimized() {
                 log(&data).contains("window opened: complete-3")
             });
         }));
-        let _ = Command::new(APP)
-            .arg("/exit")
-            .env("MDM_DATA_DIR", &data)
-            .env("MDM_OFFSCREEN", "1")
-            .status();
+        let _ = env(Command::new(APP).arg("/exit"), &data, tray).status();
         let until = Instant::now() + Duration::from_secs(15);
         while app.try_wait().unwrap().is_none() && Instant::now() < until {
             std::thread::sleep(Duration::from_millis(200));
@@ -154,4 +185,9 @@ async fn a_scheduled_queue_runs_while_minimized() {
         "{a:?} {b:?} {c:?}"
     );
     assert!(a <= b && b <= c, "in queue order: {a:?} {b:?} {c:?}");
+    let first = a.unwrap() as i64;
+    assert!(
+        first >= due_ms - 1000 && first <= due_ms + 3000,
+        "the first file asked for at {first} ms, the start due at {due_ms} ms"
+    );
 }

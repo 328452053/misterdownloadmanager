@@ -95,6 +95,10 @@ static SESSION: std::sync::Mutex<Option<Session>> = std::sync::Mutex::new(None);
 static EPOCH: OnceLock<Instant> = OnceLock::new();
 /// When the current stretch of a frame started (ms since EPOCH, + 1); 0 between them.
 static FRAME_START: AtomicU64 = AtomicU64::new(0);
+/// The freeze watchdog's thread, and whether it is parked: between stretches it has nothing to
+/// watch, and waits for the next one instead of waking twice a second (#3538, #3542).
+static WATCHDOG: OnceLock<std::thread::Thread> = OnceLock::new();
+static WATCHDOG_PARKED: AtomicBool = AtomicBool::new(false);
 /// Which stretch that is ([`LOGIC`] or [`UI`]), for the log.
 static PART: AtomicU8 = AtomicU8::new(UI);
 const LOGIC: u8 = 0;
@@ -185,9 +189,12 @@ pub fn start(data: &Path, session: Session, at_login: bool) {
     }
     let _ = REPORTER.set(reporter);
     hook_panics();
-    let _ = std::thread::Builder::new()
+    if let Ok(thread) = std::thread::Builder::new()
         .name("freeze watchdog".into())
-        .spawn(move || watchdog(at_login));
+        .spawn(move || watchdog(at_login))
+    {
+        let _ = WATCHDOG.set(thread.thread().clone());
+    }
     // The computer's sleep, as it announces it (Windows): its clocks show it only after the wake.
     #[cfg(windows)]
     let told = crate::win32::watch_power(power);
@@ -286,7 +293,13 @@ fn stretch_begin(part: u8) {
     loop_woke();
     PART.store(part, Ordering::Relaxed);
     STEP.store(Step::Start as u8, Ordering::Relaxed);
-    FRAME_START.store(now_ms() + 1, Ordering::Release);
+    // SeqCst with the watchdog's park (`watchdog`): it sees this stretch, or is woken for it.
+    FRAME_START.store(now_ms() + 1, Ordering::SeqCst);
+    if WATCHDOG_PARKED.swap(false, Ordering::SeqCst)
+        && let Some(watchdog) = WATCHDOG.get()
+    {
+        watchdog.unpark();
+    }
 }
 
 /// macOS: the run loop's observers ([`loop_waits`], [`loop_seen`]), put on at the first frame,
@@ -721,6 +734,34 @@ fn slept(monotonic_gap: u64, wall_gap: u64) -> bool {
     monotonic_gap > 3_000 || wall_gap > 3_000
 }
 
+/// How long the computer slept while the freeze watchdog was parked ([`watchdog`]), from its
+/// park at `parked` to its wake at `now` (each monotonic and wall ms): the wall clock's time past
+/// the monotonic one's, as Linux's and macOS's monotonic clocks stop in a sleep. A park is no
+/// tick, so [`slept`] can't see it: both clocks run on through a long one. Windows' clocks agree
+/// through a sleep; the computer says its sleeps there ([`power`]). A clock set back: none.
+fn asleep_while_parked(parked: (u64, u64), now: (u64, u64)) -> u64 {
+    let monotonic = now.0.saturating_sub(parked.0);
+    now.1.saturating_sub(parked.1).saturating_sub(monotonic)
+}
+
+/// The computer's time once the freeze watchdog is woken from its park ([`watchdog`]): parked
+/// at `parked`, woken at `now` (each monotonic and wall ms), with the computer's time
+/// `computers` until then. A sleep meanwhile of more than 3 s ([`asleep_while_parked`], as
+/// [`slept`] says it of a tick) is a wake now: when it ended is unknown, and the frame that woke
+/// the watchdog may be the first since it (an idle MDM, #3538), so the [`WAKE_GRACE`] counts
+/// from now. A grace that ends later is kept.
+fn unparked(
+    parked: (u64, u64),
+    now: (u64, u64),
+    computers: Option<Computers>,
+) -> Option<Computers> {
+    if asleep_while_parked(parked, now) > 3_000 {
+        Some(with(computers, Computers::wake(now.0)))
+    } else {
+        computers
+    }
+}
+
 /// What made the time that follows the computer's: a wake ([`WAKE_GRACE`]), a start with the
 /// session ([`LOGIN_GRACE`]), or a stall with every window hidden ([`HIDDEN_GRACE`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -979,6 +1020,37 @@ fn watchdog(at_login: bool) {
     // count): asked only then, as counting them may take a few ms (Windows, [`disk_reads_now`]).
     let mut read_from: Option<(u64, Option<u64>)> = None;
     loop {
+        // No stretch open: nothing can freeze until the next one begins, which wakes this thread
+        // (`stretch_begin`). An idle MDM, hidden or not, ran this tick twice a second for nothing
+        // (#3538). The time parked is no tick: the clocks are read afresh after it, and a sleep
+        // meanwhile is seen by them ([`unparked`]).
+        if FRAME_START.load(Ordering::SeqCst) == 0 {
+            let parked = (now_ms(), wall_ms());
+            // Said parked before each look (a stretch that began and ended while this thread
+            // was on its way took the flag with it), SeqCst with `stretch_begin`'s.
+            loop {
+                WATCHDOG_PARKED.store(true, Ordering::SeqCst);
+                if FRAME_START.load(Ordering::SeqCst) != 0 {
+                    break;
+                }
+                std::thread::park();
+            }
+            WATCHDOG_PARKED.store(false, Ordering::SeqCst);
+            let now = (now_ms(), wall_ms());
+            let asleep = asleep_while_parked(parked, now);
+            let before = computers;
+            computers = unparked(parked, now, computers);
+            if asleep > 3_000 {
+                tracing::info!(
+                    "the computer woke (it slept about {} s while the freeze watchdog waited)",
+                    asleep / 1000
+                );
+            }
+            if computers != before {
+                seen = None;
+            }
+            (last, last_wall) = now;
+        }
         std::thread::sleep(tick);
         let (now, wall) = (now_ms(), wall_ms());
         if slept(now.saturating_sub(last), wall.saturating_sub(last_wall)) {
@@ -1346,6 +1418,39 @@ mod watchdog_tests {
         assert!(!slept(2_900, 600));
         assert!(slept(3_600_000, 3_600_000), "Windows");
         assert!(slept(500, 3_600_000), "Linux, macOS");
+    }
+
+    /// A sleep while the watchdog was parked (an idle MDM, #3538) is no tick of its own: woken
+    /// by the next frame, the watchdog sees it by the wall clock running past the monotonic one
+    /// (Linux's and macOS's stop in a sleep), and the minute after is the computer's (#574).
+    #[test]
+    fn a_sleep_while_parked_is_a_wake() {
+        let (parked, mono) = ((10_000, 1_764_000_000_000), 3_600_000);
+        // Parked an hour, both clocks agree: no sleep (Windows' clocks always do: [`power`]).
+        assert_eq!(
+            unparked(parked, (parked.0 + mono, parked.1 + mono), None),
+            None
+        );
+        assert_eq!(
+            unparked(parked, (parked.0 + mono, parked.1 + mono + 2_900), None),
+            None,
+            "a clock's drift"
+        );
+        // Linux, macOS: an hour parked, of which 20 min asleep.
+        let now = (parked.0 + mono, parked.1 + mono + 1_200_000);
+        assert_eq!(
+            unparked(parked, now, None),
+            Some(Computers::wake(now.0)),
+            "a sleep while parked"
+        );
+        // A clock set back meanwhile: no sleep.
+        assert_eq!(
+            unparked(parked, (parked.0 + mono, parked.1 - 60_000), None),
+            None
+        );
+        // A grace that ends later is kept (the first minutes of a start with the session).
+        let login = Some(Computers::login());
+        assert_eq!(unparked(parked, (20_000, parked.1 + 50_000), login), login);
     }
 
     /// #574, #613: a window hidden in the notification area didn't answer for 16 and 23 s right
