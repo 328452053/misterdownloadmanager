@@ -52,6 +52,11 @@ pub struct Progress {
     /// are; the engine's `fetch` keeps a whole one). Deleting the download with its files
     /// removes them.
     pub merge_failed: Option<Vec<PathBuf>>,
+    /// Its saved file holds no picture, though the quality chosen is a video (#3527): that
+    /// quality as yt-dlp said it (`MDMQ`'s `2854 1920x1080`). The download failed; the file
+    /// stays as it is, named in [`Progress::merge_failed`] (deleting the download with its files
+    /// removes it).
+    pub no_picture: Option<String>,
     /// The chapter files yt-dlp wrote when split-chapters was used: exact paths, collected from
     /// its `MDMC` line after `--split-chapters`. Empty when the download was not split.
     pub chapter_files: Vec<PathBuf>,
@@ -2044,6 +2049,67 @@ fn codecs_of(ffprobe: &Path, file: &Path) -> Option<Vec<String>> {
     (!codecs.is_empty()).then_some(codecs)
 }
 
+/// What a file holds, as ffprobe reads its streams (#3527).
+#[derive(Debug, PartialEq, Eq)]
+struct Tracks {
+    /// A video stream that is a picture to play, not a cover (an attached picture).
+    picture: bool,
+    sound: bool,
+}
+
+/// [`Tracks`] of `file`; None when ffprobe can't read it.
+fn tracks_of(ffprobe: &Path, file: &Path) -> Option<Tracks> {
+    let mut cmd = crate::proc::program(ffprobe);
+    cmd.args([
+        "-v",
+        "error",
+        "-show_entries",
+        "stream=codec_type:stream_disposition=attached_pic",
+        "-of",
+        "json",
+    ])
+    .arg(ff_file(file));
+    let out = proc::output(cmd, "ffprobe", Duration::from_secs(60)).ok()?;
+    let v: serde_json::Value = serde_json::from_slice(&out).ok()?;
+    let streams = v["streams"].as_array()?;
+    let kind = |s: &serde_json::Value, k: &str| s["codec_type"].as_str() == Some(k);
+    Some(Tracks {
+        picture: streams.iter().any(|s| {
+            kind(s, "video") && s["disposition"]["attached_pic"].as_i64().unwrap_or(0) == 0
+        }),
+        sound: streams.iter().any(|s| kind(s, "audio")),
+    })
+}
+
+/// Whether `MDMQ`'s quality (`2854 1920x1080`, `140 audio only`) is a video's: yt-dlp's
+/// resolution of the choice gives a width or a height (`1920x1080`, `1080p`), not `audio only`
+/// nor `unknown` (a format nothing is known of promises nothing).
+fn promises_picture(quality: &str) -> bool {
+    let resolution = quality.trim().split_once(' ').map_or("", |(_, r)| r.trim());
+    resolution.contains(|c: char| c.is_ascii_digit()) && !resolution.contains("audio")
+}
+
+/// Why a video's saved file `f` isn't the video chosen (#3527): it holds no picture, though the
+/// quality chosen (`quality`, `MDMQ`'s) is a video's: a stream of sound under a video's name,
+/// its pieces joined and fixed up without a word. None when it holds one, when the choice
+/// promised none, or when ffprobe (MDM's, beside its ffmpeg) can't tell: done as before.
+fn lacks_picture(ffmpeg: Option<&Path>, f: &Path, quality: &str) -> Option<Tracks> {
+    if !promises_picture(quality) {
+        return None;
+    }
+    let probe = ffmpeg.and_then(ffprobe_of)?;
+    let tracks = tracks_of(&probe, f)?;
+    tracing::info!(
+        "A video's saved file, its quality {quality}: {}",
+        match (tracks.picture, tracks.sound) {
+            (true, _) => "a picture in it",
+            (false, true) => "only sound in it, no picture",
+            (false, false) => "neither picture nor sound in it",
+        }
+    );
+    (!tracks.picture).then_some(tracks)
+}
+
 /// How much shorter than the recording an MP4 made of it may play and still hold all of it:
 /// timestamps' rounding, a last frame. Not a share of it, which grows with a long recording.
 const SLACK: f64 = 1.0;
@@ -2822,6 +2888,20 @@ fn supervise(
                 } else {
                     f
                 };
+                // A video's file holds a picture (#3527): a stream of sound alone under a video's
+                // quality, its pieces joined and fixed up without a word, was said Complete. Not
+                // asked of a sound (chosen alone, converted, given a cover), subtitles or a live
+                // stream's recording (`finished_live` checks it its way).
+                if live.is_none()
+                    && !cover
+                    && !saves_subtitles_only(&ours)
+                    && !ours.iter().any(|a| a == "-x")
+                    && let Some(q) = quality.as_deref()
+                    && let Some(tracks) = lacks_picture(recorder.ffmpeg.as_deref(), &f, q)
+                {
+                    lacks_a_picture(progress, &f, q, &tracks);
+                    return;
+                }
                 done(progress, saved, f, problems, chapter_files);
                 return;
             }
@@ -2981,6 +3061,36 @@ fn done(
             p.downloaded = len;
         }
         p.state = State::Done(f);
+    }
+}
+
+/// The download failed as not the video chosen (#3527): its file `f` holds no picture
+/// (`tracks`), though the quality chosen (`quality`) is a video's. The file stays as it is (what
+/// came may be worth keeping), named for Delete ([`Progress::merge_failed`]), the log saying so.
+fn lacks_a_picture(progress: &Mutex<Progress>, f: &Path, quality: &str, tracks: &Tracks) {
+    let held = if tracks.sound {
+        "only sound"
+    } else {
+        "neither picture nor sound"
+    };
+    note(
+        progress,
+        format!(
+            "{} holds {held}, no picture, though the quality chosen ({quality}) is a video: the download isn't complete. The file stays as it is",
+            name_of(f)
+        ),
+    );
+    tracing::warn!(
+        "A video's saved file holds {held}, though its quality ({quality}) is a video: failed, not complete (#3527)"
+    );
+    let mut p = progress.lock().unwrap();
+    if p.state != State::Stopped {
+        p.speed = 0.0;
+        p.no_picture = Some(quality.to_owned());
+        p.merge_failed = Some(vec![f.to_owned()]);
+        p.state = State::Failed(format!(
+            "The saved file holds {held}, no picture, though the quality chosen ({quality}) is a video"
+        ));
     }
 }
 
@@ -4927,6 +5037,7 @@ impl VideoJob {
             helper: None,
             merging: None,
             merge_failed: None,
+            no_picture: None,
             chapter_files: Vec::new(),
             recorded: 0,
             recording: false,
@@ -5224,6 +5335,7 @@ mod tests {
             helper: None,
             merging: None,
             merge_failed: None,
+            no_picture: None,
             chapter_files: Vec::new(),
             recorded: 0,
             recording: false,
@@ -5280,6 +5392,7 @@ mod tests {
             helper: None,
             merging: None,
             merge_failed: None,
+            no_picture: None,
             chapter_files: Vec::new(),
             recorded: 0,
             recording: false,
@@ -5599,6 +5712,7 @@ mod tests {
             helper: None,
             merging: None,
             merge_failed: None,
+            no_picture: None,
             chapter_files: Vec::new(),
             recorded: 0,
             recording: false,
@@ -7427,6 +7541,100 @@ mod tests {
         let ffmpeg = PathBuf::from(std::env::var("MDM_LIVE_FFMPEG").expect("MDM_LIVE_FFMPEG"));
         let probe = ffprobe_of(&ffmpeg).expect("ffprobe beside ffmpeg");
         (ffmpeg, probe)
+    }
+
+    /// #3527: a quality promises a picture by the resolution yt-dlp gives it; a sound's, an
+    /// unknown one's or none promises none.
+    #[test]
+    fn a_quality_with_a_resolution_promises_a_picture() {
+        for q in [
+            "2854 1920x1080",
+            "137+140 1920x1080",
+            "hls-5000 1080p",
+            "18 ?x360",
+        ] {
+            assert!(promises_picture(q), "{q}");
+        }
+        for q in [
+            "140 audio only",
+            "251 audio only",
+            "0 unknown",
+            "18 NA",
+            "18",
+            "",
+        ] {
+            assert!(!promises_picture(q), "{q}");
+        }
+    }
+
+    /// Real ffmpeg (see [`ffmpeg_made`], #3527): ffprobe tells a picture from a sound alone, in
+    /// an MP4 and in MPEG-TS as HLS pieces are joined; a sound's cover (an attached picture) is
+    /// no picture; and a file of sound under a video's quality is caught, a video's isn't.
+    #[test]
+    #[ignore]
+    fn real_tracks_tell_a_picture_from_a_sound() {
+        let (ffmpeg, probe) = real_ffmpeg();
+        let dir = tempfile::tempdir().unwrap();
+        let made = |name: &str, args: &[&str]| {
+            let f = dir.path().join(name);
+            ffmpeg_made(&ffmpeg, args, &f);
+            f
+        };
+        let picture = [
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc=duration=3:size=160x120:rate=10",
+        ];
+        let sound = ["-f", "lavfi", "-i", "sine=duration=3:sample_rate=22050"];
+        let both: Vec<&str> = [&picture[..], &sound[..]].concat();
+        let video = made(
+            "video.mp4",
+            &[&both[..], &["-c:v", "mpeg4", "-c:a", "aac"]].concat(),
+        );
+        let ts = made(
+            "joined.ts",
+            &[&both[..], &["-c:v", "mpeg2video", "-c:a", "mp2"]].concat(),
+        );
+        let alone = made("sound.mp4", &[&sound[..], &["-c:a", "aac"]].concat());
+        let cover_pic = made(
+            "cover.png",
+            &["-f", "lavfi", "-i", "color=c=red:s=64x64", "-frames:v", "1"],
+        );
+        let cover_pic = cover_pic.to_string_lossy().into_owned();
+        let covered = made(
+            "covered.m4a",
+            &[
+                &sound[..],
+                &[
+                    "-i", &cover_pic, "-map", "0", "-map", "1", "-c:a", "aac", "-c:v", "png",
+                ],
+                &["-disposition:v", "attached_pic"],
+            ]
+            .concat(),
+        );
+        let tracks = |f: &Path| tracks_of(&probe, f).expect("ffprobe reads it");
+        let (yes, sound_only) = (
+            Tracks {
+                picture: true,
+                sound: true,
+            },
+            Tracks {
+                picture: false,
+                sound: true,
+            },
+        );
+        assert_eq!(tracks(&video), yes);
+        assert_eq!(tracks(&ts), yes);
+        assert_eq!(tracks(&alone), sound_only);
+        assert_eq!(tracks(&covered), sound_only, "a cover is no picture");
+        let q = "2854 1920x1080";
+        assert_eq!(lacks_picture(Some(&ffmpeg), &alone, q), Some(sound_only));
+        assert_eq!(lacks_picture(Some(&ffmpeg), &video, q), None);
+        assert_eq!(lacks_picture(Some(&ffmpeg), &ts, q), None);
+        assert_eq!(lacks_picture(Some(&ffmpeg), &alone, "140 audio only"), None);
+        assert_eq!(tracks_of(&probe, &dir.path().join("none.mp4")), None);
+        println!("real_tracks: a picture told from a sound, a cover no picture");
     }
 
     /// Real ffmpeg (see [`ffmpeg_made`]): a live stream's recording, a minute of MPEG-TS (video and

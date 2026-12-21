@@ -12357,6 +12357,11 @@ msgstr "El fitxer està en ús"
 msgid "The file isn't on the server any more (404). Check the address."
 msgstr "El fitxer ja no es troba al servidor (404). Comprova l’adreça."
 
+#. text in the download list (sizes, speeds, status)
+#. why a video download failed: the file it saved has no picture (only sound, or nothing to play), though the quality chosen is a video; {quality} = yt-dlp's format number and size, e.g. "2854 1920x1080"; {files} = the saved file's name, left in the download folder; "Also delete the file from disk" is the Delete box's choice
+msgid "the file it saved has no picture, though the quality chosen ({quality}) is a video. The file stays in the folder ({files}); deleting the download with \"Also delete the file from disk\" removes it"
+msgstr ""
+
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 msgid "The file matches ({algorithm})"

@@ -50,6 +50,12 @@ fn main() -> ExitCode {
             unmerged_checks(&me);
             return ExitCode::SUCCESS;
         }
+        // `MDM_FAKE_ONLY=tracks`: only the saved file's tracks (#3527).
+        if std::env::var_os("MDM_FAKE_ONLY").is_some_and(|o| o == "tracks") {
+            tracks_checks(&me);
+            println!("fake_ytdlp: the tracks' checks ok");
+            return ExitCode::SUCCESS;
+        }
         private_cookie_checks(&me);
         proxy_checks(&me);
         held_output_checks(&me);
@@ -69,6 +75,7 @@ fn main() -> ExitCode {
         saved_checks(&me);
         live_checks(&me);
         part_checks(&me);
+        tracks_checks(&me);
         println!("fake_ytdlp: ok");
         return ExitCode::SUCCESS;
     }
@@ -612,7 +619,12 @@ fn fake_ytdlp() -> ExitCode {
         return ExitCode::FAILURE;
     }
     println!("MDMP 1024 4096 NA 1000 18");
-    println!("MDMQ 18 640x360");
+    // #3527: a sound chosen, as yt-dlp says its resolution.
+    if mode == "sound-choice" {
+        println!("MDMQ 140 audio only");
+    } else {
+        println!("MDMQ 18 640x360");
+    }
     // #79: it falls over mid-way, leaving a helper running (Windows: the launcher's child).
     if mode == "crash" {
         let me = std::env::current_exe().unwrap();
@@ -1393,7 +1405,7 @@ const BYTES_PER_SECOND: f64 = 100_000.0;
 /// bytes (after [`MARK`]) at [`BYTES_PER_SECOND`], the file's and each stream's (an MP4: a picture
 /// and a sound; a recording's part: one). `ffprobe-mode.txt` beside it: `short` (an MP4 plays
 /// half as long), `short-sound` (an MP4's sound does), `estimate` (said estimated from the
-/// bitrate) or `fail` (it can't tell).
+/// bitrate), `fail` (it can't tell) or `sound-only` (a sound and no picture, #3527).
 fn fake_ffprobe() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let last = args.last().expect("a file");
@@ -1419,6 +1431,13 @@ fn fake_ffprobe() -> ExitCode {
     let (file, sound) = (half(mode.trim() == "short"), half(mode.trim() != ""));
     let stream =
         |kind: &str, d: f64| format!(r#"{{"codec_type": "{kind}", "duration": "{d:.6}"}}"#);
+    if mode.trim() == "sound-only" {
+        println!(
+            r#"{{"streams": [{}], "format": {{"duration": "{plays:.6}"}}}}"#,
+            stream("audio", plays)
+        );
+        return ExitCode::SUCCESS;
+    }
     let mut streams = vec![stream("video", file)];
     if mp4 {
         let sound = if mode.trim() == "short-sound" {
@@ -1862,6 +1881,91 @@ fn saved_checks(me: &Path) {
         "the progress waited {slowest:?} for the mark"
     );
     println!("saved_checks: marked before done; the slowest look at the progress took {slowest:?}");
+}
+
+/// #3527: a video whose saved file holds no picture (a stream of sound under a video's quality,
+/// its pieces joined and fixed up without a word) isn't complete: the download fails saying so,
+/// its file kept as it is and named for Delete. With a picture in it, or a sound chosen, or no
+/// ffprobe to tell, it is done as before.
+fn tracks_checks(me: &Path) {
+    // The fake as `mode`, MDM's ffprobe (the fake) as `ffprobe_mode`; `probe`: one beside ffmpeg.
+    let run = |mode: &str, ffprobe_mode: &str, probe: bool| {
+        let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        std::fs::write(out.path().join("mode.txt"), mode).unwrap();
+        std::fs::write(out.path().join("ffprobe-mode.txt"), ffprobe_mode).unwrap();
+        let exe = fake_in(me, tools.path());
+        let ffmpeg = tools
+            .path()
+            .join(format!("fake-ffmpeg{}", std::env::consts::EXE_SUFFIX));
+        std::fs::copy(me, &ffmpeg).unwrap();
+        if probe {
+            let ffprobe = tools
+                .path()
+                .join(format!("fake-ffprobe{}", std::env::consts::EXE_SUFFIX));
+            std::fs::copy(me, &ffprobe).unwrap();
+        }
+        let job = VideoJob::start(
+            &exe,
+            "https://video.example/talk",
+            "b",
+            out.path(),
+            "Talk",
+            None,
+            Some(&ffmpeg),
+            None,
+            &Default::default(),
+            &Subs::default(),
+            None,
+        )
+        .expect("started");
+        let end = Instant::now() + Duration::from_secs(60);
+        let p = loop {
+            let p = job.progress();
+            if p.state != State::Running {
+                break p;
+            }
+            assert!(Instant::now() < end, "still running: {p:?}");
+            // sleep-ok: the pause between polls of the job, under the deadline above
+            std::thread::sleep(Duration::from_millis(20));
+        };
+        (p, out, tools)
+    };
+    // A video's quality (`18 640x360`), its file only sound: failed, not complete.
+    let (p, out, _tools) = run("", "sound-only", true);
+    let saved = out.path().join("Talk.mp4");
+    let State::Failed(e) = &p.state else {
+        panic!(
+            "a sound under a video's quality said {:?}: {:?}",
+            p.state,
+            log_of(&p)
+        )
+    };
+    assert!(e.contains("no picture") && e.contains("18 640x360"), "{e}");
+    assert_eq!(p.no_picture.as_deref(), Some("18 640x360"));
+    assert_eq!(
+        p.merge_failed,
+        Some(vec![saved.clone()]),
+        "named for Delete"
+    );
+    assert!(saved.is_file(), "the file stays as it is");
+    assert!(
+        log_of(&p)
+            .iter()
+            .any(|l| l.starts_with("Talk.mp4 holds only sound, no picture")),
+        "{:?}",
+        log_of(&p)
+    );
+    // A picture in it: done.
+    let (p, _out, _tools) = run("", "", true);
+    assert!(matches!(p.state, State::Done(_)), "{:?}", p.state);
+    assert_eq!(p.no_picture, None);
+    // A sound chosen: done, whatever it holds.
+    let (p, _out, _tools) = run("sound-choice", "sound-only", true);
+    assert!(matches!(p.state, State::Done(_)), "{:?}", p.state);
+    // No ffprobe beside ffmpeg to tell: done, as before.
+    let (p, _out, _tools) = run("", "sound-only", false);
+    assert!(matches!(p.state, State::Done(_)), "{:?}", p.state);
+    println!("tracks_checks: a sound under a video's quality failed, the rest done");
 }
 
 fn log_of(p: &mdm_tools::video::Progress) -> Vec<String> {

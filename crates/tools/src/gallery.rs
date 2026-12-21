@@ -526,6 +526,7 @@ impl Default for Progress {
             helper: None,
             merging: None,
             merge_failed: None,
+            no_picture: None,
             recorded: 0,
             recording: false,
             starting: false,

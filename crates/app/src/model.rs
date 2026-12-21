@@ -1176,6 +1176,25 @@ fn merge_failure(error: &str, kept: &[PathBuf]) -> String {
     )
 }
 
+/// Why a video download failed when its saved file holds no picture, though the quality chosen
+/// (`quality`, yt-dlp's `2854 1920x1080`) is a video's (#3527): its file `kept` stays.
+fn no_picture(quality: &str, kept: &[PathBuf]) -> String {
+    let quality = crate::i18n::ltr(quality);
+    let files = kept
+        .iter()
+        .filter_map(|f| f.file_name())
+        .map(|n| crate::i18n::isolate(&n.to_string_lossy()))
+        .collect::<Vec<_>>()
+        .join(", ");
+    crate::i18n::fmt(
+        // i18n: why a video download failed: the file it saved has no picture (only sound, or nothing to play), though the quality chosen is a video; {quality} = yt-dlp's format number and size, e.g. "2854 1920x1080"; {files} = the saved file's name, left in the download folder; "Also delete the file from disk" is the Delete box's choice
+        crate::i18n::t(
+            "the file it saved has no picture, though the quality chosen ({quality}) is a video. The file stays in the folder ({files}); deleting the download with \"Also delete the file from disk\" removes it",
+        ),
+        &[("quality", &quality), ("files", &files)],
+    )
+}
+
 /// `text` with every web address in it cut before its query and fragment (`?…`, `#…`): what a
 /// log may keep of a download's failure (#1262), since a log is attached to reports and an
 /// address's query often carries a token.
@@ -1223,11 +1242,13 @@ fn tool_snapshot(p: mdm_tools::video::Progress, url: &Url) -> mdm_engine::Snapsh
         V::Failed(e) => (
             State::Failed,
             None,
-            Some(match &p.merge_failed {
-                Some(kept) => merge_failure(&e, kept),
+            Some(match (&p.no_picture, &p.merge_failed) {
+                // Its file holds no picture, though a video's quality was chosen (#3527).
+                (Some(quality), kept) => no_picture(quality, kept.as_deref().unwrap_or_default()),
+                (None, Some(kept)) => merge_failure(&e, kept),
                 // A path yt-dlp couldn't make, too long for the system (#1102): said as such,
                 // not as Python's "No such file or directory".
-                None => match mdm_tools::video::too_long(&e) {
+                (None, None) => match mdm_tools::video::too_long(&e) {
                     Some(path) => crate::errors::describe(&mdm_engine::Error::PathTooLong(path)),
                     None => e,
                 },
@@ -3488,6 +3509,7 @@ mod file_address_tests {
             helper: None,
             merging: None,
             merge_failed: None,
+            no_picture: None,
             chapter_files: Vec::new(),
             recorded: 0,
             recording: false,
@@ -3781,6 +3803,22 @@ mod tests {
         p.merge_failed = None;
         let e = super::tool_snapshot(p, &url).error.unwrap();
         assert_eq!(e, "Postprocessing: Conversion failed!");
+    }
+
+    /// #3527: a video whose saved file holds no picture, though a video's quality was chosen,
+    /// failed: the list says why (not yt-dlp's words, not a merge's), and that the file stays.
+    #[test]
+    fn a_video_without_a_picture_says_so() {
+        let url = Url::parse("https://example.org/a.mp4").unwrap();
+        let p = mdm_tools::video::Progress {
+            state: mdm_tools::video::State::Failed("The saved file holds only sound".into()),
+            merge_failed: Some(vec![PathBuf::from("/v/Talk.mp4")]),
+            no_picture: Some("2854 1920x1080".into()),
+            ..Default::default()
+        };
+        let e = super::tool_snapshot(p, &url).error.unwrap();
+        assert!(e.contains("no picture") && e.contains("2854 1920x1080"));
+        assert!(e.contains("Talk.mp4") && !e.contains("joined"));
     }
 
     /// #736: after the last byte the Status column says what is happening and how far.
@@ -4266,6 +4304,7 @@ mod helper_connection_tests {
             helper: None,
             merging: None,
             merge_failed: None,
+            no_picture: None,
             chapter_files: Vec::new(),
             recorded: 0,
             recording: false,
@@ -4933,6 +4972,7 @@ mod duration_tests {
             helper: None,
             merging: None,
             merge_failed: None,
+            no_picture: None,
             chapter_files: Vec::new(),
             recorded: 0,
             recording: false,
