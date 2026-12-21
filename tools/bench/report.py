@@ -89,7 +89,9 @@ def main():
         r["refused"] = sum(1 for e in reqs if e["status"] == 503)
         r["cut"] = sum(1 for e in reqs if e["outcome"] == "dropped")
         r["sent_ratio"] = round(sum(e["bytes_sent"] for e in reqs) / r["expected_bytes"], 3) if reqs else None
-        r["size_ok"] = r["file_bytes"] == r["expected_bytes"]
+        # The harness can see the target size briefly and record a different size after settling.
+        # The site plots individual runs by "ok", so apply the same check there as in the summary.
+        r["ok"] = r["ok"] and r["file_bytes"] == r["expected_bytes"]
         if reqs and cal and r["ok"]:
             offset = r["cal_ms"] - cal[0]["t_start_ms"]  # server ms -> harness ms
             first = min(e["t_start_ms"] for e in reqs) + offset
@@ -114,7 +116,7 @@ def main():
             sc["provisional"] = provisional[sid]
         for c in ("IDM", "MDM"):
             cr = [r for r in rs if r["client"] == c]
-            ok = [r for r in cr if r["ok"] and r["size_ok"]]
+            ok = [r for r in cr if r["ok"]]
             sc["clients"][c] = {
                 "runs": len(cr),
                 "failed": len(cr) - len(ok),
@@ -151,9 +153,11 @@ def main():
     lines += ["", "Phases (median ms): startup / transfer / finish", ""]
     for sc in out["scenarios"]:
         for c in ("IDM", "MDM"):
-            st = sc["clients"][c]["stats"]
+            client = sc["clients"][c]
+            failed = f" ({client['failed']}/{client['runs']} failed)" if client["failed"] else ""
+            st = client["stats"]
             ph = " / ".join(f"{st[m]['median']:.0f}" if st[m] else "—" for m in ("startup_ms", "transfer_ms", "finish_ms"))
-            lines.append(f"- {sc['id']} {c}: {ph}; connections {st['connections']['median'] if st['connections'] else '—'}, "
+            lines.append(f"- {sc['id']} {c}{failed}: {ph}; connections {st['connections']['median'] if st['connections'] else '—'}, "
                          f"requests {st['requests']['median'] if st['requests'] else '—'}, CPU {st['cpu_ms']['median'] if st['cpu_ms'] else '—'} ms, "
                          f"peak memory {st['peak_ws_mb']['median'] if st['peak_ws_mb'] else '—'} MB")
     (run / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
