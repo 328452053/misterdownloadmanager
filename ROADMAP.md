@@ -3783,6 +3783,11 @@ These ship in the next version.
   software: setup, **Set it up** and the repair at each start no longer go through them
   ([#2730](https://github.com/anefzaoui/misterdownloadmanager/issues/2730),
   [#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
+- ✅ A CDN whose servers each keep their own copy of a file, each under its own ETag and date, no
+  longer stops a download with "the file changed on the server" part way through or on every
+  Resume: the other copy's bytes are compared with the download's, as for copies without an ETag
+  ([#3486](https://github.com/anefzaoui/misterdownloadmanager/issues/3486),
+  [#3535](https://github.com/anefzaoui/misterdownloadmanager/issues/3535))
 
 ## Being worked on
 

@@ -91,6 +91,9 @@ pub struct Faults {
     /// version of the file at the same size, #2730), not the same bytes.
     #[serde(deserialize_with = "flag_opt")]
     pub node_bytes: Option<bool>,
+    /// With `node` or `nodes`: each copy other than the first sends `weak` validators (a weak
+    /// ETag, `W/"…"`) or `none` (neither ETag nor Last-Modified), as a CDN's odd edge server may.
+    pub node_validators: Option<String>,
     /// Every answer carries the whole file's digest, `x-oss-hash-crc64ecma` (a stand-in value:
     /// the same on every copy, another once `etag_change_every` changes the file), as object
     /// stores and their CDNs send it with any range (#1577).
@@ -224,6 +227,10 @@ impl Faults {
             node: over.node.or(self.node),
             nodes: over.nodes.or(self.nodes),
             node_bytes: over.node_bytes.or(self.node_bytes),
+            node_validators: over
+                .node_validators
+                .clone()
+                .or(self.node_validators.clone()),
             digest: over.digest.or(self.digest),
             content_md5: over.content_md5.clone().or(self.content_md5.clone()),
             oss_encode: over.oss_encode.or(self.oss_encode),
