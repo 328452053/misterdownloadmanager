@@ -281,6 +281,125 @@ fn strangers_are_refused() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// Windows' reg.exe, by its full path (a stand-in beside the host's copy must not answer for it).
+#[cfg(windows)]
+fn real_reg() -> PathBuf {
+    PathBuf::from(std::env::var_os("SystemRoot").expect("SystemRoot")).join(r"System32\reg.exe")
+}
+
+/// What `reg query` says of `key`'s value `value` (None: the default one), when it is there.
+#[cfg(windows)]
+fn reg_query(key: &str, value: Option<&str>) -> Option<String> {
+    let mut cmd = Command::new(real_reg());
+    cmd.args(["query", key]);
+    match value {
+        Some(v) => cmd.args(["/v", v]),
+        None => cmd.arg("/ve"),
+    };
+    let out = cmd.output().ok()?;
+    out.status
+        .success()
+        .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// #3404, #3412: the browsers find MDM although Windows' reg.exe can't run. "Prevent access to
+/// registry editing tools" (an organization's or a school's policy, some tuned copies of Windows)
+/// turns reg.exe off for the user, and security software can stop it; setup, Set it up and the
+/// start's repair all registered through it, so nothing was ever registered there ("Browser
+/// integration isn't set up", "Registry editing has been disabled by your administrator").
+/// Here a copy of the host runs beside a `reg.exe` that refuses every command (Windows'
+/// where.exe, which Windows' own search for `reg` finds first, in the program's folder), with a
+/// test registry (MDM_TEST_REGISTRY) standing in for the browsers' keys.
+#[cfg(windows)]
+#[test]
+fn registering_needs_no_reg_exe() {
+    let unique = format!(
+        "no-reg-exe-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_nanos())
+    );
+    // Not under the temporary folder: the host registers no copy there (#818).
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(&unique);
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let host = dir.join("misterdownloadmanager-nmhost.exe");
+    std::fs::copy(HOST, &host).unwrap();
+    let refusing = real_reg().with_file_name("where.exe");
+    std::fs::copy(&refusing, dir.join("reg.exe")).unwrap();
+    let data = data_dir("no-reg-exe", serde_json::json!({}));
+    let test_key = format!(r"Software\MisterDownloadManager-tests\{unique}");
+    let run_host = |arg: &str| {
+        let out = Command::new(&host)
+            .arg(arg)
+            .env("MDM_TEST_REGISTRY", &test_key)
+            .env("MDM_DATA_DIR", &data)
+            .output()
+            .unwrap();
+        (
+            out.status.success(),
+            format!(
+                "{}{}",
+                String::from_utf8_lossy(&out.stdout),
+                String::from_utf8_lossy(&out.stderr)
+            ),
+        )
+    };
+    let entry = |key: &str| format!(r"HKCU\{test_key}\user\{key}\com.misterdownloadmanager.host");
+    let chrome = entry(r"Software\Google\Chrome\NativeMessagingHosts");
+    let firefox = entry(r"Software\Mozilla\NativeMessagingHosts");
+    let offer = format!(
+        r"HKCU\{test_key}\user\Software\Google\Chrome\Extensions\ejoleppdfgjdndddcjoehopknmlglojp"
+    );
+
+    let (ok, said) = run_host("--register");
+    let found = (
+        reg_query(&chrome, None),
+        reg_query(&firefox, None),
+        reg_query(&offer, Some("update_url")),
+    );
+    let (unregistered, said_after) = run_host("--unregister");
+    let left = (
+        reg_query(&chrome, None),
+        reg_query(&offer, Some("update_url")),
+    );
+    let _ = Command::new(real_reg())
+        .args(["delete", &format!(r"HKCU\{test_key}"), "/f"])
+        .output();
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&data);
+
+    assert!(ok, "--register failed without reg.exe: {said}");
+    let manifest = dir.join("com.misterdownloadmanager.host.json");
+    assert!(
+        found
+            .0
+            .as_deref()
+            .is_some_and(|v| v.contains(&*manifest.to_string_lossy())),
+        "Chrome's entry: {found:?}"
+    );
+    assert!(
+        found
+            .1
+            .as_deref()
+            .is_some_and(|v| v.contains("com.misterdownloadmanager.host.firefox.json")),
+        "Firefox's entry: {found:?}"
+    );
+    assert!(
+        found
+            .2
+            .as_deref()
+            .is_some_and(|v| v.contains("clients2.google.com/service/update2/crx")),
+        "Chrome's offer of the store's extension: {found:?}"
+    );
+    assert!(
+        unregistered,
+        "--unregister failed without reg.exe: {said_after}"
+    );
+    assert_eq!(left, (None, None), "left after --unregister");
+}
+
 /// #41: a user with only Zen and Helium (no ~/.mozilla, no Chrome) gets the manifests where
 /// those two read them: Mozilla's folder, created, and Helium's own, with the store's extension
 /// offered to Helium (#685). `--unregister` takes them away. (Windows registers in the registry, which every one of them reads.)

@@ -75,7 +75,7 @@ use mdm_ipc::extension::{FIREFOX_ID, STORE_ID, chromium_ids, store_id};
 
 /// Chrome's external extensions: an entry naming the store's extension makes Chrome offer it at
 /// its next start ("New extension added"), the user turning it on there. HKLM's is read from the
-/// 32-bit view on 64-bit Windows, hence /reg:32 (HKCU has one view). Helium reads it too, but
+/// 32-bit view on 64-bit Windows, so it is written there (HKCU has one view). Helium reads it too, but
 /// asks Google's address without the browser's version, and Google answers "no update": nothing
 /// is offered there (#685), the app's window opens the store's page in Helium instead.
 #[cfg(windows)]
@@ -1589,52 +1589,55 @@ fn own_manifest(family: Family) -> Result<PathBuf, String> {
     Ok(path)
 }
 
-/// Windows: a registry entry's path as reg.exe takes it (`HKCU\…`, `HKLM\…`) in `view`, and the
-/// switch that picks the computer's 32-bit view (#1688; the 64-bit one is reg.exe's own). In a
+/// Windows: where `view`'s `key` is (HKCU, or HKLM in its 32-bit or 64-bit view, #1688). In a
 /// test registry (`mdm_ipc::browsers::test_registry`), that test's keys under HKCU instead.
 #[cfg(windows)]
-fn reg_path(view: RegView, key: &str) -> (String, Option<&'static str>) {
-    let place = mdm_ipc::browsers::reg_place(view, key, test_registry().as_deref());
+fn reg_place(view: RegView, key: &str) -> mdm_ipc::browsers::RegPlace {
+    mdm_ipc::browsers::reg_place(view, key, test_registry().as_deref())
+}
+
+/// Windows: `place` as regedit names it, for messages.
+#[cfg(windows)]
+fn reg_shown(place: &mdm_ipc::browsers::RegPlace) -> String {
     let root = if place.machine { "HKLM" } else { "HKCU" };
-    let switch = (place.view == Some(RegView::Machine32)).then_some("/reg:32");
-    (format!(r"{root}\{}", place.key), switch)
+    let view = if place.view == Some(RegView::Machine32) {
+        " (32-bit view)"
+    } else {
+        ""
+    };
+    format!(r"{root}\{}{view}", place.key)
 }
 
 /// Windows: what `view`'s entry under `key` (`<key>\HOST_NAME`) says, when there is one.
 #[cfg(windows)]
 fn reg_value(view: RegView, key: &str) -> Option<String> {
-    let entry = format!(r"{key}\{HOST_NAME}");
-    win32::reg_string(&mdm_ipc::browsers::reg_place(
-        view,
-        &entry,
-        test_registry().as_deref(),
-    ))
+    win32::reg_string(&reg_place(view, &format!(r"{key}\{HOST_NAME}")))
 }
 
-/// Windows: reg.exe's `args` (its command first) with `path` after the command, and its view's
-/// switch last.
+/// Windows: set the string value `name` (None: the default one) of the key at `place`, through
+/// the registry's own calls (win32::reg_set: never reg.exe, which a policy can turn off).
 #[cfg(windows)]
-fn reg_at(args: &[&str], (path, switch): &(String, Option<&'static str>)) -> Result<(), String> {
-    let mut all = vec![args[0], path.as_str()];
-    all.extend_from_slice(&args[1..]);
-    all.extend(*switch);
-    reg(&all)
+fn reg_set(
+    place: &mdm_ipc::browsers::RegPlace,
+    name: Option<&str>,
+    value: &str,
+) -> Result<(), String> {
+    win32::reg_set(place, name, value).map_err(|e| format!("{}: {e}", reg_shown(place)))
+}
+
+/// Windows: remove the key at `place`, when it is there.
+#[cfg(windows)]
+fn reg_remove(place: &mdm_ipc::browsers::RegPlace) -> Result<(), String> {
+    win32::reg_remove(place).map_err(|e| format!("{}: {e}", reg_shown(place)))
 }
 
 /// Windows: point `view`'s (HKCU, or HKLM's) entry under `key` at `manifest`.
 #[cfg(windows)]
 fn reg_point(view: RegView, key: &str, manifest: &std::path::Path) -> Result<(), String> {
-    reg_at(
-        &[
-            "add",
-            "/ve",
-            "/t",
-            "REG_SZ",
-            "/d",
-            &manifest.display().to_string(),
-            "/f",
-        ],
-        &reg_path(view, &format!(r"{key}\{HOST_NAME}")),
+    reg_set(
+        &reg_place(view, &format!(r"{key}\{HOST_NAME}")),
+        None,
+        &manifest.display().to_string(),
     )
 }
 
@@ -1651,7 +1654,7 @@ fn clear_32_bit(key: &str, manifest: &std::path::Path) -> Result<(), String> {
         return Ok(());
     }
     let entry = format!(r"{key}\{HOST_NAME}");
-    reg_at(&["delete", "/f"], &reg_path(RegView::Machine32, &entry))?;
+    reg_remove(&reg_place(RegView::Machine32, &entry))?;
     println!(
         r"{}: {value}, removed (the browsers read it before {})",
         RegView::Machine32.shown(&entry),
@@ -1685,19 +1688,11 @@ fn register(all_users: bool) -> Result<(), String> {
         } else {
             RegView::User
         };
-        let (path, _) = reg_path(view, &format!(r"{CHROME_EXTERNAL_KEY}\{id}"));
-        reg(&[
-            "add",
-            &path,
-            "/v",
-            "update_url",
-            "/t",
-            "REG_SZ",
-            "/d",
+        reg_set(
+            &reg_place(view, &format!(r"{CHROME_EXTERNAL_KEY}\{id}")),
+            Some("update_url"),
             mdm_ipc::extension::STORE_UPDATE_URL,
-            "/f",
-            "/reg:32",
-        ])?;
+        )?;
     }
     println!(
         "registered {HOST_NAME} for Chrome, Edge, Brave, Helium and the other Chromium browsers \
@@ -1744,7 +1739,7 @@ fn repair() -> Result<(), String> {
                 }
             }
             Repair::Clear => {
-                reg_at(&["delete", "/f"], &reg_path(RegView::User, &entry))?;
+                reg_remove(&reg_place(RegView::User, &entry))?;
                 println!(r"HKCU\{entry}: {user:?}, removed (the computer's works)");
             }
         }
@@ -1766,7 +1761,7 @@ fn unregister(all_users: bool) -> Result<(), String> {
     let dir = exe_dir()?;
     for (key, family) in WINDOWS_HOST_KEYS {
         let entry = format!(r"{key}\{HOST_NAME}");
-        let _ = reg_at(&["delete", "/f"], &reg_path(view, &entry));
+        let _ = reg_remove(&reg_place(view, &entry));
         // #1688: and the computer's 32-bit one, when it names this copy's manifest.
         let manifest = dir.join(match family {
             Family::Chromium => format!("{HOST_NAME}.json"),
@@ -1776,7 +1771,7 @@ fn unregister(all_users: bool) -> Result<(), String> {
             && reg_value(RegView::Machine32, key)
                 .is_some_and(|v| mdm_ipc::browsers::names_manifest(&v, &manifest))
         {
-            let _ = reg_at(&["delete", "/f"], &reg_path(RegView::Machine32, &entry));
+            let _ = reg_remove(&reg_place(RegView::Machine32, &entry));
         }
     }
     let external = if all_users {
@@ -1784,25 +1779,14 @@ fn unregister(all_users: bool) -> Result<(), String> {
     } else {
         RegView::User
     };
-    let (path, _) = reg_path(external, &format!(r"{CHROME_EXTERNAL_KEY}\{STORE_ID}"));
-    let _ = reg(&["delete", &path, "/f", "/reg:32"]);
+    let _ = reg_remove(&reg_place(
+        external,
+        &format!(r"{CHROME_EXTERNAL_KEY}\{STORE_ID}"),
+    ));
     let _ = std::fs::remove_file(dir.join(format!("{HOST_NAME}.json")));
     let _ = std::fs::remove_file(dir.join(format!("{HOST_NAME}.firefox.json")));
     println!("unregistered {HOST_NAME}");
     Ok(())
-}
-
-#[cfg(windows)]
-fn reg(args: &[&str]) -> Result<(), String> {
-    let out = std::process::Command::new("reg")
-        .args(args)
-        .output()
-        .map_err(|e| e.to_string())?;
-    if out.status.success() {
-        Ok(())
-    } else {
-        Err(String::from_utf8_lossy(&out.stderr).trim().to_owned())
-    }
 }
 
 /// Linux and macOS: the folders the browsers there read host manifests from, for one user (in
