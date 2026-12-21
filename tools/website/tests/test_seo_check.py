@@ -201,6 +201,32 @@ class SeoCheckTest(unittest.TestCase):
         self.assertEqual(report.failed(), [])
         self.assertIn("internal links: the #anchor exists", report.failures)
 
+    def test_alternates_must_be_indexable_pages_on_this_site(self) -> None:
+        for link in (SITE + ".example.org/help/", SITE + "/social.png", SITE + "/404.html"):
+            with self.subTest(link=link):
+                tags = (f'<link rel="alternate" hreflang="en" href="{SITE}/help/">'
+                        f'<link rel="alternate" hreflang="x-default" href="{SITE}/help/">'
+                        f'<link rel="alternate" hreflang="de" href="{link}">')
+                self.site.pages["/help/"] = page("/help/").replace("</head>", tags + "</head>")
+                self.assertIn("hreflang: every alternate is a page", self.failed())
+
+    def test_default_alternate_cannot_stand_in_for_the_pages_own_language(self) -> None:
+        tags = f'<link rel="alternate" hreflang="x-default" href="{SITE}/help/">'
+        self.site.pages["/help/"] = page("/help/").replace("</head>", tags + "</head>")
+        self.assertIn("hreflang: x-default and itself", self.failed())
+
+    def test_alternate_uses_the_language_tag_not_just_the_folder(self) -> None:
+        path = "/pt/help/"
+        tags = (f'<link rel="alternate" hreflang="pt-PT" href="{SITE}{path}">'
+                f'<link rel="alternate" hreflang="x-default" href="{SITE}/help/">')
+        self.site.pages[path] = page(path).replace("</head>", tags + "</head>")
+        self.site.listed.append(path)
+        self.assertEqual(self.failed(), [])
+
+    def test_open_graph_image_host_must_match_the_site(self) -> None:
+        self.site.pages["/help/"] = page("/help/").replace(SITE + "/social.png", SITE + ".example.org/social.png")
+        self.assertIn("Open Graph image is a built file", self.failed())
+
     def test_image_without_alt(self) -> None:
         self.site.pages["/help/"] = page("/help/", body='<img src="/social.png">')
         self.assertIn("images: alt attribute", self.failed())

@@ -3944,6 +3944,7 @@ These ship in a later version, when they're ready.
   recording a live stream, the JavaScript runtime YouTube needs, your own yt-dlp config file, a
   torrent's files without a folder of their own and the command line's private downloads
   ([#3154](https://github.com/anefzaoui/misterdownloadmanager/issues/3154))
+- ✅ The website check catches incorrect language links and preview images pointing to a different site.
 - ✅ Website: one **Is it safe?** page (what is in MDM, checking a download, antivirus false
   alarms, Windows' and macOS's warnings); installing on a Mac, step by step with macOS's own
   messages; Mister Download Manager compared with JDownloader 2, AB Download Manager and Xtreme
