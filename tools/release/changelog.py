@@ -146,6 +146,11 @@ def fragment_paths(root: Path) -> list[Path]:
                   key=lambda p: sort_key(p.name))
 
 
+def taken_names(folder: Path) -> set[str]:
+    """Reserve non-fragment names too: readme.md can overwrite README.md on Windows."""
+    return {p.name.lower() for p in folder.iterdir()} | {name.lower() for name in NOT_FRAGMENTS}
+
+
 def read_fragments(root: Path) -> list[Fragment]:
     """Every fragment in changes/, in order; FragmentError lists every problem at once."""
     out, errors = [], []
@@ -359,9 +364,9 @@ def adopt(root: Path, number: bool = False) -> tuple[list[Path], list[str]]:
     note, entries = split_body(log)
     existing = read_fragments(root)
     seen = {(f.section, f.entry) for f in existing}
-    taken = {p.name.lower() for p in fragment_paths(root)}
     folder = root / FOLDER
     folder.mkdir(exist_ok=True)
+    taken = taken_names(folder)
     width = max(3, len(str(len(entries))))
     written, dropped = [], []
     for k, (section, entry) in enumerate(entries, 1):
@@ -406,7 +411,7 @@ def new(root: Path, section: str, name: str = "") -> Path:
     base = base[:-3] if base.endswith(".md") else base
     folder = root / FOLDER
     folder.mkdir(exist_ok=True)
-    taken = {p.name.lower() for p in folder.iterdir()}
+    taken = taken_names(folder)
     file, n = f"{base}.md", 2
     while file.lower() in taken:
         file, n = f"{base}-{n}.md", n + 1

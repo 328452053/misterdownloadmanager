@@ -209,6 +209,15 @@ class Adopt(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in (root / "changes").iterdir()),
                              ["a-fix-2.md", "a-fix.md"])
 
+    def test_readme_title_preserves_the_instructions_and_the_entry(self):
+        with tempfile.TemporaryDirectory() as d:
+            entry = "- **README**: updated installation steps."
+            root = repo(d, {"README.md": "# Instructions\n"},
+                        f"# Changelog\n\n## [Unreleased]\n\n### Fixed\n\n{entry}\n")
+            self.assertEqual(run("--root", d, "adopt")[0], 0)
+            self.assertEqual((root / "changes" / "README.md").read_text("utf-8"), "# Instructions\n")
+            self.assertEqual(changelog.read_fragments(root), [changelog.Fragment("readme-2.md", "Fixed", entry)])
+
     def test_text_it_cannot_place(self):
         for body, words in (("- Before any heading.\n", "before any section's heading"),
                             ("### Fixes\n\n- x\n", "isn't a section a fragment can have"),
@@ -222,6 +231,12 @@ class Adopt(unittest.TestCase):
 
 
 class New(unittest.TestCase):
+    def test_readme_is_reserved_even_in_an_empty_folder(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = repo(d, {})
+            self.assertEqual(run("--root", d, "new", "Fixed", "--name", "README")[0], 0)
+            self.assertEqual([p.name for p in changelog.fragment_paths(root)], ["README-2.md"])
+
     def test_named_by_hand_never_over_another(self):
         with tempfile.TemporaryDirectory() as d:
             root = repo(d, {"fix-x.md": "### Fixed\n\n- X.\n"})
