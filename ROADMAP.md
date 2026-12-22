@@ -3794,6 +3794,11 @@ These ship in the next version.
   sound effects were missing); while MDM can't be reached it keeps 64 KB, so a page's clicks and
   chimes stay out ([#3572](https://github.com/anefzaoui/misterdownloadmanager/issues/3572),
   part of [#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
+- ✅ HLS pieces checked as they arrive: a piece answered with only a picture (or with nothing
+  at all) is asked again instead of being saved as it is, a picture in front of a piece is
+  taken off, and a piece that stays empty is left out as a piece gone for good is, the log
+  saying which, instead of being saved as it came
+  ([#3146](https://github.com/anefzaoui/misterdownloadmanager/issues/3146))
 - ✅ Idle: MDM hidden in the notification area with nothing to do stops waking the computer: its
   clock looks every 10 s instead of twice a second (a queue's start time still on time), the
   freeze watchdog rests between frames, and the crash monitor waits for the app instead of

@@ -16,7 +16,9 @@
 //! get (`--skip-unavailable-fragments`, its default, #3285): the stream is joined without it,
 //! the log saying which one. As in yt-dlp, the first piece is never skipped; nor are more than
 //! [`GONE_IN_A_ROW`] one after another (a list that no longer holds, not a piece lost here and
-//! there): those still fail the stream.
+//! there): those still fail the stream. A piece that still holds no media after its retries
+//! (answered with only a picture, or nothing, #3146) is skipped the same way, within the same
+//! limits.
 //!
 //! A piece refused as a program's (the site's bot check, Cloudflare's and others', or a 412:
 //! `browserlike::refuses_programs`, #1289) is asked again the way a browser connects, as the
@@ -868,6 +870,10 @@ enum PieceError {
     Forbidden(String),
     /// 404 or 410: the address is dead, or the piece gone for good from the server (#3285).
     Gone(String),
+    /// The piece holds no media (#3146): empty, or only the picture a server dresses its pieces
+    /// with. Asked again as `Again` is; still none after the retries, skipped as a piece gone
+    /// for good is ([`skip_gone`]).
+    Empty(String),
     Again(String),
     /// 429 or 503: the server wants fewer requests (for this long, when it says).
     Busy(String, Option<Duration>),
@@ -1111,6 +1117,7 @@ pub async fn download(
             PieceError::Dead(e)
             | PieceError::Forbidden(e)
             | PieceError::Gone(e)
+            | PieceError::Empty(e)
             | PieceError::Again(e)
             | PieceError::Down(e)
             | PieceError::Busy(e, _)
@@ -1139,7 +1146,7 @@ pub async fn download(
             let missing: Vec<usize> = run.gone.lock().unwrap().iter().copied().collect();
             if !missing.is_empty() {
                 shared.note(format!(
-                    "Joined without {} of {n} pieces, gone for good: {}",
+                    "Joined without {} of {n} pieces, gone for good or holding no media: {}",
                     missing.len(),
                     numbers(&missing)
                 ));
@@ -1353,11 +1360,23 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
                             continue;
                         }
                     }
-                    skip_gone(&run, i, &e, listed_again)?;
+                    let why = match listed_again {
+                        true => "in the new list too",
+                        false => "and no new list came",
+                    };
+                    skip_gone(&run, i, &e, why)?;
                     join_whole(&run).await;
                     break;
                 }
-                Err(PieceError::Again(e) | PieceError::Down(e)) => {
+                // Still no media in it once its retries are over (#3146): skipped as a piece
+                // gone for good is, within the same limits.
+                Err(PieceError::Empty(e)) if failures >= run.max_retries => {
+                    let why = format!("after {} tries", failures + 1);
+                    skip_gone(&run, i, &e, &why)?;
+                    join_whole(&run).await;
+                    break;
+                }
+                Err(PieceError::Again(e) | PieceError::Down(e) | PieceError::Empty(e)) => {
                     failures += 1;
                     if failures > run.max_retries {
                         return Err(PieceError::Again(format!("piece {}: {e}", i + 1)));
@@ -1375,12 +1394,13 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
     }
 }
 
-/// Piece `i`, gone for good (`e`: in a new list too when `listed_again`, else no new list came),
-/// skipped as yt-dlp's downloaders skip a fragment they can't get (#3285): the stream is joined
-/// without it, and the log says so. Not the first piece (yt-dlp fails the stream there: nothing
-/// to start the file with), nor one that with the pieces gone beside it makes more than
-/// [`GONE_IN_A_ROW`] one after another: those fail the stream (`PieceError::Gone`).
-fn skip_gone(run: &Run, i: usize, e: &str, listed_again: bool) -> Result<(), PieceError> {
+/// Piece `i`, gone for good (`e`, and `why` it is given up: in a new list too, no new list came)
+/// or still holding no media after its retries (#3146), skipped as yt-dlp's downloaders skip a
+/// fragment they can't get (#3285): the stream is joined without it, and the log says so. Not
+/// the first piece (yt-dlp fails the stream there: nothing to start the file with), nor one that
+/// with the pieces gone beside it makes more than [`GONE_IN_A_ROW`] one after another: those
+/// fail the stream (`PieceError::Gone`).
+fn skip_gone(run: &Run, i: usize, e: &str, why: &str) -> Result<(), PieceError> {
     let n = run.pieces.lock().unwrap().len();
     if i == 0 {
         return Err(PieceError::Gone(format!("piece 1: {e}")));
@@ -1401,10 +1421,6 @@ fn skip_gone(run: &Run, i: usize, e: &str, listed_again: bool) -> Result<(), Pie
             )));
         }
     }
-    let why = match listed_again {
-        true => "in the new list too",
-        false => "and no new list came",
-    };
     run.shared.note(format!(
         "Piece {} of {n}: {e} {why}; skipped, as yt-dlp skips a piece it can't get: the video misses it",
         i + 1
@@ -1783,6 +1799,37 @@ async fn ask(
     Ok(Answer::Browser(answer))
 }
 
+/// A PNG's signature, and its end: the IEND chunk, whose CRC is a fixed constant.
+const PNG: &[u8] = &[137, 80, 78, 71, 13, 10, 26, 10];
+const PNG_END: &[u8] = &[0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130];
+
+/// A piece as the media it holds (#3146), or none when it holds none: empty, or only a picture
+/// (the 1x1 PNG some servers dress their pieces with, answered on its own with a 200). A picture
+/// in front of media is taken off by the caller: what follows it is the piece — whole MPEG-TS
+/// packets (a sync byte every 188, as the dressed pieces carry them) or another container.
+/// A piece with no picture in front is itself, checked no further.
+fn piece_media(data: &[u8]) -> Option<&[u8]> {
+    let mut rest = data;
+    while rest.starts_with(PNG) {
+        let end = rest.windows(PNG_END.len()).position(|w| w == PNG_END)?;
+        rest = &rest[end + PNG_END.len()..];
+    }
+    if rest.is_empty() {
+        return None;
+    }
+    if std::ptr::eq(rest, data) {
+        return Some(rest);
+    }
+    // MPEG-TS after a picture must be whole packets: a sync byte every 188 bytes (a stub of
+    // one packet's start is the picture's leavings, not media; `sniff` alone would take it).
+    let media = if rest.first() == Some(&0x47) {
+        rest.len().is_multiple_of(188) && rest.chunks(188).all(|p| p.first() == Some(&0x47))
+    } else {
+        Container::sniff(rest).is_some()
+    };
+    media.then_some(rest)
+}
+
 /// Whether `body`, a piece that came without a length (a connection closed early ends it as if
 /// whole), came short as far as it can tell: encrypted, not whole AES blocks; MPEG-TS, not whole
 /// 188-byte packets.
@@ -1933,7 +1980,7 @@ async fn fetch_piece(
         )));
     }
     set_conn(run, c, |v| v.speed = 0);
-    let data = match &piece.key {
+    let mut data = match &piece.key {
         Some(k) => {
             let key = key_of(run, &k.uri).await?;
             decrypt(&body, &key, &k.iv)
@@ -1941,6 +1988,33 @@ async fn fetch_piece(
         }
         None => body,
     };
+    // #3146: a piece holding no media (empty, or only the picture a server dresses its pieces
+    // with, answered with a 200) is asked again rather than saved as it is; when the retries
+    // are over it is skipped as a piece gone for good is (in `connection`, `skip_gone`), the log
+    // saying so, instead of being joined into a file silently broken. A picture in front of
+    // real media is taken off. A piece a playlist asks for zero bytes holds none by design, and
+    // a gallery's file is gallery-dl's to check.
+    if run.files.is_none() && !piece.range.is_some_and(|(_, len)| len == 0) {
+        match piece_media(&data) {
+            Some(media) => {
+                if media.len() != data.len() {
+                    run.shared.note(format!(
+                        "{} came dressed as a picture: the picture is taken off",
+                        run.one()
+                    ));
+                    data = media.to_vec();
+                }
+            }
+            None => {
+                undo(got);
+                return Err(PieceError::Empty(format!(
+                    "{} holds no media: {} bytes came, and no media in them",
+                    run.one(),
+                    got
+                )));
+            }
+        }
+    }
     let file = run.file(i);
     let part = {
         let mut s = file.as_os_str().to_owned();
@@ -2280,6 +2354,80 @@ mod tests {
         text.push_str("#EXT-X-ENDLIST\n");
         let base = Url::parse(&lab.url("/hls/v/index.m3u8")).unwrap();
         (hls(&text, &base, None, None).unwrap(), whole)
+    }
+
+    /// #3146: a piece answered with only a picture (200, a 1x1 PNG: the picture some servers
+    /// dress their pieces with) is asked again, and the real piece joins whole.
+    #[test]
+    fn a_piece_answered_with_only_a_picture_is_asked_again() {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let lab = rt
+            .block_on(mdm_labserver::LabServer::start(Default::default()))
+            .unwrap();
+        let (list, whole) = lab_playlist(&lab, 3, "picture_first=1");
+        let dir = tempfile::tempdir().unwrap();
+        let (ended, notes, _) = pieces_of(list, dir.path(), 2, None);
+        assert!(matches!(ended, Ended::Done(_)), "{ended:?} {notes:?}");
+        assert!(std::fs::read(dir.path().join("v.ts")).unwrap() == whole);
+        assert!(
+            notes.iter().any(|n| n.contains("holds no media")),
+            "{notes:?}"
+        );
+        rt.block_on(lab.settled());
+        let pictures = lab
+            .log()
+            .iter()
+            .filter(|e| e.outcome == "fault:picture_first")
+            .count();
+        assert_eq!(pictures, 3, "{:?}", lab.log());
+    }
+
+    /// #3146: a piece answered with only a picture on every try is skipped once its retries are
+    /// over, as a piece gone for good is (#3285): the stream is joined without it, and the log
+    /// says which piece it left out, where the download used to fail. The same limits as for a
+    /// piece gone: the first piece isn't skipped, it fails the stream, saying why.
+    #[test]
+    fn a_piece_that_stays_only_a_picture_is_skipped() {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let lab = rt
+            .block_on(mdm_labserver::LabServer::start(Default::default()))
+            .unwrap();
+        let (mut list, whole) = lab_playlist(&lab, 6, "rate=4M");
+        list[2].url = Url::parse(&lab.url("/gen/96K/s2.ts?seed=102&picture=1")).unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let (ended, notes, relisted) = pieces_of(list, dir.path(), 2, None);
+        assert!(matches!(ended, Ended::Done(_)), "{ended:?} {notes:?}");
+        let got = std::fs::read(dir.path().join("v.ts")).unwrap();
+        assert!(
+            got == without(&whole, &[2]),
+            "{} bytes {notes:?}",
+            got.len()
+        );
+        assert_eq!(relisted, 0, "{notes:?}");
+        assert!(
+            notes.iter().any(|n| n.starts_with("Piece 3 of 6")
+                && n.contains("holds no media")
+                && n.contains("skipped")),
+            "{notes:?}"
+        );
+        assert!(
+            notes
+                .iter()
+                .any(|n| n.starts_with("Joined without 1 of 6 pieces") && n.ends_with(": 3")),
+            "{notes:?}"
+        );
+        // The first piece only a picture: nothing to start the file with, as for one gone.
+        let (list, _) = lab_playlist(&lab, 2, "picture=1");
+        let first = tempfile::tempdir().unwrap();
+        let (ended, notes, _) = pieces_of(list, first.path(), 1, None);
+        match &ended {
+            Ended::Failed(e) => {
+                assert!(e.contains("holds no media"), "{e}");
+                assert!(e.contains("piece 1"), "{e}");
+            }
+            other => panic!("expected a failure, got {other:?} ({notes:?})"),
+        }
+        assert!(!first.path().join("v.ts").exists());
     }
 
     /// The pieces of `list` joined into a file in `dir` with up to `connections` at once; how it
@@ -2692,6 +2840,45 @@ mod tests {
         assert!(!short_without_length(b"not MPEG-TS, any length", false));
         assert!(short_without_length(&[0; 17], true));
         assert!(!short_without_length(&[0; 32], true));
+    }
+
+    /// #3146: what a piece holds, told from its first bytes: nothing (empty, or only a
+    /// picture), the piece itself, or the media after the picture it came dressed in.
+    #[test]
+    fn what_a_piece_holds() {
+        // The 1x1 PNG the lab's `picture` fault sends (a valid PNG, IEND and all).
+        const PICTURE: &[u8] = &[
+            137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1,
+            8, 6, 0, 0, 0, 31, 21, 196, 137, 0, 0, 0, 12, 73, 68, 65, 84, 120, 156, 99, 96, 96, 96,
+            0, 0, 0, 4, 0, 1, 246, 23, 56, 85, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
+        ];
+        let ts = vec![0x47u8; 376];
+        let dressed = |media: &[u8]| {
+            let mut v = PICTURE.to_vec();
+            v.extend_from_slice(media);
+            v
+        };
+        // Nothing in it: empty, only a picture, a picture that never ends, media that
+        // follows a picture but isn't one (not whole TS packets, no container told).
+        assert_eq!(piece_media(b""), None);
+        assert_eq!(piece_media(PICTURE), None);
+        assert_eq!(piece_media(&PICTURE[..20]), None);
+        assert_eq!(piece_media(&dressed(b"not media at all")), None);
+        assert_eq!(piece_media(&dressed(&ts[..100])), None);
+        // The piece itself, untouched.
+        assert_eq!(piece_media(&ts), Some(&ts[..]));
+        assert_eq!(
+            piece_media(b"plain bytes, no picture"),
+            Some(b"plain bytes, no picture" as &[u8])
+        );
+        // The picture taken off: TS packets, a picture in front of a picture, an MP4.
+        assert_eq!(piece_media(&dressed(&ts)), Some(&ts[..]));
+        let mut twice = PICTURE.to_vec();
+        twice.extend_from_slice(&dressed(&ts));
+        assert_eq!(piece_media(&twice), Some(&ts[..]));
+        let mut mp4 = vec![0, 0, 0, 24];
+        mp4.extend_from_slice(b"ftypisom");
+        assert_eq!(piece_media(&dressed(&mp4)), Some(&mp4[..]));
     }
 
     /// The pieces an earlier run left are kept only for the pieces they are: started again with

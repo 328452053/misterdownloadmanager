@@ -75,6 +75,14 @@ pub struct Faults {
     /// With `html` or `html_after`: the page without a `Content-Length`, chunked (#1460).
     #[serde(deserialize_with = "flag_opt")]
     pub html_chunked: Option<bool>,
+    /// Every answer is a small picture (a 1x1 PNG, 200) instead of the file (#3146): a server
+    /// answering a stream piece with only the picture it dresses its pieces with.
+    #[serde(deserialize_with = "flag_opt")]
+    pub picture: Option<bool>,
+    /// The first request for this path and query gets the picture (`picture`'s), every later
+    /// one the file (#3146).
+    #[serde(deserialize_with = "flag_opt")]
+    pub picture_first: Option<bool>,
     /// ETag / Last-Modified change every N requests (resume validation).
     pub etag_change_every: Option<u64>,
     /// ETag style: `weak` (W/"…"), `per-request` (a new strong ETag on every answer, same file,
@@ -229,6 +237,8 @@ impl Faults {
             html_after: over.html_after.or(self.html_after),
             html_body: over.html_body.clone().or(self.html_body.clone()),
             html_chunked: over.html_chunked.or(self.html_chunked),
+            picture: over.picture.or(self.picture),
+            picture_first: over.picture_first.or(self.picture_first),
             etag_change_every: over.etag_change_every.or(self.etag_change_every),
             etag: over.etag.clone().or(self.etag.clone()),
             node: over.node.or(self.node),

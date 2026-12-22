@@ -1084,11 +1084,15 @@ fn fetch_pieces(
     match ended {
         Ok(crate::pieces::Ended::Done(size)) => {
             known[i] = Some(size);
-            // Pieces gone for good were skipped, as yt-dlp skips them (#3285): never silently.
+            // Pieces gone for good (#3285) or holding no media (#3146) were skipped, as yt-dlp
+            // skips a piece it can't get: never silently.
             let missing = shared.missing().len();
             let joined = match missing {
                 0 => format!("{n} pieces"),
-                m => format!("{} of {n} pieces ({m} gone for good, skipped)", n - m),
+                m => format!(
+                    "{} of {n} pieces ({m} gone for good or holding no media, skipped)",
+                    n - m
+                ),
             };
             report.note(format!(
                 "Format {}: {joined} joined into {}",
