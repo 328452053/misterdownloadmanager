@@ -1902,10 +1902,20 @@ const mediaBack = session
 
 // The stream a frame's player loaded first (its master playlist), else the tab's.
 function streamOf(sender) {
-  const list = ((sender.tab && media.get(sender.tab.id)) || { items: [] }).items.filter(isStream);
-  const mine = list.find((s) => s.frameId === sender.frameId);
-  return (mine || list[0] || {}).url || "";
+  const all = ((sender.tab && media.get(sender.tab.id)) || { items: [] }).items.filter(isStream);
+  // A playlist read as trick-play (I-frames only) is a player's hover preview, never the video:
+  // with nothing else there, no stream is known.
+  const list = all.filter((s) => !(s.info && s.info.frames));
+  const first = list.find((s) => s.frameId === sender.frameId) || list[0];
+  if (!first) return "";
+  // The master playlist that names it stands for it (every quality); another one is another video's.
+  const p = pathOf(first.url);
+  const master = list.find((s) => s !== first && s.info && !s.info.failed && s.info.children.includes(p));
+  return (master || first).url;
 }
+
+// How many playlists `streamFor` reads at most to find one that is no preview.
+const PREVIEWS_READ = 3;
 
 // The same for a player that plays from a blob: (asked by the button over it or the right-click
 // menu), reading the tab's possible manifests when no stream is known (#171): the frame's own
@@ -1917,6 +1927,15 @@ async function streamFor(sender) {
   const own = () => ((media.get(tabId) || { items: [] }).items.some((it) => isStream(it) && it.frameId === frameId));
   if (!own()) await sniffTab(tabId, new Set([frameId]));
   if (!own() && !streamOf(sender)) await sniffTab(tabId, null);
+  // Several streams there: the one that would go is read first, as a player's hover preview often
+  // loads before its video. A tab's only stream goes as it is, nothing more asked of its site.
+  const streams = ((media.get(tabId) || { items: [] }).items).filter(isStream);
+  for (let i = 0; i < PREVIEWS_READ && streams.length > 1; i++) {
+    const it = streams.find((s) => s.url === streamOf(sender));
+    if (!it || it.info || it.kind !== "hls") break;
+    it.info = await probe(it);
+    keepMedia();
+  }
   return streamOf(sender);
 }
 
@@ -1954,7 +1973,10 @@ function parseHls(text, base) {
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
     const value = l.slice(l.indexOf(":") + 1);
-    if (l.startsWith("#EXT-X-STREAM-INF:")) {
+    if (l.startsWith("#EXT-X-I-FRAMES-ONLY")) {
+      // A trick-play playlist (the player's hover preview): frames only, never the video.
+      info.frames = true;
+    } else if (l.startsWith("#EXT-X-STREAM-INF:")) {
       const h = Number((/x(\d+)$/.exec(hlsAttrs(value).RESOLUTION || "") || [])[1]);
       if (h) info.heights.push(h);
       const uri = lines.slice(i + 1).find((x) => x && !x.startsWith("#"));
@@ -2284,6 +2306,8 @@ function playedCandidates(tab, frameId) {
   const out = [];
   for (const it of streams) {
     const info = it.info && !it.info.failed ? it.info : null;
+    // A trick-play playlist (the player's hover preview) is as long as its video, and never it.
+    if (info && info.frames) continue;
     const p = pathOf(it.url);
     // A variant (or a sound's playlist) of a master here: the master stands for it.
     if (streams.some((s) => s !== it && s.info && !s.info.failed && s.info.children.includes(p))) continue;
@@ -2304,6 +2328,9 @@ function playedCandidates(tab, frameId) {
       live,
       tracks: null,
       height: info && info.heights.length ? Math.max(...info.heights) : 0,
+      // A master playlist, and whether the tab loaded any playlist it names.
+      master: Boolean(info && info.children.length),
+      joined: Boolean(info) && streams.some((s) => s !== it && info.children.includes(pathOf(s.url))),
       drm: Boolean(info && info.drm),
     });
   }
@@ -2418,7 +2445,19 @@ function playedChoice(cands, v) {
     const pool = streams.length ? streams : list;
     if (pool.length === 1) return pool[0];
     const tall = pool.filter((c) => c.height && c.height === v.height);
-    return tall.length === 1 ? tall[0] : null;
+    if (tall.length === 1) return tall[0];
+    // One master playlist, and right after it, in its folder, playlists it doesn't name while
+    // none it names was loaded: its own, their addresses changed on the way (signed anew, sent
+    // elsewhere), and it stands for them. Anything else may be another player's video: two
+    // players of a page load together too, and that is asked, never guessed.
+    const masters = streams.filter((c) => c.master);
+    if (masters.length === 1 && !masters[0].joined) {
+      const [m] = masters;
+      const folder = folderOf(m.url);
+      const its = (c) => c === m || (c.kind === m.kind && m.at > 0 && c.at >= m.at && c.at - m.at <= 1500 && folder && pathOf(c.url).startsWith(folder));
+      if (streams.every(its)) return m;
+    }
+    return null;
   };
   const ok = newestLoads(cands.filter(kindFits), v);
   const sure = ok.filter((c) => lengthFits(c) === "yes");

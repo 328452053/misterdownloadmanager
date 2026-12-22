@@ -7559,6 +7559,28 @@ const MP4 = (() => {
   assert.ok(js.length > 10);
   assert.deepEqual(js, rust, "the extension's and the app's signature parameters");
   ok("#1092: a video its player loaded again, signed anew, is one video: its newest load");
+
+  // A master playlist and what loaded with it. Its own playlists, their addresses changed on the
+  // way (none it names was loaded): the master.
+  const master = (url, at, more = {}) => stream(url, 0, { at, master: true, joined: false, height: 1080, ...more });
+  const part = (url, at, more = {}) => stream(url, 0, { at, master: false, joined: false, height: 0, ...more });
+  const near = { duration: 60, alone: true, height: 720 };
+  const M1 = "https://cdn.v.test/a/master.m3u8";
+  assert.equal(choose([master(M1, 1000), part("https://cdn.v.test/a/s1g/720p.m3u8", 1200), part("https://cdn.v.test/a/s1g/sound.m3u8", 1250)], near), M1);
+  // Two players of a page that load together are two videos, whatever their playlists are.
+  for (const [what, cands] of [
+    ["two masters", [master(M1, 1000), master("https://cdn.v.test/b/master.m3u8", 1100)]],
+    ["two masters, one folder", [master(M1, 1000), master("https://cdn.v.test/a/other.m3u8", 1100)]],
+    ["no master", [part("https://cdn.v.test/a/index.m3u8", 1000), part("https://cdn.v.test/b/index.m3u8", 1100)]],
+    ["another folder", [master(M1, 1000), part("https://cdn.v.test/b/index.m3u8", 1100)]],
+    ["the master's own playlist loaded", [master(M1, 1000, { joined: true }), part("https://cdn.v.test/a/b.m3u8", 1100)]],
+    ["loaded before the master", [part("https://cdn.v.test/a/b.m3u8", 900), master(M1, 1000)]],
+    ["long after the master", [master(M1, 1000), part("https://cdn.v.test/a/b.m3u8", 4000)]],
+    ["a site's root", [master("https://cdn.v.test/a.m3u8", 1000), part("https://cdn.v.test/b.m3u8", 1100)]],
+  ]) {
+    assert.equal(choose(cands, near), "several 2", what);
+  }
+  ok("what the tab played: a master stands for its own playlists only; two players loading together are asked about");
 }
 
 // #1092, from the button's question to the app: a feed's player fetched files in ranges (kept
@@ -8860,6 +8882,88 @@ const until = async (what, ms, check) => {
   }
   offset = 0;
   ok("Chrome 109: a native port keeps the worker up while a download is handed over, and only then");
+}
+{
+  // A trick-play (I-frames only) playlist is a player's hover preview, never the video; a master
+  // playlist stands for its variants and sound playlists, also when several loaded at once.
+  served = {
+    "https://streams.test/preview.m3u8": {
+      body: "#EXTM3U\n#EXT-X-I-FRAMES-ONLY\n#EXT-X-TARGETDURATION:4\n#EXTINF:4.0,\nf0.ts\n#EXT-X-ENDLIST\n",
+    },
+    "https://streams.test/v/master.m3u8": {
+      body: "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1280000,RESOLUTION=1280x720\n720p/index.m3u8\n",
+    },
+    "https://streams.test/v/720p/index.m3u8": {
+      body: "#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXTINF:4.0,\na.ts\n#EXT-X-ENDLIST\n",
+    },
+  };
+  const page = "https://watch.test/ep/1";
+  const tabs = { 4: { id: 4, url: page, title: "Episode 1", incognito: false } };
+  const { api, listeners } = fakeApi({
+    firefox: false,
+    tabs,
+    rules: { videoLookup: true },
+    lookup: () => ({ ok: true, lookup: { state: "pending", token: "t1" } }),
+  });
+  load(api, false);
+  listeners.tabUpdated(4, { url: page });
+  await settle();
+  for (const u of [
+    "https://streams.test/preview.m3u8",
+    "https://streams.test/v/master.m3u8",
+    "https://streams.test/v/720p/index.m3u8",
+  ]) {
+    listeners.responseStarted(res(u, "xmlhttprequest", H("application/vnd.apple.mpegurl"), { tabId: 4 }));
+  }
+  await settle();
+  await popupAsk(listeners, { type: "media", tab: 4 });
+  const message = (m, frameId = 0) =>
+    new Promise((r) => listeners.message(m, { id: "ours", url: page, frameId, tab: tabs[4] }, (x) => r(JSON.parse(JSON.stringify(x)))));
+  const looked = await message({ type: "video-lookup", url: page, title: "Episode 1" });
+  assert.deepEqual(looked, {
+    lookup: { state: "pending", token: "t1" },
+    show: "https://streams.test/v/master.m3u8",
+  });
+  const played = await message({ type: "video-played", duration: 4, height: 720 });
+  assert.equal(played.played.url, "https://streams.test/v/master.m3u8");
+  assert.equal(played.played.stream, true);
+  ok("video button: a trick-play preview is skipped and the master playlist preferred");
+
+  // The preview alone (the video not started): no stream is known, and nothing played.
+  const reload = async (urls) => {
+    listeners.tabUpdated(4, { url: "https://elsewhere.test/" });
+    listeners.tabUpdated(4, { url: page });
+    await settle();
+    for (const u of urls) listeners.responseStarted(res(u, "xmlhttprequest", H("application/vnd.apple.mpegurl"), { tabId: 4 }));
+    await settle();
+    await popupAsk(listeners, { type: "media", tab: 4 });
+  };
+  await reload(["https://streams.test/preview.m3u8"]);
+  assert.deepEqual(await message({ type: "video-played", duration: 4, height: 720, alone: true }), {});
+  assert.equal((await message({ type: "video-lookup", url: page, title: "Episode 1" })).show, page, "the page alone, no stream");
+
+  // Two players that load together, each its own video of the same length: asked, not guessed; the
+  // button's stream stays the first one's, never the other's for being a master.
+  served["https://streams.test/w/index.m3u8"] = served["https://streams.test/v/720p/index.m3u8"];
+  await reload(["https://streams.test/w/index.m3u8", "https://streams.test/v/master.m3u8", "https://streams.test/v/720p/index.m3u8"]);
+  assert.deepEqual(await message({ type: "video-played", duration: 4, height: 480 }), { several: 2 });
+  assert.equal((await message({ type: "video-lookup", url: page, title: "Episode 1" })).show, "https://streams.test/w/index.m3u8");
+  ok("video button: a preview alone is no video, and two players that load together stay two");
+
+  // Nothing read before (no popup, no question what played): the button's look-up reads the
+  // stream it would send, finds a preview, and sends the video. A tab's only stream isn't read.
+  const fresh = async (urls) => {
+    listeners.tabUpdated(4, { url: "https://elsewhere.test/" });
+    listeners.tabUpdated(4, { url: page });
+    await settle();
+    for (const u of urls) listeners.responseStarted(res(u, "xmlhttprequest", H("application/vnd.apple.mpegurl"), { tabId: 4 }));
+    await settle();
+    return (await message({ type: "video-lookup", url: page, title: "Episode 1" })).show;
+  };
+  const video = "https://streams.test/v/master.m3u8";
+  assert.equal(await fresh(["https://streams.test/preview.m3u8", video, "https://streams.test/v/720p/index.m3u8"]), video);
+  assert.equal(await fresh(["https://streams.test/preview.m3u8"]), "https://streams.test/preview.m3u8", "the only stream, not read");
+  ok("video button: a preview that loaded first is read at the look-up, and the video sent");
 }
 assert.deepEqual(complaints, [], "nothing written to the console as an error or warning");
 
