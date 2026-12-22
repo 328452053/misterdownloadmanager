@@ -533,12 +533,15 @@ class MainActivity : GameActivity() {
 
     /**
      * The app's first frame is drawn ([Platform]'s `ready`, and libmdm.so's own report): the
-     * launch screen goes, or the error screen it replaced does.
+     * launch screen goes, or the error screen it replaced does. Two seconds later, out of the
+     * launch's way, the part of WebView's start that needs no main thread runs in the background
+     * (BrowserStart), so the browser's first page waits less.
      */
     fun firstFrame() {
         runOnUiThread {
             Startup.firstFrame()
             findViewById<View>(android.R.id.content)?.invalidate()
+            window.decorView.postDelayed({ BrowserStart.prepare(applicationContext) }, 2000)
         }
     }
 

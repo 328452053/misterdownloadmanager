@@ -284,6 +284,15 @@ its type still goes to Add link). What it does for a user: [docs/android-browser
   and change the same settings (`phonebrowser::setting`, `set_setting`, `act`): blocking on or
   off, the lists updated now, the search engine, the home page, clear the history, clear
   cookies and site data.
+- **Start:** WebView starts once in each run of the app, partly on Android's main thread. Its
+  library loads in the background two seconds after the app's first frame, and the browser's
+  screen draws first (a spinner where the page goes), reads WebView's files into memory in the
+  background (4 s at most, so its start doesn't wait for the storage on the main thread:
+  `WebViewFiles.kt`), then makes the page once WebView has started (`BrowserStart.kt`,
+  `WebViewGate.kt`, androidx.webkit's `startUpWebView`). The log says what it
+  cost: `mdm-browser`: `webview start (whole): started in X ms, main thread Y ms`.
+  The spinner stays until the tab's first page comes: WebView itself draws the area plain black
+  on a dark phone until then.
 - **Memory:** four tabs at most keep their page loaded; the others keep their history and place
   and load again when chosen. A page whose process ended loads again instead of taking the app
   with it.

@@ -3822,6 +3822,11 @@ These ship in the next version.
 - ✅ Without a window (`--headless`), the browser's **Download video** button works: the quality
   picked in its menu downloads, and a video sent without one downloads in the best quality; it
   said "Sent" and nothing came (https://github.com/anefzaoui/misterdownloadmanager/discussions/3513)
+- ✅ Android: the built-in browser's screen shows at once when it first opens, with a spinner until
+  the page comes, instead of a black screen and the app freezing while Android's browser engine is
+  read from a slow or busy storage; in dark mode a slow site's page area is no longer plain black
+  ([#3532](https://github.com/anefzaoui/misterdownloadmanager/issues/3532),
+  [#3266](https://github.com/anefzaoui/misterdownloadmanager/issues/3266))
 
 ## Being worked on
 
@@ -3984,8 +3989,9 @@ These ship in a later version, when they're ready.
 
 ### Bugs being looked into
 
-- 🔍 Android: the built-in browser's page stays black, and Android may say MDM isn't responding,
-  on some Android 15 and 16 phones (one with a Mali graphics chip)
+- 🔍 Android: the built-in browser's page stays black on some Android 15 and 16 phones (one with a
+  Mali graphics chip); the black screen while the browser starts and while a page is on its way is
+  fixed, and whether that was all of it is to be checked on those phones
   ([#3266](https://github.com/anefzaoui/misterdownloadmanager/issues/3266),
   [#3532](https://github.com/anefzaoui/misterdownloadmanager/issues/3532))
 - 🔍 Options: page icons that came out crumpled at 125 % and 150 % in 0.5.2, and tab names cut

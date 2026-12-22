@@ -242,12 +242,18 @@ object Browser {
         }
     }
 
-    /** Cookies, site data, cache, the history and the tabs' pages forgotten. */
-    fun clearData() {
+    /**
+     * Cookies, site data, cache, the history and the tabs' pages forgotten: once WebView has
+     * started (BrowserStart), whose start would otherwise hold the main thread here, from
+     * Settings → Browser with no page open.
+     */
+    fun clearData() = BrowserStart.whenReady(app) { clearNow() }
+
+    private fun clearNow() {
         CookieManager.getInstance().removeAllCookies(null)
         CookieManager.getInstance().flush()
         WebStorage.getInstance().deleteAllData()
-        clearPrivate()
+        clearPrivateNow()
         BrowserTabs.all().forEach { it.web?.clearCache(true) }
         WebView(app).apply {
             clearCache(true)
@@ -261,8 +267,13 @@ object Browser {
         changed()
     }
 
-    /** The private tabs' cookies and storage forgotten (the last private tab closed). */
-    fun clearPrivate() {
+    /**
+     * The private tabs' cookies and storage forgotten (the last private tab closed), once WebView
+     * has started: a private tab closed while it starts must not wait for it on the main thread.
+     */
+    fun clearPrivate() = BrowserStart.whenReady(app) { clearPrivateNow() }
+
+    private fun clearPrivateNow() {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
             try {
                 val p = ProfileStore.getInstance().getOrCreateProfile(PRIVATE_PROFILE)
