@@ -6307,6 +6307,11 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
     assert.ok(await kept({ id: 71, url: "https://files.test/l.zip", referrer: "https://site.test/get?id=9&__cf_chl_rt_tk=abc", filename: "l.zip" }), "the link's page, after its check");
     assert.ok(!(await kept({ id: 72, url: "https://files.test/m.zip", referrer: "https://site.test/get?id=9&__cf_chl_rt_tk=abc", filename: "m.zip" })), "once");
     assert.equal(natives(calls).length, 3);
+    // A file link with a #part: the HTTP request need not include it. With no referrer the
+    // address alone identifies the click. Its query (including an encoded #) still matters.
+    await send({ type: "bypass", url: "https://site.test/a.zip?id=1%23b#download" }, page);
+    assert.ok(!(await kept({ id: 74, url: "https://site.test/a.zip?id=1", filename: "a.zip" })), "a different query");
+    assert.ok(await kept({ id: 75, url: "https://site.test/a.zip?id=1%23b", filename: "a.zip" }), "the request without its fragment");
   }
   // Firefox (on a Mac too): page.js follows the link once the background has it (the browser
   // alone does nothing with an Alt+click); the page load's answer is the download. Straight, by a
@@ -6336,6 +6341,13 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
     await settle();
     assert.deepEqual(natives(calls), []);
     assert.deepEqual(steps(calls), []);
+    // The first address of a redirect also loses the #part. The answer can arrive after
+    // the same-tab grace period, while the link itself still belongs to the browser.
+    await send({ type: "bypass", url: "https://site.test/go?id=42#file" }, page);
+    listeners.beforeRedirect({ url: "https://site.test/go?id=42", redirectUrl: "https://cdn.test/f.zip", type: "main_frame", tabId: 3 });
+    clock.t += 30000;
+    assert.deepEqual(await held(listeners, answer("https://cdn.test/f.zip", zip, { requestId: "r5" })), {}, "redirect from a link with a fragment");
+    assert.deepEqual(natives(calls), []);
   }
   // Safari: Option+click downloads the link itself (nothing to see here); a plain click on another
   // link of that page right after is still offered to the app.

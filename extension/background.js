@@ -1339,6 +1339,12 @@ function firstUrl(item) {
 // page the link was on (a page's script that starts the download, a link to a page whose script
 // does).
 const bypass = new Map(); // address -> {at, tab, page, used}
+// The link can include a #part that the browser leaves off the request or its redirects.
+// Keep the query and any encoded # in the address.
+function clickAddress(url) {
+  return url.split("#", 1)[0];
+}
+
 // The page a link opens may be a site's bot check ("Just a moment...", Cloudflare's): its script
 // runs in the tab (some want a box ticked) before the file comes. The link's own address, and a
 // download its page starts, stay the browser's that long; anything else only BYPASS_MS.
@@ -1352,7 +1358,7 @@ const BYPASS_PRESS_MS = 2000;
 // one that follows an Alt+click.
 function altClicked(item, url, first, clicked = false) {
   forget(bypass, BYPASS_CHECK_MS);
-  const exact = [item.url, url, first].map((u) => u && bypass.get(u)).find(Boolean);
+  const exact = [item.url, url, first].map((u) => u && bypass.get(clickAddress(u))).find(Boolean);
   if (exact) {
     exact.used = true;
     return true;
@@ -4970,9 +4976,10 @@ async function pageMessage(m, sender) {
   if (m.type === "bypass" && typeof m.url === "string") {
     // The same press says itself twice (button down, then click); a later Alt+click on the
     // same link is a new one, and lets its own download through.
-    const was = bypass.get(m.url);
+    const link = clickAddress(m.url);
+    const was = bypass.get(link);
     const samePress = was && Date.now() - was.at < BYPASS_PRESS_MS;
-    bypass.set(m.url, { at: Date.now(), tab: tab.id, page: page || "", used: Boolean(samePress && was.used) });
+    bypass.set(link, { at: Date.now(), tab: tab.id, page: page || "", used: Boolean(samePress && was.used) });
     return { ok: true };
   }
   if (m.type === "video" && page) {
