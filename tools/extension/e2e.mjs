@@ -32,7 +32,8 @@
 // the file's own answer: filename*, a percent-encoded filename, relative and two redirects, #1427), onetime (a one-time
 // link the browser's own request spent, answering 517 after: MDM goes on where the browser's download ended, #2358), leadon (a page going to the file by script, #374), form (POST, 303), formwindow (a form posted from a
 // window its page filled, or from a page at the form's own address: the window stays; a window or tab
-// opened only for a download closes, #3601), alt (Alt+click leaves it
+// opened only for a download closes, #3601), emptyframe (a form sent into an
+// empty hidden frame the page made: the add-on adds no load of its own there, #3638), alt (Alt+click leaves it
 // to the browser: a link, a redirect, a page's script, a bot check's page that runs its script first,
 // #1494; Firefox's own default too, #332), sites (a listed
 // site's page linking to a file on another host leaves it to the browser, #1049), manylinks
@@ -889,13 +890,14 @@ async function chromium(bin, profile, dl, page, ready, name = "Chromium") {
       return { evaluate: ev, shot, viewport, close: () => cdp.send("Target.closeTarget", { targetId: tid }).catch(() => {}) };
     };
     // The tab's requests to `hosts` (http and https) answered here, never by the network:
-    // `respond(url)` gives { status, type, body }, or null for the network's own answer.
+    // `respond(url)` gives { status, type, body } (or a promise of it: a slow server), or null for
+    // the network's own answer.
     let respond = () => null;
     const serve = async (hosts, answer) => {
       respond = answer;
-      cdp.on((m) => {
+      cdp.on(async (m) => {
         if (m.sessionId !== sessionId || m.method !== "Fetch.requestPaused") return;
-        const r = respond(m.params.request.url);
+        const r = await respond(m.params.request.url);
         const { requestId } = m.params;
         if (!r) return cdp.send("Fetch.continueRequest", { requestId }, sessionId).catch(() => {});
         const headers = [{ name: "Content-Type", value: r.type }];
@@ -1232,10 +1234,10 @@ async function firefox(bin, profile, dl, page, ready, name = "Firefox") {
     let respond = () => null;
     const serve = async (hosts, answer) => {
       respond = answer;
-      bidi.on((m) => {
+      bidi.on(async (m) => {
         if (m.method !== "network.beforeRequestSent" || !m.params.isBlocked) return;
         const request = m.params.request.request;
-        const r = respond(m.params.request.url);
+        const r = await respond(m.params.request.url);
         if (!r) return bidi.send("network.continueRequest", { request }).catch(() => {});
         bidi
           .send("network.provideResponse", {
@@ -4439,6 +4441,43 @@ const CASES = {
     await keptNothing(t.dl);
     if (failed.length) throw new Error(failed.join(" | "));
     return `the page's own windows stayed (${done.join(", ")}); a window and a tab opened only for a download closed`;
+  },
+
+  // #3638: a page makes an empty hidden frame, sends a form into it and takes the frame's next
+  // load for its server's answer (Discuz forums' sign-in): the add-on, which runs in that frame
+  // too, causes no load there. The answer comes a second later, long after the add-on started.
+  async emptyframe(t) {
+    const s = t.session;
+    const site = "forum.example.test";
+    await s.serve([site], async (url) => {
+      const answer = new URL(url).pathname === "/login";
+      // sleep-ok: the slow server is the point of the test; the page waits for its answer, not for time.
+      if (answer) await new Promise((r) => setTimeout(r, 1000));
+      return { status: 200, type: "text/html", body: answer ? "<!doctype html><title>answer</title><p id=answer>signed in</p>" : "<!doctype html><title>forum</title><p>page</p>" };
+    });
+    const said = [];
+    for (let i = 0; i < 3; i++) {
+      await s.navigate(`http://${site}/`);
+      said.push(await s.evaluate(`new Promise((done) => {
+        const box = document.createElement("div");
+        box.style.display = "none";
+        box.innerHTML = '<iframe name="ajaxframe"></iframe>';
+        document.body.append(box);
+        const f = box.firstChild;
+        f.addEventListener("load", () => {
+          const a = f.contentDocument && f.contentDocument.getElementById("answer");
+          done(a ? a.textContent : "a load before the answer: " + f.contentWindow.location.href);
+          box.remove();
+        });
+        const form = document.createElement("form");
+        form.action = "/login";
+        form.target = "ajaxframe";
+        document.body.append(form);
+        form.submit();
+      })`));
+    }
+    if (said.some((x) => x !== "signed in")) throw new Error(said.join(" | "));
+    return "3 of 3 forms sent into an empty frame got their answer";
   },
 
   // Alt+click (Option+click on a Mac, #332): the browser keeps the download, MDM gets nothing. The

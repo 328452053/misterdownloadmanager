@@ -2631,6 +2631,12 @@ const MPD = (protect) => `<?xml version="1.0"?>
   const video = readText("../../extension/video.js");
   const icon = readFileSync(new URL("../../extension/icons/icon-48.png", import.meta.url)).toString("base64");
   assert.ok(video.includes(`"data:image/png;base64,${icon}"`), "video.js's LOGO is extension/icons/icon-48.png");
+  // Loaded as the button shows, not as the script starts (#3638: a load of its own in an empty
+  // frame a page sends a form into).
+  const loads = [...video.matchAll(/\.src = LOGO/g)].map((m) => m.index);
+  const from = video.indexOf("function wearLogo()");
+  assert.ok(loads.length === 1 && loads[0] > from && loads[0] < video.indexOf("function show(v)", from), "video.js loads its logo in wearLogo only");
+  assert.equal(video.match(/\bwearLogo\(\)/g).length, 2, "video.js's wearLogo is called once, in show");
   ok("video button logo");
 }
 
