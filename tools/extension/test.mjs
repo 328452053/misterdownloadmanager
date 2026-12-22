@@ -2714,6 +2714,11 @@ const videoPageOn = (() => {
   assert.ok(!css.includes("prefers-color-scheme"), "the look isn't the system's alone any more: no media query");
   assert.ok(css.includes(".pill.dark, .menu.dark, .tip.dark {"), "the dark look is a class the script sets");
   assert.ok(source.includes("for (const el of [pill, menu, tip]) el.classList.toggle(\"dark\", d);"), "the menu and tip follow the button");
+  // Firefox sizes the button's frame from its parts' own widths, never their flex-basis: a length
+  // given only there left the frame 9 px short, the ✕ outside it (#3249). A real browser checks
+  // the boxes: e2e.mjs, fits.
+  const basis = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , rule]) => /flex:\s*\d+\s+\d+\s+(?!0\b|auto|content)|flex-basis:/.test(rule) && !/(^|[;\s])width:/.test(rule));
+  assert.deepEqual(basis.map(([, name]) => name.replace(/\/\*[\s\S]*?\*\//g, "").trim()), [], "a part's length is its width, not only its flex-basis");
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const lum = (h) => colorOf(`rgb(${hex(h).join(", ")})`).y;
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };

@@ -1433,8 +1433,9 @@ button:focus-visible { outline: none; }
 }
 .more:focus-visible, .x:focus-visible, .act:focus-visible { box-shadow: 0 0 0 1px var(--tx) inset; }
 /* Its grip (#2635): six dots at its start, on the frame, always there, and the one part that
-   moves it; the logo and the words only download. */
-.grip { display: grid; flex: 0 0 calc(15px * var(--s)); place-content: center; grid-template-columns: repeat(2, calc(2px * var(--s)));
+   moves it; the logo and the words only download. Its length is its width: Firefox leaves a
+   flex-basis out of the frame's own width, and the ✕ stuck out of it (#3249). */
+.grip { display: grid; flex: none; width: calc(15px * var(--s)); place-content: center; grid-template-columns: repeat(2, calc(2px * var(--s)));
   gap: calc(2px * var(--s)); border-radius: calc(3px * var(--s)); cursor: grab; touch-action: none; }
 .grip i { display: block; width: calc(2px * var(--s)); height: calc(2px * var(--s)); border-radius: 1px; background: currentColor; opacity: .55; }
 .grip:hover, .pill.dragging .grip { background: var(--hov); }

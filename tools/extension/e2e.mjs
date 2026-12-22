@@ -106,7 +106,8 @@
 // player by default, faint as the pointer rests or leaves, dragged outside the player and kept for
 // the site, back in its corner from its menu and from the popup's Reset; #1735 and the feedback
 // of 2026-11-23; E2E_SHOTS: <lang>-<scheme>-feed.png, -player.png, -faint.png, -outside.png,
-// -popup-reset.png), scheme (the button, its menu and its tip in the page's own look, dark or
+// -popup-reset.png), fits (every part of the button inside its frame, whole and round, at each
+// Button size, #3249), scheme (the button, its menu and its tip in the page's own look, dark or
 // light, on a light and a dark system, and following a site's theme switch and the system's;
 // #2168; E2E_SHOTS, Chromium and Firefox: <browser>-<lang>-<page>-page-<system>-system.png,
 // -dark-page-menu.png), outside (the button's own place outside the player, never over the
@@ -633,6 +634,31 @@ const PILL_STATE = `function () {
     faint: p.classList.contains("faint"),
     acts: [...this.querySelectorAll(".act")].map((b) => ({ act: b.dataset.act, text: b.textContent, ...at(b) })),
   });
+}`;
+
+// What the button's parts stick out of (#3249: the ✕ past its frame): each part shown of the frame
+// (.pill) and of its Download part (.go) that leaves its box, by how many pixels at which side.
+// The frame's room at its end is the one it has at its start (`start`, `end`).
+const PILL_FITS = `function () {
+  const p = this.querySelector(".pill");
+  const px = (n) => Math.round(n * 100) / 100;
+  const out = [];
+  for (const box of [p, this.querySelector(".go")]) {
+    const b = box.getBoundingClientRect();
+    for (const e of box.children) {
+      const r = e.getBoundingClientRect();
+      if (!r.width) continue;
+      for (const [side, by] of [["left", b.left - r.left], ["right", r.right - b.right], ["top", b.top - r.top], ["bottom", r.bottom - b.bottom]]) {
+        if (by > 0.05) out.push("." + e.classList[0] + " " + px(by) + " px past ." + box.classList[0] + "'s " + side);
+      }
+    }
+  }
+  const b = p.getBoundingClientRect();
+  const parts = [...p.children].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+  const left = px(Math.min(...parts.map((r) => r.left)) - b.left);
+  const right = px(b.right - Math.max(...parts.map((r) => r.right)));
+  const [start, end] = p.dir === "rtl" ? [right, left] : [left, right];
+  return JSON.stringify({ out, start, end, w: px(b.width), compact: p.classList.contains("compact"), state: p.dataset.state });
 }`;
 
 // Each driver opens `page` in the browser with the extension loaded and returns `evaluate`
@@ -2147,6 +2173,34 @@ async function labUnlisted() {
   if (listed()) {
     await panelSettings({ video_panel_sites: "" });
     await sleep(PANEL_KEPT_MS);
+  }
+}
+
+async function fitsButton(session) {
+  await labUnlisted();
+  const done = [];
+  try {
+    for (const scale of [100, 80, 120]) {
+      if (scale !== 100) {
+        await panelSettings({ video_panel_scale: scale });
+        await sleep(PANEL_KEPT_MS);
+      }
+      for (const [kind, player, compact] of [["watch", "#player", false], ["feed", ".post video", true]]) {
+        await session.mouse(5, 5);
+        await session.navigate(`${LAB}/page?link=none`);
+        await session.evaluate(samplePage(kind, `${LAB}/gen/1M/clip.mp4`));
+        const what = `${compact ? "round" : "whole"} at ${scale} %`;
+        if (!(await hover(session, await rect(session, player)))) throw new Error(`no button, ${what}`);
+        const f = await until("the button's parts", 5000, () => session.pill(PILL_FITS));
+        if (f.compact !== compact) throw new Error(`the button isn't ${what}: ${JSON.stringify(f)}`);
+        if (f.out.length || Math.abs(f.start - f.end) > 0.1) throw new Error(`${what}: ${f.out.join(", ") || "its ends differ"} (${JSON.stringify(f)})`);
+        done.push(`${what}: ${f.w} px, ${f.start} px at each end`);
+      }
+    }
+    return done.join("; ");
+  } finally {
+    await session.mouse(5, 5);
+    await panelSettings({ video_panel_scale: 100 });
   }
 }
 
@@ -7719,6 +7773,12 @@ body{margin:0;font:16px system-ui}
   // pointer rests, dragged outside the player and kept, back from its menu and the popup's Reset.
   async calm(t) {
     return calmButton(t.session);
+  },
+
+  // #3249: every part of the button inside its frame, with the same room at both ends: whole over
+  // a big player and round in a feed, at each Button size.
+  async fits(t) {
+    return fitsButton(t.session);
   },
 
   // #2168: the button, its menu and its tip in the page's own look (a dark page, a light one, one
