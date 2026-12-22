@@ -3778,6 +3778,8 @@ These ship in the next version.
 - ✅ macOS: the Delete key (⌫) removes the selected downloads, with Shift their files too (both ask
   first), and the menus show that key
   ([#3562](https://github.com/anefzaoui/misterdownloadmanager/issues/3562))
+- ✅ CI: the job that runs a pull request's new tests 10 times also builds the example programs
+  those tests start, as a plain `cargo test` does (it failed a good test for the missing program)
 - ✅ Release: each release tag signs the Android app on GitHub's runners and puts its APKs and
   their checksums on the GitHub release by itself (the website's APK button follows), the Google
   Play bundle kept for its upload; the maintainer's computer signs only as a fallback
