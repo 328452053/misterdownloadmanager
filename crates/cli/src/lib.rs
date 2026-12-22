@@ -2543,6 +2543,9 @@ fn opts(connections: u32) -> Options {
         max_connections: connections,
         agent_fallback: Some(mdm_engine::agent::IE11_USER_AGENT.to_owned()),
         own_agent: Some(mdm_engine::agent::OWN_USER_AGENT.to_owned()),
+        // A server's own limit on connections is learned, as in the app; without it the refused
+        // ones keep asking for the whole download.
+        host_limits: Some(Default::default()),
         ..net_opts()
     }
 }
@@ -2983,6 +2986,12 @@ mod tests {
         );
         assert!(proxy_arg("ftp://10.0.0.1", None).is_err());
         assert!(proxy_arg("socks5://", None).is_err());
+    }
+
+    /// A download learns a server's own limit on connections, as in the app.
+    #[test]
+    fn a_download_learns_the_servers_connection_limit() {
+        assert!(opts(8).host_limits.is_some());
     }
 
     /// #1778: `get` and `resume` ask a site as the app does: its rule's headers, User-Agent and
