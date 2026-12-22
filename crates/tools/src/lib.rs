@@ -452,8 +452,7 @@ pub fn installed(dir: &Path) -> Option<Installed> {
 }
 
 fn own_ytdlp(dir: &Path) -> Option<Installed> {
-    let text = std::fs::read(dir.join("yt-dlp").join("current.json")).ok()?;
-    let i: Installed = serde_json::from_slice(&text).ok()?;
+    let i = autoupdate::record(&dir.join("yt-dlp").join("current.json"))?;
     // macOS: the one-file build earlier versions installed can't run from a downloaded app
     // (`folder`). On Windows it runs, only slower: used until the folder build replaces it.
     if cfg!(target_os = "macos") && folder::one_file_build(&i.exe) {
@@ -665,10 +664,7 @@ pub(crate) fn make_current(root: &Path, now: Installed) -> Result<Installed, Err
 /// keep (the new version's and the previous one's).
 pub(crate) fn switch_current(root: &Path, now: &Installed) -> Result<Vec<String>, Error> {
     let now = now.clone();
-    let previous = std::fs::read(root.join("current.json"))
-        .ok()
-        .and_then(|t| serde_json::from_slice::<Installed>(&t).ok())
-        .filter(|p| *p != now);
+    let previous = autoupdate::record(&root.join("current.json")).filter(|p| *p != now);
     let json = serde_json::to_vec_pretty(&now).map_err(std::io::Error::other)?;
     craft_atomic::atomic_write(&root.join("current.json"), &json)?;
     match &previous {
@@ -691,9 +687,7 @@ pub(crate) fn switch_current(root: &Path, now: &Installed) -> Result<Vec<String>
             .map(|c| c.as_os_str().to_string_lossy().into_owned())
             .unwrap_or_else(|| i.version.clone())
     };
-    let named = std::fs::read(root.join("previous.json"))
-        .ok()
-        .and_then(|t| serde_json::from_slice::<Installed>(&t).ok());
+    let named = autoupdate::record(&root.join("previous.json"));
     Ok([Some(&now), previous.as_ref().or(named.as_ref())]
         .into_iter()
         .flatten()

@@ -3781,6 +3781,11 @@ These ship in the next version.
   ([#3091](https://github.com/anefzaoui/misterdownloadmanager/pull/3091))
 - ✅ Thousands of finished downloads deleted at once, with their files, no longer freeze or crash
   MDM ([#3368](https://github.com/anefzaoui/misterdownloadmanager/issues/3368))
+- ✅ Helpers: a portable copy whose folder was moved (to another drive, for example) finds the
+  yt-dlp, ffmpeg, gallery-dl, Node.js and Mesa it brought along; before, it counted them as missing
+  and offered to download them again
+  ([#3273](https://github.com/anefzaoui/misterdownloadmanager/issues/3273), in
+  [#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
 - ✅ Translations live in the repository only: Weblate is no longer used, its gettext copies and the
   tools for them are gone, and a translation is fixed in `i18n/<code>.tsv` with a pull request
   ([#3319](https://github.com/anefzaoui/misterdownloadmanager/issues/3319))

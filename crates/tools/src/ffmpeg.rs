@@ -420,10 +420,7 @@ pub fn installed(dir: &Path) -> Option<Installed> {
 
 /// MDM's own install in `dir`.
 fn own(dir: &Path) -> Option<Installed> {
-    std::fs::read(dir.join("ffmpeg").join("current.json"))
-        .ok()
-        .and_then(|text| serde_json::from_slice::<Installed>(&text).ok())
-        .filter(|i| i.exe.is_file())
+    crate::autoupdate::current_in(&dir.join("ffmpeg"))
 }
 
 /// Install the build MDM's signed list names into `dir` unless the installed one is as new, the
