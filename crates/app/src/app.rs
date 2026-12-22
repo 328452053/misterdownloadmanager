@@ -12817,9 +12817,15 @@ impl App {
         match a.act.as_str() {
             "open" | "copy-file" | "share" if !complete => Answer::not(why::CANT),
             "share" if !crate::fileclip::CAN_SHARE => Answer::not(why::UNSUPPORTED),
-            "open" | "copy-file" | "share" if missing() => Answer::not(why::MISSING),
-            // An off-screen run (the tests) opens nothing on the person's screen: it logs.
-            "open" | "folder" if crate::offscreen() => {
+            // An archive MDM extracted and then removed (#3391): Open opens the folder its files
+            // went to (`dialogs::open_download_in_front`), as Open in the list does.
+            "open" if missing() && crate::extractq::extracted_to(&dest).is_none() => {
+                Answer::not(why::MISSING)
+            }
+            "copy-file" | "share" if missing() => Answer::not(why::MISSING),
+            // An off-screen run, and this crate's tests, open nothing on the person's screen: it
+            // logs.
+            "open" | "folder" if crate::hands_off() => {
                 tracing::info!("{} (off-screen, not opened): {}", a.act, dest.display());
                 Answer::done()
             }
@@ -32083,6 +32089,39 @@ mod torrent_save_file_tests {
         ));
         app.downloads = downloads;
         app
+    }
+
+    /// #3391: the browser popup's Open on an archive MDM extracted and then removed opens the
+    /// folder its files went to, as Open in the list and in Download complete do, where it used
+    /// to answer that the file is missing. Off the disk with nothing extracted, it still is.
+    #[test]
+    fn the_popups_open_on_an_extracted_and_removed_archive_opens_its_folder() {
+        use ipc::api::{RecentActAnswer, recent_why};
+        let dir = tempfile::tempdir().unwrap();
+        let mut app = test_app(runtime(), Settings::default(), &dir);
+        // Never on the disk: as after its extraction removed it.
+        let archive = dir.path().join("popup-3391.zip");
+        let mut item = Item::new(
+            7,
+            "http://127.0.0.1:9/popup-3391.zip".parse().unwrap(),
+            archive.clone(),
+            Category::Compressed,
+        );
+        item.status = Status::Complete;
+        app.items.push(item);
+        let open = ipc::RecentAct {
+            act: "open".into(),
+            id: 7,
+        };
+        assert_eq!(
+            app.recent_act(&open),
+            RecentActAnswer::not(recent_why::MISSING)
+        );
+        crate::extractq::remember_gone(
+            std::slice::from_ref(&archive),
+            &dir.path().join("popup-3391"),
+        );
+        assert_eq!(app.recent_act(&open), RecentActAnswer::done());
     }
 
     fn torrent_cmd(url: &str, later: bool) -> ipc::Command {
