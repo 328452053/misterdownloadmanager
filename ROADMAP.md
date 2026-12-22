@@ -3730,6 +3730,10 @@ Released on 2026-12-20: everything below is in version 0.6.1.
   passwords or sign-ins; nothing imported starts by itself or saves into a system or startup
   folder
   ([#2723](https://github.com/anefzaoui/misterdownloadmanager/issues/2723))
+- ✅ Linux: **Download File Info** and the other dialogs that can be resized float again on tiling
+  window managers (Hyprland, sway, i3), and can still be resized
+  ([#3615](https://github.com/anefzaoui/misterdownloadmanager/issues/3615),
+  [#3341](https://github.com/anefzaoui/misterdownloadmanager/issues/3341))
 - ✅ Take an unfinished download to another computer: right-click a stopped download → **Export
   unfinished download...** saves its data so far, its address, referrer and file name in one
   `.mdmpart` file, and **Tasks → Import → Unfinished download...** on the other computer goes on
