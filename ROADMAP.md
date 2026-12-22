@@ -3859,6 +3859,9 @@ These ship in the next version.
   that wanted the header's answered 403 Forbidden
   ([#3278](https://github.com/anefzaoui/misterdownloadmanager/issues/3278), in
   [#2730](https://github.com/anefzaoui/misterdownloadmanager/issues/2730))
+- ✅ Videos: when a piece server answers 429 or 503, the connections it turned away wait out its pause
+  and go on in parallel, half of them after each new pause and never fewer than two (no more last
+  pieces crawling at 99 %); a busy moment counts as one pause, not one per connection
 - ✅ A CDN whose servers each keep their own copy of a file, each under its own ETag and date, no
   longer stops a download with "the file changed on the server" part way through or on every
   Resume: the other copy's bytes are compared with the download's, as for copies without an ETag
