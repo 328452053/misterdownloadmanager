@@ -1,6 +1,6 @@
 //! Web pages for the browser extension's tests (tools/extension/e2e.mjs): `/page` (links, videos,
 //! audio, adaptive streams; optionally under a strict Content-Security-Policy), `/formpage`
-//! (forms that post to `/form`), `/cookie` (sets cookies) and their `/assets`; and `/declared`, a
+//! (forms that post to `/form`), `/clicknload` (Click'n'Load buttons), `/cookie` (sets cookies) and their `/assets`; and `/declared`, a
 //! page that declares one video and hides another (#1076, the video look-up's tests). Styles and scripts
 //! are files, never inline, so the pages work under `csp=strict`.
 
@@ -409,6 +409,13 @@ pub(crate) async fn declared(RawQuery(q): RawQuery) -> Response {
         esc(&hidden)
     );
     html(body)
+}
+
+/// `/clicknload`: a link site's page with Click'n'Load buttons (a form, a script's `submit`,
+/// `fetch`, `XMLHttpRequest`, and one whose links can't be read), for the phone's browser
+/// (tools/android/smoke.sh). Its encrypted links were made with OpenSSL.
+pub(crate) async fn click_n_load() -> Response {
+    html(include_str!("../assets/clicknload.html").to_owned())
 }
 
 /// `/formpage?size=1M&name=report.zip&token=abc&with=QUERY`: three forms that post to `/form`

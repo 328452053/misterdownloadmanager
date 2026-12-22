@@ -91,3 +91,7 @@ the folder tree. See [Folders, Drive, GitHub and ZIPs](/features/pick-files.html
 
 A link site's **Click'n'Load** button can send its links, with their archive password, to Link
 grabber. It is off by default, works on this computer only and asks for each site.
+
+On an Android phone, the version after 0.6.1 takes the button in [MDM's own
+browser](/help/android-browser.html#clicknload): also off by default, and not in the Google Play
+version.

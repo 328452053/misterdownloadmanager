@@ -3835,6 +3835,11 @@ These ship in the next version.
   Resume, instead of "yt-dlp said it saved the file, but it isn't there" at 99.9 % every time;
   an ffmpeg picked in Helpers under another name than `ffmpeg` is used
   ([#3540](https://github.com/anefzaoui/misterdownloadmanager/issues/3540))
+- ✅ Android: a link site's **Click'n'Load** button works in MDM's own browser: its links open in
+  Link grabber to tick, once you allow the site. Off by default (**Settings → Link grabber**); not
+  in the Google Play version ([#2743](https://github.com/anefzaoui/misterdownloadmanager/issues/2743))
+- ✅ Click'n'Load: the last link of a package some sites encrypt no longer ends in stray characters
+  ([#2743](https://github.com/anefzaoui/misterdownloadmanager/issues/2743))
 - ✅ Videos: when MDM's own ffmpeg can't start (a file of it missing, damaged or blocked), MDM
   installs it again by itself, checked as the first time, and the download goes on; if the new
   copy can't start either, the download says so and which folder to allow in the security program;

@@ -1638,6 +1638,28 @@ class BrowserActivity : AppCompatActivity(), TabScreen {
     }
 
     /**
+     * A page's Click'n'Load: its links to MDM, which asks about the site and shows them in Link
+     * grabber. Only from the page being looked at: one in another tab, or behind MDM's own
+     * screen, can't bring anything up.
+     */
+    override fun clickNLoad(tab: BrowserTab, path: String, body: String, origin: String): String {
+        if (tab !== BrowserTabs.current || !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+            return "failed: not in front"
+        }
+        val next = JSONObject(BrowserNative.nativeClickNLoad(path, body, origin, if (tab.private) 1 else 0))
+        if (next.optBoolean("show")) {
+            toMdm()
+        } else if (!next.isNull("say")) {
+            val offer = next.optBoolean("offer")
+            snackbar(next.getString("say"), if (offer) tr("Show") else null) {
+                BrowserNative.nativeClickNLoadShown()
+                toMdm()
+            }
+        }
+        return next.optString("reply")
+    }
+
+    /**
      * MDM's own screen in front (its downloads, or the window just opened for the browser:
      * Download video, Add link), coming in as `motion` says: forward (a push) unless it is
      * another of the app's sections.

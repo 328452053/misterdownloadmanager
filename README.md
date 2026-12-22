@@ -410,7 +410,8 @@ right-to-left window.
 **On every device**
 
 - **On your phone**: MDM for Android has its own interface, its own browser with an ad blocker, and
-  sends videos and downloads to MDM ([docs](docs/android-browser.md)). Control MDM on your computer
+  sends videos and downloads to MDM, and link sites' Click'n'Load buttons too if you turn that on
+  (after 0.6.1; not in the Google Play version) ([docs](docs/android-browser.md)). Control MDM on your computer
   from a phone's browser, or **Send to** another MDM on your network
   ([how](docs/remote-control.md#send-downloads-to-a-phone-or-another-computer)).
 - **On a server**: run it without a window on a NAS (Docker, Unraid) ([how](docs/server.md)).

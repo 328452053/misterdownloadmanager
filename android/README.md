@@ -261,6 +261,15 @@ its type still goes to Add link). What it does for a user: [docs/android-browser
   **Video found** chip, which opens MDM's Download video window for the page. The Google Play
   edition shows no chip, no download and no Add to MDM on YouTube (`edition.rs`, asked for the
   page and for each stream).
+- **Click'n'Load** (`ClickNLoad.kt`, off until Settings → Link grabber turns it on; the full
+  edition only, `edition::CLICK_N_LOAD`): a script at each document's start takes what a page
+  posts to `127.0.0.1:9666/flash/add` and `/flash/addcrypted2` (a form, `fetch`,
+  `XMLHttpRequest`) and hands it over by WebView's message channel, which names the page's origin.
+  `shouldInterceptRequest` can't: it isn't given what a request posts. `mdm_cnl::Intake` reads it
+  under the desktop listener's limits, and MDM's screen asks about the site, then shows Link
+  grabber. No port is opened. Another browser's pages aren't served: Android freezes or ends an
+  app that isn't in front, a service kept running for this alone would need a permanent
+  notification and a reason Google Play accepts, and any app on the phone could post to the port.
 - **Ad and tracker blocking**, on by default: Brave's
   [adblock-rust](https://github.com/brave/adblock-rust) 0.13.6 (MPL-2.0) over
   [EasyList and EasyPrivacy](https://easylist.to/) (GPL-3.0 or CC BY-SA 3.0). The lists are not

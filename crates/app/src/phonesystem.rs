@@ -362,9 +362,12 @@ impl App {
                 let now = ctx.input(|i| i.time);
                 let seen: Option<f64> = ctx.data(|d| d.get_temp(seen_key));
                 // What the browser handed over is still open: Download video, Download File
-                // Info's sheet, or a question after it (a duplicate's, a folder's...).
-                let open =
-                    self.video_dlg.is_some() || !self.file_infos.is_empty() || self.phone_modal();
+                // Info's sheet, Link grabber (a page's Click'n'Load), or a question after it (a
+                // duplicate's, a folder's...).
+                let open = self.video_dlg.is_some()
+                    || !self.file_infos.is_empty()
+                    || self.grabber.is_some()
+                    || self.phone_modal();
                 match (open, seen) {
                     (true, _) => {
                         if seen.is_none() {

@@ -5,6 +5,7 @@
 # tablet's; a queue that goes on and finishes with the app in the background, each of its files
 # then in the Download folder under its own name; the Play edition refusing YouTube addresses by
 # each way a link comes in, and downloading into a folder it makes and one another app made; and
+# neither edition letting a page's Click'n'Load in unless it may (the full one, turned on, asks); and
 # its yt-dlp downloading a video from the lab server's HLS, its picture and sound merged into an
 # MP4 and its sound made an MP3 by the APK's own ffmpeg (tools/ffmpeg/build.sh, #2349), checked
 # with the host's ffprobe.
@@ -678,6 +679,93 @@ fi
 adb shell am start -n "$PKG/$ACTIVITY"
 sleep 2
 
+# Click'n'Load in the browser (crates/cnl, ClickNLoad.kt): a link site's page posts its links to
+# 127.0.0.1:9666; the browser hands them to MDM, no port opened. Off, nothing is taken. On (the
+# setting written into the app's list, the app stopped), the site is asked about, Allow opens Link
+# grabber with the links, and nothing is downloaded or added; Back returns to the page.
+CNL_URL="http://10.0.2.2:8090/clicknload"
+cnl_page() {
+  adb shell am start -n "$PKG/$ACTIVITY" --ez com.misterdownloadmanager.android.OPEN_BROWSER true \
+    --es com.misterdownloadmanager.android.BROWSER_URL "$(device_arg "$CNL_URL")" > /dev/null
+  wait_for 60 view_there "Click'n'Load, fetch"
+}
+# How many lines of the app's log say `$1`.
+cnl_said() { app_log | grep -cF "Click'n'Load: $1" || true; }
+cnl_says() { [ "$(cnl_said "$1")" -ge "$2" ]; }
+cnl_turn_on() {
+  adb shell am force-stop "$PKG"
+  as_app cat "$APPDATA/downloads.json" > "$OUT/.list.json"
+  python3 -I -c '
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+d["settings"]["cnl_on"] = True
+json.dump(d, open(sys.argv[1], "w", encoding="utf-8"))' "$OUT/.list.json"
+  adb push "$OUT/.list.json" /data/local/tmp/mdm-list.json > /dev/null
+  adb shell chmod 644 /data/local/tmp/mdm-list.json
+  as_app cp /data/local/tmp/mdm-list.json "$APPDATA/downloads.json"
+  rm -f "$OUT/.list.json"
+  adb shell am start -W -n "$PKG/$ACTIVITY" > /dev/null
+  wait_for 30 app_on || fail "MDM's screen didn't come back with Click'n'Load turned on"
+  sleep 5
+}
+# Nothing listens on port 9666 (25C2 in /proc/net/tcp, 0A: listening), for any app of the phone.
+no_cnl_port() {
+  local sockets
+  sockets=$(adb shell cat /proc/net/tcp /proc/net/tcp6)
+  grep -q "local_address" <<< "$sockets" || fail "the phone's sockets can't be read"
+  ! grep -qE ":25C2 [0-9A-F]+:0000 0A" <<< "$sockets"
+}
+echo "== Click'n'Load, off: a page's button brings nothing to MDM"
+cnl_page || fail "the browser didn't show the page with Click'n'Load buttons"
+tap_view "Click'n'Load"
+sleep 6
+browser_on || fail "Click'n'Load is off, and a page's button brought MDM in front"
+[ "$(cnl_said "")" = 0 ] || fail "Click'n'Load is off, and MDM took a page's links"
+
+echo "== Click'n'Load, on: asked about the site, then Link grabber"
+cnl_turn_on
+no_cnl_port || fail "something listens on port 9666: MDM must open no port for Click'n'Load on a phone"
+cnl_page || fail "the browser didn't show the page with Click'n'Load buttons (turned on)"
+tap_view "Click'n'Load"
+wait_for 20 cnl_says "3 links from a page" 1 || { shot failed-clicknload; fail "the encrypted form's links didn't reach MDM"; }
+wait_for 20 app_on || fail "MDM didn't come in front to ask about the site"
+sleep 3
+shot 10-clicknload-asks
+[ "$(cnl_said "3 links to Link grabber")" = 0 ] || fail "the links went to Link grabber before the site was allowed"
+tap_sheet_main
+wait_for 20 cnl_says "3 links to Link grabber" 1 || { shot failed-clicknload; fail "Allow didn't send the links to Link grabber"; }
+sleep 3
+shot 10-clicknload-link-grabber
+adb shell input keyevent KEYCODE_BACK
+wait_for 20 browser_on || fail "Back from Link grabber didn't return to the page"
+# Allowed now, and within the minute: the page can't bring MDM in front again by itself.
+for button in "Click'n'Load, from a script" "Click'n'Load, fetch" "Click'n'Load, XMLHttpRequest"; do
+  before=$(cnl_said "1 links from a page")
+  tap_view "$button" || fail "no button \"$button\" on the page"
+  wait_for 20 cnl_says "1 links from a page" $((before + 1)) || { shot failed-clicknload; fail "\"$button\" didn't reach MDM"; }
+  browser_on || fail "\"$button\" brought MDM in front twice in a minute"
+done
+wait_for 20 view_there "success" || { shot failed-clicknload; fail "the page's XMLHttpRequest got no answer"; }
+shot 10-clicknload-again
+tap_view "Click'n'Load, broken"
+wait_for 20 view_there "failed: the links can't be read" || { shot failed-clicknload; fail "links that can't be read weren't answered"; }
+shot 10-clicknload-unreadable
+adb shell am start -n "$PKG/$ACTIVITY" > /dev/null
+wait_for 30 cnl_says "1 links to Link grabber" 3 || fail "the links that waited didn't reach Link grabber"
+sleep 2
+shot 10-clicknload-waited
+# Nothing was looked up, downloaded or added by any of it.
+as_app cat "$APPDATA/downloads.json" > "$OUT/clicknload-list.json"
+if python3 -I -c '
+import json, sys
+sys.exit(not any("files.example" in json.dumps(i) for i in json.load(open(sys.argv[1], encoding="utf-8"))["items"]))' "$OUT/clicknload-list.json"; then
+  fail "Click'n'Load added a download nobody chose"
+fi
+no_cnl_port || fail "something listens on port 9666 after Click'n'Load"
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+echo "Click'n'Load: a form, a script's submit, fetch and XMLHttpRequest taken; the site asked about once; nothing added, no port open"
+
 app_log > "$OUT/full-app.log"
 adb logcat -d > "$OUT/full-logcat.txt" || true
 no_crash full
@@ -763,6 +851,16 @@ echo "video: $mp3: $got"
 [ "$got" = "mp3" ] || fail "the sound holds $got, not mp3"
 app_log | grep -iE "ffmpeg|merg" > "$OUT/video-ffmpeg-log.txt" || true
 shot 12-play-video-done
+
+echo "== the Play edition: no Click'n'Load, even with the setting on (imported from another MDM)"
+cnl_turn_on
+cnl_page || fail "the Play edition's browser didn't show the page with Click'n'Load buttons"
+tap_view "Click'n'Load"
+sleep 6
+browser_on || fail "the Play edition came in front for a page's Click'n'Load"
+[ "$(cnl_said "")" = 0 ] || fail "the Play edition took a page's Click'n'Load"
+adb shell am start -n "$PKG/$ACTIVITY" > /dev/null
+sleep 2
 app_log > "$OUT/play-app.log"
 adb logcat -d > "$OUT/play-logcat.txt" || true
 if grep -F "desktop window on the phone:" "$OUT/play-app.log"; then

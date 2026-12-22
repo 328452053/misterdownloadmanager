@@ -21,6 +21,11 @@ pub const SELF_UPDATE: bool = !PLAY;
 /// comes with its release build, the Play edition never has one ([`SELF_UPDATE`]).
 pub const UPDATE_CHECK: bool = SELF_UPDATE && !cfg!(target_os = "android");
 
+/// Whether the phone's browser takes a page's Click'n'Load links (Settings → Link grabber, off
+/// until turned on). Not in the Play edition: the link sites that offer the button are mostly ones
+/// Play's rules on other people's work would hold against the app that serves them.
+pub const CLICK_N_LOAD: bool = !PLAY;
+
 /// This build's edition, as the remote control tells a paired MDM (#2141): a computer sending
 /// the Play edition a YouTube download hands over its file instead.
 pub const EDITION: mdm_remote::Edition = if PLAY {

@@ -19983,6 +19983,11 @@ impl App {
     /// wait for their site's answer (`cnl.ask`). The window comes up for either, once a minute
     /// for one site.
     fn poll_cnl(&mut self, ctx: &egui::Context) {
+        #[cfg(target_os = "android")]
+        {
+            crate::phonebrowser::note_click_n_load(self.settings.cnl_on, &self.settings.cnl_sites);
+            self.cnl.arrived(crate::phonebrowser::take_click_n_load());
+        }
         let (links, raise) = self.cnl.take(&self.settings.cnl_sites);
         if raise {
             self.show_window(ctx);

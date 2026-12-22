@@ -42,6 +42,8 @@ interface TabScreen {
     /** A link to another app, tapped in `tab`, opened there (or in `tab`, an address MDM itself would take): whether it went. */
     fun openOutside(tab: BrowserTab, url: String): Boolean
     fun closeTab(tab: BrowserTab)
+    /** A page's Click'n'Load post in `tab`: what the page is told. */
+    fun clickNLoad(tab: BrowserTab, path: String, body: String, origin: String): String
 }
 
 /**
@@ -179,6 +181,8 @@ class BrowserTab(val private: Boolean, var url: String, var title: String = "") 
         }
         setUp(w)
         web = w
+        clickNLoad = null
+        clickNLoad()
         painted = url.isEmpty()
         val saved = state
         state = null
@@ -188,6 +192,22 @@ class BrowserTab(val private: Boolean, var url: String, var title: String = "") 
             w.loadUrl(url)
         }
         return w
+    }
+
+    /** The page's side of Click'n'Load, while it is on: null when it isn't. */
+    private var clickNLoad: ClickNLoad? = null
+
+    /** Click'n'Load as the setting says now: for the pages loaded from here on. */
+    fun clickNLoad() {
+        val w = web ?: return
+        val now = clickNLoad
+        if (Browser.clickNLoad == (now != null)) return
+        if (now != null) {
+            now.stop(w)
+            clickNLoad = null
+        } else {
+            clickNLoad = ClickNLoad.start(w) { path, body, origin -> screen?.clickNLoad(this, path, body, origin) }
+        }
     }
 
     /** The page let go, its history and place kept (a tab not seen for a while). */

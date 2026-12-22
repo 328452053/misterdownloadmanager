@@ -146,6 +146,10 @@ object Browser {
     var rtl = false
         private set
 
+    /** Pages' Click'n'Load goes to Link grabber (Settings → Link grabber, off by default; [ClickNLoad]). */
+    var clickNLoad = false
+        private set
+
     /** The interface's language (dates and numbers the browser writes itself, in its way). */
     @Volatile
     var locale: java.util.Locale = java.util.Locale.getDefault()
@@ -164,6 +168,8 @@ object Browser {
             }
             texts = m
             rtl = o.optBoolean("__rtl", false)
+            clickNLoad = o.optBoolean("__cnl", false)
+            BrowserTabs.all().forEach { it.clickNLoad() }
             o.optString("__lang").takeIf { it.isNotBlank() }?.let { locale = java.util.Locale.forLanguageTag(it) }
         } catch (e: Throwable) {
             Log.w(TAG, "the browser's words", e)

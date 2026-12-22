@@ -86,6 +86,8 @@ Paste a shared folder's link, the one Drive's **Share → Copy link** gives (`ht
 
 Many link sites have a **Click'n'Load** button that sends their links straight to a download manager on your computer, as JDownloader's documentation for web sites describes. Turn it on in **Options → Archives and Link grabber → Accept Click'n'Load from web pages** (off by default). MDM then listens on port 9666 of this computer only, and the links a page sends open in Link grabber, with the page's package name and archive password.
 
+On a phone, the version of MDM after 0.6.1 takes these buttons in its own browser: see [Click'n'Load on Android](android-browser.md#clicknload).
+
 Any web page can send links there, not only the link site you are on, so MDM is careful with them:
 
 - **The first time a site sends links, MDM asks**: **Allow** (that site's links go to Link grabber from now on), **Block** (they never do), or **Not now** (these links are dropped, and the site is asked again next time). The site is the one your browser names, never what the page claims. When the browser names none (a page that hides where it is, or one inside a sandboxed frame), the window says **An unknown site**: it is asked about every time, and its answer is never kept. Turning Click'n'Load off forgets the answers.

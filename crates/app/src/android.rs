@@ -664,6 +664,14 @@ pub fn show_tab(name: &str) {
     }
 }
 
+/// The app's screen drawn once more: something waits for it.
+pub fn wake() {
+    #[cfg(target_os = "android")]
+    if let Some(ctx) = CONTEXT.get() {
+        ctx.request_repaint();
+    }
+}
+
 /// The page the browser asked for, once.
 pub fn take_tab() -> Option<String> {
     SHOW_TAB
