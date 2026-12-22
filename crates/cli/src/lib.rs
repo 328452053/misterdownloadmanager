@@ -1378,13 +1378,13 @@ async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::R
             } else {
                 Destination::File(output)
             };
-            let mut headers = build_headers(&headers, referer, user_agent, cookie)?;
+            let headers = build_headers(&headers, referer, user_agent, cookie)?;
             let opts = Options {
                 checksum,
                 mirrors,
                 ..opts(Options::default().max_connections)
             };
-            let opts = with_site_rules(&conn().sites, &url, connections, &mut headers, opts);
+            let opts = with_site_rules(&conn().sites, &url, connections, &headers, opts);
             let opts = through_account(accounts, &url, direct, opts, json).await?;
             let req = Request { url, headers, dest };
             watch(Download::start(req, opts), json).await
@@ -2146,7 +2146,7 @@ async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::R
                 checksum,
                 ..opts(connections.unwrap_or(Options::default().max_connections))
             };
-            let mut headers = build_headers(&headers, referer, user_agent, cookie)?;
+            let headers = build_headers(&headers, referer, user_agent, cookie)?;
             // Through the account its address goes through (#44): the link a service gave
             // expires, and the service gives a new one. The site rules for its address too
             // (#1778).
@@ -2154,7 +2154,7 @@ async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::R
                 Ok(saved) => {
                     let sites = conn().sites;
                     let opts =
-                        with_site_rules(&sites, &saved.url, connections, &mut headers, base_opts);
+                        with_site_rules(&sites, &saved.url, connections, &headers, base_opts);
                     through_account(accounts, &saved.url, direct, opts, json).await?
                 }
                 // Download::resume says what is wrong with it.
@@ -2489,15 +2489,16 @@ impl std::error::Error for NoFormat {}
 /// refuses the browser's and the browser-like connection too, #1422; a `--user-agent` or a
 /// `User-Agent` header given is the only one sent), through this command's connection (#1556).
 /// The app's site rules for `url` (#1778) on what the command line gave: its number of
-/// connections (`given`, else the site's exception, else 8), the headers it didn't give, the
-/// rule's User-Agent unless one was given (the user's choice then: no other tried), the
+/// connections (`given`, else the site's exception, else 8), the headers it didn't give and the
+/// rule's User-Agent unless one was given (the user's choice then: no other tried), each for the
+/// addresses its rule names, the
 /// browser-like connection from the first request, and the rule's proxy (#1960; none when the
 /// command gave its own, [`Conn::of`]).
 fn with_site_rules(
     sites: &SiteRules,
     url: &url::Url,
     given: Option<u32>,
-    headers: &mut HeaderMap,
+    headers: &HeaderMap,
     opts: Options,
 ) -> Options {
     let site = mdm_ipc::siterules::for_url(&sites.rules, &sites.exceptions, url);
@@ -2512,28 +2513,17 @@ fn with_site_rules(
     if let Some(proxy) = &site.proxy {
         opts.proxy = mdm_tools::proc::rule_proxy(proxy);
     }
-    let mut agent = site.user_agent;
-    for (name, value) in &site.headers {
-        if name.eq_ignore_ascii_case("user-agent") {
-            agent = agent.or(Some(value.clone()));
-            continue;
+    // The engine asks the rules for each address the download goes to; what the command line
+    // gave comes first.
+    opts.rule_headers = mdm_tools::ruleheaders::rule_headers(&sites.rules);
+    if let Some(rules) = &mut opts.rule_headers {
+        for name in headers.keys() {
+            rules.keep_own(name.clone());
         }
-        let reserved = mdm_ipc::siterules::RESERVED_HEADERS
-            .iter()
-            .any(|r| r.eq_ignore_ascii_case(name));
-        if let (false, Ok(n), Ok(v)) = (
-            reserved,
-            reqwest::header::HeaderName::from_bytes(name.as_bytes()),
-            HeaderValue::from_str(value),
-        ) && !headers.contains_key(&n)
-        {
-            headers.insert(n, v);
+        if rules.agent_at(url).is_some() {
+            opts.agent_fallback = None;
+            opts.own_agent = None;
         }
-    }
-    if let Some(agent) = agent.filter(|_| !headers.contains_key(USER_AGENT)) {
-        opts.speak_as(agent);
-        opts.agent_fallback = None;
-        opts.own_agent = None;
     }
     opts
 }
@@ -3013,7 +3003,7 @@ mod tests {
             exceptions: vec![("*.example.test".into(), 2)],
         };
         let url: url::Url = "https://dl.example.test/f.bin".parse().unwrap();
-        let mut headers = build_headers_with(
+        let headers = build_headers_with(
             &["Referer: https://given.example.test/".to_owned()],
             None,
             None,
@@ -3021,30 +3011,31 @@ mod tests {
             std::io::empty(),
         )
         .unwrap();
-        let got = with_site_rules(&sites, &url, None, &mut headers, opts(8));
+        let got = with_site_rules(&sites, &url, None, &headers, opts(8));
         assert_eq!(got.max_connections, 2);
         assert!(got.browser_first);
-        assert_eq!(got.user_agent, "Rule/1");
+        let agent = |o: &Options, u: &url::Url| o.rule_headers.as_ref().unwrap().agent_at(u);
+        assert_eq!(agent(&got, &url).unwrap(), "Rule/1");
         assert_eq!(got.agent_fallback, None);
-        assert_eq!(headers.get("x-token").unwrap(), "rule");
         assert_eq!(
             headers.get("referer").unwrap(),
             "https://given.example.test/"
         );
         // Given on the command line: its own.
-        let mut headers =
+        let headers =
             build_headers_with(&[], None, Some("Mine/1".into()), None, std::io::empty()).unwrap();
-        let got = with_site_rules(&sites, &url, Some(16), &mut headers, opts(8));
+        let got = with_site_rules(&sites, &url, Some(16), &headers, opts(8));
         assert_eq!(got.max_connections, 16);
         assert_eq!(headers.get("user-agent").unwrap(), "Mine/1");
-        assert_ne!(got.user_agent, "Rule/1");
+        assert_eq!(agent(&got, &url), None);
         // Another site: nothing of the rule's.
-        let mut headers = HeaderMap::new();
+        let headers = HeaderMap::new();
         let other: url::Url = "https://example.org/f.bin".parse().unwrap();
-        let got = with_site_rules(&sites, &other, None, &mut headers, opts(8));
+        let got = with_site_rules(&sites, &other, None, &headers, opts(8));
         assert_eq!(got.max_connections, 8);
         assert!(!got.browser_first);
-        assert!(headers.is_empty());
+        assert_eq!(agent(&got, &other), None);
+        assert!(got.agent_fallback.is_some());
     }
 
     /// #1960: a rule's proxy for its sites (its own, or none) above the app's Options; the
@@ -3089,12 +3080,12 @@ mod tests {
         };
         let url = |u: &str| u.parse::<url::Url>().unwrap();
         let c = Conn::of(&cmd(&["get", "http://dl.example.test/f"]), &net);
-        let mut h = HeaderMap::new();
+        let h = HeaderMap::new();
         let got = with_site_rules(
             &c.sites,
             &url("http://dl.example.test/f"),
             None,
-            &mut h,
+            &h,
             base(&c),
         );
         assert_eq!(
@@ -3110,17 +3101,11 @@ mod tests {
             &c.sites,
             &url("http://direct.example.test/f"),
             None,
-            &mut h,
+            &h,
             base(&c),
         );
         assert_eq!(got.proxy, Proxy::None);
-        let got = with_site_rules(
-            &c.sites,
-            &url("http://other.test/f"),
-            None,
-            &mut h,
-            base(&c),
-        );
+        let got = with_site_rules(&c.sites, &url("http://other.test/f"), None, &h, base(&c));
         assert_eq!(got.proxy, net.proxy, "no rule: the app's Options");
         // --proxy for this run: over every rule.
         let c = Conn::of(
@@ -3136,7 +3121,7 @@ mod tests {
             &c.sites,
             &url("http://dl.example.test/f"),
             None,
-            &mut h,
+            &h,
             base(&c),
         );
         assert_eq!(got.proxy, proxy_arg("http://127.0.0.1:8888", None).unwrap());

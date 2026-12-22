@@ -78,6 +78,9 @@ pub(crate) struct Browser {
     /// from it, and each answer's go into it, as on MDM's own connection.
     #[cfg_attr(not(feature = "browser-connection"), allow(dead_code))]
     jar: Option<std::sync::Arc<crate::cookies::CookieJar>>,
+    /// The site rules' headers (`Options::rule_headers`): each request's are its address's.
+    #[cfg_attr(not(feature = "browser-connection"), allow(dead_code))]
+    rules: Option<crate::ruleheaders::RuleHeaders>,
 }
 
 /// One connection of a [`Browser`], taken for one request and its answer: the lowest number no
@@ -157,6 +160,8 @@ impl Browser {
     /// does on MDM's own requests), proxy, DNS and network adapter. Refused when this build has
     /// none, or when the adapter can't hold its connections (the kill switch, #35).
     pub(crate) fn new(opts: &Options, url: &Url, headers: &HeaderMap) -> Result<Browser, Error> {
+        // It connects as the browser its first address hears of: a site rule's, if one says so.
+        let first = opts.rule_headers.as_ref().and_then(|r| r.agent_at(url));
         let agent = headers
             .get(reqwest::header::USER_AGENT)
             .cloned()
@@ -166,7 +171,8 @@ impl Browser {
             .unwrap_or_else(|| HeaderValue::from_static(crate::agent::IE11_USER_AGENT));
         #[cfg(feature = "browser-connection")]
         {
-            let (client, stay_here) = imp::client(opts, url, agent.to_str().unwrap_or(""))?;
+            let connects_as = first.as_ref().unwrap_or(&agent);
+            let (client, stay_here) = imp::client(opts, url, connects_as.to_str().unwrap_or(""))?;
             Ok(Browser {
                 client,
                 agent,
@@ -174,11 +180,12 @@ impl Browser {
                 stay_here,
                 in_use: Default::default(),
                 jar: opts.cookie_jar.clone(),
+                rules: opts.rule_headers.clone(),
             })
         }
         #[cfg(not(feature = "browser-connection"))]
         {
-            let _ = (url, agent);
+            let _ = (url, agent, first);
             Err(Error::BotCheck)
         }
     }
@@ -243,8 +250,10 @@ impl Connection {
     /// Refused when this build has none ([`AVAILABLE`]: `Error::BotCheck`), or when the network
     /// adapter can't hold its connections (#35).
     pub fn new(opts: &Options, url: &Url, headers: &HeaderMap) -> Result<Connection, Error> {
-        // Its callers decide each request's cookies themselves: no download's jar.
+        // Its callers decide each request's cookies themselves: no download's jar. Nor the site
+        // rules a download of the engine's follows.
         let opts = Options {
+            rule_headers: None,
             cookie_jar: None,
             ..opts.clone()
         };
@@ -363,6 +372,7 @@ mod imp {
         Error, Head, Options, Proxy, add_cookies, cancellable, scoped_headers, set_cookies,
     };
     use crate::net::{self, NetError, Route};
+    use crate::ruleheaders::{RuleHeaders, put, split};
 
     /// How long an idle connection is kept (as the download client's).
     const POOL_IDLE: std::time::Duration = std::time::Duration::from_secs(15);
@@ -722,12 +732,11 @@ mod imp {
         range: bool,
         cancel: &CancellationToken,
     ) -> Result<(Head, Stream, HeaderMap), Error> {
+        // The request's own headers: the rules' for each address are put on its request only.
         let (mut url, mut headers) = (url, headers);
-        // The request's own headers, without `site`'s: what goes on to another server.
-        let mut own = headers.clone();
-        let mut added = site.map(|site| site(&url)).unwrap_or_default();
-        // Each replaces the one of its name.
-        headers.extend(added.clone());
+        let rules = site.map(RuleHeaders::new).or_else(|| b.rules.clone());
+        // The cookies servers set on the way, where no jar keeps them.
+        let mut met = HeaderMap::new();
         // A connection of its own while its answer comes in, its redirects asked on it too.
         let lease = Lease::take(&b.in_use);
         let group = wreq::Group::new(lease.n as u64);
@@ -741,20 +750,29 @@ mod imp {
             }
             // The download's User-Agent in the headers' place, never beside one they carry:
             // wreq's `header` adds a second (#1494).
-            let mut sent = headers.clone();
+            // A site rule's for this address (#1778) are put on last, below.
+            let (mut sent, mut ruled) =
+                split(rules.as_ref(), &url, &headers, b.jar.as_deref(), false);
             // The download's cookie jar (#1540): the Cookie these headers carry for `url` is
             // given to it, and its own header for `url` goes in its place.
             if let Some(jar) = &b.jar {
                 jar.ready(&url, &mut sent, true);
             }
-            let agent = added.get(header::USER_AGENT).unwrap_or(&b.agent);
-            sent.insert(header::USER_AGENT, agent.clone());
+            sent.insert(header::USER_AGENT, b.agent.clone());
             if range {
                 // As browsers ask for a part of a file: its bytes as they are.
                 sent.insert(
                     header::ACCEPT_ENCODING,
                     HeaderValue::from_static("identity"),
                 );
+                ruled.remove(header::ACCEPT_ENCODING);
+            }
+            put(ruled, &url, &mut sent, b.jar.as_deref());
+            if b.jar.is_none()
+                && let Some(cookies) = met.get(header::COOKIE).and_then(|c| c.to_str().ok())
+            {
+                let cookies: Vec<_> = cookies.split("; ").map(str::to_owned).collect();
+                add_cookies(&mut sent, &cookies);
             }
             let req = b
                 .client
@@ -777,21 +795,13 @@ mod imp {
                     .filter(|n| matches!(n.scheme(), "http" | "https"))
             {
                 let cookies = set_cookies(resp.headers());
-                own = scoped_headers(&own, &url, &next);
-                headers = match site {
-                    Some(site) if next.origin() != url.origin() => {
-                        added = site(&next);
-                        let mut h = own.clone();
-                        h.extend(added.clone());
-                        h
-                    }
-                    _ => scoped_headers(&headers, &url, &next),
-                };
+                headers = scoped_headers(&headers, &url, &next);
+                met = scoped_headers(&met, &url, &next);
                 // Its own site's, never from https down to http (as the user's own cookies).
                 let same_site =
                     next.host_str() == url.host_str() || crate::sites::same_party(&url, &next);
                 if same_site && !(url.scheme() == "https" && next.scheme() != "https") {
-                    add_cookies(&mut own, &cookies);
+                    add_cookies(&mut met, &cookies);
                     add_cookies(&mut headers, &cookies);
                 }
                 url = next;

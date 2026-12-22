@@ -1655,29 +1655,7 @@ impl Run {
 /// and the headers MDM sets itself (a Range) are never a rule's. Asked for each address a
 /// request goes to, its redirects' too: a rule's headers are for the sites it names.
 pub(crate) fn site_headers(url: &Url) -> HeaderMap {
-    let mut headers = HeaderMap::new();
-    let site = crate::proc::site_settings(url);
-    let mut agent = site.user_agent;
-    for (name, value) in &site.headers {
-        if name.eq_ignore_ascii_case("user-agent") {
-            agent.get_or_insert_with(|| value.clone());
-            continue;
-        }
-        let reserved = mdm_ipc::siterules::RESERVED_HEADERS
-            .iter()
-            .any(|r| r.eq_ignore_ascii_case(name));
-        if let (false, Ok(n), Ok(v)) = (
-            reserved,
-            reqwest::header::HeaderName::from_bytes(name.as_bytes()),
-            HeaderValue::from_str(value),
-        ) {
-            headers.insert(n, v);
-        }
-    }
-    if let Some(v) = agent.and_then(|a| HeaderValue::from_str(&a).ok()) {
-        headers.insert(reqwest::header::USER_AGENT, v);
-    }
-    headers
+    crate::ruleheaders::headers_of(&crate::proc::site_settings(url))
 }
 
 /// Most redirects a request follows, as the engine's do.

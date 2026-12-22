@@ -20,6 +20,7 @@
 //!   look-up's addresses expire together, however late the download starts)
 //! - `GET /hop?to=URL&how=meta|header[&wait=S][&cookie=N=V]` — a page that sends the browser on to
 //!   `URL` itself (`<meta http-equiv="refresh">` or a `Refresh` header), as download sites' waiting pages do
+//! - `GET /logged/redirect`, `/logged/hop` — the two above, logged with the headers they were sent
 //! - `GET /dl/{token}?to=URL[&spent=STATUS]` — a one-time download link (an ebook site's, #2358): its
 //!   first request is a redirect (302) to `URL`, every later one a small page with `STATUS`
 //!   (410 unless it says; that site's is 517); logged
@@ -469,6 +470,9 @@ impl LabServer {
             .route("/formpage", get(pages::formpage))
             .route("/cookie", get(pages::cookie))
             .route("/jump", get(jump))
+            // `/redirect` and `/hop` for tests of what each address on the way was sent.
+            .route("/logged/redirect", get(redirect))
+            .route("/logged/hop", get(hop))
             .route("/dl/{token}", get(spent_once))
             .route("/assets/{file}", get(pages::asset))
             .route("/hls/master.m3u8", get(streams::hls_master))
@@ -956,7 +960,8 @@ GET /jump?to=URL&set=SET-COOKIE   (set repeatable, %-encoded) 302 to URL with ea
 /tb/v1/api/{user/me,user/auth/device/{start,token},webdl/hosters,webdl/createwebdownload,torrents/createtorrent,*/mylist,*/requestdl,*/control*}
                                               a fake TorBox: the same tokens and links (ready after 2 polls), and torrents
 POST /md/api.php?action={connectUser,getUserHistory,getHostersList,getLink}   a fake Mega-Debrid: the same keys and links, the form's token; users labuser (premium) and freeuser, password labpass
-GET /hop?to=URL&how=meta|header[&wait=S][&cookie=N=V]   a page that sends the browser on to URL (meta refresh or Refresh header)
+GET /hop?to=URL&how=meta|header[&wait=S][&cookie=N=V]   a page that sends the browser on to URL (meta refresh or Refresh header; not logged)
+GET /logged/redirect, /logged/hop   the same as /redirect and /hop, logged
 
 RSS    made-up feeds for the RSS feeds window (#39); never real ones
 GET /rss/shows.xml?upto=N&atom=1&torrent=URL   "Open Show" S01E01..N (default 3) in 1080p and 720p, and

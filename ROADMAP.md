@@ -3774,6 +3774,8 @@ These ship in the next version.
   ([#3319](https://github.com/anefzaoui/misterdownloadmanager/issues/3319),
   [#2594](https://github.com/anefzaoui/misterdownloadmanager/issues/2594))
 - ✅ Linux: the menu entry's search words name only MDM and "download manager"
+- ✅ Site rules: a rule's headers and User-Agent follow the rule more closely
+  ([#1778](https://github.com/anefzaoui/misterdownloadmanager/issues/1778))
 - ✅ macOS: downloads to a network share (SMB) save their progress and finish instead of stopping
   after a few seconds with "Operation not supported"
   ([#3252](https://github.com/anefzaoui/misterdownloadmanager/issues/3252))

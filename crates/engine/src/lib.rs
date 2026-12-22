@@ -24,6 +24,7 @@ pub mod planner;
 pub mod ram;
 pub mod remotezip;
 pub mod repair;
+pub mod ruleheaders;
 pub mod server;
 pub mod sites;
 #[doc(hidden)]

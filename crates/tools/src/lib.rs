@@ -42,6 +42,8 @@ pub mod proc;
 pub mod relay;
 pub mod resolve;
 pub mod roots;
+// The site rules' headers as the engine asks for them (#1778).
+pub mod ruleheaders;
 pub mod servers;
 pub mod streams;
 // System helper discovery, on every system (#452): a copy found on the PATH (a package manager's,
