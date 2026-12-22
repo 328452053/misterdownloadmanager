@@ -1247,6 +1247,12 @@ const SHORTCUTS: [(&str, &str); 30] = [
     ("Ctrl+0", "Everything at its normal size (100%)"),
 ];
 
+/// The list's keys, as written in it (`chrome::key_label`'s test).
+#[cfg(test)]
+pub fn shortcut_keys() -> impl Iterator<Item = &'static str> {
+    SHORTCUTS.iter().map(|s| s.0)
+}
+
 /// A block of a help window for a screen reader: painted text is invisible to one on its own,
 /// and a reader reads what has the focus, so each block becomes a focusable label of its own —
 /// as the static text of a native dialog is (#1190).

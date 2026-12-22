@@ -3554,14 +3554,15 @@ mod font_file_tests {
 #[cfg(test)]
 mod glyph_tests {
 
-    /// The keys the menus show on a Mac (`chrome::key_label`) are in its symbol fonts.
+    /// The signs of a Mac's keys (`chrome::mac_keys`) are in its symbol fonts.
     #[cfg(target_os = "macos")]
     #[test]
     fn a_macs_key_symbols_have_a_font() {
         let fonts = super::symbol_fonts();
-        for c in ["\u{2318}", "\u{21e7}", "\u{2325}", "\u{232b}", "\u{21a9}"] {
+        for c in "⌘⇧⌥⌃⌫↩⎋⇥↑↓←→⇞⇟↖↘".chars() {
+            let c = c.to_string();
             assert!(
-                fonts.iter().any(|f| super::covers(f.bytes(), f.index, c)),
+                fonts.iter().any(|f| super::covers(f.bytes(), f.index, &c)),
                 "{c} is in none of {:?}",
                 super::SYMBOL_FONTS
             );

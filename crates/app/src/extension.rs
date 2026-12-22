@@ -685,6 +685,7 @@ impl SafariSteps {
                 let mut y = BANNER + 18.0;
                 let mut lines_extra = 0.0;
                 for (k, step) in STEPS.iter().enumerate() {
+                    let step = crate::chrome::keys_in_text(crate::i18n::t(step));
                     winui::text(
                         &p,
                         o.x + 22.0,
@@ -696,7 +697,7 @@ impl SafariSteps {
                         &p,
                         o.x + 48.0,
                         o.y + y + 12.0,
-                        crate::i18n::t(step),
+                        &step,
                         ink,
                         o.x + W - 18.0,
                         14.0,
@@ -713,7 +714,7 @@ impl SafariSteps {
                             ),
                         )),
                         ("safari", "step", k),
-                        &format!("{}. {}", k + 1, crate::i18n::t(step)),
+                        &format!("{}. {}", k + 1, step),
                     );
                     let more = 14.0 * (lines.max(1) as f32 - 1.0);
                     y += STEP + more;

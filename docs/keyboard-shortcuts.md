@@ -4,7 +4,9 @@
 
 The same list is in MDM under **Help → Keyboard shortcuts**, and the menus show each command's
 keys beside it. On a Mac, **⌘** (Command) takes the place of **Ctrl**: **⌘N** adds a download,
-and the Mac's own **Delete** key (**⌫**) is the **Delete** of this page.
+and the Mac's own **Delete** key (**⌫**) is the **Delete** of this page. MDM shows the other keys
+there by their signs too: **⇧** Shift, **⌥** Option (**Alt** on this page), **↩** Enter, **⇥** Tab,
+**⎋** Esc, **↖** Home, **↘** End, **⇞** Page Up and **⇟** Page Down.
 
 Everything can be done from the keyboard, and MDM works with screen readers (such as
 Narrator and NVDA on Windows): its windows, dialogs and menus tell them what each control is

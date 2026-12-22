@@ -3784,6 +3784,8 @@ These ship in the next version.
   those tests start, as a plain `cargo test` does (it failed a good test for the missing program)
 - ✅ The Download video button in Firefox: its ✕ is inside its frame again
   ([#3249](https://github.com/anefzaoui/misterdownloadmanager/issues/3249))
+- ✅ macOS: every shortcut MDM shows uses the Mac's own signs (⌘, ⇧, ⌥, ↩) in every language; in
+  German and others they read as on a PC's keyboard
 - ✅ Release: each release tag signs the Android app on GitHub's runners and puts its APKs and
   their checksums on the GitHub release by itself (the website's APK button follows), the Google
   Play bundle kept for its upload; the maintainer's computer signs only as a fallback

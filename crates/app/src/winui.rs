@@ -7009,6 +7009,7 @@ pub fn empty_state(
 ) -> bool {
     let p = p.with_clip_rect(p.clip_rect().intersect(body));
     let (title, why) = (crate::i18n::t(title), crate::i18n::t(why));
+    let why = &*crate::chrome::keys_in_text(why);
     let title_font = tahoma_bold();
     // The reason wrapped to the list, 12 points in from each side.
     let lines = wrap_lines_font(&p, tahoma(), why, (body.width() - 24.0).max(40.0));

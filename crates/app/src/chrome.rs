@@ -495,53 +495,277 @@ pub enum PopupResult<C> {
 }
 
 /// A key or key combination as written in the shortcuts list ("Ctrl+N", "Shift+Delete"), as
-/// this system shows it: macOS's symbols (⌘N, ⇧⌫), elsewhere the translated key names.
+/// this system shows it: the Mac's own signs (⌘N, ⇧⌫), elsewhere the translated key names.
 pub fn key_label(spec: &'static str) -> String {
-    key_label_on(spec, cfg!(target_os = "macos"))
-}
-
-fn key_label_on(spec: &'static str, mac: bool) -> String {
-    if mac {
-        // The Mac's own Delete key, in every language (a translation names a PC's: "Entf").
-        match spec {
-            "Delete" => return "\u{232b}".to_owned(),
-            "Shift+Delete" => return "\u{21e7}\u{232b}".to_owned(),
-            _ => {}
-        }
-        // Translated first ("Drag on blank space", "Home / End"...), then the Mac's symbols.
-        crate::i18n::tc("key", spec)
-            .replace("Ctrl+", "\u{2318}")
-            .replace("Shift+", "\u{21e7}")
-            .replace("Alt+", "\u{2325}")
-            .replace("Enter", "\u{21a9}")
+    let shown = crate::i18n::tc("key", spec);
+    if cfg!(target_os = "macos") {
+        mac_label(spec, shown, winui::rtl())
     } else {
-        crate::i18n::tc("key", spec).to_owned()
+        shown.to_owned()
     }
 }
 
-/// #3562: a Mac's Delete key is ⌫; ⌦ is forward delete, a key most Macs don't have.
+/// [`key_label`] on a Mac, whose keys have the same signs in every language: they come from
+/// `spec`, never from `shown`, its translation, which names a PC's keys ("Strg+Eingabe"). Only
+/// what has no sign ("click", "Space", "Type a name") is taken from `shown`. `rtl`: shown in a
+/// right-to-left language, where a sign alone would go to the other side of its letter.
+fn mac_label(spec: &str, shown: &str, rtl: bool) -> String {
+    let specs: Vec<&str> = spec.split(" / ").collect();
+    if let [one] = specs[..]
+        && !one.contains('+')
+        && mac_sign(one).is_none()
+    {
+        return shown.to_owned();
+    }
+    let words: Vec<&str> = shown.split('/').map(str::trim).collect();
+    let keys: Vec<String> = specs
+        .iter()
+        .enumerate()
+        .map(|(i, spec)| {
+            // The translation's word for this key: after its last "+" ("Strg+Klick").
+            let word = (words.len() == specs.len())
+                .then(|| words[i].rsplit('+').next().unwrap_or_default().trim())
+                .filter(|w| !w.is_empty());
+            let keys = mac_keys(spec, word);
+            if rtl { crate::i18n::ltr(&keys) } else { keys }
+        })
+        .collect();
+    keys.join(" / ")
+}
+
+/// One key combination in the Mac's signs ("Shift+Cmd+M" is ⇧⌘M). "Ctrl" is the key that does
+/// Ctrl's work there, ⌘; the Mac's own Control key is "Control". `word`: what to call a key
+/// that has no sign.
+pub(crate) fn mac_keys(combo: &str, word: Option<&str>) -> String {
+    const HELD: [(&str, &str); 5] = [
+        ("Control+", "\u{2303}"),
+        ("Alt+", "\u{2325}"),
+        ("Shift+", "\u{21e7}"),
+        ("Ctrl+", "\u{2318}"),
+        ("Cmd+", "\u{2318}"),
+    ];
+    let mut out = String::new();
+    let mut key = combo;
+    while let Some((sign, rest)) = HELD
+        .iter()
+        .find_map(|(name, sign)| Some((sign, key.strip_prefix(name)?)))
+    {
+        out.push_str(sign);
+        key = rest;
+    }
+    let named = matches!(key, "click" | "Space" | "Menu");
+    out.push_str(match (mac_sign(key), word) {
+        (Some(sign), _) => sign,
+        (None, Some(word)) if named => word,
+        _ => key,
+    });
+    out
+}
+
+/// The sign a Mac's menus show for a key that has one.
+fn mac_sign(key: &str) -> Option<&'static str> {
+    Some(match key {
+        // #3562: a Mac's Delete key is ⌫; ⌦ is forward delete, a key most Macs don't have.
+        "Delete" => "\u{232b}",
+        "Enter" => "\u{21a9}",
+        "Esc" => "\u{238b}",
+        "Tab" => "\u{21e5}",
+        "Up" => "\u{2191}",
+        "Down" => "\u{2193}",
+        "Left" => "\u{2190}",
+        "Right" => "\u{2192}",
+        "Page Up" | "PageUp" => "\u{21de}",
+        "Page Down" | "PageDown" => "\u{21df}",
+        "Home" => "\u{2196}",
+        "End" => "\u{2198}",
+        _ => return None,
+    })
+}
+
+/// A sentence that names a shortcut in brackets ("Paste links here (Ctrl+V)"), with the Mac's
+/// signs there on a Mac ("(⌘V)"), whatever its translation calls the key.
+pub(crate) fn keys_in_text(text: &str) -> std::borrow::Cow<'_, str> {
+    if cfg!(target_os = "macos") {
+        mac_text(text, winui::rtl()).into()
+    } else {
+        text.into()
+    }
+}
+
+fn mac_text(text: &str, rtl: bool) -> String {
+    for (open, close) in [('(', ')'), ('\u{ff08}', '\u{ff09}')] {
+        for (at, _) in text.match_indices(open) {
+            let start = at + open.len_utf8();
+            let Some(len) = text[start..].find(close) else {
+                break;
+            };
+            let end = start + len;
+            if let Some((held, key)) = text[start..end].rsplit_once('+')
+                && !held.is_empty()
+                && !held.contains(char::is_whitespace)
+                && key.chars().count() == 1
+            {
+                let keys = mac_keys(&format!("Cmd+{key}"), None);
+                let keys = if rtl { crate::i18n::ltr(&keys) } else { keys };
+                return [&text[..start], &keys, &text[end..]].concat();
+            }
+        }
+    }
+    text.to_owned()
+}
+
 #[cfg(test)]
-#[test]
-fn a_macs_menus_show_its_own_delete_key() {
-    assert_eq!(key_label_on("Delete", true), "\u{232b}");
-    assert_eq!(key_label_on("Shift+Delete", true), "\u{21e7}\u{232b}");
-    assert_eq!(key_label_on("Ctrl+M / F2", true), "\u{2318}M / F2");
-    assert_eq!(key_label_on("Shift+Delete", false), "Shift+Delete");
+mod key_label_tests {
+    use super::*;
+
+    /// Every shortcut MDM shows: Help's list and the menus' (app.rs `Cmd::hint`, all but one in it).
+    fn specs() -> Vec<&'static str> {
+        crate::help::shortcut_keys().chain(["Ctrl+M"]).collect()
+    }
+
+    /// `text` without the marks that keep its direction.
+    fn bare(text: &str) -> String {
+        text.replace(|c| matches!(c, '\u{2066}'..='\u{2069}'), "")
+    }
+
+    /// The same signs in all of MDM's languages, on a Mac (German wrote "Strg+N", "Umschalt+F10"
+    /// and "Eingabe"): only a word that has no sign is the language's own.
+    #[test]
+    fn a_macs_shortcuts_have_its_signs_in_every_language() {
+        let mut wrong = Vec::new();
+        for (lang, code, _) in crate::i18n::languages() {
+            let i = crate::i18n::i18n_with(lang);
+            for spec in specs() {
+                let shown = i.tc(lang, "key", spec);
+                let label = bare(&mac_label(
+                    spec,
+                    shown,
+                    matches!(code, "ar" | "fa" | "he" | "ug" | "ur"),
+                ));
+                let word = |n: usize| {
+                    let part = shown.split('/').nth(n).unwrap_or_default();
+                    part.rsplit('+').next().unwrap_or_default().trim()
+                };
+                let want = match spec {
+                    "Ctrl+N" => "⌘N".to_owned(),
+                    "Ctrl+B" => "⌘B".to_owned(),
+                    "Ctrl+F" => "⌘F".to_owned(),
+                    "Ctrl+A" => "⌘A".to_owned(),
+                    "Ctrl+M" => "⌘M".to_owned(),
+                    "Ctrl+0" => "⌘0".to_owned(),
+                    "F3" => "F3".to_owned(),
+                    "Enter" => "↩".to_owned(),
+                    "Alt+Enter" => "⌥↩".to_owned(),
+                    "Alt+P" => "⌥P".to_owned(),
+                    "Ctrl+M / F2" => "⌘M / F2".to_owned(),
+                    "Delete" => "⌫".to_owned(),
+                    "Shift+Delete" => "⇧⌫".to_owned(),
+                    "Up / Down" => "↑ / ↓".to_owned(),
+                    "Shift+Up / Shift+Down" => "⇧↑ / ⇧↓".to_owned(),
+                    "Ctrl+Up / Ctrl+Down" => "⌘↑ / ⌘↓".to_owned(),
+                    "Page Up / Page Down" => "⇞ / ⇟".to_owned(),
+                    "Home / End" => "↖ / ↘".to_owned(),
+                    "Shift+F10" => "⇧F10".to_owned(),
+                    "Tab / Shift+Tab" => "⇥ / ⇧⇥".to_owned(),
+                    "Left / Right" => "← / →".to_owned(),
+                    "Down / Alt+Down" => "↓ / ⌥↓".to_owned(),
+                    "Esc" => "⎋".to_owned(),
+                    "Ctrl++ / Ctrl+-" => "⌘+ / ⌘-".to_owned(),
+                    // The language's own word, after the signs.
+                    "Ctrl+click" => format!("⌘{}", word(0)),
+                    "Shift+click" => format!("⇧{}", word(0)),
+                    "Ctrl+Space" => format!("⌘{}", word(0)),
+                    "Enter / Space" => format!("↩ / {}", word(1)),
+                    "Shift+F10 / Menu" => format!("⇧F10 / {}", word(1)),
+                    "Drag on blank space" | "Type a name" => shown.to_owned(),
+                    other => panic!("{other}: write its signs here"),
+                };
+                if label != want {
+                    wrong.push(format!("{code}: {spec} is {label}, not {want}"));
+                }
+            }
+        }
+        assert!(
+            wrong.is_empty(),
+            "{} wrong:\n{}",
+            wrong.len(),
+            wrong.join("\n")
+        );
+    }
+
+    /// The sentences that name a shortcut, and the labels of the menu items that do.
+    #[test]
+    fn a_macs_sentences_name_its_keys_in_every_language() {
+        let mut wrong = Vec::new();
+        for (lang, code, _) in crate::i18n::languages() {
+            let i = crate::i18n::i18n_with(lang);
+            for (text, keys) in [
+                (
+                    "Paste links here (Ctrl+V), or send a page's links from the browser.",
+                    "⌘V",
+                ),
+                ("Open Safari's settings (Cmd+,).", "⌘,"),
+            ] {
+                let shown = bare(&mac_text(i.t(lang, text), true));
+                let pc = ["Ctrl+", "Strg+", "Cmd+"].iter().any(|k| shown.contains(k));
+                if pc || !shown.contains(keys) {
+                    wrong.push(format!("{code}: {shown}"));
+                }
+            }
+            for label in ["Find (Ctrl-F)", "Move/Rename (Ctrl-M)"] {
+                let shown = without_shortcut_on(i.tc(lang, "menu", label), true);
+                if shown.contains(['(', ')', '+']) {
+                    wrong.push(format!("{code}: {shown}"));
+                }
+            }
+        }
+        assert!(
+            wrong.is_empty(),
+            "{} wrong:\n{}",
+            wrong.len(),
+            wrong.join("\n")
+        );
+        // Nothing else in brackets is touched.
+        for text in [
+            "Add a download (Add URL)",
+            "1 + 1 (a + b)",
+            "(C++)",
+            "(+5)",
+            "(",
+        ] {
+            assert_eq!(mac_text(text, false), text);
+        }
+    }
+
+    /// In a right-to-left language each combination keeps its own order: ⌘N, never N⌘.
+    #[test]
+    fn a_macs_signs_stay_before_their_letter_in_arabic() {
+        assert_eq!(
+            mac_label("Ctrl+M / F2", "Ctrl+M / F2", true),
+            format!("{} / {}", crate::i18n::ltr("⌘M"), crate::i18n::ltr("F2"))
+        );
+    }
 }
 
 /// A menu label without the shortcut IDM writes into some labels ("Find (Ctrl-F)"), when the
 /// menu shows the shortcut in its own column, or on a phone (phone.rs), which has no keys for it.
 pub(crate) fn without_shortcut(text: &str) -> &str {
+    without_shortcut_on(text, cfg!(target_os = "macos"))
+}
+
+/// `mac`: also where the translation has no space before the bracket (Korean's "찾기(Ctrl+F)"),
+/// whose PC shortcut would show beside the Mac's.
+fn without_shortcut_on(text: &str, mac: bool) -> &str {
     let t = text.trim_end();
-    if let Some(open) = t.rfind(" (")
+    if let Some(open) = t.rfind(if mac { "(" } else { " (" })
         && t.ends_with(')')
     {
-        let inner = &t[open + 2..t.len() - 1];
+        let inner = t[open..t.len() - 1].trim_start_matches([' ', '(']);
         let keyish = inner.len() <= 12
             && !inner.contains(' ')
             && (inner.contains('-') || inner.contains('+') || inner.starts_with('F'));
         if keyish {
-            return &t[..open];
+            return t[..open].trim_end();
         }
     }
     t
