@@ -495,19 +495,38 @@ pub enum PopupResult<C> {
 }
 
 /// A key or key combination as written in the shortcuts list ("Ctrl+N", "Shift+Delete"), as
-/// this system shows it: macOS's symbols (⌘N, ⇧⌦), elsewhere the translated key names.
+/// this system shows it: macOS's symbols (⌘N, ⇧⌫), elsewhere the translated key names.
 pub fn key_label(spec: &'static str) -> String {
-    if cfg!(target_os = "macos") {
+    key_label_on(spec, cfg!(target_os = "macos"))
+}
+
+fn key_label_on(spec: &'static str, mac: bool) -> String {
+    if mac {
+        // The Mac's own Delete key, in every language (a translation names a PC's: "Entf").
+        match spec {
+            "Delete" => return "\u{232b}".to_owned(),
+            "Shift+Delete" => return "\u{21e7}\u{232b}".to_owned(),
+            _ => {}
+        }
         // Translated first ("Drag on blank space", "Home / End"...), then the Mac's symbols.
         crate::i18n::tc("key", spec)
             .replace("Ctrl+", "\u{2318}")
             .replace("Shift+", "\u{21e7}")
             .replace("Alt+", "\u{2325}")
-            .replace("Delete", "\u{2326}")
             .replace("Enter", "\u{21a9}")
     } else {
         crate::i18n::tc("key", spec).to_owned()
     }
+}
+
+/// #3562: a Mac's Delete key is ⌫; ⌦ is forward delete, a key most Macs don't have.
+#[cfg(test)]
+#[test]
+fn a_macs_menus_show_its_own_delete_key() {
+    assert_eq!(key_label_on("Delete", true), "\u{232b}");
+    assert_eq!(key_label_on("Shift+Delete", true), "\u{21e7}\u{232b}");
+    assert_eq!(key_label_on("Ctrl+M / F2", true), "\u{2318}M / F2");
+    assert_eq!(key_label_on("Shift+Delete", false), "Shift+Delete");
 }
 
 /// A menu label without the shortcut IDM writes into some labels ("Find (Ctrl-F)"), when the

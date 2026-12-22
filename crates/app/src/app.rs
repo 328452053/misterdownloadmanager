@@ -18041,29 +18041,10 @@ impl App {
                 chosen = Some((Cmd::BatchClipboard, None));
             }
         }
-        // Delete removes the selected downloads, Shift+Delete with their files (both ask first);
-        // not while a text box (Find, a filter) has the keys.
-        if chosen.is_none()
-            && self.popup.is_none()
-            && self.open_menu.is_none()
-            && ctx.memory(|m| m.focused().is_none())
-        {
-            // On Windows egui reports Shift+Delete as Cut (Ctrl+X is Cut too, without Shift).
-            let (del, shift_del) = ctx.input(|i| {
-                (
-                    i.key_pressed(egui::Key::Delete) && !i.modifiers.shift,
-                    // Windows reports it as Cut; macOS and Linux as the key.
-                    i.modifiers.shift
-                        && !i.modifiers.command
-                        && (i.events.iter().any(|e| matches!(e, egui::Event::Cut))
-                            || i.key_pressed(egui::Key::Delete)),
-                )
-            });
-            if shift_del {
-                chosen = Some((Cmd::RemoveWithFiles, None));
-            } else if del {
-                chosen = Some((Cmd::Remove, None));
-            }
+        // Delete removes the selected downloads, Shift+Delete with their files (both ask first).
+        if chosen.is_none() {
+            let menu = self.popup.is_some() || self.open_menu.is_some();
+            chosen = delete_asked(&ctx, menu, cfg!(target_os = "macos")).map(|c| (c, None));
         }
         if let Some((c, target)) = chosen {
             self.run(c, target, &ctx);
@@ -26591,6 +26572,117 @@ mod alt_key_tests {
             &mut down,
             &mut alone
         ));
+    }
+}
+
+/// What the Delete key asks of the list now: [`Cmd::Remove`], or with Shift
+/// [`Cmd::RemoveWithFiles`]. Nothing while a menu is open (`menu`) or a text box (Find, a filter)
+/// has the keys. `mac`: this system's Delete key is a Mac's.
+fn delete_asked(ctx: &egui::Context, menu: bool, mac: bool) -> Option<Cmd> {
+    if menu || ctx.memory(|m| m.focused().is_some()) {
+        return None;
+    }
+    ctx.input(|i| {
+        let key = winui::delete_pressed(i, mac);
+        if !i.modifiers.shift {
+            return key.then_some(Cmd::Remove);
+        }
+        // On Windows egui reports Shift+Delete as Cut (Ctrl+X is Cut too, without Shift);
+        // macOS and Linux as the key.
+        let cut = i.events.iter().any(|e| matches!(e, egui::Event::Cut));
+        (!i.modifiers.command && (cut || key)).then_some(Cmd::RemoveWithFiles)
+    })
+}
+
+#[cfg(test)]
+mod delete_key_tests {
+    use super::{Cmd, delete_asked};
+    use egui::{Event, Key, Modifiers, RawInput};
+
+    fn input(key: Key, modifiers: Modifiers) -> RawInput {
+        RawInput {
+            events: vec![
+                Event::ModifiersChanged(modifiers),
+                Event::Key {
+                    key,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers,
+                },
+            ],
+            ..Default::default()
+        }
+    }
+
+    fn pressed(key: Key, modifiers: Modifiers, menu: bool, mac: bool) -> Option<Cmd> {
+        let mut asked = None;
+        let ctx = egui::Context::default();
+        let mut out = ctx.run_ui(input(key, modifiers), |ui| {
+            asked = delete_asked(ui.ctx(), menu, mac);
+        });
+        out.textures_delta.clear();
+        asked
+    }
+
+    /// #3562: the key labelled Delete on a Mac arrives as Backspace; Fn+Delete as Delete.
+    #[test]
+    fn a_macs_delete_key_removes_and_with_shift_the_files_too() {
+        for key in [Key::Backspace, Key::Delete] {
+            assert_eq!(
+                pressed(key, Modifiers::NONE, false, true),
+                Some(Cmd::Remove),
+                "{key:?}"
+            );
+            assert_eq!(
+                pressed(key, Modifiers::SHIFT, false, true),
+                Some(Cmd::RemoveWithFiles),
+                "Shift+{key:?}"
+            );
+        }
+    }
+
+    /// Backspace is a key of its own elsewhere, and with another modifier on a Mac.
+    #[test]
+    fn backspace_deletes_nothing_on_other_systems_or_with_other_modifiers() {
+        for m in [Modifiers::NONE, Modifiers::SHIFT] {
+            assert_eq!(pressed(Key::Backspace, m, false, false), None, "{m:?}");
+        }
+        assert_eq!(
+            pressed(Key::Delete, Modifiers::NONE, false, false),
+            Some(Cmd::Remove)
+        );
+        let cmd = Modifiers {
+            mac_cmd: true,
+            command: true,
+            ..Modifiers::NONE
+        };
+        for m in [cmd, Modifiers::ALT, Modifiers::CTRL] {
+            for m in [m, m | Modifiers::SHIFT] {
+                assert_eq!(pressed(Key::Backspace, m, false, true), None, "{m:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn delete_does_nothing_while_a_menu_is_open_or_a_text_box_has_the_keys() {
+        for key in [Key::Backspace, Key::Delete] {
+            for m in [Modifiers::NONE, Modifiers::SHIFT] {
+                assert_eq!(pressed(key, m, true, true), None, "a menu: {m:?} {key:?}");
+                let ctx = egui::Context::default();
+                let mut text = String::from("ab");
+                let mut asked = None;
+                // The box takes the keys in the first pass, and has them in the second.
+                for raw in [RawInput::default(), input(key, m)] {
+                    let mut out = ctx.run_ui(raw, |ui| {
+                        ui.text_edit_singleline(&mut text).request_focus();
+                        asked = delete_asked(ui.ctx(), false, true);
+                    });
+                    out.textures_delta.clear();
+                }
+                assert_eq!(asked, None, "a text box: {m:?} {key:?}");
+            }
+        }
     }
 }
 

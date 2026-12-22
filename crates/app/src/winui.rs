@@ -2094,7 +2094,7 @@ pub fn row_list(
             if take_key(ui, egui::Key::Space) {
                 ev.space = Some(s);
             }
-            if take_key(ui, egui::Key::Delete) {
+            if take_delete(ui, cfg!(target_os = "macos")) {
                 ev.delete = Some(s);
             }
         }
@@ -6120,6 +6120,51 @@ pub fn escape_pressed(ui: &Ui) -> bool {
 /// too: Escape closes an open list, not the window; Enter in a multi-line box is a new line.
 pub fn take_key(ui: &Ui, key: egui::Key) -> bool {
     ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, key))
+}
+
+/// Whether the key labelled Delete was pressed, Shift or not. `mac`: this system's is a Mac's,
+/// which arrives as Backspace (#3562; only alone or with Shift: ⌘⌫ and ⌥⌫ are other keys), while
+/// its forward delete (Fn+Delete) arrives as Delete.
+pub fn delete_pressed(i: &egui::InputState, mac: bool) -> bool {
+    let m = i.modifiers;
+    // Not `shift_only`, which lets Ctrl through.
+    let alone = !(m.alt || m.ctrl || m.command || m.mac_cmd);
+    i.key_pressed(egui::Key::Delete) || mac && alone && i.key_pressed(egui::Key::Backspace)
+}
+
+/// [`take_key`] for Delete, as [`delete_pressed`] has it.
+fn take_delete(ui: &Ui, mac: bool) -> bool {
+    let pressed = ui.input(|i| delete_pressed(i, mac));
+    // Both taken, so neither goes on to what is behind the list.
+    let delete = take_key(ui, egui::Key::Delete);
+    delete || pressed && take_key(ui, egui::Key::Backspace)
+}
+
+#[cfg(test)]
+#[test]
+fn a_dialogs_list_takes_a_macs_delete_key() {
+    let taken = |key, mac| {
+        let raw = egui::RawInput {
+            events: vec![egui::Event::Key {
+                key,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::NONE,
+            }],
+            ..Default::default()
+        };
+        let mut taken = false;
+        let mut out = egui::Context::default().run_ui(raw, |ui| taken = take_delete(ui, mac));
+        out.textures_delta.clear();
+        taken
+    };
+    assert!(
+        taken(egui::Key::Backspace, true),
+        "a Mac's Delete key (#3562)"
+    );
+    assert!(taken(egui::Key::Delete, true) && taken(egui::Key::Delete, false));
+    assert!(!taken(egui::Key::Backspace, false), "Backspace elsewhere");
 }
 
 /// A part clicked by the pointer that never takes the keyboard focus (egui's `click()` is also

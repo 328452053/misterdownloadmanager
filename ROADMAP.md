@@ -3772,6 +3772,9 @@ These ship in the next version.
 - ✅ macOS: downloads to a network share (SMB) save their progress and finish instead of stopping
   after a few seconds with "Operation not supported"
   ([#3252](https://github.com/anefzaoui/misterdownloadmanager/issues/3252))
+- ✅ macOS: the Delete key (⌫) removes the selected downloads, with Shift their files too (both ask
+  first), and the menus show that key
+  ([#3562](https://github.com/anefzaoui/misterdownloadmanager/issues/3562))
 - ✅ Release: each release tag signs the Android app on GitHub's runners and puts its APKs and
   their checksums on the GitHub release by itself (the website's APK button follows), the Google
   Play bundle kept for its upload; the maintainer's computer signs only as a fallback
