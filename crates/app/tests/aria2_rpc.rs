@@ -10,6 +10,7 @@ use std::path::Path;
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
+use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use futures::{SinkExt, StreamExt};
@@ -21,6 +22,21 @@ const APP: &str = env!("CARGO_BIN_EXE_misterdownloadmanager");
 const SECRET: &str = "integration-test-secret";
 /// A deadlock breaker for waits on the app, never the time a check is about.
 const STUCK: Duration = Duration::from_secs(120);
+
+/// Held while a port is tried and while a program is started, never both at once. macOS can't
+/// open a socket already closed to new programs (it is marked right after): an app started in
+/// between by another test keeps [`free_port`]'s socket as long as it runs, and the app given
+/// that port finds it used.
+static PORT_OR_PROGRAM: Mutex<()> = Mutex::new(());
+
+/// `command` started, no port being tried meanwhile ([`PORT_OR_PROGRAM`]).
+fn spawn(command: &mut Command) -> std::io::Result<Child> {
+    // A test that failed while it held this left nothing half-done.
+    let _alone = PORT_OR_PROGRAM
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    command.spawn()
+}
 
 /// A port for the app's aria2 RPC: free a moment ago on 127.0.0.1, and below the ports every
 /// system hands out by itself (Linux from 32768, Windows and macOS from 49152), to connections'
@@ -35,6 +51,9 @@ fn free_port() -> u16 {
     for _ in 0..12_000 {
         let next = NEXT.fetch_add(1, Ordering::SeqCst);
         let port = u16::try_from(20_000 + (base + next) % 12_000).unwrap();
+        let _alone = PORT_OR_PROGRAM
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
         if std::net::TcpListener::bind(("127.0.0.1", port)).is_ok() {
             return port;
         }
@@ -53,7 +72,7 @@ struct Running {
 impl Running {
     /// `command` started with its output read on a thread of its own.
     fn start(mut command: Command) -> Self {
-        let mut child = command.stdout(Stdio::piped()).spawn().unwrap();
+        let mut child = spawn(command.stdout(Stdio::piped())).unwrap();
         let out = child.stdout.take().unwrap();
         let (tx, lines) = std::sync::mpsc::channel();
         std::thread::spawn(move || {
@@ -93,11 +112,13 @@ impl Running {
 
     /// Save and quit (`/exit`, as the installer does), and wait for it: its whole output.
     fn quit(mut self, data: &Path) -> Vec<String> {
-        let _ = Command::new(APP)
-            .arg("/exit")
-            .env("MDM_DATA_DIR", data)
-            .env("MDM_OFFSCREEN", "1")
-            .status();
+        let exit = spawn(
+            Command::new(APP)
+                .arg("/exit")
+                .env("MDM_DATA_DIR", data)
+                .env("MDM_OFFSCREEN", "1"),
+        );
+        let _ = exit.and_then(|mut e| e.wait());
         // Its output ends when it does.
         loop {
             match self.lines.recv_timeout(STUCK) {
