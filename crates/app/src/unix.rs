@@ -2802,10 +2802,19 @@ pub fn on_wayland() -> bool {
     window_system().wayland
 }
 
+/// Linux: whether the main window can be hidden, with the notification area's icon as the way
+/// back. X11's always. A Wayland window is taken off the screen (unmapped) and mapped again as a
+/// new one; a desktop with a dock or a taskbar minimizes it there instead, as before. Hyprland,
+/// sway and other window managers have nowhere to minimize to and ignore it: the window stayed on
+/// the screen (#3615).
+#[cfg(target_os = "linux")]
+pub fn can_hide_main_window() -> bool {
+    !on_wayland() || !desktop_has_taskbar()
+}
+
 /// Linux: whether the desktop has a dock or a taskbar of its own ([`has_taskbar`]). A window
 /// manager on its own (Hyprland, sway, niri, river) has none; Wayland has no request that tells.
 #[cfg(target_os = "linux")]
-#[cfg_attr(test, allow(dead_code))]
 pub fn desktop_has_taskbar() -> bool {
     has_taskbar(&std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default())
 }

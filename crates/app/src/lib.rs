@@ -506,12 +506,13 @@ pub enum Start {
     /// Started hidden by the browser host or a background caller ([`mdm_ipc::FROM_HOST`], #1333):
     /// the main window is hidden, without marking an OS session login.
     Hidden,
-    /// Started with the session where a window can't be hidden (Wayland): minimized.
+    /// Started with the session where a window can't be hidden (a desktop with a dock or a
+    /// taskbar on Wayland): minimized.
     Minimized,
 }
 
 /// How a start shows the main window: `at_login` when the startup entry started it, `hidden`
-/// when started hidden from host, `can_hide` where a window can be hidden (not on Wayland).
+/// when started hidden from host, `can_hide` where a window can be hidden ([`can_hide`]).
 fn start_mode(at_login: bool, hidden: bool, can_hide: bool) -> Start {
     match (at_login, hidden, can_hide) {
         (true, _, true) => Start::Session,
@@ -522,10 +523,10 @@ fn start_mode(at_login: bool, hidden: bool, can_hide: bool) -> Start {
     }
 }
 
-/// Whether a window can be hidden here (Wayland can't hide one: it can only be minimized).
+/// Whether a window can be hidden here (`unix::can_hide_main_window`).
 fn can_hide() -> bool {
     #[cfg(target_os = "linux")]
-    return !unix::on_wayland();
+    return unix::can_hide_main_window();
     #[cfg(not(target_os = "linux"))]
     true
 }
@@ -956,6 +957,14 @@ fn app() -> eframe::Result {
         win32::set_main_window(cc);
         #[cfg(target_os = "linux")]
         unix::set_main_window(cc);
+        // A Wayland window comes on the screen with its first frame, however it was built.
+        #[cfg(target_os = "linux")]
+        if matches!(start, Start::Session | Start::Hidden)
+            && unix::on_wayland()
+            && let Some(main) = cc.winit_window()
+        {
+            main.set_visible(false);
+        }
         scale::start(&cc.egui_ctx, z);
         // The phone's layout looked at on a desktop (MDM_PHONE): its dialogs in the window, as
         // Android has them (one window), not windows of their own.

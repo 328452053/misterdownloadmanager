@@ -8383,14 +8383,14 @@ impl App {
         }
     }
 
-    /// The main window into the tray: downloads, queues and schedules go on. Wayland can't hide a
-    /// window, so there it goes to the dock / task list instead.
+    /// The main window into the tray: downloads, queues and schedules go on. On Wayland,
+    /// a desktop with a dock or a task list gets it there instead (`unix::can_hide_main_window`).
     fn hide_to_tray(&mut self, ctx: &egui::Context) {
         #[cfg(target_os = "linux")]
-        let wayland = crate::unix::on_wayland();
+        let can_hide = crate::unix::can_hide_main_window();
         #[cfg(not(target_os = "linux"))]
-        let wayland = false;
-        if wayland {
+        let can_hide = true;
+        if !can_hide {
             // No window state says "minimized" on Wayland, so the menus close here.
             self.close_menus(ctx);
             ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));

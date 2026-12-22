@@ -402,12 +402,13 @@ eframe = { git = "https://github.com/anefzaoui/egui.git", rev = "719d7c0cdcc5f48
 accesskit = { git = "https://github.com/anefzaoui/accesskit.git", rev = "5845050dc32367d57f2dc26e8c48e82323bfc818" }
 accesskit_consumer = { git = "https://github.com/anefzaoui/accesskit.git", rev = "5845050dc32367d57f2dc26e8c48e82323bfc818" }
 accesskit_android = { git = "https://github.com/anefzaoui/accesskit.git", rev = "5845050dc32367d57f2dc26e8c48e82323bfc818" }
-# winit: storytold's craft fork at a517b38 with one change, from the owner's fork (branch
-# fix/windows-taskbar-created-reentrancy, proposed to storytold/winit's craft/0.30.13): on
-# Windows, `TaskbarCreated` no longer holds the window-state lock across Explorer's COM call,
-# where a second `TaskbarCreated` re-entered and hung the window thread for good (#2728). Back to
-# storytold's commit once craft/0.30.13 has it.
-winit = { git = "https://github.com/anefzaoui/winit.git", rev = "1743232236b0f92a95b87f016f59385e64690e71" }
+# winit: storytold's craft fork at a517b38 with two changes, from the owner's fork (branch
+# fix/wayland-hide-unmaps). On Windows, `TaskbarCreated` no longer holds the window-state lock
+# across Explorer's COM call, where a second `TaskbarCreated` re-entered and hung the window thread
+# for good (#2728; proposed to storytold/winit's craft/0.30.13). On Wayland, `set_visible(false)`
+# takes the window off the screen (unmaps it) and `set_visible(true)` maps it again, where both did
+# nothing (#3615). Back to storytold's commit once craft/0.30.13 has both.
+winit = { git = "https://github.com/anefzaoui/winit.git", rev = "1330a5c5d6f98cd37543ee1275371e9fef64989e" }
 # wgpu-hal 30.0.1 (the v30.0.1 release commit) with one change: a window's Direct3D 12 swap chain
 # is made with DXGI_SCALING_NONE instead of STRETCH, so while a dialog resizes, Windows shows the
 # last frame unscaled until one of the new size comes, instead of stretching it (#471, by
