@@ -1201,6 +1201,45 @@ ok("a pre-release add-on nudges only an app older than the latest release");
 
 // A page's links past what the host takes in one message (1 MB, crates/ipc MAX_MESSAGE): sent in
 // parts, each under it as every browser writes it, in order, each with the page's referrer and
+// Inline SVG links expose an animated href object. Resolve its value against the element's base.
+{
+  const baseURI = "https://site.test/maps/";
+  const svg = (baseVal) => ({ href: { baseVal }, baseURI });
+  const a = svg("../map.zip");
+  const b = svg("cover.png");
+  const links = [a, b, { href: "https://site.test/map.zip" }, svg("mailto:me@example.org"), svg("http://[")];
+  const document = { baseURI, querySelectorAll: (q) => q === "a[*|href]" ? links : [] };
+  const getSelection = () => ({ rangeCount: 1, containsNode: (el) => el === a });
+  const g = load(fakeApi({ firefox: false }).api, false, { document, getSelection });
+  assert.deepEqual([...g.pageLinks(false)], ["https://site.test/map.zip", baseURI + "cover.png"]);
+  assert.deepEqual([...g.pageLinks(true)], ["https://site.test/map.zip"]);
+  assert.deepEqual([...g.pageImages()].map((i) => i.url), [baseURI + "cover.png"]);
+  ok("#2676, #1781: inline SVG links resolve like HTML links in the page and selection");
+}
+
+// An SVG link with xlink:href only, the form before SVG 2: [href] doesn't match an attribute in a
+// namespace, [*|href] matches both, and baseVal gives href first, then xlink:href.
+{
+  const baseURI = "https://site.test/maps/";
+  const svg = (attrs) => ({ attrs, href: { baseVal: attrs.href ?? attrs["xlink:href"] ?? "" }, baseURI });
+  const old = svg({ "xlink:href": "../old.zip" });
+  const picture = svg({ "xlink:href": "old.png" });
+  const both = svg({ href: "new.png", "xlink:href": "older.png" });
+  const links = [old, picture, both, svg({})];
+  const document = {
+    baseURI,
+    querySelectorAll: (q) => links.filter(({ attrs }) =>
+      (q === "a[href]" && "href" in attrs) || (q === "a[*|href]" && ("href" in attrs || "xlink:href" in attrs))),
+  };
+  const getSelection = () => ({ rangeCount: 1, containsNode: (el) => el === old || el === picture });
+  const g = load(fakeApi({ firefox: false }).api, false, { document, getSelection });
+  assert.deepEqual([...g.pageLinks(false)], ["https://site.test/old.zip", baseURI + "old.png", baseURI + "new.png"]);
+  assert.deepEqual([...g.pageLinks(true)], ["https://site.test/old.zip", baseURI + "old.png"]);
+  assert.deepEqual([...g.pageImages()].map((i) => i.url), [baseURI + "old.png", baseURI + "new.png"]);
+  assert.deepEqual([...g.pageImages(true)].map((i) => i.url), [baseURI + "old.png"]);
+  ok("#2676, #1781: SVG links with xlink:href only are collected too");
+}
+
 // Download all links (#2676): the page's script collects its web links and its magnet links
 // (Link grabber lists both), each once, and leaves out the rest (mailto:, javascript:).
 {
@@ -1214,7 +1253,7 @@ ok("a pre-release add-on nudges only an app older than the latest release");
     "https://x.example/a.zip",
   ];
   const document = {
-    querySelectorAll: (q) => (q === "a[href]" ? hrefs.map((href) => ({ href })) : []),
+    querySelectorAll: (q) => (q === "a[*|href]" ? hrefs.map((href) => ({ href })) : []),
   };
   const g = load(api, false, { document, getSelection: () => ({ rangeCount: 0 }) });
   assert.deepEqual([...g.pageLinks(false)], [hrefs[0], hrefs[1], hrefs[4]]);
@@ -8094,7 +8133,7 @@ const until = async (what, ms, check) => {
   ];
   picture.children.push(imgs[2]);
   const anchors = ["p1.jpg", "p3.png", "p3.png#zoom", "notes.pdf", "view.php?img=1.jpg", "ftp://pics.test/raw.tif", "javascript:void 0"].map((h) => el("A", {}, { href: abs(h) }));
-  ctx.document = { baseURI: base, querySelectorAll: (q) => (q === "img" ? imgs : q === "a[href]" ? anchors : []) };
+  ctx.document = { baseURI: base, querySelectorAll: (q) => (q === "img" ? imgs : q === "a[*|href]" ? anchors : []) };
   const found = JSON.parse(JSON.stringify(ctx.pageImages()));
   assert.deepEqual(found, [
     { url: abs("icon.png"), w: 48, h: 48, type: "" },

@@ -4016,7 +4016,8 @@ function createMenus() {
 // links come too (#2676): Link grabber lists them beside the web links, each torrent once.
 function pageLinks(selectedOnly) {
   const ok = (h) => /^(https?|ftps?|ftpes):|^magnet:\?/i.test(h);
-  let anchors = [...document.querySelectorAll("a[href]")];
+  // `*|`: an SVG link may have its address in xlink:href only, which plain [href] doesn't match.
+  let anchors = [...document.querySelectorAll("a[*|href]")];
   if (selectedOnly) {
     const sel = getSelection();
     anchors = sel.rangeCount ? anchors.filter((a) => sel.containsNode(a, true)) : [];
@@ -4024,9 +4025,19 @@ function pageLinks(selectedOnly) {
   const seen = new Set();
   const links = [];
   for (const a of anchors) {
-    if (ok(a.href) && !seen.has(a.href)) {
-      seen.add(a.href);
-      links.push(a.href);
+    // An SVG anchor's href is an SVGAnimatedString, not an absolute URL: its baseVal is the
+    // href attribute, or xlink:href without one.
+    let href = a.href;
+    if (typeof href !== "string") {
+      try {
+        href = new URL(href.baseVal, a.baseURI).href;
+      } catch {
+        continue;
+      }
+    }
+    if (ok(href) && !seen.has(href)) {
+      seen.add(href);
+      links.push(href);
     }
   }
   for (const m of document.querySelectorAll("video[src], audio[src], source[src]")) {
@@ -4126,18 +4137,18 @@ function pageImages(selectedOnly = false) {
     }
   }
   // Links straight to a picture (a gallery's thumbnail linking to its full size): by the
-  // address's file extension, their size unknown.
+  // address's file extension, their size unknown. SVG links too, as in pageLinks.
   const IMAGE = /\.(jpe?g|jfif|pjpeg|png|apng|gif|webp|avif|bmp|svg|tiff?|ico|heic|heif|jxl)$/i;
-  for (const a of document.querySelectorAll("a[href]")) {
+  for (const a of document.querySelectorAll("a[*|href]")) {
     if (!picked(a)) continue;
-    let path = "";
+    let link;
     try {
-      path = new URL(a.href).pathname;
+      link = new URL(typeof a.href === "string" ? a.href : a.href.baseVal, a.baseURI);
     } catch {
       continue;
     }
-    if (!IMAGE.test(path)) continue;
-    const u = abs(a.href);
+    if (!IMAGE.test(link.pathname)) continue;
+    const u = abs(link.href);
     if (u && web(u) && !found.has(u)) found.set(u, { url: u, w: 0, h: 0, type: "", link: true });
   }
   return [...found.values()];
