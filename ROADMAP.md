@@ -3792,6 +3792,10 @@ These ship in the next version.
 - ✅ Linux: the menu entry's search words name only MDM and "download manager"
 - ✅ Site rules: a rule's headers and User-Agent follow the rule more closely
   ([#1778](https://github.com/anefzaoui/misterdownloadmanager/issues/1778))
+- ✅ Help → Check for updates: the release notes' full list starts under its title (**All 806
+  changes** in 0.6.0's), without the `<details>` and `<summary>` tags that fold it on GitHub's
+  page ([#3246](https://github.com/anefzaoui/misterdownloadmanager/issues/3246), in
+  [#2728](https://github.com/anefzaoui/misterdownloadmanager/issues/2728))
 - ✅ macOS: downloads to a network share (SMB) save their progress and finish instead of stopping
   after a few seconds with "Operation not supported"
   ([#3252](https://github.com/anefzaoui/misterdownloadmanager/issues/3252))
