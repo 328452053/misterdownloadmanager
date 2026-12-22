@@ -192,11 +192,19 @@ impl OnDisk {
 /// The answer of [`MissingFiles::scan_all`]: each download's id, its file, and whether it is gone.
 pub type MissingScan = std::sync::mpsc::Receiver<Vec<(u64, PathBuf, bool)>>;
 
+/// Whether a finished download's file at `path` is missing (`model::finished_file_gone`). Not an
+/// archive MDM extracted and then removed, while the folder its files went to is there: Open
+/// opens that folder (#3391). Looks at the disk: never on the window's thread.
+fn file_gone(path: &Path) -> bool {
+    crate::model::finished_file_gone(Status::Complete, path)
+        && crate::extractq::extracted_to(path).is_none_or(|folder| !folder.is_dir())
+}
+
 /// Paths kept at most in [`MissingFiles`] before unseen/old entries are trimmed.
 const MISSING_KEPT: usize = 4096;
 
 /// Lazy, non-blocking cache of whether finished downloads' files are missing on disk
-/// (`model::finished_file_gone(Status::Complete, &path)`). No fixed-interval polling: checks run
+/// ([`file_gone`]). No fixed-interval polling: checks run
 /// off the window's thread only when requested for unseen visible rows, after window focus
 /// returns, on download completion/move/rename/remove/redownload, or on an explicit full scan
 /// (#2574).
@@ -292,7 +300,7 @@ impl MissingFiles {
             let results: Vec<(PathBuf, u64, bool)> = batch
                 .into_iter()
                 .map(|(p, generation)| {
-                    let gone = crate::model::finished_file_gone(Status::Complete, &p);
+                    let gone = file_gone(&p);
                     (p, generation, gone)
                 })
                 .collect();
@@ -353,7 +361,7 @@ impl MissingFiles {
             let results: Vec<(u64, PathBuf, bool)> = items
                 .into_iter()
                 .map(|(id, path)| {
-                    let gone = crate::model::finished_file_gone(Status::Complete, &path);
+                    let gone = file_gone(&path);
                     (id, path, gone)
                 })
                 .collect();
@@ -492,5 +500,20 @@ mod tests {
 
         cache.forget(&gone);
         assert_eq!(cache.cached(&gone), None);
+    }
+
+    /// #3391: an archive MDM extracted and then removed isn't missing (the list's grey row and its
+    /// tip, Delete Missing) while the folder its files went to is there; without it, it is.
+    #[test]
+    fn an_extracted_and_removed_archive_is_not_missing() {
+        let dir = tempfile::tempdir().unwrap();
+        let archive = dir.path().join("not-missing-3391.zip");
+        let folder = dir.path().join("not-missing-3391");
+        std::fs::create_dir(&folder).unwrap();
+        assert!(file_gone(&archive), "nothing extracted");
+        crate::extractq::remember_gone(std::slice::from_ref(&archive), &folder);
+        assert!(!file_gone(&archive), "its folder is there");
+        std::fs::remove_dir(&folder).unwrap();
+        assert!(file_gone(&archive), "its folder is gone too");
     }
 }
