@@ -206,8 +206,12 @@ every system (`crates/app/src/renderer.rs`): when the chosen one can't start, th
 tried, so the windows always open. A watched start with the system's API leaves a marker until
 its first frame is drawn: a start that ends before it (a crash inside the driver), one whose
 first frame doesn't come within 10 seconds (MDM then starts again with OpenGL), or a graphics
-card lost twice in 10 minutes is remembered with its reason, which the menu shows. While the
-processors are saturated by other programs, that wait counts a sixth (up to a minute), and a
+card lost twice in 10 minutes is remembered with its reason, which the menu shows. On Windows so
+is a freeze or a crash inside the driver at any time, which the crash report's window reads from
+the report's stack (`crashui.rs` `note_gl_failure`). With OpenGL passed over too,
+only software drawing is left: the card is then tried early, 6 hours after the last failure, once
+in a row of failures (`renderer.rs` `early_retry`). While the
+processors are saturated by other programs, the wait for the first frame counts a sixth (up to a minute), and a
 first frame late then is tried again at the next start rather than passed over for a week
 (#2729: beside 64 busy threads, a healthy card's Direct3D 12 took more than 10 seconds). A way that
 can't start within 10 minutes of a lost card isn't remembered: its driver may still be resetting
