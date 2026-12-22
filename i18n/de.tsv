@@ -6189,6 +6189,10 @@
 #. RSS feeds window: the title in the empty list of feeds
 #, machine
 	No feeds yet	Noch keine Feeds
+#. message or event log entry in the main window
+#. Add URL window, in red: "Add the page's files instead of the page" was ticked and the address had no files to list (or wasn't a web page); untick the box to download the address itself
+#, machine
+	No files found at this address	Keine Dateien unter dieser Adresse gefunden
 #. text in the Scheduler window
 #. Scheduler → Files in the queue: the title in the empty list
 #, machine
@@ -6197,10 +6201,6 @@
 #. the phone's torrent files: the search and the kind filter show no file
 #, machine
 	No files match	Keine übereinstimmenden Dateien
-#. message or event log entry in the main window
-#. message after Add URL was given a web page's address with "Add the page's files instead of the page" ticked, when no file was found (or the address wasn't a web page): the address is then added as a download as usual
-#, machine
-	No files were found on this page, or the address isn't a web page. The address itself is added instead.	Auf dieser Seite wurden keine Dateien gefunden, oder die Adresse ist keine Webseite. Stattdessen wird die Adresse selbst hinzugefügt.
 #. text in a dialog box
 #, machine
 	No folders yet	Noch keine Ordner
@@ -7509,6 +7509,11 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Reading the file list...	Dateiliste wird gelesen...
+#. text in a dialog box
+#. Add URL window: shown while the web page at the address is read for its files ("Add the page's files instead of the page" ticked)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Reading the page...	Seite wird gelesen...
 #. text in statswin.rs
 #. Statistics window: while the record is being read
 #. the trailing ... means it is still going on: keep it

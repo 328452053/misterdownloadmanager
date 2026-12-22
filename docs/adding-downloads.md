@@ -19,7 +19,7 @@ A `thunder://`, `flashget://` or `qqdl://` link is one of those addresses wrappe
 ![Enter new address to download, with the Address box, Use authorization and OK](images/help/add-url.webp)
 *The numbers are the steps above: 3 the address, 4 a login if the server needs one, 5 OK.*
 
-**Add the page's files instead of the page**, under the sign-in, is for a web page that links to files (`https://example.com/downloads/`): MDM reads the page and opens **Link grabber** with the files it links to, all ticked, so you pick the ones you want before any becomes a download. A page without files, or an address that isn't a web page, is added as any address is, and a message says so. MDM keeps the box as you left it. See [Link grabber](link-grabber.md#where-links-come-from).
+**Add the page's files instead of the page**, under the sign-in, is for a web page that links to files (`https://example.com/downloads/`): MDM reads the page and opens **Link grabber** with the files it links to, all ticked, so you pick the ones you want before any becomes a download. While the page is read, Add URL stays open and says so. A page without files, or an address that isn't a web page, is not added: Add URL says so, and you can untick the box to add the address itself. A sign-in typed in Add URL goes with the page's files on the same site (the same `https://` or `http://`, host and port). MDM keeps the box as you left it. See [Link grabber](link-grabber.md#where-links-come-from).
 
 If the address is a video's page (YouTube, Vimeo, TikTok and others), the video window opens instead. See [Video downloads](video.md). A magnet link opens **Add torrent**; see [Torrents](torrents.md).
 

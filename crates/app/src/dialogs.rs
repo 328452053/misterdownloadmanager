@@ -2034,6 +2034,9 @@ pub struct AddUrl {
     /// "Add the page's files instead of the page" (`crate::pagefiles`): OK reads a web page's
     /// address for its files, to pick from in Link grabber. As it was last left.
     pub page_files: bool,
+    /// The web page OK gave is being read for its files (`crate::pagefiles`): the window
+    /// stays, says so, and OK waits for the answer.
+    pub reading: bool,
 }
 
 pub struct NewUrl {
@@ -2042,6 +2045,13 @@ pub struct NewUrl {
 }
 
 impl AddUrl {
+    /// The web page OK gave was read and had no files (or wasn't a page): why, in the window,
+    /// which stays open to change the address or untick the box.
+    pub fn not_read(&mut self, why: String) {
+        self.reading = false;
+        self.error = Some(why);
+    }
+
     /// Opens like IDM's: pre-filled with the clipboard's text when it is an http(s) URL (or a
     /// magnet link: OK then opens Add torrent). The clipboard is read off the window's thread,
     /// and the address put in the box on the frame it comes ([`AddUrl::fill_from_clipboard`]).
@@ -2274,8 +2284,14 @@ impl AddUrl {
                         .clicked(),
                     )
                 };
-                if let Some(e) = &self.error {
-                    let red = winui::ERROR();
+                // i18n: Add URL window: shown while the web page at the address is read for its files ("Add the page's files instead of the page" ticked)
+                let reading = self.reading.then(|| crate::i18n::t("Reading the page..."));
+                if let Some(e) = reading.or(self.error.as_deref()) {
+                    let color = if self.reading {
+                        winui::TEXT()
+                    } else {
+                        winui::ERROR()
+                    };
                     let (x, y, right) = at.error;
                     // Ends before the OK / Cancel buttons; whole on hover when cut.
                     // On the group box's top line, over a strip of the dialog's colour (as a
@@ -2294,7 +2310,7 @@ impl AddUrl {
                         o.x + x,
                         o.y + y,
                         e,
-                        red,
+                        color,
                         o.x + right,
                         false,
                         "add-url-error",
@@ -2304,7 +2320,8 @@ impl AddUrl {
                 if cancel || (!list_was_open && winui::escape_pressed(ui)) {
                     return Outcome::Closed;
                 }
-                if ok || (enter && !list_was_open) {
+                // While the page is read, OK waits: pressed again, it would read it twice.
+                if !self.reading && (ok || (enter && !list_was_open)) {
                     match crate::model::parse_address(&self.address) {
                         // A site this edition doesn't download from (edition.rs): why, here.
                         Ok(url) if crate::edition::refused(url.as_str()).is_some() => {

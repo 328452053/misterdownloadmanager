@@ -5506,6 +5506,10 @@
 #. RSS feeds window: the title in the empty list of feeds
 #, machine
 	No feeds yet	لا توجد موجزات بعد
+#. message or event log entry in the main window
+#. Add URL window, in red: "Add the page's files instead of the page" was ticked and the address had no files to list (or wasn't a web page); untick the box to download the address itself
+#, machine
+	No files found at this address	لم يُعثر على ملفات في هذا العنوان
 #. text in the Scheduler window
 #. Scheduler → Files in the queue: the title in the empty list
 #, machine
@@ -6692,6 +6696,11 @@
 #. text in the Add torrent window
 #. the trailing ... means it is still going on: keep it
 	Reading the file list...	قيد قراءة قائمة الملفات...
+#. text in a dialog box
+#. Add URL window: shown while the web page at the address is read for its files ("Add the page's files instead of the page" ticked)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Reading the page...	جارٍ قراءة الصفحة...
 #. text in statswin.rs
 #. Statistics window: while the record is being read
 #. the trailing ... means it is still going on: keep it
