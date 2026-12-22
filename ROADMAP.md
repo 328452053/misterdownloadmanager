@@ -3802,6 +3802,9 @@ These ship in the next version.
   start; a crash in another program's overlay or recorder doesn't. When OpenGL failed too and only
   software drawing is left, the card is tried once more after 6 hours
   ([#2729](https://github.com/anefzaoui/misterdownloadmanager/issues/2729))
+- ✅ Windows: a window frozen waiting for the graphics card moves MDM to OpenGL from the next start
+  too, once the crash report window has the release's symbols
+  ([#3345](https://github.com/anefzaoui/misterdownloadmanager/issues/3345))
 - ✅ Website: the new help guides, the **Is it safe?** page, installing on a Mac and the three comparisons translated into all 21 other languages
 - ✅ **A declared video that is gone (404, 410)** (a stale player or a made-up address in the page's
   metadata) leaves the page's own find standing, so the look-up offers the video yt-dlp found on the

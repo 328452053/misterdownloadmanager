@@ -208,7 +208,8 @@ its first frame is drawn: a start that ends before it (a crash inside the driver
 first frame doesn't come within 10 seconds (MDM then starts again with OpenGL), or a graphics
 card lost twice in 10 minutes is remembered with its reason, which the menu shows. On Windows so
 is a freeze or a crash inside the driver at any time, which the crash report's window reads from
-the report's stack (`crashui.rs` `note_gl_failure`). With OpenGL passed over too,
+the report's stack (`crashui.rs` `note_gl_failure`); a freeze in wgpu's own wait for the card is
+known by its function's name, so only once the symbols are there. With OpenGL passed over too,
 only software drawing is left: the card is then tried early, 6 hours after the last failure, once
 in a row of failures (`renderer.rs` `early_retry`). While the
 processors are saturated by other programs, the wait for the first frame counts a sixth (up to a minute), and a
