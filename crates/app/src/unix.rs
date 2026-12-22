@@ -949,7 +949,7 @@ fn replace(path: &Path, bytes: &[u8], mode: u32) -> std::io::Result<()> {
             f.write_all(bytes)?;
             // The mode asked for, whatever the umask took away.
             f.set_permissions(std::fs::Permissions::from_mode(mode))?;
-            f.sync_all()
+            mdm_engine::disk::flush(&f)
         })
         .and_then(|()| std::fs::rename(&tmp, path));
     if written.is_err() {

@@ -268,7 +268,7 @@ fn replace_file(path: &Path, tmp: &Path, bytes: &[u8]) -> std::io::Result<()> {
     use std::io::Write;
     let written = std::fs::File::create(tmp).and_then(|mut f| {
         f.write_all(bytes)?;
-        f.sync_all()
+        mdm_engine::disk::flush(&f)
     });
     if let Err(e) = written {
         let _ = std::fs::remove_file(tmp);

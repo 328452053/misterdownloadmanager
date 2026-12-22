@@ -644,8 +644,8 @@ impl Joiner {
                     break;
                 }
                 // Gone for good: no bytes, its line says so.
-                let written =
-                    writeln!(journal, "{start}{MISSING}").and_then(|()| journal.sync_data());
+                let written = writeln!(journal, "{start}{MISSING}")
+                    .and_then(|()| mdm_engine::disk::flush_data(journal));
                 if let Err(e) = written {
                     match write_journal(&self.dir, &self.ends, &gone) {
                         Ok(j) => *journal = j,
@@ -664,11 +664,11 @@ impl Joiner {
             let fail = false;
             let written = out
                 .write_all(&data)
-                .and_then(|()| out.sync_data())
+                .and_then(|()| mdm_engine::disk::flush_data(out))
                 .and_then(|()| writeln!(journal, "{end}"))
                 .and_then(|()| match fail {
                     true => Err(std::io::Error::other("the journal can't be written")),
-                    false => journal.sync_data(),
+                    false => mdm_engine::disk::flush_data(journal),
                 });
             if let Err(e) = written {
                 // Back to before this piece, the part and the journal both: the journal never
@@ -710,7 +710,7 @@ impl Joiner {
         }
         // Closed before it is renamed (Windows renames no file open without sharing that).
         if let Some((out, _)) = self.out.take() {
-            out.sync_all()?;
+            mdm_engine::disk::flush(&out)?;
         }
         let size = self.bytes();
         let renamed = craft_atomic::retry_rename(craft_atomic::RenameRetry::platform(), || {

@@ -4535,7 +4535,7 @@ async fn decode_part(
     shared.set_state(State::Completing);
     let file = Arc::try_unwrap(file).map_err(|_| io::Error::other("part file still in use"))?;
     file.set_len(size)?;
-    file.sync_all()?;
+    crate::disk::flush(&file)?;
     drop(file);
     let part = naming::part_path(dest);
     let temp = {
@@ -4625,7 +4625,7 @@ fn finish(
     if size >= sparse::MIN_SIZE {
         sparse::set(&file, false);
     }
-    file.sync_all()?;
+    crate::disk::flush(&file)?;
     // The server's date (Options::server_time), set before the rename moves the file.
     if let Some(t) = stamp {
         let times = std::fs::FileTimes::new().set_modified(t).set_accessed(t);
@@ -4850,7 +4850,7 @@ fn copy_to_own(part: &Path, to: &Path) -> io::Result<PathBuf> {
             if let Some(t) = modified {
                 let _ = out.set_times(std::fs::FileTimes::new().set_modified(t));
             }
-            out.sync_all()
+            crate::disk::flush(&out)
         });
         return match copied {
             Ok(()) => Ok(at),

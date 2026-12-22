@@ -42,6 +42,7 @@ ROOT_FULL = [
     "Cargo.toml",
     "Cargo.lock",
     "rust-toolchain.toml",
+    "clippy.toml",
     ".cargo/**",
     ".gitattributes",
     ".github/workflows/**",
