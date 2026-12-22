@@ -102,8 +102,6 @@ RULES = [
     # locale files are made from them; the translations guard reads them).
     Rule("i18n/*.tsv", crates=("mdm-app",), flags=("extension", "translations", "phone-shots"),
          why="the app's catalogs"),
-    # Weblate's copy of the catalogs (tools/i18n/po.py): checked against them, never built.
-    Rule("i18n/po/**", flags=("translations",), why="Weblate's PO files"),
     Rule("i18n/style/**", flags=("translations",), why="the translators' style guides"),
     Rule("i18n/terms/**", flags=("translations",), why="the translators' terms"),
     Rule("tools/i18n/**", flags=("translations",), why="the catalog tools"),

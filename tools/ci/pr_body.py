@@ -94,7 +94,7 @@ EMPTY_REASONS = {"n/a", "na", "none", "no", "nothing", "todo", "tbd", "why", "re
 # What people see, from the changed files alone. Strict for the app (one pixel counts, the owner's
 # rule): every source file of the app crate (crates/app/src, which paints every window), interface
 # text (i18n/en.tsv), the add-on's pages, the website's pages and the Android screens. Tests, docs,
-# generated catalogs (i18n/po, the other languages' i18n/*.tsv, extension/_locales) and CI never
+# generated catalogs (the other languages' i18n/*.tsv, extension/_locales) and CI never
 # count. A change there with truly nothing on screen says why: `Screenshots: none (<why>)`.
 APP_PAINTING = re.compile(r"^crates/app/src/.+\.rs$")
 EXTENSION_PAGES = re.compile(r"^extension/(?:popup|options)[^/]*\.(?:html|css)$")

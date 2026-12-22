@@ -165,7 +165,7 @@ class Screenshots(unittest.TestCase):
         for f in ("docs/ARCHITECTURE.md", "README.md", "ROADMAP.md", "changes/x.md",
                   "crates/app/tests/dialogs.rs", "crates/app/src/tests.rs",
                   "crates/engine/src/lib.rs", "crates/app/Cargo.toml",
-                  "i18n/de.tsv", "i18n/po/de.po", "extension/_locales/de/messages.json",
+                  "i18n/de.tsv", "extension/_locales/de/messages.json",
                   "extension/background.js", "extension/test.mjs", "tools/ci/pr_body.py",
                   ".github/workflows/ci.yml", "website/content/faq.md", "website/vendor/fonts/jp.css",
                   "website/build.py", "android/app/src/main/res/xml/file_paths.xml",
@@ -174,7 +174,7 @@ class Screenshots(unittest.TestCase):
                 self.assertEqual(pr_body.visible([f]), [])
 
     def test_docs_only_pull_request_is_not_triggered(self):
-        files = ["README.md", "docs/ARCHITECTURE.md", "CONTRIBUTING.md", "i18n/po/de.po"]
+        files = ["README.md", "docs/ARCHITECTURE.md", "CONTRIBUTING.md", "i18n/de.tsv"]
         self.assertEqual(pr_body.check(event(GOOD), files), [])
 
     def test_images_pass(self):

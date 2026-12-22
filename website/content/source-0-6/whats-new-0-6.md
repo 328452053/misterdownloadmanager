@@ -719,12 +719,6 @@ The FAQ and Troubleshooting explain a helper install that times out, and why an 
 
 *Coming in 0.6* · other · [Questions and answers](/faq/)
 
-### Translate in your browser {#f121}
-
-Every language's texts are on Weblate: rewrite a poor translation or approve a good one, and the change comes back to MDM.
-
-*Coming in 0.6* · other · [Languages](/features/languages.html)
-
 ### Crash reports, sent for you if you want {#f122}
 
 MDM can send a crash report by itself, only if you choose that.

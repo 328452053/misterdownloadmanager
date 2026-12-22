@@ -447,8 +447,7 @@ jobs:
         run: python3 -I -m unittest discover -s tools/useragents/tests -v
 
   # A translator's reviewed rows (no "#, machine" line) must survive every pull request: no
-  # tool or merge may drop them or hand them back to machine translation. Weblate's PO files
-  # (i18n/po/, tools/i18n/po.py) are the catalogs' copy: a change to one carries the other.
+  # tool or merge may drop them or hand them back to machine translation.
   translations:
     needs: plan
     if: github.event_name == 'pull_request' && needs.plan.outputs.translations == 'true'
@@ -459,17 +458,9 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      # Weblate's own pull request (its `weblate` branch here) brings PO edits only; weblate.yml
-      # then commits them into the catalogs. Weblate's commits are checked here converted the
-      # same way, so this run judges what the pull request will hold.
-      - name: Weblate's edits in the catalogs (Weblate's branch only)
-        if: github.head_ref == 'weblate' && github.event.pull_request.head.repo.full_name == github.repository
-        run: python3 -I tools/i18n/po.py import
-      - name: Weblate's PO files match the catalogs
-        run: python3 -I tools/i18n/po.py check
       - name: Reviewed translations kept
         run: python3 tools/i18n/reviewed_guard.py --base "origin/${{ github.base_ref }}"
-      - name: The PO bridge's tests (real catalogs both ways)
+      - name: The catalog tools' tests
         run: python3 -I -m unittest discover -s tools/i18n/tests -v
 
   # The Rust tests a pull request adds or edits, each run 10 times in a row on Linux
