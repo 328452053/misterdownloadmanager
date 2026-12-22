@@ -3757,6 +3757,11 @@ Released on 2026-12-20: everything below is in version 0.6.1.
   bot check refuses is made once more as yt-dlp suggests, impersonating a browser
   ([#3370](https://github.com/anefzaoui/misterdownloadmanager/issues/3370), in
   [#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
+- ✅ Chinese and Japanese: a line no longer ends early, half empty, before a word that starts in
+  Latin letters and runs into the text ("XZ；拆分压缩包…" in Options → Archives); the word starts
+  on that line, and a file type in it such as .part1.rar is kept whole
+  ([#3485](https://github.com/anefzaoui/misterdownloadmanager/discussions/3485), in
+  [#2729](https://github.com/anefzaoui/misterdownloadmanager/issues/2729))
 - ✅ Website: every page in all 21 languages for 0.6.1, the download rows, the thanks to
   contributors and the Android page included; the pages no longer say the Android app is still
   to come, and a release now checks that every language has every text of the site (a reply

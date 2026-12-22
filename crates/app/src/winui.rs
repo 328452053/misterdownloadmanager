@@ -1232,7 +1232,7 @@ pub fn wrap_lines_font(p: &Painter, font: FontId, s: &str, room: f32) -> Vec<Str
             if line.is_empty()
                 || text_width(p, candidate.trim_end()) <= room
                 // Chinese and Japanese fill the line: broken between characters below.
-                || word.chars().next().is_some_and(cjk)
+                || word.chars().any(cjk)
             {
                 line = candidate;
             } else {
@@ -1252,20 +1252,18 @@ pub fn wrap_lines_font(p: &Painter, font: FontId, s: &str, room: f32) -> Vec<Str
                     }
                     n = k + 1;
                 }
-                let latin = |k: usize| g[k].chars().all(|c| c.is_ascii_alphanumeric());
-                // Not inside a Latin word ("Mister Download Manager" in Japanese): before it.
-                if n > 0
-                    && n < g.len()
-                    && latin(n - 1)
-                    && latin(n)
-                    && let Some(space) = g[..n].iter().rposition(|gr| *gr == " ")
-                {
-                    n = space + 1;
-                }
                 // A closing mark never starts a line (Japanese kinsoku): the character before
                 // it goes down with it.
                 if n > 1 && g.get(n).is_some_and(|gr| gr.chars().all(no_line_start)) {
                     n -= 1;
+                }
+                // Not inside a word that runs to a space or a Chinese or Japanese character
+                // ("Mister Download Manager" in Japanese, ".7z.001" in Chinese): before it.
+                let in_word = |gr: &str| gr != " " && !gr.chars().any(cjk);
+                if g.get(n).is_some_and(|gr| in_word(gr))
+                    && let Some(before) = g[..n].iter().rposition(|gr| !in_word(gr))
+                {
+                    n = before + 1;
                 }
                 if n == 0 {
                     break;
@@ -11464,6 +11462,47 @@ mod tests {
             assert_eq!(
                 data_paragraph(p, 24.0, 100.0, report, TEXT(), 400.0, 14.0),
                 5
+            );
+        });
+    }
+
+    /// #3485 (in #2729): Chinese after a word that starts in Latin letters ("XZ；拆分…") fills the
+    /// line; a cut inside a file type goes before it, not back to the line's last space, which
+    /// left half the line empty; a cut right after a Latin word, or at the space after it, stays
+    /// there. Without Chinese or Japanese, a word wider than the line is still cut where the room
+    /// ends.
+    #[test]
+    fn chinese_after_a_latin_word_fills_the_line() {
+        with_painter(|p| {
+            // Options → Archives' first two paragraphs.
+            let zip = "ZIP、7Z、RAR、TAR、GZ 和 XZ；拆分压缩包（.part1.rar、.7z.001）仅在";
+            let seven = "7z 和 RAR 压缩包由 7-Zip（/usr/bin/7z）解压。";
+            let lines = |s, upto| wrap_lines(p, s, text_width(p, upto) + 1.0);
+            assert_eq!(
+                lines(
+                    zip,
+                    "ZIP、7Z、RAR、TAR、GZ 和 XZ；拆分压缩包（.part1.rar、.7z.0"
+                )[0],
+                "ZIP、7Z、RAR、TAR、GZ 和 XZ；拆分压缩包（.part1.rar、"
+            );
+            // After "XZ", "；" (never a line's start) would take the "Z" down with it: both go.
+            assert_eq!(
+                lines(zip, "ZIP、7Z、RAR、TAR、GZ 和 XZ")[0],
+                "ZIP、7Z、RAR、TAR、GZ 和"
+            );
+            assert_eq!(
+                lines(seven, "7z 和 RAR 压缩包由 7-Zip")[0],
+                "7z 和 RAR 压缩包由 7-Zip"
+            );
+            // Cut at the space after it, Japanese's "Mister Download Manager" stays on the line.
+            let ja = "どのブラウザーもまだ Mister Download Manager に到達できません。";
+            let mdm = "どのブラウザーもまだ Mister Download Manager";
+            assert_eq!(lines(ja, mdm)[0], mdm);
+            // A delete question's name: not cut after its opening „.
+            let de = "Möchten Sie „Ubuntu_Server_Installationsabbild_2024.iso“ wirklich löschen?";
+            assert_eq!(
+                lines(de, "„Ubuntu_Server_Installations")[1],
+                "„Ubuntu_Server_Installations"
             );
         });
     }
