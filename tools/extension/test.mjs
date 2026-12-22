@@ -1330,6 +1330,96 @@ ok("a pre-release add-on nudges only an app older than the latest release");
   ok("Download all links: a list at the limit whole, past it in parts the host takes, failures explained");
 }
 
+// #3321: Download selected links on a selection without a link takes the addresses written in it as
+// text, and only those; links in it are taken alone, as before; with nothing to take, the help page
+// says so. The menu's own scripts run on a page of fakes: `links` its links ({href, selected}),
+// `text` what the selection reads as, `field` the text box in use.
+{
+  const page = "https://forum.test/topic/1";
+  const magnet = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Show";
+  const nothing = ["https://misterdownloadmanager.com/help/browser-help.html#no-links"];
+  const choose = async ({ text = "", links = [], field = null, info = {}, readable = true, item = "mdm-selected", images = [] }) => {
+    const f = fakeApi({ firefox: false });
+    const selection = {
+      rangeCount: text || links.some((a) => a.selected) ? 1 : 0,
+      containsNode: (a) => Boolean(a.selected),
+      toString: () => text,
+    };
+    const document = { baseURI: page, activeElement: field, querySelectorAll: (q) => (/^a\[/.test(q) ? links : []) };
+    const targets = [];
+    f.api.scripting.executeScript = async ({ func, args = [], target }) => {
+      if (!func) return [];
+      targets.push(target);
+      if (!readable) throw new Error("Cannot access contents of the page");
+      return [{ frameId: 0, result: JSON.parse(JSON.stringify(func.name === "pageImages" ? images : func(...args))) }];
+    };
+    const from = fetched.length;
+    load(f.api, false, { document, getSelection: () => selection });
+    await settle();
+    await f.listeners.menu({ menuItemId: item, pageUrl: page, frameId: 4, selectionText: text.replace(/\s+/g, " "), ...info }, { id: 1, incognito: false });
+    await settle();
+    const sent = natives(f.calls).filter((m) => m.links);
+    assert.ok(sent.length <= 1, `${sent.length} messages`);
+    assert.deepEqual(fetched.slice(from), [], "no address is contacted");
+    if (item === "mdm-selected") for (const t of targets) assert.deepEqual(JSON.parse(JSON.stringify(t)), { tabId: 1, frameIds: [4] }, "the selection's own frame");
+    return { links: sent.length ? sent[0].links : [], message: sent[0], tabs: f.calls.filter((c) => c[0] === "openTab").map((c) => c[1]) };
+  };
+  const takes = async (what, given, want) => {
+    const got = await choose(given);
+    assert.deepEqual([got.links, got.tabs], [want, want.length ? [] : nothing], what);
+    return got;
+  };
+  const one = "https://files.test/a.zip";
+  const two = "https://files.test/b.zip";
+
+  const { message } = await takes("one address", { text: one }, [one]);
+  assert.deepEqual([message.referrer, message.cookies, message.private], [page, "sid=1", false], "sent as a page's links are");
+  await takes("several, on lines and in a sentence, each once", { text: `Part 1: ${one}\r\nPart 2:\t${two}\n\n${one} and ftp://files.test/c.iso or ${magnet}` }, [one, two, "ftp://files.test/c.iso", magnet]);
+  // Text around an address stays out of it; what belongs to it stays in.
+  for (const [text, want] of [
+    [`Get it (${one}).`, [one]],
+    [`"${one}", '${two}'!`, [one, two]],
+    [`\u201c${one}\u201d \u00ab${two}\u00bb`, [one, two]],
+    [`<${one}> <a href="${two}">b</a>`, [one, two]],
+    [`[file](${one}) **${two}**`, [one, two]],
+    [`[url]${one}[/url] [url=${two}]b[/url]`, [one, two]],
+    [`${one},${two};${magnet}`, [one, two, magnet]],
+    [`\u4e0b\u8f7d\uff1a${one}\u3002`, [one]],
+    [`Link${one}`, [one]],
+    ["https://files.test/Name_(film)_[1080p].mkv.", ["https://files.test/Name_(film)_[1080p].mkv"]],
+    ["https://files.test/get?id=1&amp;part=2", ["https://files.test/get?id=1&part=2"]],
+    ["HTTPS://Files.test/A.zip", ["https://files.test/A.zip"]],
+    // A break a forum hides in a long word is not part of the address.
+    ["https://files.test/very\u200blong.zip\u200b", ["https://files.test/verylong.zip"]],
+    // An address the page shows shortened leads nowhere.
+    [`https://files.test/abc\u2026.zip https://files.test/abc... ${one}`, [one]],
+  ]) await takes(text, { text }, want);
+  // Links beside text: the links alone, as before (none outside the selection).
+  await takes("a link beside an address", { text: `the file ${two}`, links: [{ href: one, selected: true }, { href: "https://files.test/not-selected.zip" }] }, [one]);
+  await takes("a link MDM can't take beside an address", { text: `me ${two}`, links: [{ href: "mailto:me@files.test", selected: true }] }, [two]);
+  // A picture in the selection goes with the address beside it, marked.
+  const picture = "https://files.test/cover.jpg";
+  const both = await takes("a picture beside an address", { text: one, images: [{ url: picture, w: 100, h: 100, type: "" }] }, [one, picture]);
+  assert.deepEqual(both.message.pageImages, [picture]);
+  // A text field: its selected part only, never the rest of it, nor a password.
+  const value = `${two}\n${one}\nhttps://files.test/z.zip`;
+  const at = value.indexOf(one);
+  await takes("a text box", { field: { tagName: "TEXTAREA", value, selectionStart: at, selectionEnd: at + one.length } }, [one]);
+  await takes("a text box in an open shadow root", { field: { tagName: "X-BOX", shadowRoot: { activeElement: { tagName: "INPUT", type: "text", value: one, selectionStart: 0, selectionEnd: one.length } } } }, [one]);
+  await takes("a password", { field: { tagName: "INPUT", type: "password", value: one, selectionStart: 0, selectionEnd: one.length } }, []);
+  // A page extensions can't read (or a selection its script can't see): the browser's own copy of
+  // the text. A long one may be cut anywhere: an address it ends in isn't sent.
+  await takes("a page that can't be read", { readable: false, info: { selectionText: `${one} ${two}` } }, [one, two]);
+  await takes("a closed shadow root", { info: { selectionText: one } }, [one]);
+  await takes("a long text, cut", { readable: false, info: { selectionText: `${one} ${"x".repeat(2000)} https://files.test/cut-he` } }, [one]);
+  // The page's own text is whole however long it is.
+  await takes("a long selection", { text: `${"word ".repeat(20000)}${one}`, info: { selectionText: "word word" } }, [one]);
+  // Nothing to take: said, not silent.
+  for (const text of ["just some words", "me@files.test file:///C:/a.zip", "https:// http://.", "blob:https://files.test/1-2-3", "magnet:?dn=no-hash"]) await takes(text, { text }, []);
+  await takes("a page without links", { item: "mdm-all", text: one }, []);
+  ok("#3321: Download selected links: addresses written as text, and a word when there is nothing");
+}
+
 // The download button over videos: the page asks once a minute per site, a click opens the
 // app's video window for the page the browser says sent it (with the tab as referrer and its
 // cookies), "Never on this site" goes to the app and is remembered at once; nothing from

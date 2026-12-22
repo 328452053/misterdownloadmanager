@@ -64,6 +64,15 @@ A download carries its site's cookies (and a form's data) to MDM. A few sites se
 
 **Download all links** and **Download selected links** send a long list of links in parts of up to 1 MB, so a page with tens of thousands of links reaches Link grabber whole. A single link longer than that, which no server takes, can't be sent: it is left out, the others still reach Link grabber, and this page opens to say so. When a site's cookies alone fill the 1 MB, no link can go with them: sign out and back in to the site, as above.
 
+## Nothing to download was found {#no-links}
+
+You chose **Download selected links** or **Download all links**, and there was no link or picture MDM can download, so nothing was sent.
+
+- **Download selected links** takes the links and pictures in the selection. When it holds no link, it takes the addresses written in it as text: those that start with `http://`, `https://` or `ftp://`, and magnet links. Select the whole address, from its first letter to its last.
+- An address written without its start (`example.com/file.zip`), or shortened by the page (`https://example.com/fi…zip`), isn't taken: it doesn't say where the file is. Look for the full one, copy it and click **Add URL** in MDM.
+- **Download all links** takes the page's links and pictures, not addresses written as text: select the text and choose **Download selected links** for those.
+- Some pages build their links only when you click, or are closed to extensions (the browser's own pages, its extension store). Copy the address there and click **Add URL** in MDM, or press **Ctrl+B** for several.
+
 ## Downloads stay with the browser although MDM is connected {#options}
 
 The extension is connected, but MDM's own settings leave this download to the browser. Check, in MDM:

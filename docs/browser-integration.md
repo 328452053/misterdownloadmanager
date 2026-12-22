@@ -250,6 +250,8 @@ Right-click a link, a video, a sound or a picture and choose **Download with Mis
 
 Select part of a page and right-click it for **Download selected links with Mister Download Manager**, or right-click the page for **Download all links with Mister Download Manager**: the links open in **[Link grabber](link-grabber.md)**, sorted into packages, where you tick the ones you want. A page with tens of thousands of links works too: the extension sends a long list in parts, and Link grabber shows it once they are all in.
 
+When the selection holds no link, **Download selected links** takes the addresses written in it as text (web, FTP and magnet addresses), in a text box too, without the brackets, quotes or full stop around them. When it does hold a link, only its links go. When there is nothing to download, the help page opens and [says so](browser-help.md#no-links).
+
 **Download all links** also sends the pictures located on the page and in its frames (its images, each at the largest size the page lists for it, as **[Find images](#images-on-this-page)** finds them, none left out by size or type), and **Download selected links** those in the selection. Link grabber hides them while its **Hide images located on this web page** is ticked, as it is each time such a list comes: untick it to see the pictures and tick the ones you want. A link to a picture is a link and always shows, even when the same picture is also shown on the page. Background pictures set by the page's styles aren't sent.
 
 If MDM can't be reached when you choose one of these, the help page opens at the section that explains why.

@@ -4302,9 +4302,96 @@ async function sendLinks(message) {
   return { ok: true, parts: parts.length, left: left.length };
 }
 
+// ---- addresses written as text (#3321) -----------------------------------------------------
+
+// The selected text, read in the page: a text field's selected part (never a password), else the
+// page's selection, whole and with its line breaks. Self-contained: it runs in the page.
+function selectedText() {
+  let el = document.activeElement;
+  while (el && el.shadowRoot && el.shadowRoot.activeElement) el = el.shadowRoot.activeElement;
+  if (el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && el.type !== "password")) && el.selectionEnd > el.selectionStart) {
+    return el.value.slice(el.selectionStart, el.selectionEnd);
+  }
+  return String(getSelection() || "");
+}
+
+// The web, FTP and magnet addresses written in `text`, each once, in order. What ends one is what
+// ends it in a copied text (the app's transfer.rs, `address_len` and `trim_address`), and also a
+// forum's closing tag ([/url]) and a comma or semicolon before another address. An address shown
+// shortened ("https://x.test/abc…") leads nowhere: left out. `cut`: the text may stop in the
+// middle of an address, so one it ends in is left out too.
+function textAddresses(text, cut = false) {
+  const found = new Set();
+  const start = /(blob:)?((?:https?|ftps?|ftpes):\/\/|magnet:\?)/gi;
+  const starts = /^(?:https?:|ftps?:|ftpes:|magnet:)/i;
+  const ends = /[\s\x00-\x1f\x7f"'<>`{}|\\^“”‘’«»‹›「」『』（）【】《》〈〉，。、；：！？…]/;
+  // Characters without a width, which pages put in long words to let them break.
+  const unseen = /[\u00ad\u200b\u2060\ufeff]/;
+  for (let m; (m = start.exec(text)); ) {
+    const from = m.index + (m[1] || "").length;
+    let end = from + m[2].length;
+    let round = 0;
+    let square = 0;
+    for (; end < text.length; end++) {
+      const c = text[end];
+      if (c === "(") round++;
+      else if (c === ")" && --round < 0) break;
+      else if (c === "[" && text[end + 1] === "/") break;
+      else if (c === "[") square++;
+      else if (c === "]" && --square < 0) break;
+      else if (ends.test(c) && !unseen.test(c)) break;
+      else if ((c === "," || c === ";" || unseen.test(c)) && starts.test(text.slice(end + 1, end + 8))) break;
+    }
+    start.lastIndex = end;
+    // A blob: address is the page's own memory, not its site's file.
+    if (m[1] || text[end] === "…" || (cut && end === text.length)) continue;
+    let url = text.slice(from, end).replace(new RegExp(unseen, "g"), "").replace(/&amp;/g, "&");
+    if (/\.{3}$/.test(url)) continue;
+    url = url.replace(/[.,;:!?]+$/, "");
+    // Markdown's closing ** or __, when it opened right before.
+    const mark = text[from - 1];
+    if (mark === "*" || mark === "_" || mark === "~") {
+      while (url.endsWith(mark)) url = url.slice(0, -1);
+      url = url.replace(/[.,;:!?]+$/, "");
+    }
+    if (/^magnet:/i.test(url)) {
+      // A torrent's only (its hash), as the app takes them.
+      if (/[?&]xt(?:\.\d+)?=urn:bt[im]h:[a-z0-9]/i.test(url)) found.add(url);
+      continue;
+    }
+    try {
+      const u = new URL(url);
+      if (/[^.]/.test(u.hostname)) found.add(u.href);
+    } catch {
+      // Not an address after all ("https://" alone).
+    }
+  }
+  return [...found];
+}
+
+// From this many characters on, the browser's own copy of the selected text (info.selectionText)
+// is taken as possibly cut: a browser may cap it, and doesn't say so.
+const SELECTION_CUT = 1000;
+
+// The addresses written in the selection the menu was opened on, in its frame. The page's own
+// text first: the browser's copy may be cut, and has no line breaks. The copy is for a selection
+// the script can't read (a page closed to extensions, a closed shadow root).
+async function selectedAddresses(info, tab) {
+  let text = "";
+  try {
+    const [res] = await ext.scripting.executeScript({ target: { tabId: tab.id, frameIds: [info.frameId || 0] }, func: selectedText });
+    text = (res && typeof res.result === "string" && res.result) || "";
+  } catch {
+    // The browser's copy below.
+  }
+  if (text.trim()) return textAddresses(text);
+  const copy = info.selectionText || "";
+  return textAddresses(copy, copy.length >= SELECTION_CUT);
+}
+
 // When the user asked and it couldn't be done: the help page's section opens beside (a link
 // MDM refused has none of its own: the connection's).
-const SECTIONS = ["not-installed", "forbidden", "not-running", "host-failed", "too-large", "update-app", "options"];
+const SECTIONS = ["not-installed", "forbidden", "not-running", "host-failed", "too-large", "update-app", "options", "no-links"];
 function explain(why) {
   const at = SECTIONS.includes(why) ? why : "host-failed";
   ext.tabs.create({ url: `${HELP}#${at}` }).catch(() => {});
@@ -4374,6 +4461,7 @@ async function menuClicked(info, tab) {
     } catch {
       // A page extensions may not read (the browser's own, a store).
     }
+    if (info.menuItemId === "mdm-selected" && !links.length) links = await selectedAddresses(info, tab);
     // #1781: the pictures located on the page (its <img>, in every frame; Download selected
     // links: those in the selection), found as the popup's Find images finds them (no size or
     // type left out), after the links and marked (`pageImages`): Link grabber hides them until
@@ -4391,7 +4479,10 @@ async function menuClicked(info, tab) {
     const listed = new Set(links.map(bare));
     const found = await tabImages(tab.id, info.menuItemId === "mdm-selected" ? info.frameId || 0 : null);
     const images = found.images.filter((i) => !i.link && !listed.has(i.url)).map((i) => i.url);
-    if (!links.length && !images.length) return;
+    if (!links.length && !images.length) {
+      explain("no-links");
+      return;
+    }
     const cookies = (await remoteTarget()) ? "" : await cookieHeader(info.pageUrl, { incognito, storeId });
     const reply = await download("links", { links: [...links, ...images], ...(images.length ? { pageImages: images } : {}), referrer: info.pageUrl, cookies, private: incognito });
     // Sent, but a link longer than a whole message was left out: the help page says so.
