@@ -546,6 +546,9 @@ pub fn main() -> std::process::ExitCode {
     // PAC's myIpAddress from the routing table, not a UDP socket (a firewall prompt, #35).
     #[cfg(windows)]
     mdm_engine::net::set_source_lookup(win32::source_address);
+    // yt-dlp, ffmpeg and the other helpers fail with a status instead of Windows' own dialog.
+    #[cfg(windows)]
+    mdm_tools::proc::set_quiet_start(win32::without_error_dialogs);
     // Whether paths may pass Windows' MAX_PATH (#1102): names are fitted to it while they may
     // not. Linux and macOS have no such switch, only their own fixed limits (naming::Limits).
     #[cfg(windows)]

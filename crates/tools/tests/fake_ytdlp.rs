@@ -31,7 +31,8 @@ fn main() -> ExitCode {
     if name.as_deref() == Some("fake-ytdlp") {
         return fake_ytdlp();
     }
-    if name.as_deref() == Some("fake-ffmpeg") {
+    // `ffmpeg`: a copy of MDM's own, as its archive names it (`repair_checks`).
+    if matches!(name.as_deref(), Some("fake-ffmpeg" | "ffmpeg")) {
         return fake_ffmpeg();
     }
     if name.as_deref() == Some("fake-ffprobe") {
@@ -48,6 +49,11 @@ fn main() -> ExitCode {
         // `MDM_FAKE_ONLY=unmerged`: only the checks of streams yt-dlp left apart (#3540).
         if std::env::var_os("MDM_FAKE_ONLY").is_some_and(|o| o == "unmerged") {
             unmerged_checks(&me);
+            return ExitCode::SUCCESS;
+        }
+        // `MDM_FAKE_ONLY=repair`: only MDM's own ffmpeg installed again (#3540).
+        if std::env::var_os("MDM_FAKE_ONLY").is_some_and(|o| o == "repair") {
+            repair_checks(&me);
             return ExitCode::SUCCESS;
         }
         // `MDM_FAKE_ONLY=tracks`: only the saved file's tracks (#3527).
@@ -68,6 +74,7 @@ fn main() -> ExitCode {
         preloaded_checks(&me);
         engine_checks(&me);
         unmerged_checks(&me);
+        repair_checks(&me);
         start_stage_checks(&me);
         recording_checks(&me);
         live_ends_checks(&me);
@@ -715,13 +722,16 @@ fn fake_ytdlp() -> ExitCode {
             } else {
                 named.to_owned()
             };
-            let runs = Command::new(&program)
-                .arg("-version")
-                .stdin(std::process::Stdio::null())
-                .stdout(std::process::Stdio::null())
-                .stderr(std::process::Stdio::null())
-                .status()
-                .is_ok_and(|s| s.success());
+            // An empty program is none for yt-dlp (Python starts it without a shell), though on
+            // macOS Rust's Command has the shell run it as a script that ends well.
+            let runs = std::fs::metadata(&program).is_ok_and(|m| m.len() > 0)
+                && Command::new(&program)
+                    .arg("-version")
+                    .stdin(std::process::Stdio::null())
+                    .stdout(std::process::Stdio::null())
+                    .stderr(std::process::Stdio::null())
+                    .status()
+                    .is_ok_and(|s| s.success());
             if !runs {
                 println!("MDMQ {} 1920x1080", chosen["format_id"].as_str().unwrap());
                 eprintln!(
@@ -3012,30 +3022,46 @@ fn engine_checks(me: &Path) {
     println!("fake_ytdlp: the engine's checks ok");
 }
 
-/// #3540: a video whose picture and sound MDM's engine downloaded, then joined by yt-dlp with the
-/// ffmpeg MDM names. yt-dlp joins them only with an ffmpeg it can start: one it can't (a library
-/// of it missing or blocked: Windows ends it at once, 0xC0000135), or one it doesn't find where
-/// it was told (a program the person chose under another name, given by its folder), and yt-dlp
-/// only warns, leaves the streams apart, ends well and names the joined file it never made. The
-/// download said "yt-dlp said it saved the file, but it isn't there", every time it was tried
-/// again. MDM names the program itself, so one under any name is found and the video is saved;
-/// one that can't start fails the download saying so, why, and that the streams are kept.
-fn unmerged_checks(me: &Path) {
-    use mdm_labserver::{Config, LabServer};
-    let rt = tokio::runtime::Runtime::new().unwrap();
-    let lab = rt.block_on(LabServer::start(Config::default())).unwrap();
-    let page = format!(
-        r#"{{"id": "talk", "title": "Talk", "ext": "mp4", "formats": [
+/// A video of two streams on a lab server, which yt-dlp (the fake) joins with the ffmpeg it is given
+/// (#3540).
+struct TwoStreams {
+    rt: tokio::runtime::Runtime,
+    page: String,
+    _lab: mdm_labserver::LabServer,
+}
+
+impl TwoStreams {
+    fn new() -> TwoStreams {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let lab = rt
+            .block_on(mdm_labserver::LabServer::start(Default::default()))
+            .unwrap();
+        let page = format!(
+            r#"{{"id": "talk", "title": "Talk", "ext": "mp4", "formats": [
         {{"format_id": "137", "ext": "mp4", "protocol": "https", "filesize": 262144,
           "vcodec": "avc1", "acodec": "none", "url": "{}"}},
         {{"format_id": "140", "ext": "m4a", "protocol": "https", "filesize": 65536,
           "vcodec": "none", "acodec": "mp4a", "url": "{}"}}]}}"#,
-        lab.url("/gen/256K/v.mp4?seed=1"),
-        lab.url("/gen/64K/a.m4a?seed=2")
-    );
-    let run = |ffmpeg: &Path| {
+            lab.url("/gen/256K/v.mp4?seed=1"),
+            lab.url("/gen/64K/a.m4a?seed=2")
+        );
+        TwoStreams {
+            rt,
+            page,
+            _lab: lab,
+        }
+    }
+
+    /// Downloaded with `ffmpeg` to its end: how it ended, the files in its folder, and those the
+    /// download says it kept.
+    fn download(
+        &self,
+        me: &Path,
+        ffmpeg: &Path,
+    ) -> (mdm_tools::video::Progress, Vec<String>, Vec<String>) {
+        let (rt, page) = (&self.rt, &self.page);
         let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
-        std::fs::write(tools.path().join("page.json"), &page).unwrap();
+        std::fs::write(tools.path().join("page.json"), page).unwrap();
         let exe = fake_in(me, tools.path());
         let job = VideoJob::start(
             &exe,
@@ -3082,6 +3108,22 @@ fn unmerged_checks(me: &Path) {
             .filter_map(|f| f.file_name())
             .map(|n| n.to_string_lossy().into_owned())
             .collect();
+        (p, files, kept)
+    }
+}
+
+/// #3540: a video whose picture and sound MDM's engine downloaded, then joined by yt-dlp with the
+/// ffmpeg MDM names. yt-dlp joins them only with an ffmpeg it can start: one it can't (a library
+/// of it missing or blocked: Windows ends it at once, 0xC0000135), or one it doesn't find where
+/// it was told (a program the person chose under another name, given by its folder), and yt-dlp
+/// only warns, leaves the streams apart, ends well and names the joined file it never made. The
+/// download said "yt-dlp said it saved the file, but it isn't there", every time it was tried
+/// again. MDM names the program itself, so one under any name is found and the video is saved;
+/// one that can't start fails the download saying so, why, and that the streams are kept.
+fn unmerged_checks(me: &Path) {
+    let two = TwoStreams::new();
+    let run = |ffmpeg: &Path| {
+        let (p, files, kept) = two.download(me, ffmpeg);
         (p.state, files, kept)
     };
     let exe = |name: &str| format!("{name}{}", std::env::consts::EXE_SUFFIX);
@@ -3129,6 +3171,189 @@ fn unmerged_checks(me: &Path) {
         "the streams kept for a Resume"
     );
     println!("unmerged_checks: ok");
+}
+
+/// MDM's own ffmpeg that can't start is installed again, and the video goes on (#3540): once for
+/// each failure, shared by the downloads that fail together, never over a copy the person chose,
+/// and not over and over when the new copy can't start either.
+fn repair_checks(me: &Path) {
+    use mdm_tools::ffmpeg;
+    use mdm_tools::video::FfmpegTrouble;
+    if !ffmpeg::available() {
+        println!("repair_checks: MDM has no ffmpeg of its own here");
+        return;
+    }
+    const VERSION: &str = "9.1.20261207";
+    let name = format!("ffmpeg{}", std::env::consts::EXE_SUFFIX);
+    let build = ffmpeg::build().unwrap();
+    // MDM's build as its archive brings it, `program` its ffmpeg, and the list that names it.
+    let files = tempfile::tempdir().unwrap();
+    let archive = |label: &str, program: &[u8]| -> (PathBuf, String) {
+        use std::io::Write as _;
+        let top = format!("mdm-ffmpeg-9.1-20261207-{build}");
+        let inside = format!("{top}/bin/{name}");
+        let (path, ext) = if cfg!(windows) {
+            let path = files.path().join(format!("{label}.zip"));
+            let mut zip = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
+            let stored = zip::write::SimpleFileOptions::default()
+                .compression_method(zip::CompressionMethod::Stored);
+            zip.start_file(inside, stored).unwrap();
+            zip.write_all(program).unwrap();
+            zip.finish().unwrap();
+            (path, "zip")
+        } else {
+            let mut tar = tar::Builder::new(Vec::new());
+            let mut head = tar::Header::new_gnu();
+            head.set_size(program.len() as u64);
+            head.set_mode(0o755);
+            tar.append_data(&mut head, inside, program).unwrap();
+            let mut xz = Vec::new();
+            lzma_rs::xz_compress(&mut &tar.into_inner().unwrap()[..], &mut xz).unwrap();
+            let path = files.path().join(format!("{label}.tar.xz"));
+            std::fs::write(&path, xz).unwrap();
+            (path, "tar.xz")
+        };
+        let sum = <sha2::Sha256 as sha2::Digest>::digest(std::fs::read(&path).unwrap());
+        let list = format!(
+            "mdm-ffmpeg-builds 1\nsequence 1\nown {} {} {VERSION} {} https://builds.example/{top}.{ext}\n",
+            std::env::consts::OS,
+            std::env::consts::ARCH,
+            hex::encode(sum)
+        );
+        (path, list)
+    };
+    // One that starts (this program; a script where the archive is compressed), and one that can't.
+    let good = if cfg!(windows) {
+        archive("good", &std::fs::read(me).unwrap())
+    } else {
+        archive("good", b"#!/bin/sh\nexit 0\n")
+    };
+    let bad = archive("bad", b"");
+    // A tools folder with MDM's own copy, broken: an empty program can't start, as one whose
+    // library is missing can't.
+    let own_broken = || {
+        let tools = tempfile::tempdir().unwrap();
+        let folder = tools.path().join("ffmpeg").join(VERSION);
+        std::fs::create_dir_all(&folder).unwrap();
+        let exe = folder.join(&name);
+        std::fs::write(&exe, b"").unwrap();
+        let own = mdm_tools::Installed {
+            version: VERSION.into(),
+            exe: exe.clone(),
+        };
+        let current = tools.path().join("ffmpeg").join("current.json");
+        std::fs::write(current, serde_json::to_vec(&own).unwrap()).unwrap();
+        mdm_tools::use_tools_dir(Some(tools.path().to_owned()));
+        (tools, exe)
+    };
+    let installs = |p: &mdm_tools::video::Progress| {
+        log_of(p)
+            .iter()
+            .filter(|l| l.contains("installing it again"))
+            .count()
+    };
+    let len = |exe: &Path| std::fs::metadata(exe).unwrap().len();
+    let two = TwoStreams::new();
+
+    // Repaired: the video is joined.
+    ffmpeg::bring(Some(good.clone()));
+    let (tools, exe) = own_broken();
+    let (p, files_left, _) = two.download(me, &exe);
+    println!(
+        "repair_checks: MDM's own, broken: {:?}, {files_left:?}, ffmpeg {} bytes",
+        p.state,
+        len(&exe)
+    );
+    assert!(
+        matches!(&p.state, State::Done(f) if f.file_name().is_some_and(|n| n == "Talk.mp4")),
+        "repaired and joined: {:?}, {files_left:?}, {:?}",
+        p.state,
+        log_of(&p)
+    );
+    assert_eq!(files_left, ["Talk.mp4"], "nothing left apart");
+    assert_eq!(installs(&p), 1, "{:?}", log_of(&p));
+    assert!(p.ffmpeg.is_none(), "{:?}", p.ffmpeg);
+    assert!(
+        !tools.path().join("ffmpeg").join(".repair").exists(),
+        "the repair's folder goes"
+    );
+
+    // Broken again right after (a security program took it): said, not installed over and over.
+    std::fs::write(&exe, b"").unwrap();
+    let (p, files_left, kept) = two.download(me, &exe);
+    println!(
+        "repair_checks: broken again: {:?}, {files_left:?}",
+        p.failure()
+    );
+    assert!(matches!(p.state, State::Failed(_)), "{:?}", p.state);
+    assert!(
+        matches!(&p.ffmpeg, Some(FfmpegTrouble::Again(folder)) if Some(folder.as_path()) == exe.parent()),
+        "{:?}",
+        p.ffmpeg
+    );
+    assert_eq!(installs(&p), 0, "{:?}", log_of(&p));
+    assert_eq!(len(&exe), 0, "not installed a second time");
+    assert_eq!(kept, ["Talk.f137.mp4", "Talk.f140.m4a"], "kept for Resume");
+
+    // The new copy can't start either: installed once, then said.
+    ffmpeg::bring(Some(bad));
+    let (_tools, exe) = own_broken();
+    let (p, _, kept) = two.download(me, &exe);
+    println!("repair_checks: no better: {:?}", p.failure());
+    assert!(matches!(p.state, State::Failed(_)), "{:?}", p.state);
+    assert!(
+        matches!(p.ffmpeg, Some(FfmpegTrouble::Again(_))),
+        "{:?}",
+        p.ffmpeg
+    );
+    assert_eq!(installs(&p), 1, "{:?}", log_of(&p));
+    assert_eq!(kept, ["Talk.f137.mp4", "Talk.f140.m4a"], "kept for Resume");
+
+    // Several downloads fail at once: one repair, every video joined.
+    ffmpeg::bring(Some(good.clone()));
+    let (_tools, exe) = own_broken();
+    let ended: Vec<_> = std::thread::scope(|s| {
+        let runs: Vec<_> = (0..3)
+            .map(|_| s.spawn(|| two.download(me, &exe).0))
+            .collect();
+        runs.into_iter().map(|r| r.join().unwrap()).collect()
+    });
+    let states: Vec<_> = ended.iter().map(|p| &p.state).collect();
+    println!("repair_checks: three at once: {states:?}");
+    assert!(
+        states.iter().all(|s| matches!(s, State::Done(_))),
+        "{states:?}"
+    );
+    assert_eq!(
+        ended.iter().map(installs).sum::<usize>(),
+        1,
+        "one repair for the three"
+    );
+
+    // The person's own choice, broken: left as it is, and so is MDM's own copy.
+    let (tools, own) = own_broken();
+    let mine = tempfile::tempdir().unwrap();
+    let chosen = mine.path().join(&name);
+    std::fs::write(&chosen, b"not a program").unwrap();
+    std::fs::write(
+        tools.path().join("programs.json"),
+        serde_json::json!({ "ffmpeg": { "version": "8.0", "exe": chosen } }).to_string(),
+    )
+    .unwrap();
+    assert_eq!(
+        ffmpeg::installed(tools.path()).map(|i| i.exe),
+        Some(chosen.clone())
+    );
+    let (p, _, _) = two.download(me, &chosen);
+    println!("repair_checks: a chosen one: {:?}", p.failure());
+    assert!(matches!(p.state, State::Failed(_)), "{:?}", p.state);
+    assert!(p.ffmpeg.is_none() && installs(&p) == 0, "{:?}", log_of(&p));
+    assert_eq!(std::fs::read(&chosen).unwrap(), b"not a program");
+    assert_eq!(len(&own), 0);
+
+    ffmpeg::bring(None);
+    mdm_tools::use_tools_dir(None);
+    println!("repair_checks: ok");
 }
 
 /// A live stream's recording, stopped and saved (`VideoJob::save`): yt-dlp (the fake, `live`

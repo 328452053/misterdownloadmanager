@@ -57,6 +57,8 @@ pub struct Progress {
     /// stays as it is, named in [`Progress::merge_failed`] (deleting the download with its files
     /// removes it).
     pub no_picture: Option<String>,
+    /// It failed for want of MDM's own ffmpeg, which can't start and couldn't be repaired (#3540).
+    pub ffmpeg: Option<FfmpegTrouble>,
     /// The chapter files yt-dlp wrote when split-chapters was used: exact paths, collected from
     /// its `MDMC` line after `--split-chapters`. Empty when the download was not split.
     pub chapter_files: Vec<PathBuf>,
@@ -93,7 +95,45 @@ pub enum Stage {
     Finishing,
 }
 
+/// Why MDM's own ffmpeg, which can't start, is still broken after its repair
+/// ([`Progress::ffmpeg`]).
+#[derive(Clone, Debug)]
+pub enum FfmpegTrouble {
+    /// It was installed again and can't start all the same: something on the computer (often a
+    /// security program) removes or blocks its files, in this folder.
+    Again(PathBuf),
+    /// It couldn't be installed again (why).
+    NotRepaired(Arc<crate::Error>),
+}
+
+impl FfmpegTrouble {
+    /// In English, for the command line.
+    pub fn english(&self) -> String {
+        match self {
+            FfmpegTrouble::Again(folder) => format!(
+                "MDM installed its own ffmpeg again, but it still can't start: a security program may be removing or blocking its files. Allow the folder {} there, then try again after 10 minutes: MDM installs ffmpeg once more",
+                folder.display()
+            ),
+            FfmpegTrouble::NotRepaired(e) => {
+                format!("MDM tried to install its own ffmpeg again, but couldn't: {e}")
+            }
+        }
+    }
+}
+
 impl Progress {
+    /// Why it failed, in English, with what is wrong with MDM's own ffmpeg when that is why (the
+    /// command line); None while it hasn't failed.
+    pub fn failure(&self) -> Option<String> {
+        let State::Failed(e) = &self.state else {
+            return None;
+        };
+        Some(match &self.ffmpeg {
+            Some(trouble) => format!("{e}. {}", trouble.english()),
+            None => e.clone(),
+        })
+    }
+
     /// What the run does now, from what it has said so far (meaningful while it runs).
     pub fn stage(&self) -> Stage {
         if self.merging.is_some() {
@@ -1429,7 +1469,7 @@ impl Recorder {
 const RETRY_FILES: Duration = Duration::from_secs(10);
 
 /// `f` until it works, for [`RETRY_FILES`] at most; its last error then.
-fn retrying<T>(mut f: impl FnMut() -> std::io::Result<T>) -> std::io::Result<T> {
+pub(crate) fn retrying<T>(mut f: impl FnMut() -> std::io::Result<T>) -> std::io::Result<T> {
     let end = Instant::now() + RETRY_FILES;
     loop {
         match f() {
@@ -2774,6 +2814,7 @@ fn supervise(
     let mut relaxed_to: Option<String> = None;
     let mut reroute = true;
     let mut last = String::from("yt-dlp stopped");
+    let mut mended = false;
     let cookies = Cookies::default();
     // An earlier run's recording is never downloaded on to, whatever this run turns out to be.
     if let Err(error) = set_aside_earlier(&ours, progress) {
@@ -2784,6 +2825,7 @@ fn supervise(
         return;
     }
     for _ in 0..5 {
+        let began = Instant::now();
         let page = preloaded.take();
         // Being saved: no run after it, another look-up neither. Before each run, a file of ours
         // yt-dlp left as MPEG-TS is made an MP4 with a check first: neither MDM's engine nor
@@ -2934,6 +2976,12 @@ fn supervise(
             }
             Attempt::MergeFailed(error, ids) => {
                 end(child);
+                // MDM's own ffmpeg was broken and is repaired: once more, the streams in place.
+                if mend_ffmpeg(&ours, engine, progress, began, &mut mended) {
+                    progress.lock().unwrap().merging = None;
+                    last = error;
+                    continue;
+                }
                 // The streams stay for Resume (the merge's own unfinished file is gone).
                 let kept = template_of(&ours)
                     .map(|(dir, stem)| kept_parts(&dir, &stem, &ids))
@@ -3003,6 +3051,10 @@ fn supervise(
                 } else if rerouted && !looked_again {
                     looked_again = true;
                     note(progress, format!("{error}; looking the page up again"));
+                } else if (error.contains("ffmpeg") || error.contains("ffprobe"))
+                    && mend_ffmpeg(&ours, engine, progress, began, &mut mended)
+                {
+                    // A sound to convert or a part to cut: once more, MDM's own ffmpeg repaired.
                 } else {
                     last = error;
                     break;
@@ -3017,6 +3069,71 @@ fn supervise(
         p.speed = 0.0;
         p.state = State::Failed(last);
     }
+}
+
+/// A run that began at `began` failed for want of the ffmpeg it was given: when that is MDM's own
+/// and can't start, it is repaired ([`crate::ffmpeg::mend`], #3540). Whether to run again; when it
+/// is still broken, `progress` says why. `mended`: this download had it repaired already; set once
+/// it has (one repair for each failure).
+///
+/// Not for a live stream: another run would record it again, from now on.
+fn mend_ffmpeg(
+    ours: &[String],
+    engine: Option<&ByEngine>,
+    progress: &Mutex<Progress>,
+    began: Instant,
+    mended: &mut bool,
+) -> bool {
+    use crate::ffmpeg::Mended;
+    let (Some(exe), Some(dir)) = (ffmpeg_of(ours), crate::tools_dir()) else {
+        return false;
+    };
+    if progress.lock().unwrap().helper == Some(crate::streams::Helper::Live) {
+        return false;
+    }
+    // Downloaded as Install ffmpeg does: as MDM itself, through the download's proxy, DNS and
+    // network adapter.
+    let net = engine.map(|e| mdm_engine::Options {
+        dns: e.engine.opts.dns.clone(),
+        route: e.engine.opts.route.clone(),
+        ..crate::net(e.engine.opts.proxy.clone())
+    });
+    let rt = match tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+    {
+        Ok(rt) => rt,
+        Err(e) => {
+            tracing::warn!("video: ffmpeg can't be repaired: {e}");
+            return false;
+        }
+    };
+    let say = |text: String| note(progress, text);
+    let got = rt.block_on(async {
+        // Stopped meanwhile: the repair is given up (its download goes on where it was next time).
+        let stopped = async {
+            while progress.lock().unwrap().state != State::Stopped {
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+        };
+        tokio::select! {
+            got = crate::ffmpeg::mend(&dir, &exe, net.as_ref(), began, *mended, &say) => got,
+            () = stopped => Mended::Left,
+        }
+    });
+    let trouble = match got {
+        Mended::Left => return false,
+        Mended::Repaired if !*mended => {
+            *mended = true;
+            return true;
+        }
+        Mended::Repaired | Mended::Again => {
+            FfmpegTrouble::Again(exe.parent().map(Path::to_owned).unwrap_or_default())
+        }
+        Mended::Failed(e) => FfmpegTrouble::NotRepaired(e),
+    };
+    progress.lock().unwrap().ffmpeg = Some(trouble);
+    false
 }
 
 /// The download done, saved as `f` (`problems`: the subtitles that didn't come with it): named
@@ -5038,6 +5155,7 @@ impl VideoJob {
             merging: None,
             merge_failed: None,
             no_picture: None,
+            ffmpeg: None,
             chapter_files: Vec::new(),
             recorded: 0,
             recording: false,
@@ -5336,6 +5454,7 @@ mod tests {
             merging: None,
             merge_failed: None,
             no_picture: None,
+            ffmpeg: None,
             chapter_files: Vec::new(),
             recorded: 0,
             recording: false,
@@ -5393,6 +5512,7 @@ mod tests {
             merging: None,
             merge_failed: None,
             no_picture: None,
+            ffmpeg: None,
             chapter_files: Vec::new(),
             recorded: 0,
             recording: false,
@@ -5713,6 +5833,7 @@ mod tests {
             merging: None,
             merge_failed: None,
             no_picture: None,
+            ffmpeg: None,
             chapter_files: Vec::new(),
             recorded: 0,
             recording: false,

@@ -1737,14 +1737,15 @@ async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::R
                     None,
                     container,
                 )?;
-                let state = loop {
+                let p = loop {
                     tokio::time::sleep(std::time::Duration::from_millis(500)).await;
-                    let s = job.progress().state;
-                    if s != mdm_tools::video::State::Running {
-                        break s;
+                    let p = job.progress();
+                    if p.state != mdm_tools::video::State::Running {
+                        break p;
                     }
                 };
-                match state {
+                let failure = p.failure();
+                match p.state {
                     mdm_tools::video::State::Done(f) => {
                         if json {
                             emit(json!({ "event": "done", "index": e.index, "path": f }));
@@ -1754,12 +1755,11 @@ async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::R
                     }
                     other => {
                         failed += 1;
+                        let why = failure.unwrap_or_else(|| format!("{other:?}"));
                         if json {
-                            emit(
-                                json!({ "event": "failed", "index": e.index, "error": format!("{other:?}") }),
-                            );
+                            emit(json!({ "event": "failed", "index": e.index, "error": why }));
                         } else {
-                            println!("[{}/{n}] failed: {} ({other:?})", i + 1, e.title);
+                            println!("[{}/{n}] failed: {} ({why})", i + 1, e.title);
                         }
                     }
                 }
@@ -2015,6 +2015,7 @@ async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::R
                 {
                     eprintln!();
                 }
+                let failure = p.failure();
                 match p.state {
                     mdm_tools::video::State::Running => {}
                     mdm_tools::video::State::Done(f) => {
@@ -2077,8 +2078,9 @@ async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::R
                     {
                         anyhow::bail!(NoFormat::new(without_list_advice(&e), &v, &choices))
                     }
-                    // yt-dlp's words, not `Failed("…")`.
-                    mdm_tools::video::State::Failed(e) => anyhow::bail!(e),
+                    // yt-dlp's words, not `Failed("…")`, and what is wrong with MDM's own ffmpeg
+                    // when that is why (#3540).
+                    mdm_tools::video::State::Failed(e) => anyhow::bail!(failure.unwrap_or(e)),
                     other => anyhow::bail!("{other:?}"),
                 }
             }

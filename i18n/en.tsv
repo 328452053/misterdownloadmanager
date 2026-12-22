@@ -4113,6 +4113,13 @@
 #. text in settingsnames.rs
 #. Import settings: the public trackers' list MDM uses when none is typed
 	MDM's default list	MDM's default list
+#. text in the download list (sizes, speeds, status)
+#. why a video download failed: MDM's copy of ffmpeg stopped working and couldn't be installed again; {error} = why, in plain words; Resume = the button
+#. {error} = an error message (keep the braces as they are)
+	MDM's ffmpeg can't start, and MDM couldn't install it again: {error}. Resume tries once more	MDM's ffmpeg can't start, and MDM couldn't install it again: {error}. Resume tries once more
+#. text in the download list (sizes, speeds, status)
+#. why a video download failed: MDM's copy of ffmpeg stopped working, MDM installed it again, and it still doesn't start; {folder} = the folder ffmpeg is in, to allow in the security program (antivirus); Resume = the button. Keep it short: it has five lines
+	MDM's ffmpeg can't start, even installed again: a security program may be removing or blocking it. Allow this folder there, then press Resume after 10 minutes: {folder}	MDM's ffmpeg can't start, even installed again: a security program may be removing or blocking it. Allow this folder there, then press Resume after 10 minutes: {folder}
 #. text in startcheck.rs
 #. the helpers' folder window (Linux, macOS), at a start where the folder is on a drive mounted "noexec" (keep the word): no program can run from it; {folder} = the folder's path; MDM_DATA_DIR = keep the name
 	MDM's helpers' folder ({folder}) is on a drive that doesn't let programs run (mounted noexec), so yt-dlp, ffmpeg and MDM's other helpers can't start, and videos won't download. Mount the drive without noexec, or start MDM with its data folder on another drive (MDM_DATA_DIR), then choose Check again.	MDM's helpers' folder ({folder}) is on a drive that doesn't let programs run (mounted noexec), so yt-dlp, ffmpeg and MDM's other helpers can't start, and videos won't download. Mount the drive without noexec, or start MDM with its data folder on another drive (MDM_DATA_DIR), then choose Check again.

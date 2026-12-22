@@ -155,6 +155,7 @@ kernel32.dll	GetDiskFreeSpaceExW	5.1	docs: sdk-api-src/content/fileapi/nf-fileap
 kernel32.dll	GetDriveTypeW	5.1	docs: sdk-api-src/content/fileapi/nf-fileapi-getdrivetypea.md (Windows XP [desktop apps | UWP apps])
 kernel32.dll	GetEnvironmentStringsW	5.1	docs: sdk-api-src/content/processenv/nf-processenv-getenvironmentstrings.md (Windows XP [desktop apps | UWP apps])
 kernel32.dll	GetEnvironmentVariableW	5.1	docs: sdk-api-src/content/processenv/nf-processenv-getenvironmentvariablea.md (Windows XP [desktop apps | UWP apps])
+kernel32.dll	GetErrorMode	6.0	docs: Microsoft Learn, Minimum supported client (Windows Vista)
 kernel32.dll	GetExitCodeProcess	5.1	docs: sdk-api-src/content/processthreadsapi/nf-processthreadsapi-getexitcodeprocess.md (Windows XP [desktop apps | UWP apps])
 kernel32.dll	GetFileAttributesW	5.1	docs: sdk-api-src/content/fileapi/nf-fileapi-getfileattributesa.md (Windows XP [desktop apps | UWP apps])
 kernel32.dll	GetFileInformationByHandle	5.1	docs: sdk-api-src/content/fileapi/nf-fileapi-getfileinformationbyhandle.md (Windows XP [desktop apps only])
@@ -265,6 +266,7 @@ kernel32.dll	SetConsoleMode	5.0	the Console docs (learn.microsoft.com/windows/co
 kernel32.dll	SetConsoleTextAttribute	5.0	the Console docs (learn.microsoft.com/windows/console/setconsoletextattribute): Windows 2000 Professional
 kernel32.dll	SetEndOfFile	5.1	docs: sdk-api-src/content/fileapi/nf-fileapi-setendoffile.md (Windows XP [desktop apps | UWP apps])
 kernel32.dll	SetEnvironmentVariableW	5.1	docs: sdk-api-src/content/processenv/nf-processenv-setenvironmentvariablea.md (Windows XP [desktop apps | UWP apps])
+kernel32.dll	SetErrorMode	5.1	docs: Microsoft Learn, Minimum supported client (Windows XP)
 kernel32.dll	SetEvent	5.1	docs: Microsoft Learn, Minimum supported client (Windows XP)
 kernel32.dll	SetFileAttributesW	5.1	docs: Microsoft Learn, Minimum supported client (Windows XP)
 kernel32.dll	SetFileCompletionNotificationModes	6.0	docs: sdk-api-src/content/winbase/nf-winbase-setfilecompletionnotificationmodes.md (Windows Vista [desktop apps | UWP apps])

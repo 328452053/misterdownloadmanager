@@ -14469,3 +14469,86 @@ pub fn network_state() -> Option<crate::metered::NetState> {
 pub fn network_state() -> Option<crate::metered::NetState> {
     None
 }
+
+/// Run `start` (a helper's start, `mdm_tools::proc::set_quiet_start`) with Windows' critical error
+/// dialogs off, as the program it starts takes this process' error mode. Put back after: a program
+/// the user opens from MDM keeps Windows' own message about a missing DLL.
+pub fn without_error_dialogs(start: &mut dyn FnMut()) {
+    use windows_sys::Win32::System::Diagnostics::Debug::{
+        GetErrorMode, SEM_FAILCRITICALERRORS, SetErrorMode,
+    };
+    // SAFETY: both calls take and give plain flags of this process.
+    let before = unsafe { GetErrorMode() };
+    // SAFETY: as above.
+    unsafe { SetErrorMode(before | SEM_FAILCRITICALERRORS) };
+    start();
+    // SAFETY: as above.
+    unsafe { SetErrorMode(before) };
+}
+
+#[cfg(test)]
+mod error_dialog_tests {
+    use windows_sys::Win32::System::Diagnostics::Debug::{
+        GetErrorMode, SEM_FAILCRITICALERRORS, SetErrorMode,
+    };
+
+    const SAY: &str = "MDM_TEST_SAY_ERROR_MODE";
+    const ALONE: &str = "MDM_TEST_ERROR_MODE_ALONE";
+
+    /// The helper of the test below: this test program again, saying the mode it was given.
+    #[test]
+    fn says_its_error_mode() {
+        if std::env::var_os(SAY).is_some() {
+            // SAFETY: gives plain flags.
+            println!("error mode {}.", unsafe { GetErrorMode() });
+        }
+    }
+
+    /// A helper is started with Windows' error dialogs off, and MDM's own mode is as it was. In a
+    /// process of its own: the mode is the whole process', and other tests start helpers too.
+    #[test]
+    fn a_helper_that_cannot_start_shows_no_dialog() {
+        use std::io::Read;
+        if std::env::var_os(ALONE).is_none() {
+            let out = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "win32::error_dialog_tests::a_helper_that_cannot_start_shows_no_dialog",
+                    "--nocapture",
+                ])
+                .env(ALONE, "1")
+                .output()
+                .unwrap();
+            let said = String::from_utf8_lossy(&out.stdout);
+            assert!(
+                out.status.success() && said.contains("1 passed"),
+                "{said}{}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+            return;
+        }
+        // A shell (Git's) may have started the tests with the dialogs off already.
+        // SAFETY: plain flags.
+        unsafe { SetErrorMode(0) };
+        mdm_tools::proc::set_quiet_start(super::without_error_dialogs);
+        let mut cmd = std::process::Command::new(std::env::current_exe().unwrap());
+        cmd.args([
+            "--exact",
+            "win32::error_dialog_tests::says_its_error_mode",
+            "--nocapture",
+        ])
+        .env(SAY, "1");
+        let mut helper = mdm_tools::proc::spawn(cmd, "the test").unwrap();
+        let mut said = String::new();
+        let mut out = helper.child.stdout.take().unwrap();
+        out.read_to_string(&mut said).unwrap();
+        let mode: u32 = said
+            .split_once("error mode ")
+            .and_then(|(_, rest)| rest.split_once('.'))
+            .and_then(|(mode, _)| mode.parse().ok())
+            .unwrap_or_else(|| panic!("no mode in {said:?}"));
+        assert_eq!(mode & SEM_FAILCRITICALERRORS, SEM_FAILCRITICALERRORS);
+        // SAFETY: gives plain flags.
+        assert_eq!(unsafe { GetErrorMode() }, 0, "MDM's own mode is put back");
+    }
+}

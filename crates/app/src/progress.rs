@@ -1913,13 +1913,16 @@ impl Progress {
             }
         }
         if explained {
-            winui::paragraph(
+            // Above the Server row: a longer reason is cut there, whole on hover.
+            winui::paragraph_until(
+                ui,
                 p,
                 o.x + 33.0,
                 o.y + 80.0,
                 &crate::i18n::sentence_start(item.error.as_deref().unwrap_or_default()),
                 winui::TEXT(),
                 o.x + PAGE_TEXT_RIGHT,
+                o.y + 149.0,
                 16.0,
             );
         }

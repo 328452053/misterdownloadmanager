@@ -562,6 +562,10 @@ pub struct ToolState {
     /// When a failing download last had it checked ([`heal`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub healed: Option<i64>,
+    /// When MDM last installed its own copy again because it couldn't start
+    /// ([`crate::ffmpeg::mend`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repaired: Option<i64>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
