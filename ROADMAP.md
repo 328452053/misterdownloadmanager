@@ -3763,6 +3763,9 @@ Released on 2026-12-20: everything below is in version 0.6.1.
 
 These ship in the next version.
 
+- ✅ Files of deleted downloads no longer stay behind when MDM closes, or the computer shuts down,
+  in the middle of the delete: the next start finishes it, and keeps any file changed or replaced
+  meanwhile
 - ✅ Add URL's page files: the window stays open while the page is read, a page without files
   adds nothing and says so there, a sign-in typed in Add URL goes with the page's files on the
   same site, and a file linked with different `#fragment`s is listed once

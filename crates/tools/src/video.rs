@@ -1410,19 +1410,37 @@ fn yt_dlp_leftover(rest: &str, outputs: bool) -> bool {
 /// [`yt_dlp_leftover`] tells them, letter case aside: what an unfinished run left, and with
 /// `outputs` the finished file and its subtitles. A file not of that shape is left alone.
 pub fn own_files(dir: &Path, stem: &str, outputs: bool) -> Vec<PathBuf> {
-    let prefix = format!("{}.", stem.to_lowercase());
-    let Ok(rd) = std::fs::read_dir(dir) else {
-        return Vec::new();
-    };
-    rd.filter_map(Result::ok)
-        .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
-        .filter(|e| {
-            let name = e.file_name().to_string_lossy().to_lowercase();
-            name.strip_prefix(&prefix)
-                .is_some_and(|rest| yt_dlp_leftover(rest, outputs))
-        })
-        .map(|e| e.path())
-        .collect()
+    Looks::default().own_files(dir, stem, outputs)
+}
+
+/// Looks for what yt-dlp left ([`own_files`]) for many downloads one after the other, each folder
+/// read once: a folder's files as they were at its first look. Read again for each, thousands of
+/// videos deleted together took their folder's size times their number.
+#[derive(Default)]
+pub struct Looks(std::collections::HashMap<PathBuf, Vec<(String, PathBuf)>>);
+
+impl Looks {
+    /// [`own_files`], in the order of their names.
+    pub fn own_files(&mut self, dir: &Path, stem: &str, outputs: bool) -> Vec<PathBuf> {
+        let files = self.0.entry(dir.to_owned()).or_insert_with(|| {
+            let mut files: Vec<(String, PathBuf)> = (std::fs::read_dir(dir).into_iter())
+                .flatten()
+                .filter_map(Result::ok)
+                .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
+                .map(|e| (e.file_name().to_string_lossy().to_lowercase(), e.path()))
+                .collect();
+            files.sort();
+            files
+        });
+        let prefix = format!("{}.", stem.to_lowercase());
+        let first = files.partition_point(|(name, _)| *name < prefix);
+        files[first..]
+            .iter()
+            .map_while(|(name, path)| Some((name.strip_prefix(&prefix)?, path)))
+            .filter(|(rest, _)| yt_dlp_leftover(rest, outputs))
+            .map(|(_, path)| path.clone())
+            .collect()
+    }
 }
 
 pub struct VideoJob {

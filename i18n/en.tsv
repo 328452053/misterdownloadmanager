@@ -4109,6 +4109,9 @@
 #. text in remote.rs
 #. remote control page (on a phone): no pairing code is shown in MDM; "Pair a device" is MDM's button
 	MDM shows no code now. Click Pair a device there first.	MDM shows no code now. Click Pair a device there first.
+#. text in the main window's messages (deleting downloads' files)
+#. after "{file} could not be deleted from the disk: ": MDM was closed while it was still deleting, and at its next start can't be sure it is still the same file
+	MDM was closed first, and the file may have changed since, so it was kept	MDM was closed first, and the file may have changed since, so it was kept
 #. text in videophone.rs
 #. the phone's Download video page: "Signed in, try again" found no sign-in for the site in MDM's browser; {site} the site
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)

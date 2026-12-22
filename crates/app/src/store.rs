@@ -96,6 +96,11 @@ pub fn take_trouble() -> Option<Trouble> {
     start_trouble().lock().unwrap().take()
 }
 
+/// Whether the list wasn't read as it stood, and that wasn't said yet ([`take_trouble`]).
+pub fn in_trouble() -> bool {
+    start_trouble().lock().unwrap().is_some()
+}
+
 fn start_trouble() -> &'static Mutex<Option<Trouble>> {
     static TROUBLE: Mutex<Option<Trouble>> = Mutex::new(None);
     &TROUBLE

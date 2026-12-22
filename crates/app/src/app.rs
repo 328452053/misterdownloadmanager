@@ -394,7 +394,7 @@ fn replaced(items: &[Item], id: u64, yt_dlp: bool) -> Option<crate::deleter::Doo
     let later = yt_dlp
         .then(|| LeftoverSearch::of(items, id, true))
         .flatten()
-        .map(|s| Box::new(move || s.find()) as crate::deleter::Later);
+        .map(|s| Box::new(move |looks: &mut _| s.find(looks)) as crate::deleter::Later);
     let others = items
         .iter()
         .filter(|i| i.id != id)
@@ -424,7 +424,8 @@ fn replaced_files(items: &[Item], id: u64, yt_dlp: bool) -> Option<Vec<PathBuf>>
 /// download that isn't a video.
 #[cfg(test)]
 fn video_leftovers(items: &[Item], id: u64, outputs: bool) -> Vec<PathBuf> {
-    LeftoverSearch::of(items, id, outputs).map_or_else(Vec::new, LeftoverSearch::find)
+    LeftoverSearch::of(items, id, outputs)
+        .map_or_else(Vec::new, |s| s.find(&mut Default::default()))
 }
 
 /// [`video_leftovers`] in two steps: what to look for, from the list (no disk), then the look in
@@ -456,6 +457,48 @@ struct Place {
     named: [Option<String>; 2],
     /// When it goes among the downloads deleted together; `usize::MAX`: it stays.
     turn: usize,
+}
+
+impl Place {
+    /// Whether the file at `path`, called `name` (both in lowercase), may be this download's.
+    fn may_own(&self, path: &str, name: &str) -> bool {
+        self.path == path || self.named.iter().flatten().any(|n| name.starts_with(n))
+    }
+}
+
+/// What the list `items` holds on the disk, for the deletes an earlier run left
+/// ([`crate::deleter::Deleter::resume`]): a row's file, state and part file, the one it is to
+/// replace, where it is being moved from, a video's kept parts and chapters, a torrent's files;
+/// and of the files found by their names, any that may be a row's. Letter case aside.
+fn listed(items: &[Item]) -> crate::deleter::Listed {
+    let low = |p: &std::path::Path| p.to_string_lossy().to_lowercase();
+    let mut held = Vec::new();
+    for i in items {
+        item_claims(i, &mut held);
+        for place in [Some(&i.dest), i.replace_file.as_ref(), i.move_from.as_ref()]
+            .into_iter()
+            .flatten()
+        {
+            held.push(place.clone());
+            held.push(mdm_engine::state::state_path(place));
+            held.push(mdm_engine::naming::part_path(place));
+        }
+        if let Some(v) = &i.video {
+            held.extend(v.parts.iter().chain(&v.chapter_files).cloned());
+        }
+        held.extend(i.preview_made.iter().cloned());
+    }
+    let held: HashSet<String> = held.iter().map(|p| low(p)).collect();
+    let places = Places::of(items, &Default::default());
+    Box::new(move |file, by_name| {
+        let path = low(file);
+        let name = file.file_name().map(|n| n.to_string_lossy().to_lowercase());
+        held.contains(&path)
+            || by_name
+                && (file.parent().and_then(|f| places.0.get(&low(f))))
+                    .zip(name)
+                    .is_some_and(|(there, name)| there.iter().any(|o| o.may_own(&path, &name)))
+    })
 }
 
 /// The downloads' places by folder (in lowercase), looked at once for all those deleted together.
@@ -535,19 +578,19 @@ impl LeftoverSearch {
         })
     }
 
-    /// The look in the folder (the disk).
-    fn find(self) -> Vec<PathBuf> {
+    /// The look in the folder (the disk), shared with those deleted together (`looks`).
+    fn find(&self, looks: &mut mdm_tools::video::Looks) -> Vec<PathBuf> {
         let low = |p: &std::path::Path| p.to_string_lossy().to_lowercase();
-        let mut found = mdm_tools::video::own_files(&self.dir, &self.stem, self.outputs);
-        for p in self.kept {
-            if p.is_file() && !found.iter().any(|f| low(f) == low(&p)) {
-                found.push(p);
+        let mut found = looks.own_files(&self.dir, &self.stem, self.outputs);
+        for p in &self.kept {
+            if p.is_file() && !found.iter().any(|f| low(f) == low(p)) {
+                found.push(p.clone());
             }
         }
         // The chapter files its split made, by their recorded paths (never a pattern).
-        for p in self.chapter_files {
-            if p.is_file() && !found.iter().any(|f| low(f) == low(&p)) {
-                found.push(p);
+        for p in &self.chapter_files {
+            if p.is_file() && !found.iter().any(|f| low(f) == low(p)) {
+                found.push(p.clone());
             }
         }
         found
@@ -560,9 +603,7 @@ impl LeftoverSearch {
                 let path = low(f);
                 !(self.places.iter())
                     .filter(|o| o.id != self.id && o.turn > self.turn)
-                    .any(|o| {
-                        o.path == path || o.named.iter().flatten().any(|n| name.starts_with(n))
-                    })
+                    .any(|o| o.may_own(&path, &name))
             })
             .collect()
     }
@@ -3310,6 +3351,11 @@ impl App {
         );
         // Moves MDM's end cut short (#1739): settled by their files, beside the window.
         app.settle_moves();
+        // Deletes it cut short: gone on with, beside the window. Not when the list wasn't read
+        // as it stood: what it holds isn't known then, so they wait for a start that knows.
+        if app.deleter.left_over() && !crate::store::in_trouble() {
+            app.deleter.resume(listed(&app.items));
+        }
         app.remote = remote;
         app.aria2_server = Some(aria2_server);
         app.aria2_apply();
@@ -7926,7 +7972,7 @@ impl App {
                         LeftoverSearch::among(places, i, false, turn)
                     })
                     .flatten()
-                    .map(|s| Box::new(move || s.find()) as crate::deleter::Later);
+                    .map(|s| Box::new(move |looks: &mut _| s.find(looks)) as crate::deleter::Later);
                 // Its finished file to the system's bin where it can be (#2661), as decided once.
                 let to_bin = bin.goes_to_bin(i);
                 doomed.push(
@@ -15320,7 +15366,13 @@ impl App {
             self.dirty = true;
         }
         if self.dirty && self.last_save.elapsed() > Duration::from_secs(1) {
-            let _ = self.save_now();
+            // Not without the rows of a delete that isn't written down yet: a crash in between
+            // would leave files nothing knows of.
+            if self.deleter.recording() {
+                ctx.request_repaint_after(Duration::from_millis(50));
+            } else {
+                let _ = self.save_now();
+            }
         }
         if let Some(outcome) = self.saver.outcome() {
             self.report_save(outcome);
@@ -23247,6 +23299,8 @@ impl App {
     pub(crate) fn flush_background(&mut self) {
         self.phone_leave();
         if self.dirty {
+            // The system may end the app from here on without a word.
+            self.deleter.write_down(Duration::from_millis(500));
             let _ = self.save_now();
         }
     }
@@ -23359,10 +23413,20 @@ impl App {
         // Any phone soft-delete still waiting for its Undo snackbar goes for good before the
         // deleter finishes and the list is written.
         self.phone_empty_trash();
-        // The files of downloads deleted just before (#1170), a little while: a disk that holds
-        // them doesn't hold the end (they stay then).
-        if !self.deleter.finish(left(Duration::from_secs(3))) {
-            tracing::warn!("delete: some deleted downloads' files were still being deleted");
+        // The files of downloads deleted just before (#1170), a little while: thousands of them,
+        // or a disk that holds them, don't hold the end, nor take the time a session's end keeps
+        // for the list. What is left is written down (undeleted.rs), for the next start.
+        let mut wait = left(Duration::from_secs(3));
+        if deadline.is_some() {
+            wait = wait.min(until.saturating_duration_since(Instant::now()));
+        }
+        if !self.deleter.finish(wait) {
+            tracing::warn!(
+                "delete: some deleted downloads' files were still being deleted: the next start \
+                 goes on"
+            );
+            let most = deadline.map_or(Duration::from_secs(3), |_| SESSION_END_LIST / 2);
+            self.deleter.write_down(left(most));
         }
         // The feeds as last handed to their saver.
         if !self.rss_saver.flush_until(deadline) {
@@ -28280,6 +28344,41 @@ mod start_disk_tests {
                 ids.reverse();
             }
         }
+    }
+
+    /// What a delete finished at a later start must leave: everything a row holds on the disk,
+    /// and of the files found by their names those that may be a row's.
+    #[test]
+    fn a_later_starts_delete_spares_what_the_list_holds() {
+        let dir = std::env::temp_dir();
+        let at = |name: &str| dir.join(name);
+        let mut moving = row(2, at("moved.iso"), Status::Stopped);
+        moving.move_from = Some(at("before.iso"));
+        let mut again = row(3, at("new.zip"), Status::Stopped);
+        again.replace_file = Some(at("old.zip"));
+        let listed = listed(&[
+            row(1, at("Plain.zip"), Status::Complete),
+            moving,
+            again,
+            video(4, &dir, "Clip.mp4"),
+        ]);
+        let part = |name: &str| mdm_engine::naming::part_path(&at(name));
+        for held in [
+            at("plain.ZIP"),
+            part("Plain.zip"),
+            state_path(&at("moved.iso")),
+            part("before.iso"),
+            at("old.zip"),
+            at("clip.mp4"),
+        ] {
+            assert!(listed(&held, false), "{}", held.display());
+        }
+        assert!(listed(&at("Clip.f137.mp4"), true));
+        for free in ["Clip.f137.mp4", "Plain.txt", "other.zip"] {
+            assert!(!listed(&at(free), false), "{free}");
+        }
+        assert!(!listed(&at("Clipper.f137.mp4"), true));
+        assert!(!listed(&dir.join("elsewhere").join("Clip.f137.mp4"), true));
     }
 
     /// Torrents deleted together: each one's delete spares the files of the downloads that stay,

@@ -128,6 +128,7 @@ mod transfer;
 mod trash;
 #[cfg(not(target_os = "android"))]
 mod tray;
+mod undeleted;
 // Android has no notification-area icon: the app's ongoing notification stands for it there.
 #[cfg(target_os = "android")]
 #[path = "tray/none.rs"]
