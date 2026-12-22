@@ -6,6 +6,9 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Bug reports are welcome in
 [Issues](https://github.com/anefzaoui/misterdownloadmanager/issues), ideas in
 [Discussions](https://github.com/anefzaoui/misterdownloadmanager/discussions/categories/ideas).
 
+The newest lines are in [roadmap/](roadmap), one small file for each change; the next release
+moves them into this page.
+
 ✅ done · 🔄 being built · 📋 planned · 🔍 looking into it
 
 ## Version 0.5.0

@@ -25,6 +25,7 @@ How Mister Download Manager's pieces fit together.
 | `extension/` | — | The Chromium (MV3) and Firefox extension |
 | `docs/` | — | The user guide and tutorials, this file, the benchmark data; the website makes the guide its help pages, which Help opens |
 | `changes/` | — | The next release's changelog entries, one file per change (CONTRIBUTING.md); `tools/release/changelog.py` puts them in CHANGELOG.md's `[Unreleased]` where it is read, and the release moves them into its section |
+| `roadmap/` | — | ROADMAP.md's coming lines, one file per change (CONTRIBUTING.md); `tools/release/roadmap.py` puts them in ROADMAP.md at a release |
 | `website/` | — | misterdownloadmanager.com's own pages (home, download, features, themes, FAQ); `tools/website/build.py` adds the help from `docs/` and the news from the CHANGELOG, in 22 languages, and GitHub Pages publishes it |
 
 Dependencies point inward: `app`, `cli`, `mcp`, `nmhost` and `remote` use `engine` and `ipc`; the engine knows

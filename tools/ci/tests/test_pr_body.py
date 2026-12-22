@@ -59,6 +59,14 @@ class Roadmap(unittest.TestCase):
     def test_both_files_pass(self):
         self.assertEqual(pr_body.check(event(GOOD), APP + ["ROADMAP.md", "CHANGELOG.md"]), [])
 
+    def test_a_roadmap_file_counts_as_the_roadmap(self):
+        self.assertEqual(pr_body.check(event(GOOD), APP + ["roadmap/fix-x.md", "changes/fix-x.md"]), [])
+        for other in ("roadmap/README.md", "roadmap/sub/x.md", "roadmap/x.txt", "docs/roadmap/x.md"):
+            with self.subTest(other=other):
+                got = pr_body.check(event(GOOD), APP + [other, "changes/fix-x.md"])
+                self.assertEqual(rules(got), {"pr-roadmap": "error"})
+                self.assertIn("add a file roadmap/<branch>.md", got[0].message)
+
     def test_a_changelog_fragment_counts_as_the_changelog(self):
         for entry in ("changes/fix-video-names.md", "changes/Fix_2.x.md"):
             with self.subTest(entry=entry):

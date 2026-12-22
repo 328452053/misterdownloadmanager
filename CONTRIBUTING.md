@@ -151,8 +151,8 @@ node tools/extension/test.mjs
 ```
 
 The pull request's description ends with a `Verified:` line (how you ran the change) and a
-`Not verified:` line (what you couldn't check); a change users see adds its ROADMAP.md line and
-its changelog entry (below), and a change people can see shows its [screenshots](#screenshots).
+`Not verified:` line (what you couldn't check); a change users see adds its roadmap line and
+its changelog entry (a small file each, below), and a change people can see shows its [screenshots](#screenshots).
 CI checks these (`tools/ci/pr_body.py`).
 
 ### Changelog entries
@@ -177,6 +177,26 @@ in; `python tools/release/changelog.py check` checks every entry (CI does too, w
 the entries in its `[Unreleased]` section. Within a section, entries follow their files' names. A
 release moves them all into its own section of CHANGELOG.md and deletes the files
 ([RELEASING.md](RELEASING.md)).
+
+### Roadmap lines
+
+The change's line in [ROADMAP.md](ROADMAP.md) is a small file too, in [`roadmap/`](roadmap) and
+named the same way (`roadmap/fix-video-names.md`). It holds a heading that says where the line
+goes (`### Done`, `### Being built`, `### Bugs being looked into`, `### Planned: Downloads` or
+`### Planned: Look and performance`) and one entry that ends with its issue's link:
+
+```markdown
+### Done
+
+- Videos saved from a page are named after the page's title
+  ([#123](https://github.com/anefzaoui/misterdownloadmanager/issues/123))
+```
+
+When ROADMAP.md already has the item (as planned, for example), a line `Replaces: <its first
+words>` above the entry moves it. `python tools/release/roadmap.py new Done` writes the file for
+your branch, and `python tools/release/roadmap.py check` checks it;
+[roadmap/README.md](roadmap/README.md) has the rest. A pull request that already edits ROADMAP.md
+itself stays valid: nothing to redo.
 
 Keep changes focused and match the code around them. A few rules hold everywhere:
 
