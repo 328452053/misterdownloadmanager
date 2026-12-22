@@ -8971,6 +8971,16 @@ impl App {
         }
         let name = mdm_engine::naming::file_name(None, &url);
         if mdm_engine::supported(&url) && self.settings.clipboard_type(&name) {
+            // On a site or at an address Options → File types leaves to the browser: left
+            // alone here too (#3245), quietly.
+            if mdm_ipc::capture::left_to_browser(
+                &self.settings.excluded_sites,
+                &self.settings.excluded_addresses,
+                url.as_str(),
+            ) {
+                tracing::info!("clipboard: a newly copied link left to the browser, not offered");
+                return;
+            }
             // Already in the list, finished or not: not offered again (#2666), quietly. A link
             // copied again is more often shared or pasted somewhere than wanted twice; Add URL
             // still takes it, and asks what to do with the duplicate as Options says.

@@ -604,6 +604,15 @@ pub fn clipboard_type(types: &str, name: &str) -> bool {
     !browser_only && type_listed(&own.join(" "), name)
 }
 
+/// Is the copied link `url` one Options → File types leaves to the browser: on a site of `sites`
+/// ([`site_listed`]) or matched by one of `addresses` ([`address_matches`])? The two lists
+/// [`CaptureRules::accepts`] reads for a browser's download, which has a page to ask about too.
+pub fn left_to_browser(sites: &str, addresses: &[String], url: &str) -> bool {
+    let host = host_of(url);
+    (!host.is_empty() && site_listed(sites, &host))
+        || addresses.iter().any(|p| address_matches(p, url))
+}
+
 /// `*` matches any run of characters (IDM's address patterns).
 fn wildcard(pattern: &str, text: &str) -> bool {
     let parts: Vec<&str> = pattern.split('*').collect();
@@ -1113,6 +1122,55 @@ mod tests {
             r.accepts("https://example.com/a.zip", "a.zip", CHROME, None),
             Err(Declined::IntegrationOff)
         );
+    }
+
+    /// #3245: a copied link is left alone where a browser's download of it would be, by its site
+    /// or by its address: the answer [`CaptureRules::accepts`] gives for the same two lists.
+    #[test]
+    fn a_copied_link_is_left_to_the_browser_as_its_download_would_be() {
+        let r = CaptureRules {
+            excluded_sites: "atendimento.example.com *.mirror.*".into(),
+            excluded_addresses: vec![
+                "files.example.org/private/*".into(),
+                "https://cdn.example.net/keep.zip".into(),
+            ],
+            ..CaptureRules::default()
+        };
+        for (url, left) in [
+            // The report's link, and what a listed name covers.
+            (
+                "https://atendimento.example.com/CAisd/pdmweb.exe?OP=DISPLAY_FORM",
+                true,
+            ),
+            ("https://dl.atendimento.example.com/agent.zip", true),
+            ("https://eu.mirror.net/pack.zip", true),
+            // The other list: a part of a site, a whole address.
+            ("https://files.example.org/private/report.zip", true),
+            ("https://cdn.example.net/keep.zip", true),
+            // On neither list.
+            ("https://example.com/setup.zip", false),
+            (
+                "https://atendimento.example.com.other.test/setup.zip",
+                false,
+            ),
+            ("https://files.example.org/public/report.zip", false),
+            ("https://cdn.example.net/other.zip", false),
+        ] {
+            assert_eq!(
+                left_to_browser(&r.excluded_sites, &r.excluded_addresses, url),
+                left,
+                "{url}"
+            );
+            let browser = r.accepts(url, "file.zip", CHROME, None);
+            assert_eq!(
+                matches!(browser, Err(Declined::Site | Declined::Address)),
+                left,
+                "{url}: a browser's download of it got {browser:?}"
+            );
+        }
+        // Every site listed: an address with no site in it is on none of them.
+        assert!(left_to_browser("*", &[], "https://example.com/a.zip"));
+        assert!(!left_to_browser("*", &[], "file:///tmp/a.zip"));
     }
 
     #[test]
