@@ -3792,6 +3792,8 @@ These ship in the next version.
 - ✅ Translations live in the repository only: Weblate is no longer used, its gettext copies and the
   tools for them are gone, and a translation is fixed in `i18n/<code>.tsv` with a pull request
   ([#3319](https://github.com/anefzaoui/misterdownloadmanager/issues/3319))
+- ✅ A very quick click beside a scroll bar's handle, on its arrows or on a number box's arrows is
+  never lost ([#2728](https://github.com/anefzaoui/misterdownloadmanager/issues/2728))
 - ✅ Translations by native speakers: Arabic's word for the browser is المتصفح everywhere (it was
   المستعرض), the progress window's last tab in Turkish is **Bitiş seçenekleri**, and the Persian and
   Swedish suggestions waiting on Weblate are in the app

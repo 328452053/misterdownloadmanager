@@ -6843,12 +6843,16 @@ pub fn radio_light_until(
 
 /// A held button that repeats, as Windows' spinners and scroll-bar arrows do: true when it is
 /// pressed, then after 0.4 s every 50 ms while it stays held (redraws are asked for to keep
-/// time).
+/// time). A click whose press and release both came since the last frame counts too: the button
+/// is never seen held then.
 pub fn auto_repeat(ui: &Ui, resp: &Response) -> bool {
     let key = resp.id.with("repeat-at");
+    // A press that came since the last frame. The frame that ends a longer click has none, so
+    // that click, counted at its press, isn't counted again.
+    let pressed = ui.input(|i| i.pointer.primary_pressed());
     if !resp.is_pointer_button_down_on() {
         ui.data_mut(|d| d.remove::<f64>(key));
-        return false;
+        return pressed && resp.clicked();
     }
     // Paused while the pointer is off it (Windows' arrows wait for it to come back).
     if !resp.contains_pointer() {
@@ -6857,7 +6861,8 @@ pub fn auto_repeat(ui: &Ui, resp: &Response) -> bool {
         return false;
     }
     let now = ui.input(|i| i.time);
-    let due = ui.data(|d| d.get_temp::<f64>(key));
+    // A new press starts over, also in the frame of the last one's release.
+    let due = ui.data(|d| d.get_temp::<f64>(key)).filter(|_| !pressed);
     let (fire, next) = match due {
         None => (true, now + 0.4),
         Some(t) if now >= t => (true, t + 0.05),
