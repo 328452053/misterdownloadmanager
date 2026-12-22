@@ -9144,9 +9144,8 @@
 #. text in partpack.rs
 #. an imported unfinished download's file changed on the server since it was exported, so its data can't be used: MDM downloads it again from the start; {file} = its name
 	{file} changed on the server since it was exported, so the data brought with it can't be used: it is downloading again from the beginning.	{file} changed on the server since it was exported, so the data brought with it can't be used: it is downloading again from the beginning.
-#. text in the main window's messages (deleting downloads' files); text in torrent downloads
+#. text in the main window's messages (deleting downloads' files)
 #. a message: a deleted download's file stayed on the disk; {file} = its name
-#. error dialog when a torrent's files could not be deleted; {file} is the download's name, {error} why
 #. {error} = an error message (keep the braces as they are)
 	{file} could not be deleted from the disk: {error}	{file} could not be deleted from the disk: {error}
 #. text in a dialog box

@@ -32,7 +32,7 @@ const MAX_AGE: Duration = Duration::from_secs(30 * 24 * 3600);
 
 /// How many starts in a row may end before one file more is gone (a delete that takes MDM down
 /// with it), after which the rest is left alone.
-const MAX_TRIES: usize = 3;
+pub const MAX_TRIES: usize = 3;
 
 /// A file as it was when its deletion was handed over.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -141,6 +141,10 @@ pub struct Entry {
     pub finished: bool,
     /// ... to the system's bin, as the delete question said.
     pub to_bin: bool,
+    /// They go so that a download on the list starts at `place` afresh (a duplicate
+    /// overwritten, a restart under the same name).
+    #[serde(default)]
+    pub clearing: bool,
     pub files: Vec<Doom>,
 }
 
@@ -156,6 +160,7 @@ impl Entry {
             place,
             finished,
             to_bin,
+            clearing: false,
             files: files.into_iter().map(|f| Doom::new(f, false)).collect(),
         }
     }
@@ -207,6 +212,22 @@ struct Record {
 #[derive(Deserialize)]
 struct Format {
     version: u32,
+}
+
+/// Whether a record is a newer MDM's than one that writes `version`.
+pub fn newer(bytes: &[u8], version: u32) -> bool {
+    serde_json::from_slice(bytes).is_ok_and(|f: Format| f.version > version)
+}
+
+/// Whether a record `made` then (since 1970, seconds) is still good ([`MAX_AGE`]). From the
+/// future (a clock set back since): its age isn't known, so it is old too.
+pub fn fresh(made: u64) -> bool {
+    let made = UNIX_EPOCH.checked_add(Duration::from_secs(made));
+    let day = Duration::from_secs(24 * 3600);
+    made.is_some_and(|made| match made.elapsed() {
+        Ok(age) => age <= MAX_AGE,
+        Err(ahead) => ahead.duration() <= day,
+    })
 }
 
 /// Where the records are.
@@ -285,7 +306,7 @@ impl Journal {
 }
 
 /// One of the records' own files gone.
-fn remove_own(path: &Path) -> bool {
+pub fn remove_own(path: &Path) -> bool {
     match std::fs::remove_file(path) {
         Err(e) if e.kind() != io::ErrorKind::NotFound => {
             tracing::warn!("delete: a record of what was deleted can't be removed ({e})");
@@ -294,6 +315,10 @@ fn remove_own(path: &Path) -> bool {
         _ => true,
     }
 }
+
+/// What the names of the records of places cleared for a download on the list end with: they are
+/// read before any download can start ([`left`]).
+pub const CLEARING: &str = "-clear";
 
 /// A batch an earlier run left.
 pub struct Left {
@@ -309,8 +334,9 @@ pub fn any(dir: &Path) -> bool {
     std::fs::read_dir(dir).is_ok_and(|mut d| d.next().is_some())
 }
 
-/// The batches earlier runs left in `dir`, the oldest first.
-pub fn left(dir: &Path) -> Vec<Left> {
+/// The batches earlier runs left in `dir`, the oldest first: those that cleared a place for a
+/// download on the list ([`CLEARING`]), or the others.
+pub fn left(dir: &Path, clearing: bool) -> Vec<Left> {
     let mut files: Vec<PathBuf> = (std::fs::read_dir(dir).into_iter().flatten())
         .filter_map(|e| Some(e.ok()?.path()))
         .collect();
@@ -321,7 +347,12 @@ pub fn left(dir: &Path) -> Vec<Left> {
             remove_own(f);
         }
     }
-    (files.into_iter().filter(|f| is(f, "json")))
+    let clears = |p: &Path| {
+        p.file_stem()
+            .is_some_and(|n| n.to_string_lossy().ends_with(CLEARING))
+    };
+    (files.into_iter())
+        .filter(|f| is(f, "json") && clears(f) == clearing)
         .filter_map(read)
         .collect()
 }
@@ -335,7 +366,7 @@ fn read(json: PathBuf) -> Option<Left> {
             return None;
         }
     };
-    if serde_json::from_slice(&bytes).is_ok_and(|f: Format| f.version > VERSION) {
+    if newer(&bytes, VERSION) {
         tracing::info!("delete: a newer MDM's record of files still to delete is left to it");
         return None;
     }
@@ -351,18 +382,11 @@ fn read(json: PathBuf) -> Option<Left> {
     let whole = marks.rfind('\n').map_or("", |end| &marks[..end]);
     let done: HashSet<usize> = whole.lines().filter_map(|l| l.parse().ok()).collect();
     let tries = whole.lines().rev().take_while(|l| *l == "try").count();
-    // From the future (a clock set back since): its age isn't known, so it is old too.
-    let made = UNIX_EPOCH.checked_add(Duration::from_secs(record.made));
-    let day = Duration::from_secs(24 * 3600);
-    let fresh = made.is_some_and(|made| match made.elapsed() {
-        Ok(age) => age <= MAX_AGE,
-        Err(ahead) => ahead.duration() <= day,
-    });
     Some(Left {
         journal,
         entries: (record.entries.into_iter().enumerate())
             .filter(|(n, _)| !done.contains(n))
             .collect(),
-        given_up: !fresh || tries >= MAX_TRIES,
+        given_up: !fresh(record.made) || tries >= MAX_TRIES,
     })
 }

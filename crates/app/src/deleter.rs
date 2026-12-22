@@ -15,7 +15,7 @@
 //! written down at once, and MDM's end or a crash leaves nothing behind that the next start
 //! doesn't know of ([`Deleter::resume`]).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, Mutex, mpsc};
@@ -33,6 +33,11 @@ pub type Later = Box<dyn Fn(&mut Looks) -> Vec<PathBuf> + Send>;
 /// Whether a file stays because the list holds it, asked at a later start ([`Deleter::resume`]);
 /// `true`: one found by its name, which stays too when it could be a listed download's.
 pub type Listed = Box<dyn Fn(&Path, bool) -> bool + Send>;
+
+/// A path as it is compared with others: letter case aside.
+fn low(path: &Path) -> String {
+    path.to_string_lossy().to_lowercase()
+}
 
 /// How a file is deleted (`std::fs::remove_file`; the tests' own).
 type Remove = dyn Fn(&Path) -> io::Result<()> + Send + Sync;
@@ -60,6 +65,9 @@ pub struct Doomed {
     clearing: Option<naming::Clearing>,
     /// Files never deleted with it: other downloads' places (letter case aside).
     spare: Vec<PathBuf>,
+    /// The finished files of those deleted with it ([`low`]): each goes, or stays, with its own
+    /// download, never as what this one left beside it.
+    others: Arc<HashSet<String>>,
     /// Its finished file goes to the system's bin (#2661, [`crate::trash`]), as the delete
     /// question promised: decided there, once, never again here. One the bin refuses stays,
     /// and is said: never deleted for good instead.
@@ -78,6 +86,7 @@ impl Doomed {
             hold,
             clearing: None,
             spare: Vec::new(),
+            others: Default::default(),
             to_bin: false,
         }
     }
@@ -97,6 +106,7 @@ impl Doomed {
             hold: None,
             clearing,
             spare: Vec::new(),
+            others: Default::default(),
             to_bin: false,
         }
     }
@@ -119,9 +129,12 @@ impl Doomed {
     /// there), never a spared one. Its leftovers are looked for here, so this is off the
     /// window's thread.
     fn files(&self, looks: &mut Looks) -> (Vec<Doom>, Option<Doom>) {
-        let low = |p: &Path| p.to_string_lossy().to_lowercase();
         let spare: Vec<String> = self.spare.iter().map(|p| low(p)).collect();
-        let kept = |f: &Doom| !spare.contains(&low(&f.path));
+        let own = low(&self.place);
+        let kept = |f: &Doom| {
+            let path = low(&f.path);
+            !spare.contains(&path) && !(f.beside && path != own && self.others.contains(&path))
+        };
         let mut working = vec![
             Doom::new(mdm_engine::state::state_path(&self.place), false),
             Doom::new(naming::part_path(&self.place), false),
@@ -177,23 +190,22 @@ impl Ready {
         }
     }
 
-    /// What the record says of it. None when it has nothing on the disk, or for a place cleared
-    /// for a download on the list, which starts there afresh: that one's next start deals with
-    /// it.
+    /// What the record says of it. None when it has nothing on the disk.
     fn entry(&self) -> Option<Entry> {
         let d = &self.doomed;
         let files: Vec<Doom> = (self.working.iter().chain(&self.finished))
             .filter(|f| f.there)
             .cloned()
             .collect();
-        let entry = d.clearing.is_none().then(|| Entry {
+        let entry = Entry {
             name: d.name.clone(),
             place: d.place.clone(),
             finished: d.finished,
             to_bin: d.to_bin,
+            clearing: d.clearing.is_some(),
             files,
-        });
-        entry.and_then(Entry::checked)
+        };
+        entry.checked()
     }
 
     /// One of an earlier run's record, its place held again.
@@ -207,7 +219,12 @@ impl Ready {
             }
         }
         Ready {
-            doomed: Doomed::new(e.name, e.place, e.finished, None).binned(e.to_bin),
+            doomed: if e.clearing {
+                Doomed::clearing(e.name, e.place, e.finished, None)
+            } else {
+                Doomed::new(e.name, e.place, e.finished, None)
+            }
+            .binned(e.to_bin),
             working,
             finished,
             line: Some(line),
@@ -227,6 +244,10 @@ pub struct Failure {
 /// before the place is taken for another download's and its files are left alone.
 const LET_GO: Duration = Duration::from_secs(2);
 
+/// The finished files that couldn't go in this run ([`low`]), each said to have stayed: never
+/// deleted after all as what another download left beside it.
+type Stayed = Mutex<HashSet<String>>;
+
 /// How one download's delete went.
 enum Went {
     /// Its files are gone, or aren't its own any more.
@@ -241,7 +262,7 @@ enum Went {
 /// finished file, last, so its name stays taken on the disk as long as anything of it is there.
 /// A file already gone is no failure, and only the finished file's are told: the rest is the
 /// download's own working data.
-fn delete_one(r: &mut Ready, remove: &Remove, bin: &Bin) -> Went {
+fn delete_one(r: &mut Ready, remove: &Remove, bin: &Bin, stayed: &Stayed) -> Went {
     let d = &mut r.doomed;
     naming::wait_settled(&d.place);
     let held = d.hold.is_some();
@@ -269,15 +290,22 @@ fn delete_one(r: &mut Ready, remove: &Remove, bin: &Bin) -> Went {
     if !held && !r.left {
         (r.working, r.finished) = d.files(&mut Looks::default());
     }
+    // A place cleared for a download on the list: another file there now is that one's, begun
+    // since, and nothing to say.
+    let clearing = d.clearing.is_some();
+    let told = |f: &Doom| !clearing || f.seen.is_none();
     let mut kept = false;
     for f in &r.working {
+        if f.beside && stayed.lock().unwrap().contains(&low(&f.path)) {
+            continue;
+        }
         let goes = if r.left {
             match f.now() {
                 Now::Same => true,
                 Now::Gone => false,
                 Now::Away => return Went::Away,
                 Now::Other => {
-                    kept = true;
+                    kept |= told(f);
                     false
                 }
             }
@@ -293,7 +321,7 @@ fn delete_one(r: &mut Ready, remove: &Remove, bin: &Bin) -> Went {
         match r.finished.as_ref().map(Doom::now) {
             Some(Now::Away) => return Went::Away,
             Some(Now::Other) => {
-                kept = true;
+                kept |= r.finished.as_ref().is_some_and(told);
                 r.finished = None;
             }
             _ => {}
@@ -307,6 +335,9 @@ fn delete_one(r: &mut Ready, remove: &Remove, bin: &Bin) -> Went {
         Some(Err(e)) if e.kind() != io::ErrorKind::NotFound => Some(e.to_string()),
         _ => kept.then(kept_text),
     };
+    if error.is_some() {
+        stayed.lock().unwrap().insert(low(&d.place));
+    }
     // Its place let go first, then the downloads waiting in its folder go on: the one that
     // starts there finds its name free.
     drop(hold);
@@ -320,7 +351,7 @@ fn delete_one(r: &mut Ready, remove: &Remove, bin: &Bin) -> Went {
 }
 
 /// Why a file an earlier run was to delete stays.
-fn kept_text() -> String {
+pub fn kept_text() -> String {
     // i18n: after "{file} could not be deleted from the disk: ": MDM was closed while it was still deleting, and at its next start can't be sure it is still the same file
     crate::i18n::t("MDM was closed first, and the file may have changed since, so it was kept")
         .to_owned()
@@ -332,6 +363,7 @@ fn delete_batch(
     mut journal: Option<Journal>,
     remove: &Remove,
     bin: &Bin,
+    refused: &Stayed,
 ) -> Vec<Failure> {
     let (mut failures, mut stayed) = (Vec::new(), Vec::new());
     let (mut away, mut tried) = (0, false);
@@ -350,7 +382,7 @@ fn delete_batch(
                 tried = false;
             }
         }
-        match delete_one(&mut r, remove, bin) {
+        match delete_one(&mut r, remove, bin, refused) {
             Went::Done => {
                 if let (Some(j), Some(n)) = (&mut journal, r.line) {
                     j.mark(n);
@@ -388,7 +420,9 @@ pub fn failures_text(failures: &[Failure]) -> Option<String> {
     );
     let more = failures.len() as u64 - 1;
     if more > 0 {
-        text.push('\n');
+        // A blank line: a single break is flowed away in every language but English
+        // (winui::paragraph).
+        text.push_str("\n\n");
         text += &crate::i18n::tn(
             // i18n: the message's next line: how many more deleted files stayed on the disk
             more,
@@ -406,6 +440,8 @@ enum Work {
     Rewrite(Rewrite),
     /// What earlier runs left.
     Resume(Listed),
+    /// One of them, read already.
+    Left(Next),
 }
 
 /// What it hands on to the thread that deletes.
@@ -446,10 +482,12 @@ struct Core {
     records: Option<PathBuf>,
     /// This run's records are named so, then the batch's number.
     run: String,
-    /// The batches handed over and not written down yet, as far as is known without a look.
+    /// The batches handed over and not written down yet, as far as is known without a look; none
+    /// of a batch's once that much of it is ([`Deleter::write_down`]).
     unrecorded: Mutex<BTreeMap<u64, (Instant, Vec<Entry>)>>,
     /// Held while one is written, so that a record with no look never replaces a full one.
     writing: Mutex<()>,
+    stayed: Stayed,
 }
 
 impl Core {
@@ -460,7 +498,9 @@ impl Core {
 
     fn write(&self, batch: u64, entries: Vec<Entry>) -> Option<Journal> {
         let dir = self.records.as_ref().filter(|_| !entries.is_empty())?;
-        Journal::write(dir, &format!("{}-{batch:06}", self.run), entries)
+        let clears = entries.iter().all(|e| e.clearing);
+        let kind = if clears { undeleted::CLEARING } else { "" };
+        Journal::write(dir, &format!("{}-{batch:06}{kind}", self.run), entries)
             // The files go all the same (a full disk is why they are deleted, maybe).
             .inspect_err(|e| {
                 tracing::warn!("delete: what is being deleted can't be written down ({e})");
@@ -469,8 +509,15 @@ impl Core {
     }
 
     /// A batch looked for and written down.
-    fn ready(&self, batch: Vec<Doomed>, number: u64) -> Next {
+    fn ready(&self, mut batch: Vec<Doomed>, number: u64) -> Next {
         let mut looks = Looks::default();
+        if batch.iter().any(|d| d.later.is_some()) {
+            let finished = batch.iter().filter(|d| d.finished);
+            let others: Arc<HashSet<String>> = Arc::new(finished.map(|d| low(&d.place)).collect());
+            for d in &mut batch {
+                d.others = others.clone();
+            }
+        }
         let mut ready: Vec<Ready> = (batch.into_iter())
             .map(|d| Ready::new(d, &mut looks))
             .collect();
@@ -489,13 +536,14 @@ impl Core {
         Next::Delete(ready, journal)
     }
 
-    /// What earlier runs left, less what the list holds.
-    fn left(&self, listed: &Listed) -> Vec<Next> {
+    /// What earlier runs left, less what the list holds (`listed`): the places they cleared for a
+    /// download on the list, or the rest.
+    fn left(&self, listed: &Listed, clearing: bool) -> Vec<Next> {
         let Some(dir) = &self.records else {
             return Vec::new();
         };
         let mut next = Vec::new();
-        for left in undeleted::left(dir) {
+        for left in undeleted::left(dir, clearing) {
             let mut entries = left.entries;
             entries.retain_mut(|(_, e)| {
                 e.files.retain(|f| !listed(&f.path, f.beside));
@@ -504,9 +552,9 @@ impl Core {
             if left.given_up {
                 let failures: Vec<Failure> = (entries.into_iter())
                     .filter(|(_, e)| {
-                        e.files
-                            .iter()
-                            .any(|f| matches!(f.now(), Now::Same | Now::Other))
+                        // In a cleared place another file is the new download's.
+                        (e.files.iter().map(Doom::now))
+                            .any(|now| now == Now::Same || !e.clearing && now == Now::Other)
                     })
                     .map(|(_, e)| Failure {
                         name: e.name,
@@ -541,7 +589,8 @@ impl Core {
             Next::Rewrite(r) => r.run(),
             Next::Delete(batch, journal) => {
                 let (many, began) = (batch.len(), Instant::now());
-                let failures = delete_batch(batch, journal, &*self.remove, &*self.bin);
+                let failures =
+                    delete_batch(batch, journal, &*self.remove, &*self.bin, &self.stayed);
                 // What a disk held, for a report's log.
                 if began.elapsed() >= Duration::from_secs(1) {
                     tracing::info!(
@@ -562,8 +611,9 @@ impl Core {
         match work {
             Work::Delete(batch, number) => hand_on(self.ready(batch, number)),
             Work::Rewrite(r) => hand_on(Next::Rewrite(r)),
+            Work::Left(next) => hand_on(next),
             Work::Resume(listed) => {
-                let left = self.left(&listed);
+                let left = self.left(&listed, false);
                 *self.pending.0.lock().unwrap() += left.len();
                 left.into_iter().for_each(hand_on);
                 self.done();
@@ -643,6 +693,7 @@ impl Deleter {
             ),
             unrecorded: Default::default(),
             writing: Default::default(),
+            stayed: Default::default(),
         });
         Deleter {
             tx: Default::default(),
@@ -704,8 +755,11 @@ impl Deleter {
         let number = self.batches.get() + 1;
         self.batches.set(number);
         if self.core.records.is_some() {
-            let entries: Vec<Entry> = (batch.iter().filter(|d| d.clearing.is_none()))
-                .map(|d| Entry::new(d.name.clone(), d.place.clone(), d.finished, d.to_bin))
+            let entries: Vec<Entry> = (batch.iter())
+                .map(|d| Entry {
+                    clearing: d.clearing.is_some(),
+                    ..Entry::new(d.name.clone(), d.place.clone(), d.finished, d.to_bin)
+                })
                 .collect();
             if !entries.is_empty() {
                 let mut unrecorded = self.core.unrecorded.lock().unwrap();
@@ -718,7 +772,14 @@ impl Deleter {
     /// Go on with what an earlier run of MDM left when it ended in the middle of a delete: each
     /// file that is still the very file it was, never one `listed` says the list holds. Beside
     /// the caller; returns at once.
-    pub fn resume(&self, listed: Listed) {
+    ///
+    /// The places it was clearing for a download on the list are read here, so that this one
+    /// doesn't start before its old files are gone; `started` says what of theirs the list holds
+    /// (that download, not begun, doesn't).
+    pub fn resume(&self, listed: Listed, started: &Listed) {
+        for next in self.core.left(started, true) {
+            self.hand_over(Work::Left(next));
+        }
         self.hand_over(Work::Resume(listed));
     }
 
@@ -761,23 +822,49 @@ impl Deleter {
 
     /// MDM ends: a batch still not written down (the drive its files are on doesn't answer) is
     /// now, its files not looked at. The next start then can't tell them from others, so it
-    /// deletes none and says so. For at most `wait`.
-    pub fn write_down(&self, wait: Duration) {
-        if self.core.unrecorded.lock().unwrap().is_empty() {
-            return;
+    /// deletes none and says so. For at most `wait`; once for each batch. False when that wasn't
+    /// long enough.
+    pub fn write_down(&self, wait: Duration) -> bool {
+        if !self.unwritten() {
+            return true;
         }
         let (core, (tx, rx)) = (self.core.clone(), mpsc::channel::<()>());
         let written = std::thread::Builder::new().spawn(move || {
             let _writing = core.writing.lock().unwrap();
             let batches = core.unrecorded.lock().unwrap().clone();
             for (number, (_, entries)) in batches {
-                core.write(number, entries);
+                if core.write(number, entries).is_some()
+                    && let Some((_, entries)) = core.unrecorded.lock().unwrap().get_mut(&number)
+                {
+                    entries.clear();
+                }
             }
             let _ = tx.send(());
         });
-        if written.is_err() || rx.recv_timeout(wait).is_err() {
+        let in_time = written.is_ok() && rx.recv_timeout(wait).is_ok();
+        if !in_time {
             tracing::warn!("delete: what is still being deleted wasn't written down in time");
         }
+        in_time
+    }
+
+    /// Whether [`Deleter::write_down`] has something to write.
+    pub fn unwritten(&self) -> bool {
+        (self.core.unrecorded.lock().unwrap().values()).any(|(_, entries)| !entries.is_empty())
+    }
+
+    /// The records' disk doesn't answer until this is dropped (tests).
+    #[cfg(test)]
+    pub(crate) fn hold_records(&self) -> mpsc::Sender<()> {
+        let (core, (tx, rx), (held, is_held)) =
+            (self.core.clone(), mpsc::channel(), mpsc::channel());
+        std::thread::spawn(move || {
+            let _writing = core.writing.lock().unwrap();
+            held.send(()).unwrap();
+            let _: Result<(), _> = rx.recv();
+        });
+        is_held.recv().unwrap();
+        tx
     }
 }
 
@@ -913,6 +1000,8 @@ mod tests {
         );
         assert!(text.contains("1 more file could not be deleted"), "{text}");
         assert!(!failures_text(&told[..1]).unwrap().contains("more"));
+        // Its own line in every language (a translation's single breaks are flowed away).
+        assert!(text.contains("\n\n1 more"), "{text}");
         assert_eq!(failures_text(&[]), None);
     }
 
@@ -1129,7 +1218,132 @@ mod tests {
         assert!(!part.exists());
     }
 
+    /// A finished file that looks like what a video left beside it ("Talk.f137.mp4", "Talk.mp4"),
+    /// refused by the bin: said to stay, it does. The video's delete never takes it, in the same
+    /// batch, whichever comes first, nor in a later one.
+    #[test]
+    fn a_file_that_stays_never_goes_as_what_a_video_left() {
+        for order in ["before", "after", "a batch before"] {
+            let dir = tempfile::tempdir().unwrap();
+            let d = dir.path();
+            let (own, video) = (d.join("Talk.f137.mp4"), d.join("Talk.mp4"));
+            let left = d.join("Talk.f140.m4a");
+            for f in [&own, &video, &left] {
+                std::fs::write(f, b"x").unwrap();
+            }
+            let (tx, failures) = mpsc::channel();
+            let deleter = Deleter::with_bin(
+                |p| std::fs::remove_file(p),
+                |p| match p.ends_with("Talk.f137.mp4") {
+                    true => Err(io::Error::other("too big for the bin")),
+                    false => std::fs::remove_file(p),
+                },
+                move |f| tx.send(f).unwrap(),
+            );
+            // As it is found on the disk, its letters' case its own.
+            let beside = vec![d.join("Talk.f137.mp4"), left.clone()];
+            let later: Later = Box::new(move |_| beside.clone());
+            let one = doomed(&own, true).binned(true);
+            let talk = Doomed::new("Talk.mp4".into(), video.clone(), true, Some(later));
+            let talk = talk.binned(true);
+            match order {
+                "before" => deleter.delete(vec![one, talk]),
+                "after" => deleter.delete(vec![talk, one]),
+                _ => {
+                    deleter.delete(vec![one]);
+                    deleter.delete(vec![talk]);
+                }
+            }
+            assert!(deleter.finish(Duration::from_secs(10)));
+            assert_eq!(names(d), ["Talk.f137.mp4"], "{order}");
+            let said: Vec<String> = failures.try_iter().flatten().map(|f| f.name).collect();
+            assert_eq!(said, ["Talk.f137.mp4"], "{order}");
+        }
+    }
+
     // MDM ended in the middle of a delete, and its next start ([`Deleter::resume`]).
+
+    /// A place cleared for a download that starts there afresh, MDM ended before its old files
+    /// were gone: the next start finishes that before the download can start there. What that
+    /// download has made since stays, and nothing is said.
+    #[test]
+    fn a_place_being_cleared_as_mdm_ended_is_cleared_first() {
+        for begun in [false, true] {
+            let (_dir, d, records) = folders();
+            let place = d.join("setup.exe");
+            let state = mdm_engine::state::state_path(&place);
+            std::fs::write(&place, b"the old one").unwrap();
+            std::fs::write(&state, b"old state").unwrap();
+            let batch = vec![Doomed::clearing(
+                "setup.exe".into(),
+                place.clone(),
+                true,
+                None,
+            )];
+            ends_after(0, &d, &records, batch);
+            assert_eq!(names(&records).len(), 1);
+            if begun {
+                std::fs::remove_file(&place).unwrap();
+                std::fs::write(&place, b"the new one").unwrap();
+            }
+            // The list holds the place; of a download not begun, nothing is there yet.
+            let (gate, open) = mpsc::channel::<()>();
+            let (gate, open) = (gate, Mutex::new(open));
+            let (tx, said) = mpsc::channel();
+            let deleter = Deleter::recording_in(
+                Some(records.clone()),
+                move |p| {
+                    let _ = open.lock().unwrap().recv_timeout(Duration::from_secs(30));
+                    std::fs::remove_file(p)
+                },
+                |p| std::fs::remove_file(p),
+                move |f| tx.send(f).unwrap(),
+            );
+            let listed = place.clone();
+            deleter.resume(Box::new(move |p, _| p == listed), &none_listed());
+            // A download starting there waits from before `resume` returned.
+            let (at, waited) = (place.clone(), Arc::new(AtomicBool::new(false)));
+            let through = waited.clone();
+            let start = std::thread::spawn(move || {
+                naming::wait_cleared(at.parent().unwrap());
+                through.store(true, Ordering::SeqCst);
+                at.exists()
+            });
+            // sleep-ok: gives a start that doesn't wait the time to go wrong
+            std::thread::sleep(Duration::from_millis(100));
+            assert!(!waited.load(Ordering::SeqCst), "it started too early");
+            drop(gate);
+            assert_eq!(start.join().unwrap(), begun);
+            assert!(deleter.finish(Duration::from_secs(30)));
+            assert!(!state.exists());
+            if begun {
+                assert_eq!(std::fs::read(&place).unwrap(), b"the new one");
+            }
+            assert_eq!(said.try_iter().flatten().count(), 0);
+            assert_eq!(names(&records), [""; 0]);
+        }
+    }
+
+    /// The download there has begun or is complete (the list holds the place): nothing goes.
+    #[test]
+    fn a_place_cleared_for_a_download_begun_since_is_left_alone() {
+        let (_dir, d, records) = folders();
+        let place = d.join("setup.exe");
+        std::fs::write(&place, b"the old one").unwrap();
+        let clear = Doomed::clearing("setup.exe".into(), place.clone(), true, None);
+        ends_after(0, &d, &records, vec![clear]);
+        let deleter = Deleter::recording_in(
+            Some(records.clone()),
+            |p| std::fs::remove_file(p),
+            |p| std::fs::remove_file(p),
+            |_| {},
+        );
+        let held: Listed = Box::new(move |p, _| p == place);
+        deleter.resume(none_listed(), &held);
+        assert!(deleter.finish(Duration::from_secs(30)));
+        assert_eq!(names(&d), ["bin", "setup.exe"]);
+        assert_eq!(names(&records), [""; 0]);
+    }
 
     /// Downloads whose files go, with what they left: `ours` are all the files.
     fn several(d: &Path) -> (Vec<Doomed>, Vec<PathBuf>) {
@@ -1208,7 +1422,7 @@ mod tests {
             },
             move |f| t.lock().unwrap().extend(f.into_iter().map(|f| f.name)),
         );
-        deleter.resume(listed);
+        deleter.resume(listed, &none_listed());
         assert!(deleter.finish(Duration::from_secs(30)));
         let said = said.lock().unwrap().clone();
         let removed = removed.lock().unwrap().clone();
@@ -1447,7 +1661,7 @@ mod tests {
                 })
             };
             let before = tries();
-            deleter.resume(none_listed());
+            deleter.resume(none_listed(), &none_listed());
             let until = Instant::now() + Duration::from_secs(30);
             while tries() == before || naming::reserve(&ours[6]).is_none() {
                 assert!(Instant::now() < until, "it never ended");
@@ -1490,7 +1704,7 @@ mod tests {
             // sleep-ok: a poll interval
             std::thread::sleep(Duration::from_millis(5));
         }
-        assert_eq!(undeleted::left(&records).len(), 2);
+        assert_eq!(undeleted::left(&records, false).len(), 2);
         assert!(a.exists() && b.exists());
         drop(held);
         assert!(deleter.finish(Duration::from_secs(30)));
@@ -1522,7 +1736,7 @@ mod tests {
         assert!(deleter.recording(), "the list waits");
         assert!(!deleter.finish(Duration::ZERO));
         deleter.write_down(Duration::from_secs(30));
-        let left = undeleted::left(&records);
+        let left = undeleted::left(&records, false);
         assert_eq!(left.len(), 1);
         let files = &left[0].entries[0].1.files;
         let file = files.iter().find(|f| f.path == film).unwrap();
