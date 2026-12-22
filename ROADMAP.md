@@ -3866,6 +3866,7 @@ These ship in a later version, when they're ready.
   public tracker list, Own trackers); every setting kept, with the same defaults. On a phone the
   page has the same groups as sections
   ([#2738](https://github.com/anefzaoui/misterdownloadmanager/issues/2738))
+- ✅ Large form downloads stay with the browser when encoding the fields would exceed the handoff limit.
 - ✅ Videos: a YouTube link to a video opened from a playlist (`watch?v=…&list=…`,
   `youtu.be/…?list=…`, YouTube Music's), pasted into Add URL or shared with MDM on a phone, asks
   first, before anything is looked up: **This video** downloads it as before, **The whole

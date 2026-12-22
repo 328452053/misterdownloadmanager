@@ -738,6 +738,30 @@ const ok = (what) => {
   ok("forms: posted again with their body, or left to the browser");
 }
 
+// Form fields can grow when URL-encoded. The limit applies to the body the app would resend.
+{
+  const { api, calls, listeners } = fakeApi({ firefox: false });
+  load(api, false);
+  const limit = 512 * 1024;
+  for (const [id, value, keep] of [
+    [45, "م".repeat(180000), true],
+    [46, "a".repeat(limit - 2), false],
+    [47, "a".repeat(limit - 1), true],
+    [48, "a + م", false],
+  ]) {
+    const url = "https://site.test/form/" + id;
+    listeners.beforeRequest({ method: "POST", url, requestId: String(id), requestBody: { formData: { q: [value] } } });
+    let kept = false;
+    listeners.determining({ id, url, filename: "out.zip" }, () => (kept = true));
+    await settle();
+    assert.equal(kept, keep, "encoded form " + id);
+    const sent = natives(calls).filter((m) => m.url === url);
+    assert.equal(sent.length, keep ? 0 : 1);
+    if (!keep) assert.equal(sent[0].post, new URLSearchParams({ q: value }).toString());
+  }
+  ok("forms: apply the byte limit after encoding, including an exact fit");
+}
+
 // A link and a form can point to the same address. A later click starts a new download.
 {
   const url = "https://site.test/report.zip";

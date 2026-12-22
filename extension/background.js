@@ -1157,7 +1157,8 @@ function formBody(details) {
   if (!rb) return { body: null };
   if (rb.formData) {
     const fields = Object.entries(rb.formData).flatMap(([k, values]) => values.map((v) => [k, String(v)]));
-    const size = fields.reduce((n, [k, v]) => n + k.length + v.length + 2, 0);
+    // Quick lower bound before encoding: one "=" per field and "&" between fields.
+    const size = fields.reduce((n, [k, v]) => n + k.length + v.length + 2, -1);
     return size > BODY_LIMIT ? { body: null } : { fields, type: "application/x-www-form-urlencoded" };
   }
   if (Array.isArray(rb.raw) && rb.raw.every((p) => p.bytes)) {
@@ -1279,7 +1280,10 @@ function postOf(url) {
   if (!p.fields) return { body: p.body, type: p.type };
   const params = new URLSearchParams();
   for (const [k, v] of p.fields) params.append(k, v);
-  return { body: params.toString(), type: "application/x-www-form-urlencoded" };
+  // Percent-encoding can turn a short field into a body too large for the host.
+  // The encoded string is ASCII, so its length is the byte count.
+  const body = params.toString();
+  return body.length > BODY_LIMIT ? null : { body, type: "application/x-www-form-urlencoded" };
 }
 
 // Where page loads' redirects started, by where they ended (two minutes): Firefox names a
