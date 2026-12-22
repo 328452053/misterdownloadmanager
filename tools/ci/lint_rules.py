@@ -1017,6 +1017,35 @@ def check_roadmap_cut(tree: Tree) -> Iterator[Finding]:
                           "an entry ends at \", in\": its area issue's line is missing", line)
 
 
+# ---- a test's App and its runtime end with the test --------------------------------------------
+
+# An App never dropped, or a runtime leaked for it, keeps its threads to the end of the test run:
+# some 200 of them were 900 threads, more than a 32-bit test program has room for (12-22: main's
+# 32-bit Windows jobs, which pull requests don't run).
+KEPT_APP = re.compile(
+    r"\bManuallyDrop\s*<\s*(?:\w+\s*::\s*)*App\s*>"
+    r"|\bManuallyDrop\s*::\s*new\s*\(\s*(?:\w+\s*::\s*)*App\s*::"
+    r"|\bmem\s*::\s*forget\s*\(\s*app\s*\)")
+KEPT_RUNTIME = re.compile(
+    r"\bBox\s*::\s*leak\s*\(\s*Box\s*::\s*new\s*\(\s*(?:\w+\s*::\s*)*"
+    r"(?:Runtime\s*::\s*new\b|Builder\s*::\s*new_(?:current|multi)_thread\b)")
+
+
+def check_test_app(tree: Tree) -> Iterator[Finding]:
+    for path in tree.paths():
+        if not (path.startswith("crates/") and path.endswith(".rs")):
+            continue
+        text = tree.text(path) or ""
+        lines = text.splitlines()
+        for rx, what in ((KEPT_APP, "an App that is never dropped"),
+                         (KEPT_RUNTIME, "a runtime leaked, its threads with it")):
+            for m in rx.finditer(text):
+                n = text.count("\n", 0, m.start()) + 1
+                # Not in a comment (the match starts after one).
+                if m.group(0)[:3] in code_part(lines[n - 1]):
+                    yield Finding("test-app", path, n, what, lines[n - 1])
+
+
 # ---- the rules --------------------------------------------------------------------------------
 
 
@@ -1140,6 +1169,12 @@ RULES = [
          "point it at the file's or heading's current name (a heading's anchor is its text in "
          "lower case, spaces as dashes, punctuation dropped); links to other sites are checked "
          "weekly by the Docs workflow, never here."),
+    Rule("test-app", check_test_app,
+         "a test's App or runtime that never ends keeps its threads until the last test: "
+         "together they took all the address space of the 32-bit Windows test programs, which "
+         "run on main only.",
+         "make it with `TestApp` and `TestRuntime` (crates/app/src/testapp.rs), which end with "
+         "the test and save nothing; a runtime that must outlive its test is marked."),
 ]
 BY_ID = {r.id: r for r in RULES}
 

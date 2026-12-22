@@ -377,6 +377,36 @@ class DebugCode(unittest.TestCase):
         self.assertEqual(self.lines({"crates/a/src/x.rs": src}), [])
 
 
+class TestApp(unittest.TestCase):
+    def lines(self, src: str) -> list[int]:
+        return [f.line for f in find("test-app", {"crates/app/src/x.rs": src})]
+
+    def test_fires_on_an_app_or_a_runtime_that_never_ends(self):
+        for src in ("fn app() -> std::mem::ManuallyDrop<App> {",
+                    "fn app() -> ManuallyDrop<crate::app::App> {",
+                    "    std::mem::ManuallyDrop::new(App::assemble(",
+                    "    ManuallyDrop::new(\n        App::assemble(",
+                    "    std::mem::forget(app);",
+                    "    let rt = Box::leak(Box::new(\n        tokio::runtime::Builder::new_current_thread()",
+                    "    Box::leak(Box::new(tokio::runtime::Builder::new_multi_thread()",
+                    "    Box::leak(Box::new(Runtime::new().unwrap()));"):
+            with self.subTest(src=src):
+                self.assertEqual(self.lines(src), [1])
+
+    def test_one_that_ends_and_other_leaks_pass(self):
+        src = ("fn app() -> TestApp {\n    TestApp::new(TestRuntime::idle(), loaded, start)\n}\n"
+               "// never a ManuallyDrop<App>\n"
+               "let gate: &'static Mutex<()> = Box::leak(Box::new(Mutex::new(())));\n"
+               "let job = ManuallyDrop::new(job);\nstd::mem::forget(unasked);\n"
+               "let rt = tokio::runtime::Runtime::new().unwrap();\n")
+        self.assertEqual(self.lines(src), [])
+
+    def test_marker(self):
+        src = ("// test-app-ok: its look-up threads outlive the test\n"
+               "Box::leak(Box::new(tokio::runtime::Runtime::new().unwrap()));\n")
+        self.assertEqual(self.lines(src), [])
+
+
 class PrivatePath(unittest.TestCase):
     def test_fires(self):
         for line in ("see C:\\Users\\" + "Kimberly\\Documents\\x.txt", "c:/users/" + "jdoe/AppData/x",

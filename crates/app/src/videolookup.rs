@@ -2323,7 +2323,14 @@ mod tests {
         use crate::helperstatus::Found as HelperFound;
         // Kept for the look-up threads that outlive the test (yt-dlp's, below).
         let rt: &'static tokio::runtime::Runtime =
-            Box::leak(Box::new(tokio::runtime::Runtime::new().unwrap()));
+            // test-app-ok: look-up threads outlive the test; one thread each, two tests
+            Box::leak(Box::new(
+                tokio::runtime::Builder::new_multi_thread()
+                    .worker_threads(1)
+                    .enable_all()
+                    .build()
+                    .unwrap(),
+            ));
         let ask = look("file:///C:/nothing-here.mp4", None, None);
         let cmd = sent(false, "");
 
@@ -2423,7 +2430,14 @@ mod tests {
     #[test]
     fn the_command_channel_answers_the_menu_with_no_window() {
         let rt: &'static tokio::runtime::Runtime =
-            Box::leak(Box::new(tokio::runtime::Runtime::new().unwrap()));
+            // test-app-ok: look-up threads outlive the test; one thread each, two tests
+            Box::leak(Box::new(
+                tokio::runtime::Builder::new_multi_thread()
+                    .worker_threads(1)
+                    .enable_all()
+                    .build()
+                    .unwrap(),
+            ));
         let menu = Menu::starting();
         let lookup_cmd = |address: &str| Command {
             video_lookup: Some(look(address, Some("A talk"), None)),

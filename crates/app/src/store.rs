@@ -872,6 +872,8 @@ struct SaverState {
     /// What to write next, and its number ([`SaverState::queued`] then).
     waiting: Option<(std::path::PathBuf, Vec<u8>, u64)>,
     writing: bool,
+    /// The [`Saver`] is gone: its thread ends once nothing waits.
+    closed: bool,
     /// The last write's outcome, not yet taken.
     outcome: Option<Result<(), String>>,
     /// How many lists were handed over; the number of the last one written, and how that went
@@ -929,6 +931,9 @@ impl Saver {
                     let (p, json, number) = {
                         let mut s = lock.lock().unwrap_or_else(|e| e.into_inner());
                         while s.waiting.is_none() {
+                            if s.closed {
+                                return;
+                            }
                             s = cv.wait(s).unwrap_or_else(|e| e.into_inner());
                         }
                         s.writing = true;
@@ -1018,6 +1023,16 @@ impl Saver {
     }
 }
 
+impl Drop for Saver {
+    /// The thread writes what it was handed, then ends. Never waits for it
+    /// ([`Saver::flush_until`] does).
+    fn drop(&mut self) {
+        let (lock, cv) = &*self.shared;
+        lock.lock().unwrap_or_else(|e| e.into_inner()).closed = true;
+        cv.notify_all();
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1046,6 +1061,21 @@ mod tests {
         assert!(saver.flush_until(None));
         assert_eq!(saver.outcome(), Some(Ok(())));
         assert_eq!(load_from(&p, empty()).next_id, 5);
+    }
+
+    /// A saver dropped right after a list was handed over still writes it.
+    #[test]
+    fn a_dropped_saver_writes_what_it_was_handed() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("downloads.json");
+        let layout = crate::list::ListState::default().layout();
+        let saver = Saver::new();
+        let json = encode(&p, 9, &[], &layout, &Settings::default(), &[]).unwrap();
+        saver.queue(p.clone(), json);
+        let written = saver.last_queued();
+        drop(saver);
+        written.wait().unwrap();
+        assert_eq!(load_from(&p, empty()).next_id, 9);
     }
 
     /// #1739: a list handed over can be waited for on another thread, until it (or a newer one)

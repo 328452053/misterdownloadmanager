@@ -4319,13 +4319,7 @@ mod icon_tests {
 mod page_stack_tests {
     use super::*;
 
-    fn app() -> std::mem::ManuallyDrop<App> {
-        let rt = Box::leak(Box::new(
-            tokio::runtime::Builder::new_current_thread()
-                .enable_all()
-                .build()
-                .unwrap(),
-        ));
+    fn app() -> TestApp {
         let loaded = store::Loaded {
             next_id: 1,
             items: Vec::new(),
@@ -4333,14 +4327,7 @@ mod page_stack_tests {
             settings: Settings::default(),
             queues: Vec::new(),
         };
-        let (_, commands) = std::sync::mpsc::channel();
-        std::mem::ManuallyDrop::new(App::assemble(
-            &egui::Context::default(),
-            rt.handle().clone(),
-            commands,
-            loaded,
-            crate::Start::Shown,
-        ))
+        TestApp::new(TestRuntime::idle(), loaded, crate::Start::Shown)
     }
 
     const FULL: egui::Rect = egui::Rect {

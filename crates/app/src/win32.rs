@@ -10379,6 +10379,30 @@ pub fn watch_power(power: fn(bool)) -> bool {
     }
 }
 
+/// How many threads this program has now.
+#[cfg(test)]
+pub fn thread_count() -> usize {
+    use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE};
+    use windows_sys::Win32::System::Diagnostics::ToolHelp::{
+        CreateToolhelp32Snapshot, TH32CS_SNAPTHREAD, THREADENTRY32, Thread32First, Thread32Next,
+    };
+    // SAFETY: the snapshot is checked and closed; the entry is a local with its size set.
+    unsafe {
+        let all = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+        assert_ne!(all, INVALID_HANDLE_VALUE, "no snapshot of the threads");
+        let mut entry: THREADENTRY32 = std::mem::zeroed();
+        entry.dwSize = size_of::<THREADENTRY32>() as u32;
+        let mut count = 0;
+        let mut more = Thread32First(all, &mut entry);
+        while more != 0 {
+            count += usize::from(entry.th32OwnerProcessID == std::process::id());
+            more = Thread32Next(all, &mut entry);
+        }
+        CloseHandle(all);
+        count
+    }
+}
+
 /// Give this process's working set back to the system while every window is out of sight
 /// (#72, #2446: hidden to the tray or minimized): the pages go to the standby list, still in
 /// RAM, and come back on first touch (soft faults, no disk). What Task Manager's "Memory" column
