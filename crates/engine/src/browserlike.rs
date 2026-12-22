@@ -194,25 +194,26 @@ impl Browser {
         ranged: bool,
         cancel: &CancellationToken,
     ) -> Result<(Head, Body, HeaderMap), Error> {
-        let (head, body, headers) = self.stream(url, headers, ranged, cancel).await?;
+        let (head, body, headers) = self.stream(url, headers, None, ranged, cancel).await?;
         Ok((head, Body::Browser(body), headers))
     }
 
-    /// [`Browser::get`], its body as it comes.
+    /// [`Browser::get`], its body as it comes, and `site`'s headers with it at each address.
     async fn stream(
         &self,
         url: Url,
         headers: HeaderMap,
+        site: Option<SiteHeaders>,
         ranged: bool,
         cancel: &CancellationToken,
     ) -> Result<(Head, Stream, HeaderMap), Error> {
         #[cfg(feature = "browser-connection")]
         {
-            imp::get(self, url, headers, ranged, cancel).await
+            imp::get(self, url, headers, site, ranged, cancel).await
         }
         #[cfg(not(feature = "browser-connection"))]
         {
-            let _ = (url, headers, ranged, cancel);
+            let _ = (url, headers, site, ranged, cancel);
             Err(Error::BotCheck)
         }
     }
@@ -225,6 +226,10 @@ impl Browser {
 pub fn refuses_programs(status: StatusCode, headers: &HeaderMap) -> bool {
     crate::download::is_bot_check(status, headers) || status == StatusCode::PRECONDITION_FAILED
 }
+
+/// The headers a request carries at an address for that address's own sake (the site rules',
+/// #3285), on top of its own headers.
+pub type SiteHeaders = fn(&Url) -> HeaderMap;
 
 /// The browser-like connection for requests of MDM's other parts (a stream's pieces, #1289):
 /// made for an address with the options and headers its requests go with, as a download's is
@@ -249,15 +254,20 @@ impl Connection {
     }
 
     /// `GET url` with `headers` (a `Range` among them asks for its bytes as they are), its
-    /// redirects followed with the credentials kept on their site.
+    /// redirects followed with the credentials kept on their site. At each address, `site`'s
+    /// headers for it replace those of their names, the connection's User-Agent too.
     pub async fn get(
         &self,
         url: Url,
         headers: HeaderMap,
+        site: SiteHeaders,
         cancel: &CancellationToken,
     ) -> Result<Answer, Error> {
         let ranged = headers.contains_key(reqwest::header::RANGE);
-        let (head, body, _) = self.0.stream(url, headers, ranged, cancel).await?;
+        let (head, body, _) = self
+            .0
+            .stream(url, headers, Some(site), ranged, cancel)
+            .await?;
         Ok(Answer {
             status: head.status,
             headers: head.headers,
@@ -348,7 +358,7 @@ mod imp {
     use wreq::IntoEmulation;
     use wreq_util::{Emulation, Platform, Profile};
 
-    use super::{Browser, Lease, MAX_REDIRECTS, Stream, net_error};
+    use super::{Browser, Lease, MAX_REDIRECTS, SiteHeaders, Stream, net_error};
     use crate::download::{
         Error, Head, Options, Proxy, add_cookies, cancellable, scoped_headers, set_cookies,
     };
@@ -708,10 +718,16 @@ mod imp {
         b: &Browser,
         url: Url,
         headers: HeaderMap,
+        site: Option<SiteHeaders>,
         range: bool,
         cancel: &CancellationToken,
     ) -> Result<(Head, Stream, HeaderMap), Error> {
         let (mut url, mut headers) = (url, headers);
+        // The request's own headers, without `site`'s: what goes on to another server.
+        let mut own = headers.clone();
+        let mut added = site.map(|site| site(&url)).unwrap_or_default();
+        // Each replaces the one of its name.
+        headers.extend(added.clone());
         // A connection of its own while its answer comes in, its redirects asked on it too.
         let lease = Lease::take(&b.in_use);
         let group = wreq::Group::new(lease.n as u64);
@@ -731,7 +747,8 @@ mod imp {
             if let Some(jar) = &b.jar {
                 jar.ready(&url, &mut sent, true);
             }
-            sent.insert(header::USER_AGENT, b.agent.clone());
+            let agent = added.get(header::USER_AGENT).unwrap_or(&b.agent);
+            sent.insert(header::USER_AGENT, agent.clone());
             if range {
                 // As browsers ask for a part of a file: its bytes as they are.
                 sent.insert(
@@ -760,11 +777,21 @@ mod imp {
                     .filter(|n| matches!(n.scheme(), "http" | "https"))
             {
                 let cookies = set_cookies(resp.headers());
-                headers = scoped_headers(&headers, &url, &next);
+                own = scoped_headers(&own, &url, &next);
+                headers = match site {
+                    Some(site) if next.origin() != url.origin() => {
+                        added = site(&next);
+                        let mut h = own.clone();
+                        h.extend(added.clone());
+                        h
+                    }
+                    _ => scoped_headers(&headers, &url, &next),
+                };
                 // Its own site's, never from https down to http (as the user's own cookies).
                 let same_site =
                     next.host_str() == url.host_str() || crate::sites::same_party(&url, &next);
                 if same_site && !(url.scheme() == "https" && next.scheme() != "https") {
+                    add_cookies(&mut own, &cookies);
                     add_cookies(&mut headers, &cookies);
                 }
                 url = next;

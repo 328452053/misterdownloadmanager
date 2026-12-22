@@ -528,23 +528,31 @@ pub(crate) fn helper_net() -> mdm_engine::Options {
     }
 }
 
-/// The site rules that set a proxy (#1960, Options → Connection → Site rules): a helper's run for
-/// a page they name goes through the rule's proxy (or straight to the site) instead of
-/// [`PROXY`], as that page's downloads do.
-static SITE_PROXIES: std::sync::RwLock<Vec<mdm_ipc::siterules::SiteRule>> =
+/// Held by the tests that set the settings' proxy or the site rules, or build commands assuming
+/// there are none: each is one setting for the whole program, and the tests run at the same
+/// time.
+#[cfg(test)]
+pub(crate) static GLOBAL_PROXY: Mutex<()> = Mutex::new(());
+
+/// The site rules (#1778, Options → Connection → Site rules), as the helpers and the pieces of a
+/// video have them: a helper's run for a page they name goes through the rule's proxy (#1960,
+/// or straight to the site) instead of [`PROXY`], as that page's downloads do, and a stream's
+/// pieces and playlist on a host they name are asked with the rule's headers (#3285).
+static SITE_RULES: std::sync::RwLock<Vec<mdm_ipc::siterules::SiteRule>> =
     std::sync::RwLock::new(Vec::new());
 
-/// Keep the helpers on the site rules' proxies (cheap when they didn't change). The command
-/// line gives none when its own `--proxy` was given: that one for everything then.
+/// Keep the helpers and the pieces on the site rules (cheap when they didn't change). The
+/// command line gives them without their proxies when its own `--proxy` was given: that one for
+/// everything then.
 pub fn set_site_rules(rules: &[mdm_ipc::siterules::SiteRule]) {
-    let wanted: Vec<_> = rules
-        .iter()
-        .filter(|r| r.proxy.is_some())
-        .cloned()
-        .collect();
-    if *SITE_PROXIES.read().unwrap() != wanted {
-        *SITE_PROXIES.write().unwrap() = wanted;
+    if SITE_RULES.read().unwrap().as_slice() != rules {
+        *SITE_RULES.write().unwrap() = rules.to_vec();
     }
+}
+
+/// What the site rules give a request to `url`, as the helpers have them ([`set_site_rules`]).
+pub fn site_settings(url: &url::Url) -> mdm_ipc::siterules::Applied {
+    mdm_ipc::siterules::for_url(&SITE_RULES.read().unwrap(), &[], url)
 }
 
 /// A site rule's proxy for the engine (#1960): straight to the server, or through its proxy for
@@ -565,11 +573,7 @@ pub fn rule_proxy(proxy: &mdm_ipc::siterules::SiteProxy) -> mdm_engine::Proxy {
 /// The proxy the site rules give `url` (the first that names it and sets one), as the helpers
 /// have them ([`set_site_rules`]); None: Options'.
 pub fn site_proxy(url: &url::Url) -> Option<mdm_engine::Proxy> {
-    let rules = SITE_PROXIES.read().unwrap();
-    mdm_ipc::siterules::for_url(&rules, &[], url)
-        .proxy
-        .as_ref()
-        .map(rule_proxy)
+    site_settings(url).proxy.as_ref().map(rule_proxy)
 }
 
 /// How the proxy for a helper's run is given to it. A login is never put on the command line,
@@ -2793,10 +2797,6 @@ mod tests {
             ProxyGiven::Nothing
         );
     }
-
-    /// Held by the tests that set the settings' proxy, or build commands assuming there is none:
-    /// it is one setting for the whole program, and the tests run at the same time.
-    static GLOBAL_PROXY: Mutex<()> = Mutex::new(());
 
     /// #363, the wiring: the setting reaches a real command line.
     #[test]

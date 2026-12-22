@@ -3972,6 +3972,10 @@ These ship in a later version, when they're ready.
   the AppImage), each with connecting the browser; which video sites work and why a video fails or
   lists a lower quality than the browser plays; downloading from Facebook and Instagram
   ([#3154](https://github.com/anefzaoui/misterdownloadmanager/issues/3154))
+- ✅ Video pieces: a site rule's headers and User-Agent reach a video's pieces and playlist on the
+  host the rule names, so a host that refuses the page's Referer takes the rule's (reported in
+  [#3285](https://github.com/anefzaoui/misterdownloadmanager/issues/3285), from
+  [#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
 
 ### Bugs being looked into
 
