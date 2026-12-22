@@ -3829,6 +3829,9 @@ These ship in the next version.
 - ✅ Videos: a download whose saved file holds no picture, though a video's quality was chosen
   (only its sound came), is no longer marked Complete: it says the file has no picture and keeps
   the file as it is ([#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
+- ✅ **Subtitles put into the video keep their names**: each embedded subtitle track carries its name
+  (MP4's handler name, MKV's title) and a three-letter language code, so a player's subtitle menu
+  lists "Turkish", "English"… instead of `mov_text` entries
 - ✅ Clipboard: a copied link on a site or at an address that Options → File types leaves to the
   browser is no longer offered for download; the clipboard's check looked at the file type only
   ([#3245](https://github.com/anefzaoui/misterdownloadmanager/issues/3245), in

@@ -27,6 +27,7 @@ pub mod gallery;
 pub mod github;
 // Which JavaScript runtime yt-dlp uses for YouTube (#1570).
 pub mod jsruntime;
+mod language;
 pub mod manifest;
 pub mod mesa;
 // Node.js, the JavaScript runtime MDM installs when the computer has none (#1570).
