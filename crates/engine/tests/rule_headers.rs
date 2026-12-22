@@ -322,3 +322,53 @@ async fn the_connection_of_other_parts() {
         ]
     );
 }
+
+/// That connection gives them by the kind of connection, as a download's does.
+#[tokio::test]
+async fn the_connection_of_other_parts_follows_the_engines_rule() {
+    if !mdm_engine::browserlike::AVAILABLE {
+        return;
+    }
+    fn site(_: &url::Url) -> HeaderMap {
+        [
+            ("cookie", "rule=1"),
+            ("authorization", "Bearer rule"),
+            ("referer", "https://rule.test/"),
+            ("user-agent", "Rule/1"),
+            ("x-rule", "1"),
+        ]
+        .into_iter()
+        .map(|(n, v)| (n.parse().unwrap(), HeaderValue::from_static(v)))
+        .collect::<HeaderMap>()
+    }
+    let (first, last) = (lab().await, lab().await);
+    let secure = LabServer::start(Config {
+        tls: true,
+        ..Config::default()
+    })
+    .await
+    .unwrap();
+    let then = secure.url(&format!(
+        "/logged/redirect?to={}",
+        enc(&last.url("/gen/1K/f.bin"))
+    ));
+    let url: url::Url = first
+        .url(&format!("/logged/redirect?to={}", enc(&then)))
+        .parse()
+        .unwrap();
+    let o = Options {
+        extra_roots: vec![secure.ca_der().unwrap()],
+        ..Options::default()
+    };
+    let own = HeaderMap::new();
+    let c = mdm_engine::browserlike::Connection::new(&o, &url, &own).unwrap();
+    let answer = c.get(url, own, site, &Default::default()).await.unwrap();
+    assert_eq!(answer.status, 200);
+    drop(answer);
+    all_carried(&first, [true; 5], "http from the start").await;
+    all_carried(&secure, [true; 5], "https").await;
+    all_carried(&last, [true, true, true, false, false], "http after https").await;
+    for lab in [&first, &secure, &last] {
+        assert_eq!(lab.log().len(), 1);
+    }
+}

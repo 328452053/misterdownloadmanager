@@ -3904,6 +3904,7 @@ These ship in the next version.
   ([#3601](https://github.com/anefzaoui/misterdownloadmanager/issues/3601))
 - ✅ Browser add-on: signing in works again on forums that send their form into a hidden frame
   ([#3638](https://github.com/anefzaoui/misterdownloadmanager/issues/3638))
+- ✅ Videos: a site rule's headers are handled more carefully when a video's server redirects
 
 ## Being worked on
 

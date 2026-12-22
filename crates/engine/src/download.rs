@@ -989,15 +989,21 @@ pub fn scoped_headers(headers: &HeaderMap, from: &Url, to: &Url) -> HeaderMap {
         || sites::same_party(from, to);
     let downgrade = from.scheme() == "https" && to.scheme() != "https";
     if !same_host || downgrade {
-        for name in [
-            header::COOKIE,
-            header::AUTHORIZATION,
-            header::PROXY_AUTHORIZATION,
-        ] {
-            h.remove(name);
-        }
+        drop_credentials(&mut h);
     }
     h
+}
+
+/// Takes the credentials out of a request's headers: the one list of them, for a request's own
+/// headers ([`scoped_headers`]) and the site rules' (`ruleheaders::for_connection`).
+pub(crate) fn drop_credentials(headers: &mut HeaderMap) {
+    for name in [
+        header::COOKIE,
+        header::AUTHORIZATION,
+        header::PROXY_AUTHORIZATION,
+    ] {
+        headers.remove(name);
+    }
 }
 
 /// The addresses a POST download's redirects turned into GETs (301, 302, 303, as browsers

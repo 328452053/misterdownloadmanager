@@ -1587,6 +1587,148 @@ mod tests {
         }
     }
 
+    /// A site rule's headers for a playlist, its key and its pieces through redirects, on both
+    /// connections: its Cookie and Authorization follow the rule the engine has for a download's
+    /// (`mdm_engine::ruleheaders::for_connection`), its other headers go to every address.
+    #[test]
+    fn a_site_rules_headers_by_the_kind_of_connection() {
+        use mdm_ipc::siterules::SiteRule;
+        use mdm_labserver::{Config, LabServer};
+        let _rules = crate::proc::GLOBAL_PROXY
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let ways: &[bool] = if browserlike::AVAILABLE {
+            &[false, true]
+        } else {
+            &[false]
+        };
+        // The servers on the way (true: HTTPS), and whether each is sent the Cookie and the
+        // Authorization.
+        let cases: [(&[bool], &[bool]); 4] = [
+            (&[false, false], &[true, true]),
+            (&[true, true], &[true, true]),
+            (&[true, false], &[true, false]),
+            (&[false, true, false], &[true, true, false]),
+        ];
+        for as_browser in ways {
+            for (servers, credentials) in cases {
+                let what = format!("https {servers:?}, as a browser {as_browser}");
+                let labs: Vec<LabServer> = servers
+                    .iter()
+                    .map(|tls| {
+                        let config = Config {
+                            tls: *tls,
+                            ..Config::default()
+                        };
+                        rt.block_on(LabServer::start(config)).unwrap()
+                    })
+                    .collect();
+                // `path` on the last server, through all those before it.
+                let through = |path: &str| {
+                    let (last, before) = labs.split_last().unwrap();
+                    let mut url = Url::parse(&last.url(path)).unwrap();
+                    for lab in before.iter().rev() {
+                        url = Url::parse_with_params(&lab.url("/jump"), [("to", url.as_str())])
+                            .unwrap();
+                    }
+                    url
+                };
+                let opts = mdm_engine::Options {
+                    extra_roots: labs.iter().filter_map(LabServer::ca_der).collect(),
+                    ..Default::default()
+                };
+                // The test servers' names, over HTTP and HTTPS.
+                let rule = |site: &str| SiteRule {
+                    site: site.into(),
+                    user_agent: "Rule/1".into(),
+                    headers: vec![
+                        ("Cookie".into(), "rule=1".into()),
+                        ("Authorization".into(), "Bearer rule".into()),
+                        ("Referer".into(), "https://rule.test/".into()),
+                        ("X-Rule".into(), "1".into()),
+                    ],
+                    ..SiteRule::default()
+                };
+                crate::proc::set_site_rules(&[rule("127.0.0.1"), rule("localhost")]);
+                let refuse = if *as_browser {
+                    "?refuse_programs=403"
+                } else {
+                    ""
+                };
+                let s = Stream {
+                    format_id: "hls-720p".into(),
+                    path: PathBuf::from("v.mp4"),
+                    size: None,
+                    exact: false,
+                    url: through(&format!("/hls/720p/enc.m3u8{refuse}")),
+                    headers: Vec::new(),
+                    kind: Kind::Hls {
+                        extra: None,
+                        extra_key: None,
+                    },
+                    available_at: None,
+                };
+                let dir = tempfile::tempdir().unwrap();
+                let shared = Arc::new(crate::pieces::Shared::default());
+                let ended = rt.block_on(async {
+                    let Ok((mut pieces, browser)) = list_pieces(&s, &opts).await else {
+                        return None;
+                    };
+                    assert_eq!(browser.is_some(), *as_browser, "{what}");
+                    for p in &mut pieces {
+                        p.url = through(p.url.path());
+                        let key = p.key.as_mut().expect("an encrypted piece");
+                        key.uri = through(key.uri.path());
+                    }
+                    let ended = crate::pieces::download(
+                        pieces,
+                        crate::pieces::Target::Join(dir.path().join("v.ts"), "test".into()),
+                        HeaderMap::new(),
+                        opts.clone(),
+                        Arc::new(mdm_engine::limiter::Limiter::new(None)),
+                        CancellationToken::new(),
+                        shared.clone(),
+                        Arc::new(|| Err("listed once".to_owned())),
+                        browser,
+                    )
+                    .await;
+                    Some(ended)
+                });
+                crate::proc::set_site_rules(&[]);
+                assert!(
+                    matches!(ended, Some(crate::pieces::Ended::Done(_))),
+                    "{what}: {ended:?} {:?}",
+                    shared.take_notes()
+                );
+                // The playlist (on each connection), the key and the three pieces.
+                let asked = if *as_browser { 6 } else { 5 };
+                for (i, (lab, credentials)) in labs.iter().zip(credentials).enumerate() {
+                    rt.block_on(lab.settled());
+                    let log = lab.log();
+                    assert_eq!(log.len(), asked, "{what}, server {i}: {log:?}");
+                    for e in log {
+                        let sent = (
+                            e.cookie.as_deref(),
+                            e.authorization.is_some(),
+                            e.user_agent.as_deref(),
+                            e.referer.as_deref(),
+                            e.x_headers.len(),
+                        );
+                        let want = (
+                            credentials.then_some("rule=1"),
+                            *credentials,
+                            Some("Rule/1"),
+                            Some("https://rule.test/"),
+                            1,
+                        );
+                        assert_eq!(sent, want, "{what}, server {i}: {}", e.path);
+                    }
+                }
+            }
+        }
+    }
+
     /// #3370: a playlist refused to MDM's own connection with a plain 403 (no Cloudflare header
     /// to tell a bot check by) is asked the way a browser connects, and its pieces go on that
     /// connection; refused that way too, the stream is yt-dlp's. A playlist that isn't there

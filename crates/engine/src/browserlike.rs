@@ -737,6 +737,8 @@ mod imp {
         let rules = site.map(RuleHeaders::new).or_else(|| b.rules.clone());
         // The cookies servers set on the way, where no jar keeps them.
         let mut met = HeaderMap::new();
+        // An address on the way was HTTPS (`ruleheaders::for_connection`).
+        let mut secure = false;
         // A connection of its own while its answer comes in, its redirects asked on it too.
         let lease = Lease::take(&b.in_use);
         let group = wreq::Group::new(lease.n as u64);
@@ -751,8 +753,9 @@ mod imp {
             // The download's User-Agent in the headers' place, never beside one they carry:
             // wreq's `header` adds a second (#1494).
             // A site rule's for this address (#1778) are put on last, below.
+            secure |= url.scheme() == "https";
             let (mut sent, mut ruled) =
-                split(rules.as_ref(), &url, &headers, b.jar.as_deref(), false);
+                split(rules.as_ref(), &url, &headers, b.jar.as_deref(), secure);
             // The download's cookie jar (#1540): the Cookie these headers carry for `url` is
             // given to it, and its own header for `url` goes in its place.
             if let Some(jar) = &b.jar {

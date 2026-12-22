@@ -87,10 +87,20 @@ pub(crate) fn dress(
     out
 }
 
+/// What the rules add (`ruled`) to a request to `url`, as it goes on that kind of connection.
+/// `secure`: this request, or an earlier one it was redirected from, went over HTTPS. As
+/// everywhere in MDM, credentials then don't go over plain HTTP, a rule's neither. Its other
+/// headers do, and so does everything where the way was plain HTTP from its start.
+pub fn for_connection(mut ruled: HeaderMap, url: &Url, secure: bool) -> HeaderMap {
+    if secure && url.scheme() != "https" {
+        crate::download::drop_credentials(&mut ruled);
+    }
+    ruled
+}
+
 /// The first half of [`dress`], before the request's cookies are looked at: its own headers,
 /// without a Cookie a rule replaces, and what the rules add ([`put`] puts it on).
-/// `secure`: an earlier request of the same went over HTTPS. As everywhere in MDM, credentials
-/// then don't go over plain HTTP, a rule's neither.
+/// `secure`: as in [`for_connection`].
 pub(crate) fn split(
     rules: Option<&RuleHeaders>,
     url: &Url,
@@ -99,16 +109,9 @@ pub(crate) fn split(
     secure: bool,
 ) -> (HeaderMap, HeaderMap) {
     let mut own = own.clone();
-    let mut ruled = rules.map(|r| r.at(url, &own)).unwrap_or_default();
-    if url.scheme() != "https" && (secure || jar.is_some_and(CookieJar::went_secure)) {
-        for name in [
-            header::COOKIE,
-            header::AUTHORIZATION,
-            header::PROXY_AUTHORIZATION,
-        ] {
-            ruled.remove(name);
-        }
-    }
+    let ruled = rules.map(|r| r.at(url, &own)).unwrap_or_default();
+    let secure = secure || jar.is_some_and(CookieJar::went_secure);
+    let ruled = for_connection(ruled, url, secure);
     if ruled.contains_key(header::COOKIE) {
         own.remove(header::COOKIE);
     }

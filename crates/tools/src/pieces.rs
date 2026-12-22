@@ -1817,17 +1817,25 @@ impl Direct {
     }
 
     /// `GET url` with `headers` (the stream's own; its credentials stay on their site), and at
-    /// each address the site rules' for it in place of those of their names.
+    /// each address the site rules' for it in place of those of their names, as they go on that
+    /// kind of connection (`mdm_engine::ruleheaders::for_connection`).
     pub(crate) async fn get(
         &self,
         url: &Url,
         headers: &HeaderMap,
     ) -> Result<reqwest::Response, String> {
         let (mut url, mut headers) = (url.clone(), headers.clone());
+        // An address on the way was HTTPS.
+        let mut secure = false;
         for _ in 0..=REDIRECTS {
+            secure |= url.scheme() == "https";
             let mut sent = headers.clone();
             // Each replaces the one of its name.
-            sent.extend(site_headers(&url));
+            sent.extend(mdm_engine::ruleheaders::for_connection(
+                site_headers(&url),
+                &url,
+                secure,
+            ));
             let resp = self
                 .client(&url)?
                 .get(url.clone())
