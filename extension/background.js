@@ -1023,13 +1023,14 @@ function typePatterns(list) {
     .map((t) => new RegExp("^" + t.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$", "i"));
 }
 
-// A .torrent, as the app tells one (mdm_ipc::capture::is_torrent): its name or an address's
-// path ends in .torrent, or its type is application/x-bittorrent.
+// A torrent has the application/x-bittorrent type or a .torrent suffix on the
+// suggested name or the decoded file name in any of the request URLs.
 function isTorrent(name, urls, mime) {
   const ends = (s) => /\.torrent$/i.test(s || "");
   const path = (u) => {
     try {
-      return new URL(u).pathname;
+      // A tracker may encode the dot or letters and give the attachment another name.
+      return addressName(new URL(u).pathname);
     } catch {
       return "";
     }

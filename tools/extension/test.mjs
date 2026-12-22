@@ -5674,6 +5674,23 @@ const popupState = (listeners) =>
   ok("#208: a private window's refusal names nothing");
 }
 
+// A tracker can encode the extension and supply a different attachment name.
+{
+  for (const firefox of [false, true]) {
+    const { api, calls, listeners } = fakeApi({ firefox, types: "ZIP", rules: { torrents: false } });
+    load(api, firefox);
+    for (const [id, path] of ["file%2Etorrent", "file.tor%72ent", "file%252Etorrent", "a.zip?name=x.torrent"].entries()) {
+      const item = { id: id + 80, url: "https://tracker.test/" + path, filename: "bundle.zip" };
+      if (firefox) listeners.created(item);
+      else listeners.determining(item, () => {});
+      await settle();
+    }
+    assert.deepEqual(notices(calls).map((n) => n.why), ["torrents", "torrents"]);
+    assert.deepEqual(natives(calls).map((m) => m.url), ["https://tracker.test/file%252Etorrent", "https://tracker.test/a.zip?name=x.torrent"]);
+  }
+  ok("#1058: decode the torrent path once and leave the request URL alone");
+}
+
 // #1058: the app's Torrent settings leave torrents to the browser (its own torrent client): a
 // .torrent (a tracker's download.php named by Content-Disposition, or a .torrent address) stays
 // with the browser and says why; other types go as before. On, or a host before it: taken.
