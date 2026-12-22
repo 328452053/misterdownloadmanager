@@ -3819,6 +3819,11 @@ These ship in the next version.
   software: setup, **Set it up** and the repair at each start no longer go through them
   ([#2730](https://github.com/anefzaoui/misterdownloadmanager/issues/2730),
   [#2731](https://github.com/anefzaoui/misterdownloadmanager/issues/2731))
+- ✅ aria2 RPC: a `User-Agent` or `Referer` given as a header is the one sent when the
+  `user-agent` or `referer` option is given too, as aria2 does; MDM sent the option's, and a site
+  that wanted the header's answered 403 Forbidden
+  ([#3278](https://github.com/anefzaoui/misterdownloadmanager/issues/3278), in
+  [#2730](https://github.com/anefzaoui/misterdownloadmanager/issues/2730))
 - ✅ A CDN whose servers each keep their own copy of a file, each under its own ETag and date, no
   longer stops a download with "the file changed on the server" part way through or on every
   Resume: the other copy's bytes are compared with the download's, as for copies without an ETag

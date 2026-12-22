@@ -428,3 +428,61 @@ async fn a_server_keeps_its_secret_out_of_its_output() {
     assert!(said.contains("aria2-secret"), "{said}");
     assert!(!said.contains(&secret), "the secret was printed");
 }
+
+/// A `User-Agent` or a `Referer` given as a header is the one sent, whatever the option of its
+/// name says, as aria2 sends them (#3278: a site's script gave the site's own User-Agent as a
+/// header and the browser's as `user-agent`; MDM sent the browser's and the site answered 403).
+/// The options alone are sent as they are.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_header_wins_over_the_option_of_its_name() {
+    let lab = LabServer::start(Config {
+        faults: Faults::parse("").unwrap(),
+        ..Config::default()
+    })
+    .await
+    .unwrap();
+    let data = tempfile::tempdir().unwrap();
+    let downloads = tempfile::tempdir().unwrap();
+    let mut app = launch(data.path(), downloads.path(), free_port());
+    let rpc = Rpc {
+        url: tokio::task::block_in_place(|| app.listening()),
+        http: reqwest::Client::new(),
+    };
+    for (file, headers, sent) in [
+        (
+            "/gen/1M",
+            json!(["User-Agent: Header/1", "Referer: http://header.example/"]),
+            (Some("Header/1"), Some("http://header.example/")),
+        ),
+        (
+            "/gen/2M",
+            json!([]),
+            (Some("Option/1"), Some("http://option.example/")),
+        ),
+    ] {
+        let gid = rpc
+            .ok(
+                "aria2.addUri",
+                json!([[lab.url(file)], {
+                    "header": headers,
+                    "user-agent": "Option/1",
+                    "referer": "http://option.example/",
+                }]),
+            )
+            .await;
+        rpc.status_until(gid.as_str().unwrap(), "complete", Duration::from_secs(60))
+            .await;
+        // The lab server logs a response as it lets go of it, which can trail the download's end.
+        tokio::time::timeout(STUCK, lab.settled()).await.unwrap();
+        let asked: Vec<_> = lab.log().into_iter().filter(|e| e.path == file).collect();
+        assert!(!asked.is_empty(), "{file} was never asked for");
+        for e in asked {
+            assert_eq!(
+                (e.user_agent.as_deref(), e.referer.as_deref()),
+                sent,
+                "{file}"
+            );
+        }
+    }
+    tokio::task::block_in_place(|| app.quit(data.path()));
+}
