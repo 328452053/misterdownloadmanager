@@ -30,7 +30,9 @@
 // while Torrent settings leave torrents alone, #1058), magnet (magnet:? links clicked in a page
 // follow Torrent settings, and right-click always sends them, #2025), redirect, redirectNames (a link that only redirects to its file, named by
 // the file's own answer: filename*, a percent-encoded filename, relative and two redirects, #1427), onetime (a one-time
-// link the browser's own request spent, answering 517 after: MDM goes on where the browser's download ended, #2358), leadon (a page going to the file by script, #374), form (POST, 303), alt (Alt+click leaves it
+// link the browser's own request spent, answering 517 after: MDM goes on where the browser's download ended, #2358), leadon (a page going to the file by script, #374), form (POST, 303), formwindow (a form posted from a
+// window its page filled, or from a page at the form's own address: the window stays; a window or tab
+// opened only for a download closes, #3601), alt (Alt+click leaves it
 // to the browser: a link, a redirect, a page's script, a bot check's page that runs its script first,
 // #1494; Firefox's own default too, #332), sites (a listed
 // site's page linking to a file on another host leaves it to the browser, #1049), manylinks
@@ -4385,6 +4387,56 @@ const CASES = {
     const seen = [...(await requests(`/form/1M/${other}`)), ...(await requests(`/gen/1M/${other}`))].sort((a, b) => a.req - b.req);
     await keptNothing(t.dl);
     return `posted again with token=abc (${posts.length} request(s)); 303: ${seen.map((e) => `${e.method} ${e.path.split("/")[1]} ${e.status}`).join(", ")}`;
+  },
+
+  // #3601: a form posted from a new window and answered with a file, which MDM takes. The window is
+  // the page's own, so it stays with what it shows: a blank window the page filled itself, one it
+  // wrote with document.write, and a page at the very address its form posts to. A window or a tab
+  // opened only for a download (window.open, a target=_blank link) is closed, as before.
+  async formwindow(t) {
+    const s = t.session;
+    const tabs = async () => (s.inExtension ? s.inExtension("chrome.tabs.query({}).then((l) => l.length)") : (await s.bidi("browsingContext.getTree", {})).contexts.length);
+    const form = (action) => `<form method=post action="${action}"><input type=hidden name=token value=abc><input id=note name=note value="typed by the user"></form>`;
+    const windows = [
+      ["filled", (f) => `w.document.body.innerHTML = ${JSON.stringify(form(f))}`],
+      ["written", (f) => `(w.document.write(${JSON.stringify(form(f))}), w.document.close())`],
+      ["same-address", (f) => `(w.history.replaceState(null, "", ${JSON.stringify(f)}), w.document.body.innerHTML = ${JSON.stringify(form(""))})`, `${LAB}/page?link=none`],
+    ];
+    const failed = [];
+    const done = [];
+    for (const [what, fill, at = ""] of windows) {
+      const file = `e2e-formwindow-${what}-${t.name}.zip`;
+      await s.navigate(`${LAB}/page?link=none`);
+      await s.evaluate(`(globalThis.w = window.open(${JSON.stringify(at)}), Boolean(w))`);
+      try {
+        await until(`the ${what} window`, 10000, () => s.evaluate(`w.document.readyState === "complete" && w.location.href === ${JSON.stringify(at || "about:blank")}`).catch(() => false));
+        await s.evaluate(`(${fill(`${LAB}/form/1M/${file}?seed=5`)}, w.document.querySelector("form").submit(), true)`);
+        await arrived(file, 1 << 20);
+        await keptNothing(t.dl);
+        const note = await s.evaluate(`w.closed ? "closed" : (w.document.getElementById("note") || { value: "without its form" }).value`);
+        if (note !== "typed by the user") throw new Error(`the window is ${note}`);
+        done.push(what);
+      } catch (e) {
+        failed.push(`${what}: ${e.message}`);
+      } finally {
+        await s.evaluate("(w && w.close(), true)").catch(() => {});
+      }
+    }
+    // Opened for the download only.
+    const only = `e2e-formwindow-only-${t.name}.zip`;
+    await s.navigate(`${LAB}/page?link=none`);
+    await s.evaluate(`(globalThis.w = window.open(${JSON.stringify(`${LAB}/gen/1M/${only}`)}), Boolean(w))`);
+    await arrived(only, 1 << 20);
+    await until("the window opened only for the download, closed", 10000, () => s.evaluate("w.closed")).catch((e) => failed.push(e.message));
+    const link = `e2e-formwindow-link-${t.name}.zip`;
+    await s.navigate(`${LAB}/page?link=${encodeURIComponent(`/gen/1M/${link}`)}`);
+    const before = await tabs();
+    await s.evaluate(`((a) => ((a.target = "_blank"), a.click(), true))(document.getElementById("link"))`);
+    await arrived(link, 1 << 20);
+    await until("the tab opened only for the link's download, closed", 10000, async () => (await tabs()) === before).catch((e) => failed.push(e.message));
+    await keptNothing(t.dl);
+    if (failed.length) throw new Error(failed.join(" | "));
+    return `the page's own windows stayed (${done.join(", ")}); a window and a tab opened only for a download closed`;
   },
 
   // Alt+click (Option+click on a Mac, #332): the browser keeps the download, MDM gets nothing. The

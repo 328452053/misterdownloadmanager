@@ -3436,14 +3436,41 @@ ext.tabs.onCreated.addListener((tab) => {
   newTabs.set(tab.id, { at: Date.now() });
 });
 
+// Run in a tab: whether it still shows the blank page a new tab starts on, with nothing in it. A
+// page can fill a window it opened (its own form, "Please wait..."): the browser goes on calling
+// that tab about:blank. Styles and <meta> don't count: other extensions put theirs in blank pages.
+function blankDocument() {
+  if (location.href !== "about:blank") return false;
+  if (document.querySelector(":not(html, head, body, style, link, meta)")) return false;
+  return !(document.body && document.body.textContent.trim());
+}
+
+// Whether tab `tabId` was opened for a download only: its document says so, since its address
+// can't (#3601: a window a page filled is about:blank too, and a form may post to its page's own
+// address). A tab that can't be asked, or doesn't answer, may be a page's: false.
+async function onlyForDownload(tabId) {
+  const ask = async (when) => {
+    const [found] = await withTimeout(ext.scripting.executeScript({ target: { tabId }, func: blankDocument, ...when }), 3000);
+    return Boolean(found && found.result === true);
+  };
+  try {
+    // At once: a blank tab whose load was stopped may never count as loaded.
+    return await ask({ injectImmediately: true });
+  } catch {
+    // Firefox before 128 doesn't know `injectImmediately` and refuses the call.
+    return ask({}).catch(() => false);
+  }
+}
+
 async function closeLeftTab(urls) {
   forget(newTabs, 10000);
   for (const id of newTabs.keys()) {
     try {
       const tab = await ext.tabs.get(id);
       const at = tab.pendingUrl || tab.url || "";
-      // Only a tab opened for the download's own address (never a new tab the user opened).
-      if (urls.includes(at)) {
+      // Only a tab opened for the download's own address (never a new tab the user opened), and
+      // never one that shows a page.
+      if (urls.includes(at) && (await onlyForDownload(id))) {
         newTabs.delete(id);
         await ext.tabs.remove(id);
       }
@@ -3902,14 +3929,16 @@ function answerFile(d) {
 // one of them becomes after the browser's dialog is left to the browser (asked once).
 const decided = new Map();
 
-// A tab opened for the download only (a link opened in a new tab or window), closed with it.
+// A tab opened for the download only (a link opened in a new tab or window), closed with it;
+// never a window a page uses for itself (`onlyForDownload`).
 async function closeDownloadTab(tabId, urls) {
   forget(newTabs, 10000);
   if (!(tabId >= 0) || !newTabs.has(tabId)) return;
   try {
     const tab = await ext.tabs.get(tabId);
-    const at = tab.url || "";
-    if (at === "about:blank" || urls.includes(at)) {
+    // Firefox gives a blank tab no address (that takes the "tabs" permission): its document tells.
+    const at = tab.url || "about:blank";
+    if ((at === "about:blank" || urls.includes(at)) && (await onlyForDownload(tabId))) {
       newTabs.delete(tabId);
       await ext.tabs.remove(tabId);
     }

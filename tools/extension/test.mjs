@@ -53,6 +53,12 @@ function fakeApi({
   session,
   frames,
   tabs = {},
+  // What each tab's own document is (#3601), by id: { url, tags (its elements beside html, head
+  // and body), text }; none: the blank page a new tab starts on. "unreadable": a script can't run
+  // there; "silent": it never answers. `injectNow` false: a browser that doesn't know
+  // `injectImmediately` and refuses the call (Firefox ESR 115).
+  documents = {},
+  injectNow = true,
   proxyPerm = firefox ? "optional" : undefined,
   proxyGranted = false,
   proxyAnswer = true,
@@ -215,7 +221,8 @@ function fakeApi({
       onCreated: event("tabCreated"),
       onRemoved: event("tabRemoved"),
       onUpdated: event("tabUpdated"),
-      get: async (id) => tabs[id] || { id, url: "about:blank", status: "complete" },
+      // Without the "tabs" permission Firefox gives a blank tab no `url` (seen in Firefox 162).
+      get: async (id) => tabs[id] || { id, ...(firefox ? {} : { url: "about:blank" }), status: "complete" },
       remove: async (id) => calls.push(["closeTab", id]),
       query: async (q) => (q && q.active ? (activeTab ? [activeTab] : []) : allTabs),
       create: async (t) => calls.push(["openTab", t.url]),
@@ -232,7 +239,14 @@ function fakeApi({
       onAuthRequired: event("authRequired"),
     },
     scripting: {
-      executeScript: async ({ func, target, args }) => {
+      executeScript: async ({ func, target, args, injectImmediately }) => {
+        if (func && func.name === "blankDocument") {
+          if (injectImmediately !== undefined && !injectNow) throw new Error('Unexpected property "injectImmediately"');
+          const doc = documents[target.tabId] || {};
+          if (doc === "unreadable") throw new Error("Missing host permission for the tab");
+          if (doc === "silent") return new Promise(() => {});
+          return [{ frameId: 0, result: runInDocument(func, doc) }];
+        }
         if (func && func.name === "playingAt") {
           if (playing === undefined) throw new Error("Cannot access contents of the page");
           return [{ result: playing }];
@@ -298,6 +312,21 @@ function fakeApi({
   // `proxy`: what proxy.settings.get says (#42; Chromium {mode, rules, pacScript}, Firefox {proxyType, …}).
   if (proxy) api.proxy = { settings: { get: async () => ({ value: proxy, levelOfControl: "controlled_by_other_extensions" }) } };
   return { api, calls: raw, listeners, store };
+}
+
+// The add-on's own function `func`, run as the browser runs it in a tab, on a page that is `doc`
+// (fakeApi's `documents`). Its selector is read for real: `:not(a, b)`, the tags it passes over.
+function runInDocument(func, { url = "about:blank", tags = [], text = "" }) {
+  const document = {
+    querySelector: (selector) => {
+      const skipped = /^:not\(([\w\s,]+)\)$/.exec(selector);
+      assert.ok(skipped, `a selector this test can read: ${selector}`);
+      const skip = skipped[1].split(",").map((x) => x.trim());
+      return tags.find((x) => !skip.includes(x)) || null;
+    },
+    body: { textContent: text },
+  };
+  return vm.runInNewContext(`(${func})()`, { document, location: { href: url } });
 }
 
 // The servers the extension reads manifests from (#38): address -> {status, body}.
@@ -6163,6 +6192,82 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
   assert.equal(natives(calls)[0].private, true);
   assert.ok(calls.some((c) => c[0] === "closeTab" && c[1] === 12));
   ok("#208 Firefox: private stays private; a tab opened for the download closes");
+}
+// #3601: a tab a page uses for itself is never closed, whatever MDM takes from it: a blank window
+// the page filled (an office system's "submitting" window, its form posted from there), a page at
+// the very address its form posts to. A tab opened only for the download still closes.
+{
+  const file = "https://oa.test/seeyon/form.do?method=send";
+  const zip = { "Content-Type": "application/zip", "Content-Disposition": "attachment; filename=form.zip" };
+  const opener = "https://oa.test/seeyon/main.do";
+  // [what, the tab as the browser names it, its document, closed?]
+  const cases = [
+    ["a blank window its page filled with a form", { url: "about:blank" }, { tags: ["form", "input"] }, false],
+    ["a blank window its page wrote text into", { url: "about:blank" }, { text: "Submitting..." }, false],
+    ["a blank window its page gave a script", { url: "about:blank" }, { tags: ["script"] }, false],
+    ["a window written with document.write (its document has its opener's address)", { url: "about:blank" }, { url: opener }, false],
+    ["a page at the form's own address", { url: file }, { url: file, tags: ["form"] }, false],
+    ["a page going on to the file's address", { url: opener, pendingUrl: file }, { url: opener, tags: ["form"] }, false],
+    ["a tab the add-on can't look into", { url: file }, "unreadable", false],
+    ["a tab opened for the download", { url: "", pendingUrl: file }, {}, true],
+    ["the same, another extension's style in it", { url: "", pendingUrl: file }, { tags: ["style", "meta"], text: "\n" }, true],
+  ];
+  const got = { Firefox: [], Chromium: [] };
+  const want = { Firefox: [], Chromium: [] };
+  for (const firefox of [true, false]) {
+    const browser = firefox ? "Firefox" : "Chromium";
+    for (const [what, tab, doc, closes] of cases) {
+      // Firefox gives a blank tab no `url` (the add-on has no "tabs" permission), and no pendingUrl.
+      const seen = !firefox ? tab : tab.url && tab.url !== "about:blank" ? { url: tab.url } : {};
+      const { api, calls, listeners } = fakeApi({ firefox, tabs: { 12: { id: 12, ...seen } }, documents: { 12: doc } });
+      load(api, firefox);
+      await settle();
+      listeners.tabCreated({ id: 12 });
+      if (firefox) assert.deepEqual(await held(listeners, answer(file, zip, { method: "POST", tabId: 12 })), { cancel: true }, what);
+      else listeners.determining({ id: 81, url: file, finalUrl: file, filename: "form.zip" }, () => {});
+      await settle();
+      assert.equal(natives(calls).length, 1, `${browser}, ${what}: MDM took the file`);
+      got[browser].push([what, calls.some((c) => c[0] === "closeTab" && c[1] === 12) ? "closed" : "kept"]);
+      want[browser].push([what, closes ? "closed" : "kept"]);
+    }
+  }
+  assert.deepEqual(got, want);
+  ok("#3601: a window a page fills or shows stays; a tab opened only for the download closes");
+}
+// Firefox ESR 115 refuses `injectImmediately`: asked again without it. A tab that never answers stays.
+{
+  const file = "https://x.test/esr.zip";
+  for (const [doc, injectNow, closes] of [[{}, false, true], [{ tags: ["form"] }, false, false], ["silent", true, false]]) {
+    const { api, calls, listeners } = fakeApi({ firefox: true, documents: { 12: doc }, injectNow });
+    // The 3 seconds a tab has to answer pass at once here.
+    load(api, true, doc === "silent" ? { setTimeout: (f) => setImmediate(f) } : {});
+    await settle();
+    listeners.tabCreated({ id: 12 });
+    await held(listeners, answer(file, { "Content-Type": "application/zip" }, { tabId: 12 }));
+    await settle();
+    assert.equal(calls.some((c) => c[0] === "closeTab"), closes, JSON.stringify({ doc, injectNow }));
+  }
+  ok("#3601: Firefox ESR 115 is asked its way; a tab that doesn't answer stays");
+}
+// #3601: a form answered with a page closes nothing and sends MDM nothing (the add-on closes a
+// tab only for a file MDM took), nor does a file in a window that isn't new.
+{
+  const { api, calls, listeners } = fakeApi({ firefox: true });
+  load(api, true);
+  await settle();
+  const url = "https://oa.test/seeyon/collaboration.do?method=send";
+  for (const type of ["text/html;charset=UTF-8", "text/plain", "application/json", ""]) {
+    listeners.tabCreated({ id: 12 });
+    assert.deepEqual(await held(listeners, answer(url, type ? { "Content-Type": type } : {}, { method: "POST", tabId: 12 })), {}, type);
+  }
+  await settle();
+  assert.deepEqual(natives(calls), []);
+  assert.deepEqual(calls.filter((c) => c[0] === "closeTab"), []);
+  await held(listeners, answer("https://oa.test/a.zip", { "Content-Type": "application/zip" }, { tabId: 40 }));
+  await settle();
+  assert.equal(natives(calls).length, 1);
+  assert.deepEqual(calls.filter((c) => c[0] === "closeTab"), []);
+  ok("#3601: a form answered with a page: nothing taken, nothing closed; an older tab stays");
 }
 // Chromium has its own pause (onDeterminingFilename): no answer is held there.
 {
