@@ -1265,8 +1265,11 @@ if (ext.webRequest) {
       }
       if (d.method !== "POST") return;
       const p = posts.get(d.url);
+      if (!p || p.id !== d.requestId) return;
       const ct = header("content-type");
-      if (p && p.id === d.requestId && ct && ct.value) p.type = ct.value;
+      if (ct && ct.value) p.type = ct.value;
+      const length = header("content-length");
+      if (length && length.value) p.length = Number(length.value);
     },
     navigations,
     ["requestHeaders"],
@@ -1281,6 +1284,9 @@ function postOf(url) {
   if (!p || Date.now() - p.at > 120000) return undefined;
   if (p.body === null || (p.fields && /multipart/i.test(p.type || ""))) return null;
   if (!p.fields) return { body: p.body, type: p.type };
+  // Firefox lists no field of a form over about 1 MB: sent again it would be empty. Only a form
+  // whose length is 0 has none.
+  if (!p.fields.length && (FIREFOX ? p.length !== 0 : p.length > 0)) return null;
   const params = new URLSearchParams();
   for (const [k, v] of p.fields) params.append(k, v);
   // Percent-encoding can turn a short field into a body too large for the host.

@@ -3858,6 +3858,8 @@ These ship in the next version.
   read from a slow or busy storage; in dark mode a slow site's page area is no longer plain black
   ([#3532](https://github.com/anefzaoui/misterdownloadmanager/issues/3532),
   [#3266](https://github.com/anefzaoui/misterdownloadmanager/issues/3266))
+- ✅ Browser add-on, Firefox: a download answering a form over about 1 MB stays with Firefox instead of
+  being asked for with an empty form ([#2730](https://github.com/anefzaoui/misterdownloadmanager/issues/2730))
 - ✅ Browser add-on: a window a page fills or uses itself stays open when MDM takes the file its
   form is answered with; only a tab opened just for the download closes
   ([#3601](https://github.com/anefzaoui/misterdownloadmanager/issues/3601))

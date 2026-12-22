@@ -6362,6 +6362,28 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
   }
   ok("#332: Alt / Option+click: the link, its redirect, a script's download after it, once; Chrome, Firefox, Safari orders");
 }
+// Firefox lists no field of a form over about 1 MB (seen in Firefox 162): sent again it would be
+// empty. Its Content-Length tells it from a form that has no field.
+{
+  const post = async (firefox, length) => {
+    const { api, calls, listeners } = fakeApi({ firefox });
+    load(api, firefox);
+    const url = "https://site.test/form/no-fields";
+    listeners.beforeRequest({ method: "POST", url, requestId: "50", requestBody: { formData: {} } });
+    const headers = [{ name: "Content-Type", value: "application/x-www-form-urlencoded" }];
+    if (length !== null) headers.push({ name: "Content-Length", value: String(length) });
+    listeners.beforeSendHeaders({ method: "POST", url, requestId: "50", requestHeaders: headers });
+    if (firefox) await held(listeners, answer(url, { "Content-Type": "application/zip", "Content-Disposition": "attachment; filename=out.zip" }, { method: "POST", requestId: "50" }));
+    else listeners.determining({ id: 50, url, filename: "out.zip" }, () => {});
+    await settle();
+    return natives(calls).filter((m) => m.url === url).map((m) => m.post);
+  };
+  assert.deepEqual(await post(true, 1080002), [], "Firefox: a big form stays with the browser");
+  assert.deepEqual(await post(true, null), [], "Firefox: nor is a form of unknown size sent empty");
+  assert.deepEqual(await post(true, 0), [""], "Firefox: a form without a field goes to the app");
+  assert.deepEqual(await post(false, null), [""], "Chromium names every field: none is none");
+  ok("forms: one Firefox lists no field of is never sent again empty");
+}
 // A private window's download goes as one; a tab opened only for it closes with it.
 {
   const { api, calls, listeners } = fakeApi({ firefox: true });
