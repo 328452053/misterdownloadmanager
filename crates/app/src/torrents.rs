@@ -904,11 +904,15 @@ pub struct Host {
 
 type OwnershipReady = tokio::sync::watch::Receiver<Option<Result<(), String>>>;
 
+/// The other downloads' paths, which a torrent's delete never touches: worked out as its files
+/// go, so that thousands deleted together don't hold the whole list's paths each (#3368).
+pub type Protected = Box<dyn FnOnce() -> Vec<PathBuf> + Send>;
+
 struct DeleteRequest {
     spec: TorrentSpec,
     dest: PathBuf,
     files: bool,
-    protected: Vec<PathBuf>,
+    protected: Protected,
     name: String,
     file: Option<PathBuf>,
     data: Option<PathBuf>,
@@ -1751,7 +1755,7 @@ impl Host {
         spec: &TorrentSpec,
         dest: &Path,
         files: bool,
-        protected: Vec<PathBuf>,
+        protected: Protected,
         name: String,
     ) {
         self.start_delete(
@@ -1842,7 +1846,7 @@ async fn forget_torrent(
     spec: TorrentSpec,
     dest: PathBuf,
     files: bool,
-    protected: Vec<PathBuf>,
+    protected: Protected,
     data: PathBuf,
 ) -> Result<Vec<PathBuf>, String> {
     if let Some(t) = session {
@@ -1859,6 +1863,7 @@ async fn forget_torrent(
     tokio::task::spawn_blocking(move || {
         let mut kept = Vec::new();
         if files {
+            let protected = protected();
             let file = file.as_ref().ok_or_else(|| {
                 crate::i18n::t("the .torrent file kept for it is gone").to_owned()
             })?;
@@ -3354,7 +3359,7 @@ mod tests {
                 spec: spec.clone(),
                 dest: dest.clone(),
                 files: false,
-                protected: Vec::new(),
+                protected: Box::new(Vec::new),
                 name: "old row".into(),
                 file: Some(file.clone()),
                 data: Some(tmp.path().to_owned()),
@@ -3393,7 +3398,7 @@ mod tests {
                 spec: spec.clone(),
                 dest: tmp.path().join("unrelated"),
                 files: true,
-                protected: Vec::new(),
+                protected: Box::new(Vec::new),
                 name: name.clone(),
                 file: Some(file.clone()),
                 data: None,
@@ -3542,7 +3547,7 @@ mod tests {
                     spec,
                     output.clone(),
                     true,
-                    Vec::new(),
+                    Box::new(Vec::new),
                     data,
                 )
                 .await
@@ -3600,7 +3605,7 @@ mod tests {
             spec,
             tmp.path().join("dest"),
             false,
-            Vec::new(),
+            Box::new(Vec::new),
             data,
         )
         .await

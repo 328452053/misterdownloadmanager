@@ -1,7 +1,7 @@
 //! The main window (notes/ui-spec/main-window.md): menu bar, toolbar, Categories tree and the
 //! download list at IDM 6.42's measured positions, plus the download actions behind them.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -433,10 +433,12 @@ struct LeftoverSearch {
     dir: PathBuf,
     stem: String,
     outputs: bool,
-    /// Lowercase `name.` and `stem.` of the other downloads in that folder: their files.
-    named: Vec<String>,
-    /// Lowercase: the other downloads' own places in that folder.
-    others: Vec<String>,
+    /// The downloads in that folder, itself among them (`id`): shared by those deleted together,
+    /// never a copy each (#3368: 5,000 videos deleted together held 12 million of them).
+    places: Arc<Vec<Place>>,
+    id: u64,
+    /// Its turn among those deleted together: one whose turn came before owns nothing any more.
+    turn: usize,
     /// The parts its failed merge kept, by name (yt-dlp names some, `Talk.faud-English.mp4`, as
     /// no other leftover is named), in its folder and named after its stem.
     kept: Vec<PathBuf>,
@@ -446,24 +448,57 @@ struct LeftoverSearch {
     chapter_files: Vec<PathBuf>,
 }
 
+/// A download's place in its folder, in lowercase, as [`LeftoverSearch`] compares it.
+struct Place {
+    id: u64,
+    path: String,
+    /// `name.` and `stem.`: its files' names begin so.
+    named: [Option<String>; 2],
+    /// When it goes among the downloads deleted together; `usize::MAX`: it stays.
+    turn: usize,
+}
+
+/// The downloads' places by folder (in lowercase), looked at once for all those deleted together.
+struct Places(HashMap<String, Arc<Vec<Place>>>);
+
+impl Places {
+    /// `turns`: the downloads that go, and in what order.
+    fn of<'a>(items: impl IntoIterator<Item = &'a Item>, turns: &HashMap<u64, usize>) -> Places {
+        let low = |s: &std::ffi::OsStr| s.to_string_lossy().to_lowercase();
+        let mut folders = HashMap::<String, Vec<Place>>::new();
+        for i in items {
+            let Some(folder) = i.dest.parent() else {
+                continue;
+            };
+            folders
+                .entry(low(folder.as_os_str()))
+                .or_default()
+                .push(Place {
+                    id: i.id,
+                    path: low(i.dest.as_os_str()),
+                    named: [i.dest.file_name(), i.dest.file_stem()]
+                        .map(|n| n.map(|n| format!("{}.", low(n)))),
+                    turn: turns.get(&i.id).copied().unwrap_or(usize::MAX),
+                });
+        }
+        Places(folders.into_iter().map(|(f, p)| (f, Arc::new(p))).collect())
+    }
+}
+
 impl LeftoverSearch {
+    /// For download `id` alone.
     fn of(items: &[Item], id: u64, outputs: bool) -> Option<LeftoverSearch> {
-        let low = |p: &std::path::Path| p.to_string_lossy().to_lowercase();
         let item = items.iter().find(|i| i.id == id && i.video.is_some())?;
+        LeftoverSearch::among(&Places::of(items, &Default::default()), item, outputs, 0)
+    }
+
+    /// For `item`, the one whose turn is `turn` of those deleted together (`places`).
+    fn among(places: &Places, item: &Item, outputs: bool, turn: usize) -> Option<LeftoverSearch> {
+        let low = |p: &std::path::Path| p.to_string_lossy().to_lowercase();
+        item.video.as_ref()?;
         let (dir, stem) = (item.dest.parent()?, item.dest.file_stem()?);
         let folder = low(dir);
         let stem = stem.to_string_lossy().into_owned();
-        // The other downloads in that folder (one elsewhere has no file there).
-        let others: Vec<&Item> = items
-            .iter()
-            .filter(|i| i.id != id && i.dest.parent().is_some_and(|p| low(p) == folder))
-            .collect();
-        let named = others
-            .iter()
-            .flat_map(|o| [o.dest.file_name(), o.dest.file_stem()])
-            .flatten()
-            .map(|n| format!("{}.", n.to_string_lossy().to_lowercase()))
-            .collect();
         let prefix = format!("{}.", stem.to_lowercase());
         let kept = item
             .video
@@ -492,8 +527,9 @@ impl LeftoverSearch {
             dir: dir.to_owned(),
             stem,
             outputs,
-            named,
-            others: others.iter().map(|o| low(&o.dest)).collect(),
+            places: places.0.get(&folder).cloned().unwrap_or_default(),
+            id: item.id,
+            turn,
             kept,
             chapter_files,
         })
@@ -521,8 +557,12 @@ impl LeftoverSearch {
                     .file_name()
                     .map(|n| n.to_string_lossy().to_lowercase())
                     .unwrap_or_default();
-                !self.named.iter().any(|n| name.starts_with(n))
-                    && !self.others.iter().any(|o| *o == low(f))
+                let path = low(f);
+                !(self.places.iter())
+                    .filter(|o| o.id != self.id && o.turn > self.turn)
+                    .any(|o| {
+                        o.path == path || o.named.iter().flatten().any(|n| name.starts_with(n))
+                    })
             })
             .collect()
     }
@@ -968,6 +1008,52 @@ fn torrent_claims(
         item_claims(item, &mut paths);
     }
     paths
+}
+
+/// What the list claims on the disk as several torrents are deleted together: looked at once and
+/// shared, each one's own ([`Claims::but`]) worked out as its files go.
+struct Claims {
+    /// The torrents still being deleted from before.
+    deleting: Vec<PathBuf>,
+    rows: Vec<ClaimedRow>,
+}
+
+struct ClaimedRow {
+    /// When it goes among those deleted together; `usize::MAX`: it stays.
+    turn: usize,
+    torrent: bool,
+    paths: Vec<PathBuf>,
+}
+
+impl Claims {
+    /// `turns`: the downloads that go, and in what order.
+    fn of(items: &[Item], deleting: Vec<PathBuf>, turns: &HashMap<u64, usize>) -> Claims {
+        let rows = (items.iter())
+            .map(|i| {
+                let mut paths = Vec::new();
+                item_claims(i, &mut paths);
+                ClaimedRow {
+                    turn: turns.get(&i.id).copied().unwrap_or(usize::MAX),
+                    torrent: i.torrent.is_some(),
+                    paths,
+                }
+            })
+            .collect();
+        Claims { deleting, rows }
+    }
+
+    /// What the others claim at `turn`: those on the list still, and the torrents that went
+    /// before it, whose files may be going yet.
+    fn but(&self, turn: usize) -> Vec<PathBuf> {
+        (self.deleting.iter())
+            .chain(
+                (self.rows.iter())
+                    .filter(|r| r.turn > turn || (r.torrent && r.turn < turn))
+                    .flat_map(|r| &r.paths),
+            )
+            .cloned()
+            .collect()
+    }
 }
 
 /// What one row claims on the disk: the files of a torrent with a record, else its path.
@@ -7665,22 +7751,20 @@ impl App {
     /// delete question promised, or decided now when no question was asked (#2946).
     fn remove_downloads_to(&mut self, ids: &[u64], files: bool, mut bin: BinChoice) {
         let before = self.shown_ids();
-        let removed_paths: Vec<PathBuf> = ids
-            .iter()
-            .filter_map(|id| self.items.iter().find(|i| i.id == *id))
+        let asked: HashSet<u64> = ids.iter().copied().collect();
+        let mut removed_paths: HashSet<PathBuf> = (self.items.iter())
+            .filter(|i| asked.contains(&i.id))
             .map(|i| i.dest.clone())
             .collect();
         self.extracts.forget(ids);
         self.tests.forget(ids);
-        let doomed = ids
-            .iter()
-            .filter_map(|id| self.take_off_list(*id, files, &mut bin))
-            .collect();
+        let doomed = self.take_off_list(ids, files, &mut bin);
         self.deleter.delete(doomed);
-        for p in removed_paths {
-            if !self.items.iter().any(|i| i.dest == p) {
-                self.missing.forget(&p);
-            }
+        for i in &self.items {
+            removed_paths.remove(&i.dest);
+        }
+        for p in &removed_paths {
+            self.missing.forget(p);
         }
         let after = self.shown_ids();
         // A phone (phone.rs) picks nothing after a removal: the row after isn't what the person
@@ -7696,9 +7780,13 @@ impl App {
     /// service forgets its link (TorBox's list of web downloads, #391). A paused one keeps it,
     /// to go on with.
     fn release_link(&self, id: u64) {
-        let Some(i) = self.items.iter().find(|i| i.id == id) else {
-            return;
-        };
+        if let Some(i) = self.items.iter().find(|i| i.id == id) {
+            self.release_link_of(i);
+        }
+    }
+
+    /// [`Self::release_link`], for a row at hand.
+    fn release_link_of(&self, i: &Item) {
         if !self.settings.debrid_on
             || i.direct
             || i.remote.is_some()
@@ -7721,93 +7809,123 @@ impl App {
         torrent_claims(&self.items, &self.torrent_host, except)
     }
 
-    /// Take a download off the list (not while it runs); with `files`, what of it goes from the
-    /// disk: a finished file, or the data so far (a torrent's files when its session runs, which
-    /// the session deletes). No disk here: the files are handed back, for [`crate::deleter`],
-    /// their place held from now on.
+    /// Take downloads off the list (not those that run); with `files`, what of them goes from
+    /// the disk: a finished file, or the data so far (a torrent's files when its session runs,
+    /// which the session deletes). No disk here: the files are handed back, for
+    /// [`crate::deleter`], their places held from now on.
+    ///
+    /// All at once: what each needs to know of the whole list is looked at once and shared, and
+    /// the rows go together. Worked out for each one, it froze the window for minutes over a few
+    /// thousand downloads, and took gigabytes of memory (#3368).
     fn take_off_list(
         &mut self,
-        id: u64,
+        ids: &[u64],
         files: bool,
         bin: &mut BinChoice,
-    ) -> Option<crate::deleter::Doomed> {
-        // Not while it runs, nor while its files are being moved (#1739, `mover.rs`).
-        if self.mover.is_moving(id)
-            || !self
-                .item(id)
-                .is_some_and(|i| i.live.is_none() && i.move_from.is_none())
-        {
-            return None;
+    ) -> Vec<crate::deleter::Doomed> {
+        let at: HashMap<u64, usize> = (self.items.iter().enumerate())
+            .map(|(n, i)| (i.id, n))
+            .collect();
+        // Those that go, in order, and each one's turn.
+        let mut going: Vec<usize> = Vec::with_capacity(ids.len());
+        let mut turns: HashMap<u64, usize> = HashMap::with_capacity(ids.len());
+        let mut hashes: HashSet<&str> = HashSet::new();
+        for id in ids {
+            let Some(&n) = at.get(id).filter(|_| !turns.contains_key(id)) else {
+                continue;
+            };
+            let i = &self.items[n];
+            // Not while it runs, nor while its files are being moved (#1739, `mover.rs`).
+            if self.mover.is_moving(*id) || i.live.is_some() || i.move_from.is_some() {
+                continue;
+            }
+            // A torrent an action is busy with stays on the list until it is done.
+            if let Some(t) = &i.torrent
+                && (self.torrent_host.busy(&t.hash) || !hashes.insert(&t.hash))
+            {
+                continue;
+            }
+            turns.insert(*id, going.len());
+            going.push(n);
         }
-        // A torrent an action is busy with stays on the list until it is done.
-        if self
-            .items
-            .iter()
-            .find(|i| i.id == id)
-            .and_then(|i| i.torrent.as_ref())
-            .is_some_and(|t| self.torrent_host.busy(&t.hash))
-        {
-            return None;
+        if going.is_empty() {
+            return Vec::new();
         }
+        let gone = |i: &Item| turns.contains_key(&i.id);
         // Removed before it finished, with something downloaded (the list's Remove, the
         // automation API, a share limit): a cancelled one, for the statistics (#2434).
-        if let Some(i) = self.item(id)
-            && i.status != Status::Complete
-            && i.downloaded > 0
-        {
-            let line = crate::stats::Entry::of(i, crate::stats::Outcome::Cancelled, unix_now());
-            crate::stats::record(&self.rt, self.settings.stats_record, vec![line]);
-        }
-        let protected = self.claimed_paths(Some(id));
-        self.release_link(id);
-        let mut doomed = None;
-        if let Some(spec) = self.item(id).and_then(|i| i.torrent.clone()) {
-            let item = self.items.iter().find(|i| i.id == id).unwrap();
-            self.torrent_host.forget(
-                &self.rt,
-                &spec,
-                &item.dest,
-                files,
-                protected,
-                item.file_name.clone(),
-            );
-        } else if files
-            && let Some(i) = self.items.iter().find(|i| i.id == id)
-            // A gallery's folder stays (it may hold other files; #58), and so does the folder of
-            // files picked out of a ZIP (#1775) with what is in it.
-            && i.gallery.is_none()
-            && i.zip.is_none()
-        {
-            // Its state and part file; a video's streams and their parts, kept for Resume (an
-            // unfinished run, a failed merge), looked for in its turn; its finished file, which
-            // is said if it can't go (open in a player); the row leaves the list all the same.
-            let later = LeftoverSearch::of(&self.items, id, false)
-                .map(|s| Box::new(move || s.find()) as crate::deleter::Later);
-            // Its finished file to the system's bin where it can be (#2661), as decided once.
-            let to_bin = bin.goes_to_bin(i);
-            doomed = Some(
-                crate::deleter::Doomed::new(
+        let now = unix_now();
+        let cancelled = (going.iter().map(|&n| &self.items[n]))
+            .filter(|i| i.status != Status::Complete && i.downloaded > 0)
+            .map(|i| crate::stats::Entry::of(i, crate::stats::Outcome::Cancelled, now))
+            .collect();
+        crate::stats::record(&self.rt, self.settings.stats_record, cancelled);
+        // Looked at only when one of them asks.
+        let mut claims: Option<Arc<Claims>> = None;
+        let mut places: Option<Places> = None;
+        let mut doomed = Vec::new();
+        for (turn, &n) in going.iter().enumerate() {
+            let i = &self.items[n];
+            self.release_link_of(i);
+            if let Some(spec) = &i.torrent {
+                let claims = claims
+                    .get_or_insert_with(|| {
+                        let deleting = self.torrent_host.deletion_claims();
+                        Arc::new(Claims::of(&self.items, deleting, &turns))
+                    })
+                    .clone();
+                self.torrent_host.forget(
+                    &self.rt,
+                    spec,
+                    &i.dest,
+                    files,
+                    Box::new(move || claims.but(turn)),
                     i.file_name.clone(),
-                    i.dest.clone(),
-                    i.status == Status::Complete,
-                    later,
-                )
-                .binned(to_bin),
-            );
+                );
+            } else if files
+                // A gallery's folder stays (it may hold other files; #58), and so does the
+                // folder of files picked out of a ZIP (#1775) with what is in it.
+                && i.gallery.is_none()
+                && i.zip.is_none()
+            {
+                // Its state and part file; a video's streams and their parts, kept for Resume
+                // (an unfinished run, a failed merge), looked for in its turn; its finished
+                // file, which is said if it can't go (open in a player); the row leaves the
+                // list all the same.
+                let later = (i.video.is_some())
+                    .then(|| {
+                        let places = places.get_or_insert_with(|| Places::of(&self.items, &turns));
+                        LeftoverSearch::among(places, i, false, turn)
+                    })
+                    .flatten()
+                    .map(|s| Box::new(move || s.find()) as crate::deleter::Later);
+                // Its finished file to the system's bin where it can be (#2661), as decided once.
+                let to_bin = bin.goes_to_bin(i);
+                doomed.push(
+                    crate::deleter::Doomed::new(
+                        i.file_name.clone(),
+                        i.dest.clone(),
+                        i.status == Status::Complete,
+                        later,
+                    )
+                    .binned(to_bin),
+                );
+            }
         }
-        // What Preview made for it still goes (#1682), the row gone.
-        if let Some(i) = self.items.iter_mut().find(|i| i.id == id)
-            && !i.preview_made.is_empty()
-        {
+        // What Preview made for them still goes (#1682), the rows gone.
+        let kept_before = self.preview_leftovers.len();
+        for i in self.items.iter_mut().filter(|i| gone(i)) {
             self.preview_leftovers.append(&mut i.preview_made);
+        }
+        if self.preview_leftovers.len() != kept_before {
             save_preview_leftovers(&self.preview_leftovers);
         }
-        self.items.retain(|i| i.id != id);
+        self.items.retain(|i| !gone(i));
         for q in &mut self.queues {
-            q.items.retain(|i| *i != id);
+            q.items.retain(|id| !turns.contains_key(id));
         }
-        self.progress.retain(|p| p.id != id);
-        self.selection.forget(id);
+        self.progress.retain(|p| !turns.contains_key(&p.id));
+        self.selection.forget(|id| turns.contains_key(&id));
         self.dirty = true;
         doomed
     }
@@ -13404,9 +13522,8 @@ impl App {
             });
         }
         let mut answer = ipc::api::ActAnswer::default();
-        // The deleted ones' files, together beside the window (#1170).
-        let mut doomed = Vec::new();
-        let mut bin = BinChoice::now(self.settings.delete_for_good);
+        // The removed or deleted ones: taken off the list together, after the rest.
+        let mut going: HashSet<u64> = HashSet::new();
         for &id in ids {
             let busy = self
                 .items
@@ -13414,7 +13531,7 @@ impl App {
                 .find(|i| i.id == id)
                 .and_then(|i| i.torrent.as_ref())
                 .is_some_and(|t| self.torrent_host.busy(&t.hash));
-            let Some(item) = self.item(id) else {
+            let Some(item) = self.item(id).filter(|_| !going.contains(&id)) else {
                 answer.skipped.push(ipc::api::Skipped {
                     id,
                     why: "no such download".into(),
@@ -13445,7 +13562,7 @@ impl App {
                 }
                 _ if running => Some("running: pause it first"),
                 _ => {
-                    doomed.extend(self.take_off_list(id, action == "delete", &mut bin));
+                    going.insert(id);
                     None
                 }
             };
@@ -13457,7 +13574,15 @@ impl App {
                 None => answer.done.push(id),
             }
         }
-        self.deleter.delete(doomed);
+        if !going.is_empty() {
+            // In the order asked; their files go together, beside the window (#1170).
+            let mut bin = BinChoice::now(self.settings.delete_for_good);
+            let ids: Vec<u64> = (answer.done.iter().copied())
+                .filter(|id| going.contains(id))
+                .collect();
+            let doomed = self.take_off_list(&ids, action == "delete", &mut bin);
+            self.deleter.delete(doomed);
+        }
         Ok(answer)
     }
 
@@ -28059,6 +28184,153 @@ mod start_disk_tests {
         }
     }
 
+    /// A finished video in the list, `name` in `dir`.
+    fn video(id: u64, dir: &Path, name: &str) -> Item {
+        let mut i = row(id, dir.join(name), Status::Complete);
+        i.video = Some(
+            serde_json::from_value(serde_json::json!({ "selector": "best" }))
+                .expect("a video of an older list"),
+        );
+        i
+    }
+
+    /// #3368: thousands of finished downloads deleted together, with their files. Each one kept
+    /// a list of every other download's names for its turn on the delete thread (gigabytes for
+    /// a few thousand videos), made on the window's thread, which froze meanwhile. The bound is
+    /// far from both: seconds past what it takes now, a fraction of what that took.
+    #[test]
+    fn thousands_of_downloads_are_deleted_at_once() {
+        const MANY: u64 = 3_000;
+        let dir = tempfile::tempdir().unwrap();
+        let name = |id: u64, ext: &str| format!("Lesson {id:05} of a long course.{ext}");
+        let videos = (1..=MANY).map(|id| video(id, dir.path(), &name(id, "mp4")));
+        let plain =
+            (1..=MANY).map(|id| row(id, dir.path().join(name(id, "zip")), Status::Complete));
+        for items in [videos.collect::<Vec<_>>(), plain.collect()] {
+            let mut app = app_with(items);
+            let ids: Vec<u64> = (1..=MANY).collect();
+            let at = Instant::now();
+            app.remove_downloads(&ids, true);
+            let took = at.elapsed();
+            assert!(app.items.is_empty());
+            assert!(took < AT_ONCE, "the window waited {took:?} for {MANY} rows");
+            assert!(app.deleter.finish(Duration::from_secs(60)));
+        }
+    }
+
+    /// Downloads deleted together take the same files with them as deleted one after the other,
+    /// whatever their names have in common: a video's leftovers go, never a file of a download
+    /// that stays, and what two of them could own goes with the last.
+    #[test]
+    fn deleted_together_takes_the_same_files_as_one_by_one() {
+        let rows = [
+            ("Clip.mp4", true),
+            ("Clip.mkv", true),
+            ("clip.zip", false),
+            ("Clip.f137.mp4", true),
+            ("Clip.f137.zip", false),
+            ("Clip.v2.mp4", true),
+            ("Other.mp4", true),
+        ];
+        let left_beside = [
+            "Clip.f140.m4a",
+            "Clip.mp4.part",
+            "Clip.en.srt",
+            "CLIP.F137.mp4.part-Frag2",
+            "Clip.f137.f251.webm",
+            "Clip.v2.f22.mp4",
+            "Other.temp.mp4",
+            "Other.txt",
+        ];
+        // The files left in the folder after `batches` are deleted, each batch together.
+        let after = |batches: &[Vec<u64>]| -> Vec<String> {
+            let dir = tempfile::tempdir().unwrap();
+            for name in rows.iter().map(|r| r.0).chain(left_beside) {
+                std::fs::write(dir.path().join(name), b"x").unwrap();
+            }
+            let items = (1..).zip(rows).map(|(id, (name, is_video))| {
+                if is_video {
+                    video(id, dir.path(), name)
+                } else {
+                    row(id, dir.path().join(name), Status::Complete)
+                }
+            });
+            let mut app = app_with(items.collect());
+            for batch in batches {
+                app.remove_downloads(batch, true);
+            }
+            assert!(app.deleter.finish(Duration::from_secs(60)));
+            let mut left: Vec<String> = std::fs::read_dir(dir.path())
+                .unwrap()
+                .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+                .collect();
+            left.sort();
+            left
+        };
+        // Every two or three of the seven, and all of them, in the list's order and in reverse.
+        for picked in 1u32..1 << rows.len() {
+            if ![2, 3, rows.len() as u32].contains(&picked.count_ones()) {
+                continue;
+            }
+            let mut ids: Vec<u64> = (0..rows.len() as u64)
+                .filter(|n| picked & (1 << n) != 0)
+                .map(|n| n + 1)
+                .collect();
+            for _ in 0..2 {
+                let singly: Vec<Vec<u64>> = ids.iter().map(|id| vec![*id]).collect();
+                assert_eq!(after(&[ids.clone()]), after(&singly), "deleted {ids:?}");
+                ids.reverse();
+            }
+        }
+    }
+
+    /// Torrents deleted together: each one's delete spares the files of the downloads that stay,
+    /// of the torrents deleted before it (theirs may be going yet) and of what goes after it,
+    /// as when they were deleted one after the other; never its own.
+    #[test]
+    fn a_torrent_deleted_with_others_spares_their_files() {
+        let at = |name: &str| PathBuf::from("Downloads").join(name);
+        let torrent = |id: u64, name: &str| {
+            let mut i = row(id, at(name), Status::Complete);
+            i.torrent = Some(
+                serde_json::from_value(serde_json::json!({
+                    "hash": format!("{id:040x}"), "files": null, "folder": at(name),
+                }))
+                .expect("a torrent of an older list"),
+            );
+            i
+        };
+        let items = [
+            torrent(1, "first"),
+            row(2, at("plain gone.zip"), Status::Complete),
+            torrent(3, "second"),
+            torrent(4, "third"),
+            row(5, at("stays.zip"), Status::Complete),
+        ];
+        let turns = HashMap::from([(1, 0), (2, 1), (3, 2), (4, 3)]);
+        let claims = Claims::of(&items, vec![at("from before")], &turns);
+        let but = |turn| claims.but(turn);
+        assert_eq!(
+            but(0),
+            [
+                "from before",
+                "plain gone.zip",
+                "second",
+                "third",
+                "stays.zip"
+            ]
+            .map(at)
+        );
+        assert_eq!(
+            but(2),
+            ["from before", "first", "third", "stays.zip"].map(at)
+        );
+        assert_eq!(
+            but(3),
+            ["from before", "first", "second", "stays.zip"].map(at)
+        );
+    }
+
     #[test]
     fn browser_captures_distinguish_the_files_served_by_one_address() {
         let folder = tempfile::tempdir().unwrap();
@@ -30759,8 +31031,8 @@ mod move_unfinished_tests {
         );
         assert!(!app.can_redownload(1));
         assert!(
-            app.take_off_list(2, true, &mut BinChoice::now(false))
-                .is_none()
+            app.take_off_list(&[2], true, &mut BinChoice::now(false))
+                .is_empty()
         );
         assert_eq!(get(&app, 6).dest, dst.join("v.mp4"));
         assert!(get(&app, 6).number_at_start);
