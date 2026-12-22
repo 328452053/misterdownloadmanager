@@ -170,16 +170,18 @@ async function sendDownload(kind, message) {
       if (isSingle) {
         toSend = [message.url];
       } else {
-        const r = (await currentRules()) || { types: DEFAULT_TYPES };
-        const patterns = typePatterns(r.types || DEFAULT_TYPES);
+        const r = await currentRules();
+        const patterns = typePatterns(r ? r.types : DEFAULT_TYPES);
         const isCapturable = (u) => {
           if (typeof u !== "string" || !u) return false;
-          let ext = "";
+          // Match the decoded file name, leaving the request URL intact for the other MDM.
+          let path;
           try {
-            ext = extensionOf(new URL(u).pathname);
+            path = new URL(u).pathname;
           } catch {
-            ext = extensionOf(u.split(/[?#]/)[0]);
+            path = u;
           }
+          const ext = extensionOf(addressName(path));
           return Boolean(ext && patterns.some((p) => p.test(ext)));
         };
         const matching = message.links.filter(isCapturable);

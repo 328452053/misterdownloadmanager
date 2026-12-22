@@ -6852,6 +6852,26 @@ for (const here of [true, false]) {
   assert.deepEqual(fetched.slice(from).filter(([u]) => /\/api\//.test(u)), [], "nothing to any remote control");
   ok("this computer: the button's question, Download video and a download go to its MDM");
 }
+// Another MDM: apply the file type list to the decoded filename, but send the untouched link.
+{
+  const links = ["file%2Ezip?x=.html", "book.p%64f", "bad%ZZ.zip", "page.html?f=.zip", "file%252Ezip"].map((s) => "https://x.test/" + s);
+  const server = "https://server-test.test:8463/";
+  for (const types of ["ZIP PDF", ""]) {
+    const { api, listeners, store } = fakeApi({ firefox: false, types, pageLinks: links });
+    load(api, false);
+    await settle();
+    store.remote = { url: server, token: "token-test" };
+    const sent = [];
+    served[server + "api/add"] = (opts) => {
+      sent.push(JSON.parse(opts.body).url);
+      return { status: 200, body: { ok: true } };
+    };
+    await listeners.menu({ menuItemId: "mdm-all", pageUrl: "https://x.test/" }, { id: 7 });
+    assert.deepEqual(sent, types ? links.slice(0, 3) : [], "respect the configured list, even when empty");
+  }
+  ok("#1596: remote links use the actual file type list and preserve encoded URLs");
+}
+
 // Another MDM: remote links capped, filtered, notice reported, early stop on unreachable, 401 unpair, and file without url.
 {
   const film = "https://tube.test/watch?v=1";
