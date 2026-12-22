@@ -304,6 +304,8 @@ phone ──HTTPS (paired token)──► mdm-remote ──ipc::Sink──► ap
 `--headless` (`headless.rs`, #157) runs the same `App` without eframe: a loop calls its
 `tick` (what `logic` runs at every frame) on a bare `egui::Context`, woken by the command
 channel, and never its `ui`; commands are added as the remote control adds them (no window).
+The browser's quality menu is answered as beside a window, and a video's page sent without a
+quality is added at its best one (`App::add_video_page`).
 The `Dockerfile` and `docker/` (Compose, Unraid's template) run it on a server
 ([server.md](server.md)).
 

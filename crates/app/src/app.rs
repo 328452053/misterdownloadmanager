@@ -2855,21 +2855,20 @@ fn add_checksum(
     }
 }
 
-/// What the browser's quality menu leaves to the Download video window (the button's click, as
-/// before it): everything in a run without a window, a Google Drive file's player (#34: the
-/// file itself, as uploaded, which the click's command downloads), and an address not on the
-/// web (the browser's host sends none).
-pub(crate) fn menu_needs_window(cmd: &ipc::Command, headless: bool) -> bool {
-    headless
-        || cmd.video_lookup.as_ref().is_some_and(|ask| {
-            !(ask.address.starts_with("http://") || ask.address.starts_with("https://"))
-                || drive_file_behind_player(&ipc::Command {
-                    video_page: Some(ask.address.clone()),
-                    referer: cmd.referer.clone(),
-                    ..Default::default()
-                })
-                .is_some()
-        })
+/// What the browser's quality menu leaves to the button's click, as before it: a Google Drive
+/// file's player (#34: the file itself, as uploaded, which the click's command downloads), and an
+/// address not on the web (the browser's host sends none). A run without a window answers the
+/// menu as any other: the quality is chosen in the browser.
+pub(crate) fn menu_needs_window(cmd: &ipc::Command) -> bool {
+    cmd.video_lookup.as_ref().is_some_and(|ask| {
+        !(ask.address.starts_with("http://") || ask.address.starts_with("https://"))
+            || drive_file_behind_player(&ipc::Command {
+                video_page: Some(ask.address.clone()),
+                referer: cmd.referer.clone(),
+                ..Default::default()
+            })
+            .is_some()
+    })
 }
 
 /// Where a video just added goes ([`video_goes`]).
@@ -6416,28 +6415,6 @@ impl App {
             crate::dialogs::tell("Mister Download Manager", why);
             return;
         }
-        // Without a window (#157): an address, magnet or .torrent is added as a paired device's
-        // is (no Download File Info, no Add torrent); nothing else opens anything.
-        if self.headless {
-            if cmd.start_queue {
-                self.start_queue(0);
-            }
-            if cmd.url.is_some() {
-                let answer = self.remote_add(cmd);
-                tracing::info!("headless: added: {answer}");
-            }
-            return;
-        }
-        // The startup entry's (#226) or browser host's (#1333): this start began in the tray
-        // (lib.rs), or MDM already ran; either way the window stays where it is.
-        if cmd.startup || cmd.hidden {
-            return;
-        }
-        if let Some(name) = cmd.show.as_deref() {
-            self.show_window(ctx);
-            self.show_named(name, ctx);
-            return;
-        }
         // The download button over a Google Drive file's player: the file itself, as it was
         // uploaded (segmented and resumable), not the player's re-encoded streams (#34).
         let mut cmd = cmd;
@@ -6454,6 +6431,31 @@ impl App {
         {
             cmd.url = Some(file);
             cmd.silent = true;
+        }
+        // Without a window (#157): an address, magnet or .torrent is added as a paired device's
+        // is (no Download File Info, no Add torrent), a video's page as a video at its best
+        // quality (no Download video window); nothing else opens anything.
+        if self.headless {
+            if cmd.start_queue {
+                self.start_queue(0);
+            }
+            if let Some(page) = cmd.video_page.clone() {
+                self.add_video_page(&page, cmd);
+            } else if cmd.url.is_some() {
+                let answer = self.remote_add(cmd);
+                tracing::info!("headless: added: {answer}");
+            }
+            return;
+        }
+        // The startup entry's (#226) or browser host's (#1333): this start began in the tray
+        // (lib.rs), or MDM already ran; either way the window stays where it is.
+        if cmd.startup || cmd.hidden {
+            return;
+        }
+        if let Some(name) = cmd.show.as_deref() {
+            self.show_window(ctx);
+            self.show_named(name, ctx);
+            return;
         }
         // The browser's download button over a video: the Download video window, looking the
         // page up at once. The main window stays where it is (hidden, minimized): only the
@@ -7020,7 +7022,8 @@ impl App {
     /// A download that starts opens its progress window, as Options → Downloads → Customize
     /// "Download progress" dialog says (#1041), minimized when it says so (#1966).
     fn progress_window(&mut self, id: u64) {
-        if self.progress.iter().any(|p| p.id == id) {
+        // No windows in a headless run: nothing would ever show it, or close it.
+        if self.headless || self.progress.iter().any(|p| p.id == id) {
             return;
         }
         let mut p = Progress::new(id, self.settings.show_complete)
@@ -10451,6 +10454,64 @@ impl App {
             .with_size(self.settings.video_size)
     }
 
+    /// A video's page in a run without a window (`--headless`), where the Download video window
+    /// would ask for the quality: the best one, as that window and the browser's button start on,
+    /// in Options' language, container, subtitles and folder, named after its page. yt-dlp reads
+    /// the page as the download starts, so what goes wrong (no yt-dlp, a page without a video)
+    /// is said by the download itself, in the list.
+    fn add_video_page(&mut self, page: &str, cmd: ipc::Command) {
+        use mdm_tools::video::{Container, Subs};
+        let (address, context) = crate::videodlg::page_context(page, cmd);
+        let Some(url) = url::Url::parse(address.trim())
+            .ok()
+            .filter(|u| matches!(u.scheme(), "http" | "https"))
+        else {
+            tracing::warn!("headless: a video's page not on the web, not added");
+            return;
+        };
+        if context.video_part_from.is_some() {
+            // Its end is chosen in the window only.
+            tracing::info!("headless: a part of a video was asked for: the whole video is added");
+        }
+        let ffmpeg = crate::helperstatus::latest().is_some_and(|s| s.found.ffmpeg.is_some());
+        let (selector, ext) = crate::playlistdlg::best(ffmpeg);
+        let (container, ext) = match self.settings.video_container {
+            Container::Mkv if ffmpeg => (Container::Mkv, "mkv"),
+            _ => (Container::Mp4, ext),
+        };
+        let stem = crate::videodlg::title_given(&context).map_or_else(
+            || {
+                let name = mdm_engine::naming::file_name(None, &url);
+                crate::videodlg::without_media_extension(&name).to_owned()
+            },
+            str::to_owned,
+        );
+        let name = format!("{}.{ext}", mdm_engine::naming::sanitize(&stem));
+        let folder = self.settings.save_dir(Category::Video, &self.downloads);
+        let pref = &self.settings.video_subs;
+        let add = crate::videodlg::VideoAdd {
+            page: url,
+            selector,
+            dest: folder.join(name),
+            category: Category::Video,
+            size: None,
+            start_now: !self.settings.only_add_to_queue,
+            context,
+            subs: Subs {
+                embed: pref.embed && ffmpeg,
+                ..pref.clone()
+            },
+            remember: None,
+            preloaded: None,
+            named: false,
+            duration: None,
+            part: None,
+            container,
+        };
+        self.add_video_checked(add, true);
+        tracing::info!("headless: a video's page added");
+    }
+
     /// Download video from a page → Download Now / Later; or the browser's quality menu's
     /// choice (`from_menu`), which never asks for a queue ([`video_goes`]). Through the
     /// duplicate check first ([`Self::add_video_checked`]).
@@ -10566,7 +10627,7 @@ impl App {
         ctx: &egui::Context,
     ) -> ipc::api::VideoLookupAnswer {
         use ipc::api::{VideoLookupAnswer, lookup};
-        if menu_needs_window(cmd, self.headless) {
+        if menu_needs_window(cmd) {
             return VideoLookupAnswer::of(lookup::USE_WINDOW);
         }
         self.lookups.lock().set_sub_pref(&self.settings.video_subs);
@@ -10584,7 +10645,7 @@ impl App {
                 crate::videolookup::HELPERS_WAIT,
             )
         };
-        if let Some(answer) = self.lookups.answer(cmd, &self.rt, self.headless, helpers) {
+        if let Some(answer) = self.lookups.answer(cmd, &self.rt, helpers) {
             return answer;
         }
         let Some(pick) = &cmd.video_pick else {
@@ -10593,7 +10654,8 @@ impl App {
         // Leave an already-open dialog (and any edits in it) alone. Do this before taking the
         // browser's one-use lookup so it can retry once the dialog is closed.
         // A silent hand-over (`/n`, as every other command takes it) never waits for the window.
-        let confirm = self.settings.show_start_dialog && !cmd.silent;
+        // Nor does a run without one.
+        let confirm = self.settings.show_start_dialog && !cmd.silent && !self.headless;
         if confirm && self.video_dlg.is_some() {
             dialogs::raise(ctx, dialogs::dialog_viewport("video-page"));
             return VideoLookupAnswer::of(lookup::BUSY);
@@ -18168,6 +18230,12 @@ impl App {
         } else {
             duplicate_step(self.settings.duplicate_action, found)
         };
+        // No one to ask in a run without a window: added again, under a numbered name, as a
+        // paired device's download is (`remote_add`).
+        let step = match step {
+            DupStep::Ask(_) if self.headless => DupStep::Add,
+            step => step,
+        };
         match step {
             // #342: a finished file moved or deleted leaves nothing to duplicate: the old row
             // goes and this is an ordinary new download.
@@ -24168,10 +24236,9 @@ mod referrer_tests {
         );
     }
 
-    /// The quality menu leaves a Drive file's player to the window's click (the file itself),
-    /// and everything to it in a run without a window.
+    /// The quality menu leaves a Drive file's player to the button's click (the file itself).
     #[test]
-    fn the_quality_menu_leaves_drive_and_headless_to_the_window() {
+    fn the_quality_menu_leaves_drive_to_the_click() {
         use super::{ipc, menu_needs_window};
         let page = "https://drive.google.com/file/d/1s52ek_4YTDRt_EOkx1FS53u-vJa0c4nu/view";
         let look = |address: &str, referer: Option<&str>| ipc::Command {
@@ -24183,20 +24250,18 @@ mod referrer_tests {
             startup: true,
             ..Default::default()
         };
-        assert!(menu_needs_window(&look(page, None), false));
+        assert!(menu_needs_window(&look(page, None)));
         let stream = "https://abc.c.drive.google.com/videoplayback?id=1";
-        assert!(menu_needs_window(&look(stream, Some(page)), false));
+        assert!(menu_needs_window(&look(stream, Some(page))));
         let video = look("https://www.youtube.com/watch?v=x", Some(page));
-        assert!(!menu_needs_window(&video, false));
-        assert!(menu_needs_window(&video, true), "no window to show it");
-        assert!(menu_needs_window(&look("file:///C:/v.mp4", None), false));
-        assert!(menu_needs_window(&look("", None), false));
+        assert!(!menu_needs_window(&video));
+        assert!(menu_needs_window(&look("file:///C:/v.mp4", None)));
+        assert!(menu_needs_window(&look("", None)));
         let poll = ipc::Command {
             video_poll: Some("abc".into()),
             ..Default::default()
         };
-        assert!(!menu_needs_window(&poll, false));
-        assert!(menu_needs_window(&poll, true));
+        assert!(!menu_needs_window(&poll));
     }
 }
 
@@ -25181,6 +25246,116 @@ mod add_batch_tests {
             app.queue_pick.is_none(),
             "the browser pick asks no queue panel"
         );
+    }
+
+    /// A run without a window (`--headless`), its videos in a folder of the test's own; a choice
+    /// waits in the main queue (nothing starts, no yt-dlp runs).
+    fn headless_app(root: &std::path::Path) -> std::mem::ManuallyDrop<App> {
+        let mut app = app();
+        app.headless = true;
+        app.downloads = root.to_path_buf();
+        app.settings.category_dirs = vec![(
+            Category::Video.key().into_owned(),
+            root.join("video").display().to_string(),
+        )];
+        app.settings.only_add_to_queue = true;
+        app.queues = vec![Queue::new("Main download queue", false)];
+        app
+    }
+
+    /// Discussion 3513: in a headless run the browser's quality menu works as it does beside a
+    /// window: a look-up is answered with its qualities, never `use-window` (the click that follows
+    /// found no window either, and nothing downloaded), and the quality picked is added. Nothing
+    /// is asked, whatever Options say: not "Show start download dialog", nor the duplicate
+    /// question (added again, as a paired device's download is).
+    #[test]
+    fn a_headless_run_takes_the_quality_picked_in_the_browser() {
+        let root = tempfile::tempdir().unwrap();
+        let mut app = headless_app(root.path());
+        app.settings.show_start_dialog = true;
+        app.settings.duplicate_action = 0;
+        let ctx = egui::Context::default();
+        for n in 1..=2 {
+            let (token, choice, selector) = seed_video_lookup(&mut app);
+            let poll = ipc::Command {
+                video_poll: Some(token.clone()),
+                ..Default::default()
+            };
+            assert_eq!(
+                app.quality_menu(&poll, &ctx).state,
+                ipc::api::lookup::READY,
+                "the browser gets the qualities"
+            );
+            let pick = ipc::Command {
+                video_pick: Some(ipc::VideoPick {
+                    token,
+                    choice,
+                    store_id: None,
+                    sub_lang: None,
+                    sub_auto: None,
+                    subs_only: false,
+                }),
+                ..Default::default()
+            };
+            app.quality_menu(&pick, &ctx);
+            assert_eq!(app.items.len(), n, "added, nothing asked");
+            assert!(app.video_dlg.is_none());
+            assert_eq!(
+                app.items[n - 1].video.as_ref().map(|v| v.selector.as_str()),
+                Some(selector.as_str())
+            );
+        }
+    }
+
+    /// Discussion 3513: the video button's click itself (`video_page`) in a headless run, where
+    /// the Download video window can't open: the video is in the list at its best quality, in the
+    /// Video folder, named after its page, with the browser's request; it was dropped without a
+    /// word. A plain file the button sits on, and a Google Drive player's, are downloaded as files.
+    #[test]
+    fn a_headless_run_downloads_the_video_the_button_sends() {
+        let root = tempfile::tempdir().unwrap();
+        let mut app = headless_app(root.path());
+        let ctx = egui::Context::default();
+        app.handle_command(
+            ipc::Command {
+                video_page: Some("http://127.0.0.1:9/watch/1".into()),
+                video_title: Some("A test film".into()),
+                referer: Some("http://127.0.0.1:9/".into()),
+                cookies: Some("a=1".into()),
+                ..Default::default()
+            },
+            &ctx,
+        );
+        assert_eq!(app.items.len(), 1, "the video is in the list");
+        let item = &app.items[0];
+        assert_eq!(item.url.as_str(), "http://127.0.0.1:9/watch/1");
+        assert!(item.video.is_some(), "a video, for yt-dlp: not the page");
+        assert_eq!(item.category, Category::Video);
+        assert_eq!(item.dest, root.path().join("video").join("A test film.mp4"));
+        assert_eq!(item.context.cookies.as_deref(), Some("a=1"));
+        assert_eq!(app.queues[0].items, [item.id]);
+        assert!(app.video_dlg.is_none());
+
+        for (page, direct) in [
+            ("http://127.0.0.1:9/clip.mp4", true),
+            (
+                "https://drive.google.com/file/d/1s52ek_4YTDRt_EOkx1FS53u-vJa0c4nu/view",
+                false,
+            ),
+        ] {
+            let before = app.items.len();
+            app.handle_command(
+                ipc::Command {
+                    video_page: Some(page.into()),
+                    video_direct: direct,
+                    later: true,
+                    ..Default::default()
+                },
+                &ctx,
+            );
+            assert_eq!(app.items.len(), before + 1, "{page}");
+            assert!(app.items[before].video.is_none(), "{page}: a file");
+        }
     }
 
     fn added(folder: Option<&std::path::Path>) -> crate::batch::Added {

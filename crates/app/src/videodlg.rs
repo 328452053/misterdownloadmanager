@@ -552,14 +552,8 @@ impl VideoDialog {
 
     /// Opened for `page` (Add URL was given a video's page, or the browser's button was
     /// clicked with `context`): looks it up at once.
-    pub fn for_page(folder: PathBuf, page: &str, mut context: mdm_ipc::Command) -> Self {
-        let own = mdm_tools::pages::video_address(page);
-        // An embedded player taken to the video's own page (#359): the site that embedded it
-        // isn't that page's referer, and Dailymotion refuses its own page asked with one (403).
-        if own != page {
-            context.referer = None;
-        }
-        let page = own;
+    pub fn for_page(folder: PathBuf, page: &str, context: mdm_ipc::Command) -> Self {
+        let (page, context) = page_context(page, context);
         // The browser's "Download a part from here..." (#1662): Part ticked, From there.
         let part_at = context.video_part_from;
         VideoDialog {
@@ -3793,19 +3787,38 @@ pub(crate) fn page_title<'a>(
     v: &Video,
     page: &str,
 ) -> Option<&'a str> {
+    title_given(context)
+        .filter(|_| v.page_titled || mdm_tools::resolve::named_after_address(&v.title, page))
+}
+
+/// The title of the page a video was sent from by the browser, as its file is named after it
+/// ([`page_title`]); none when it sent none.
+pub(crate) fn title_given(context: &mdm_ipc::Command) -> Option<&str> {
     context
         .video_title
         .as_deref()
         .map(|t| without_media_extension(t.trim()))
-        .filter(|t| {
-            !t.is_empty()
-                && (v.page_titled || mdm_tools::resolve::named_after_address(&v.title, page))
-        })
+        .filter(|t| !t.is_empty())
+}
+
+/// The address yt-dlp reads for the video's `page` a browser sent, and the browser's request for
+/// it (`context`).
+pub(crate) fn page_context(
+    page: &str,
+    mut context: mdm_ipc::Command,
+) -> (String, mdm_ipc::Command) {
+    let own = mdm_tools::pages::video_address(page);
+    // An embedded player taken to the video's own page (#359): the site that embedded it
+    // isn't that page's referer, and Dailymotion refuses its own page asked with one (403).
+    if own != page {
+        context.referer = None;
+    }
+    (own, context)
 }
 
 /// `title` without a video or sound file's extension at its end (`Episode 31.mp4` → `Episode
 /// 31`); as it is otherwise, or when nothing would be left.
-fn without_media_extension(title: &str) -> &str {
+pub(crate) fn without_media_extension(title: &str) -> &str {
     let media = |ext: &str| {
         mdm_engine::naming::TYPES.iter().any(|(t, e)| {
             e.eq_ignore_ascii_case(ext)

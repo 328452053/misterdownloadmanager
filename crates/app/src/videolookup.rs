@@ -634,13 +634,12 @@ impl Menu {
         &self,
         cmd: &mdm_ipc::Command,
         rt: &tokio::runtime::Handle,
-        headless: bool,
         helpers: impl FnOnce() -> Result<Helpers, Missing>,
     ) -> Option<VideoLookupAnswer> {
         if cmd.video_lookup.is_none() && cmd.video_poll.is_none() {
             return None;
         }
-        if crate::app::menu_needs_window(cmd, headless) {
+        if crate::app::menu_needs_window(cmd) {
             return Some(VideoLookupAnswer::of(lookup::USE_WINDOW));
         }
         let now = Instant::now();
@@ -685,7 +684,7 @@ fn answer_here_with(
     if cmd.aria2.is_some() || cmd.remote {
         return None;
     }
-    menu.answer(cmd, rt, false, helpers)
+    menu.answer(cmd, rt, helpers)
         .map(|a| mdm_ipc::api::line(&a))
 }
 
