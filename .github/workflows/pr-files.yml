@@ -46,7 +46,7 @@ jobs:
             fi
           done
 
-      # CI skips a pull request of docs alone (ci.yml's paths-ignore), so the rules that matter
+      # CI builds nothing for a pull request of docs alone (affected.py's TEXT_ONLY), so the rules that matter
       # there run here as well: no conflict marker, no secret-shaped string, no local private
       # path, and the changelog's fragments well formed. Only those the base's copy has (a rule
       # arrives with the pull request adding it), and so the allowlist's lines for rules the base's

@@ -137,7 +137,7 @@ What is left to judge:
   `paths` / `paths-ignore`.
   - [ ] A website-only change still runs none of the app's CI (the Windows, Linux and macOS
         builds): what only the site uses lives under `tools/website/` or is in `ci.yml`'s
-        `paths-ignore` and `pages.yml`'s `paths` (`tools/security/tests/test_ci_paths.py` checks
+        `paths-ignore`, `TEXT_ONLY` in `tools/ci/affected.py` (the same list) and `pages.yml`'s `paths` (`tools/security/tests/test_ci_paths.py` checks
         the build's imports).
 - **Triggered by:** a diff where a crate reads a new file from outside its own folder
   (`include_str!`, `include_bytes!`, `build.rs`, a test opening a file), adds a folder or a kind

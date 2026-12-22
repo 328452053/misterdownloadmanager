@@ -20,7 +20,9 @@ name: CI
 # ran everything twice), and a release tag's commit was already tested on main.
 # A change to the website or the docs alone builds nothing here (the app embeds none of it; the
 # Website workflow builds the site; tools/contributors.py feeds only the site and the release
-# notes). The app's own catalogs, i18n/*.tsv, build the app (the analyzer decides the rest).
+# notes). A push skips the run. A pull request always runs, because main takes one only with a
+# "CI passed" result: for such a change the analyzer (TEXT_ONLY in tools/ci/affected.py, the same
+# list) leaves the short jobs only. The app's own catalogs, i18n/*.tsv, build the app.
 on:
   push:
     branches: [main]
@@ -32,13 +34,6 @@ on:
       - "docs/**"
       - "**/*.md"
   pull_request:
-    paths-ignore:
-      - "website/**"
-      - "tools/website/**"
-      - "tools/contributors.py"
-      - "i18n/site/**"
-      - "docs/**"
-      - "**/*.md"
   # Actions -> CI -> Run workflow: every processor, on any branch.
   workflow_dispatch:
   # Nightly, main: everything, every system and processor, caches saved.
