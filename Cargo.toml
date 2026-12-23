@@ -400,9 +400,15 @@ eframe = { git = "https://github.com/anefzaoui/egui.git", rev = "719d7c0cdcc5f48
 # started there (#2736, discussion #3281; AccessKit/accesskit#880). The adapter's own crates come
 # from the same commit (accesskit 0.25.2, accesskit_consumer 0.39.2, unchanged), so there is one
 # copy of each. Back to crates.io once a release loads it so.
-accesskit = { git = "https://github.com/anefzaoui/accesskit.git", rev = "5845050dc32367d57f2dc26e8c48e82323bfc818" }
-accesskit_consumer = { git = "https://github.com/anefzaoui/accesskit.git", rev = "5845050dc32367d57f2dc26e8c48e82323bfc818" }
-accesskit_android = { git = "https://github.com/anefzaoui/accesskit.git", rev = "5845050dc32367d57f2dc26e8c48e82323bfc818" }
+# AccessKit's Windows adapter 0.35.2 from the same commit (branch mdm-windows-refused-events), with
+# one change: what Windows refuses is no longer a panic. A change UI Automation refuses is left
+# out and logged once, where it closed MDM on a Windows 7 with its first UI Automation while an
+# accessibility tool listened (#3656; AccessKit/accesskit#912), and a tool that asks where a
+# control is just as its window closes gets an error. Back to crates.io once a release does both.
+accesskit = { git = "https://github.com/anefzaoui/accesskit.git", rev = "720b909ce7082f12d83edd4841c18aef3c0790ef" }
+accesskit_consumer = { git = "https://github.com/anefzaoui/accesskit.git", rev = "720b909ce7082f12d83edd4841c18aef3c0790ef" }
+accesskit_windows = { git = "https://github.com/anefzaoui/accesskit.git", rev = "720b909ce7082f12d83edd4841c18aef3c0790ef" }
+accesskit_android = { git = "https://github.com/anefzaoui/accesskit.git", rev = "720b909ce7082f12d83edd4841c18aef3c0790ef" }
 # winit: storytold's craft fork at a517b38 with two changes, from the owner's fork (branch
 # fix/wayland-hide-unmaps). On Windows, `TaskbarCreated` no longer holds the window-state lock
 # across Explorer's COM call, where a second `TaskbarCreated` re-entered and hung the window thread
