@@ -72,6 +72,17 @@ If there is no icon for MDM at all, not even behind the **^** of hidden icons, t
 ![Options, General: Minimize to the notification area, Keep running when closing the window, with the arrow, and Show downloads when the notification area icon is clicked](images/help/general-tray.webp)
 *Keep running when closing the window: the close button hides MDM, downloads go on.*
 
+## Hide MDM's tray icon {#tray-icon}
+
+**Show the icon in the notification area** gives MDM its icon there (in the menu bar on macOS). On by default. **View → Tray icon** changes the same choice.
+
+Untick it and the icon goes at once, and MDM never makes one. The rest works on:
+
+- With **Keep running when closing the window** on, closing the window still leaves MDM running, with nothing to click. **Start MDM again to bring its window back.** To quit, choose **Tasks → Exit**.
+- Minimize puts the window on the taskbar. **Minimize to the notification area** and **Show downloads when the notification area icon is clicked** are greyed, and keep their choice for when the icon is back.
+- With **Launch Mister Download Manager on startup** on, MDM starts with no window and no icon.
+- What the icon's menu offers is in the window's own menus. What only its tip said, such as how many downloads finished while **Download complete** was snoozed, is on the line under the list.
+
 ## What a click on the tray icon does {#tray-panel}
 
 **Show downloads when the notification area icon is clicked** makes a click on MDM's icon show a small panel over it with what is downloading, each download's progress, **Pause** and **Cancel**, and a button that opens the window; a double click opens the window (Windows). Unticked, a click shows or hides the window.

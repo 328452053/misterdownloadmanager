@@ -1753,6 +1753,9 @@
 #. text in phonesystem.rs
 #. the phone's queue page: when the queue is done, the app closes
 	Close the app	Close the app
+#. message or event log entry in the main window
+#. the notice shown as the user turns off MDM's icon in the notification area (system tray), while closing the window keeps MDM running
+	Closing the window keeps MDM running, without an icon. Start MDM again to bring the window back, or choose Tasks → Exit to quit.	Closing the window keeps MDM running, without an icon. Start MDM again to bring the window back, or choose Tasks → Exit to quit.
 #. text in a dialog box
 #. Certificate warning: the certificate's subject Common Name (CN)
 	CN: {cn}	CN: {cn}
@@ -4134,6 +4137,9 @@
 	MDM has no copy for this system: install Node.js or Deno, or use another program	MDM has no copy for this system: install Node.js or Deno, or use another program
 #. text in softgl.rs
 	MDM has no data folder	MDM has no data folder
+#. message or event log entry in the main window
+#. the notice shown as the user turns off MDM's icon in the notification area (system tray), while closing the window quits MDM
+	MDM no longer shows an icon in the notification area. If its window is hidden, start MDM again to bring it back.	MDM no longer shows an icon in the notification area. If its window is hidden, start MDM again to bring it back.
 #. text in remote.rs
 #. remote control page (on a phone): no pairing code is shown in MDM; "Pair a device" is MDM's button
 	MDM shows no code now. Click Pair a device there first.	MDM shows no code now. Click Pair a device there first.
@@ -6452,6 +6458,9 @@
 	Show queue selection panel on pressing "Download Later" button	Show queue selection panel on pressing "Download Later" button
 #. checkbox in the Options window; text in settingsnames.rs
 	Show start download dialog	Show start download dialog
+#. text in the Options window; text in settingsnames.rs
+#. checkbox, Options → General: MDM has its icon in the notification area (system tray; the menu bar on macOS); unticked, MDM shows no icon there and goes on running without it
+	Show the icon in the notification area	Show the icon in the notification area
 #. checkbox in the Options window; text in phoneoptions.rs; checkbox in the Scheduler window; text in settingsnames.rs
 	Show warning before stopping downloads	Show warning before stopping downloads
 #. text in phonetorrent.rs; text in a download's progress window
@@ -6790,6 +6799,9 @@
 #. text in the Options window
 #. tooltip of "Launch Mister Download Manager on startup": started with the computer, MDM's window stays hidden, its icon in the notification area (system tray)
 	Started with the computer, it waits in the notification area	Started with the computer, it waits in the notification area
+#. text in the Options window
+#. tooltip of "Launch Mister Download Manager on startup" while "Show the icon in the notification area" is unticked: started with the computer, MDM's window stays hidden and there is no icon
+	Started with the computer, its window stays hidden. Start MDM again to show it	Started with the computer, its window stays hidden. Start MDM again to show it
 #. message or event log entry in the main window
 #. {version} = a version number; {format} = a video format code (keep the braces as they are)
 	Started with yt-dlp {version} ({format})	Started with yt-dlp {version} ({format})
@@ -8214,6 +8226,9 @@
 #. text in phone.rs; text in phonetorrent.rs; text in a download's progress window
 #. the phone's summary card: over the speed of every running download together
 	Transfer rate	Transfer rate
+#. message or event log entry in the main window
+#. title of the notice shown as the user turns off MDM's icon in the notification area (system tray)
+	Tray icon off	Tray icon off
 #. text in phonesystem.rs
 #. the phone's queue page: how many times a failed download is tried again
 	Tries for a failed download	Tries for a failed download
@@ -8369,6 +8384,9 @@
 #. text in the Link grabber window
 #. Link grabber button (IDM's): untick every link
 	Uncheck all	Uncheck all
+#. text in the Options window
+#. tooltip of "Show the icon in the notification area", unticked: MDM runs with no icon; how its window comes back
+	Unchecked, MDM runs without an icon: start MDM again to bring back a closed window	Unchecked, MDM runs without an icon: start MDM again to bring back a closed window
 #. text in phonedl.rs; text in phonekit.rs
 	Undo	Undo
 #. item in the Categories tree in the main window; text in phone.rs; text in remote.rs
@@ -10653,6 +10671,7 @@ menu	&Stop Download	&Stop Download
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&System font	&System font
 #. menu command in the main window
+#. View menu: a check item: MDM's icon in the notification area (system tray) shows
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Tray icon	&Tray icon
 #. menu command in the main window

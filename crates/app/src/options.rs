@@ -195,19 +195,16 @@ const REMOTE_PAGE: usize = 11;
 /// The most tries Options → Connection's "Retries when a download fails" allows (#2694).
 const RETRIES_MAX: u32 = 20;
 
-/// Where General's checkboxes start, and how far apart they are (#2434: 15, were 16; on
-/// macOS, a row more, 14 from y 90, were 15 from y 94): Send crash reports automatically, the
-/// last, still ends before the shortcut's row.
+/// Where General's checkboxes start, and how far apart they are (14, were 15; macOS has a row
+/// more): Send crash reports automatically, the last, still ends before the shortcut's row.
 const GENERAL_TOP: f32 = if cfg!(target_os = "macos") {
-    90.0
+    78.0
 } else {
-    94.0
+    91.0
 };
-const GENERAL_STEP: f32 = if cfg!(target_os = "macos") {
-    14.0
-} else {
-    15.0
-};
+const GENERAL_STEP: f32 = 14.0;
+/// How far down General goes from the shortcut's row on (for "Delete files for good", #2661).
+const GENERAL_REST: f32 = 15.0;
 /// Test browser integration: from a check's line to the path under it (#818).
 const DETAIL_H: f32 = 18.0;
 /// What the Sites Logins list shows in place of a password: the same for every one; nothing
@@ -1532,8 +1529,9 @@ impl OptionsDialog {
         if portable {
             s.launch_on_startup = false;
         }
+        let wanted = s.tray_icon;
         #[cfg(target_os = "macos")]
-        let can_hide_dock = s.close_to_tray;
+        let can_hide_dock = s.close_to_tray && wanted;
         let checks = [
             (
                 &mut s.launch_on_startup,
@@ -1600,9 +1598,15 @@ impl OptionsDialog {
                 // i18n: checkbox: closing keeps MDM running, in the notification area when available or else the taskbar, instead of quitting
                 crate::i18n::mark("Keep running when closing the window"),
             ),
+            // MDM's (#2741): no icon at all. Minimize and the icon's click, above and below, are
+            // greyed with it off.
+            (
+                &mut s.tray_icon,
+                // i18n: checkbox, Options → General: MDM has its icon in the notification area (system tray; the menu bar on macOS); unticked, MDM shows no icon there and goes on running without it
+                crate::i18n::mark("Show the icon in the notification area"),
+            ),
             // MDM's (#1365): a click on the tray icon shows the downloads panel (traypanel.rs);
-            // unticked, it shows or hides the window as before. With MDM's other tray settings:
-            // the rows are 18 apart (were 19 or 20) to make room, the rest of the page 9 lower.
+            // unticked, it shows or hides the window as before.
             (
                 &mut s.tray_panel,
                 // i18n: checkbox: a click on MDM's icon in the notification area (system tray) shows a small panel over it with the downloads now running, their progress, Pause and Cancel; unticked, the click shows or hides the main window
@@ -1618,6 +1622,9 @@ impl OptionsDialog {
         // Greyed where no tray shows MDM's icon (some Linux desktops): nothing could bring the
         // window back from there.
         let tray = crate::tray::available();
+        // The icon's own box is never greyed: with no icon wanted, closing keeps MDM running on
+        // those desktops too.
+        //
         // One row each, GENERAL_STEP apart from GENERAL_TOP: the last is Send crash reports
         // automatically (#2707), whose answer has a file of its own.
         let row_step = GENERAL_STEP;
@@ -1627,13 +1634,26 @@ impl OptionsDialog {
             // Portable: nothing is written to the registry, so no start with Windows. Manifest 2
             // extensions: an IDM-era Chrome policy with no meaning for MDM's extension (MV3):
             // shown as IDM has it, greyed (D-021).
-            let enabled = !(portable && i == 0) && i != 2 && (i < 8 || tray);
-            #[cfg(target_os = "macos")]
-            let enabled = enabled && (i != 11 || can_hide_dock);
+            let enabled = match i {
+                0 => !portable,
+                2 => false,
+                // Keep running when closing the window: with no icon wanted, it runs without.
+                9 => tray || !wanted,
+                // Minimize to the notification area, and what a click on the icon does.
+                8 | 11 => tray && wanted,
+                #[cfg(target_os = "macos")]
+                12 => tray && can_hide_dock,
+                _ => true,
+            };
             let check = winui::checkbox_light(ui, o + vec2(30.0, y), v, label, enabled);
             // Where a start with the session leaves the window (#226).
             if i == 0 && enabled && check.hovered() {
-                check.on_hover_text(if crate::can_start_in_tray() {
+                check.on_hover_text(if !wanted {
+                    // i18n: tooltip of "Launch Mister Download Manager on startup" while "Show the icon in the notification area" is unticked: started with the computer, MDM's window stays hidden and there is no icon
+                    crate::i18n::t(
+                        "Started with the computer, its window stays hidden. Start MDM again to show it",
+                    )
+                } else if crate::can_start_in_tray() {
                     // i18n: tooltip of "Launch Mister Download Manager on startup": started with the computer, MDM's window stays hidden, its icon in the notification area (system tray)
                     crate::i18n::t("Started with the computer, it waits in the notification area")
                 } else {
@@ -1665,6 +1685,11 @@ impl OptionsDialog {
                     "Checked, each download that finishes, fails or is removed before finishing is counted in Downloads → Statistics: its size, time, site name and outcome, kept on this computer only. Unchecked, nothing is counted",
                 ));
             } else if i == 10 && check.hovered() {
+                // i18n: tooltip of "Show the icon in the notification area", unticked: MDM runs with no icon; how its window comes back
+                check.on_hover_text(crate::i18n::t(
+                    "Unchecked, MDM runs without an icon: start MDM again to bring back a closed window",
+                ));
+            } else if i == 11 && check.hovered() {
                 // i18n: tooltip of "Show downloads when the notification area icon is clicked": what the click on MDM's tray icon does when it is ticked and when not
                 check.on_hover_text(crate::i18n::t(
                     "Checked, a click on MDM's icon shows what is downloading, with Pause and Cancel, and a double click opens the window; unchecked, a click shows or hides the window",
@@ -1724,7 +1749,7 @@ impl OptionsDialog {
             crate::launch::open(mdm_crash::auto::issue_url(n));
         }
         // The rest of the page a row lower, for "Delete files for good" (#2661).
-        let o = o + vec2(0.0, GENERAL_STEP);
+        let o = o + vec2(0.0, GENERAL_REST);
         // MDM's (#558): global keyboard shortcut (2-key or 3-key combination) to show or hide
         // the main window (Windows and macOS).
         let hk_supported = cfg!(any(windows, target_os = "macos"));
@@ -9346,10 +9371,10 @@ mod tests {
         let ctx = context();
         let settings = Settings::default();
         let mut dlg = OptionsDialog::new(&settings, std::path::Path::new("."), Vec::new());
-        // The tray panel's row is the 11th, the Dock's the 12th (then Send crash reports
-        // automatically, #2707), after Delete files for good (#2661).
+        // The tray panel's row is the 12th, the Dock's the 13th (then Send crash reports
+        // automatically, #2707), after Show the icon in the notification area (#2741).
         let row = |k: f32| GENERAL_TOP + GENERAL_STEP * k + 6.0;
-        let (panel, dock) = (row(10.0), row(11.0));
+        let (panel, dock) = (row(11.0), row(12.0));
         frame(&ctx, Vec::new(), |ui| dlg.general(ui, Pos2::ZERO));
         click(&ctx, pos2(36.0, dock), |ui| dlg.general(ui, Pos2::ZERO));
         assert!(dlg.s.hide_dock_on_close);
@@ -9360,6 +9385,31 @@ mod tests {
         dlg.s.close_to_tray = false;
         click(&ctx, pos2(36.0, dock), |ui| dlg.general(ui, Pos2::ZERO));
         assert!(dlg.s.hide_dock_on_close, "disabled while closing quits");
+    }
+
+    /// #2741: Show the icon in the notification area, unticked: Minimize to the notification area
+    /// and the icon's click are greyed and keep their choice; Keep running when closing the window
+    /// still changes.
+    #[test]
+    fn general_without_the_icon_greys_what_needs_it() {
+        let ctx = context();
+        let settings = Settings::default();
+        let mut dlg = OptionsDialog::new(&settings, std::path::Path::new("."), Vec::new());
+        let row = |k: f32| pos2(36.0, GENERAL_TOP + GENERAL_STEP * k + 6.0);
+        let (minimize, close, icon, panel) = (row(8.0), row(9.0), row(10.0), row(11.0));
+        frame(&ctx, Vec::new(), |ui| dlg.general(ui, Pos2::ZERO));
+        assert!(dlg.s.tray_icon);
+        click(&ctx, icon, |ui| dlg.general(ui, Pos2::ZERO));
+        assert!(!dlg.s.tray_icon);
+        for at in [minimize, panel] {
+            click(&ctx, at, |ui| dlg.general(ui, Pos2::ZERO));
+        }
+        assert!(dlg.s.minimize_to_tray && dlg.s.tray_panel, "greyed");
+        click(&ctx, close, |ui| dlg.general(ui, Pos2::ZERO));
+        assert!(!dlg.s.close_to_tray);
+        click(&ctx, icon, |ui| dlg.general(ui, Pos2::ZERO));
+        assert!(dlg.s.tray_icon);
+        assert!(!dlg.s.close_to_tray, "the other choices stay");
     }
 
     /// #1041: Downloads → Customize "Download progress" dialog → Edit... opens its dialog, with

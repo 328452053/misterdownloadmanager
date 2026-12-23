@@ -690,6 +690,8 @@ enum Cmd {
     ToggleDropTarget,
     /// View → Mini mode (#2689): shown / closed.
     ToggleMiniMode,
+    /// View → Tray icon: MDM's icon in the notification area, or none (Options → General too).
+    ToggleTrayIcon,
     ShowMain,
     /// MDM's window menu ([`Popup::Window`]): the main window minimized, maximized, restored or
     /// closed (as its title bar's buttons).
@@ -4008,6 +4010,14 @@ impl App {
             left += &crate::i18n::tn(selected, "{n} selected", "{n} selected");
         }
         let mut whole = left.clone();
+        // With no icon wanted, its tip's own words are here instead.
+        if !self.settings.tray_icon {
+            for line in self.waiting_words() {
+                left += "   ";
+                left += &line;
+            }
+            whole.clone_from(&left);
+        }
         if let Some((short, why)) = self.tray_refused() {
             whole = format!("{left}\n{why}");
             left += "   ";
@@ -4047,6 +4057,26 @@ impl App {
         if let Some(right) = right {
             winui::text_right(p, o.x + w - 10.0, baseline, &right, winui::MUTED());
         }
+    }
+
+    /// What waits for the user and shows nowhere else: downloads finished while Download complete
+    /// is snoozed (#741), windows held until the user is back from a full-screen app (#1773). The
+    /// tray icon's tip says it, or the status strip where MDM has no icon.
+    fn waiting_words(&self) -> Vec<String> {
+        let mut words = Vec::new();
+        if self.snoozed_finished > 0 && self.snooze.active(unix_now()) {
+            words.push(dialogs::finished_count(self.snoozed_finished));
+        }
+        let waiting = self.hold.waiting();
+        if waiting > 0 {
+            // i18n: the tip of MDM's notification area (tray) icon: {n} windows of MDM (Download complete...) wait while a full-screen game, app or presentation is on, and show when the user is back
+            words.push(crate::i18n::tn(
+                waiting as u64,
+                "{n} window waits until you're back",
+                "{n} windows wait until you're back",
+            ));
+        }
+        words
     }
 
     /// What the status strip says while Windows refuses MDM's icon (#3409), and why it matters, on
@@ -8483,12 +8513,22 @@ impl App {
             crate::tray::Icon::Gone
         };
         let taskbar = cfg!(not(target_os = "linux"));
-        match crate::tray::on_close(quitting, keep, tray, icon, taskbar, dock) {
+        // The user wants no icon (#2741): hidden all the same, and starting MDM again shows it.
+        let what = if keep && !quitting && !self.settings.tray_icon {
+            OnClose::Hide
+        } else {
+            crate::tray::on_close(quitting, keep, tray, icon, taskbar, dock)
+        };
+        match what {
             OnClose::Hide => {
                 #[cfg(target_os = "macos")]
                 tracing::info!("close: hiding the main window");
                 #[cfg(not(target_os = "macos"))]
-                tracing::info!("close: hidden to the notification area (tray icon: {icon:?})");
+                if self.settings.tray_icon {
+                    tracing::info!("close: hidden to the notification area (tray icon: {icon:?})");
+                } else {
+                    tracing::info!("close: hidden, with no tray icon as the user chose");
+                }
                 self.close_menus(ctx);
                 if from_viewport_request {
                     ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
@@ -8535,7 +8575,9 @@ impl App {
         #[cfg(target_os = "linux")]
         crate::unix::withdraw_main_window();
         self.hidden = true;
-        tracing::info!("hidden in the notification area");
+        if self.settings.tray_icon {
+            tracing::info!("hidden in the notification area");
+        }
         #[cfg(target_os = "macos")]
         if self.settings.hide_dock_on_close
             && self
@@ -8684,6 +8726,17 @@ impl App {
         let Some(started) = self.tray_wait else {
             return;
         };
+        let why = if self.tray_wait_browser {
+            "started from the browser"
+        } else {
+            "started with the session"
+        };
+        // No icon wanted (#2741): nothing to wait for, the window stays hidden.
+        if !self.settings.tray_icon {
+            tracing::info!("{why}: hidden, with no tray icon as the user chose");
+            self.tray_wait = None;
+            return;
+        }
         ctx.request_repaint_after(Duration::from_secs(1));
         if self
             .tray_wait_checked
@@ -8707,11 +8760,6 @@ impl App {
         };
         let since = started.elapsed();
         let shown = icon.is_some() && self.tray_icon() == crate::tray::Icon::There;
-        let why = if self.tray_wait_browser {
-            "started from the browser"
-        } else {
-            "started with the session"
-        };
         match at_login(since, icon, shown) {
             AtLogin::Wait => {}
             AtLogin::Tray => {
@@ -8753,12 +8801,49 @@ impl App {
         }
     }
 
+    /// The tray icon turned off while MDM runs (#2741): it goes at once, and what hangs on it. A
+    /// window waiting in the taskbar for the icon stays there; one hidden stays hidden. Turned on
+    /// again, [`Self::tray`] makes a new one.
+    fn remove_tray_icon(&mut self) {
+        tracing::info!("tray icon taken away: turned off");
+        #[cfg(target_os = "linux")]
+        {
+            self.tray_setup = None;
+        }
+        self.tray_limiter = None;
+        self.tray_wait_icon = None;
+        self.tray_panel = None;
+        self.tray_owed = TrayOwed::No;
+        if let Some(tray) = self.tray.take() {
+            // Windows: its end waits for Explorer, up to two seconds: never the window's thread.
+            #[cfg(windows)]
+            std::thread::spawn(move || drop(tray));
+            #[cfg(not(windows))]
+            drop(tray);
+        }
+        self.notice = Some((
+            // i18n: title of the notice shown as the user turns off MDM's icon in the notification area (system tray)
+            crate::i18n::mark("Tray icon off"),
+            if self.settings.close_to_tray {
+                // i18n: the notice shown as the user turns off MDM's icon in the notification area (system tray), while closing the window keeps MDM running
+                crate::i18n::t("Closing the window keeps MDM running, without an icon. Start MDM again to bring the window back, or choose Tasks → Exit to quit.")
+            } else {
+                // i18n: the notice shown as the user turns off MDM's icon in the notification area (system tray), while closing the window quits MDM
+                crate::i18n::t("MDM no longer shows an icon in the notification area. If its window is hidden, start MDM again to bring it back.")
+            }
+            .to_owned(),
+        ));
+    }
+
     /// The tray icon: created once, its commands run, and closing the window hides it there.
     fn tray(&mut self, ctx: &egui::Context) {
         // Off-screen test copies have none, but for MDM_TEST_TRAY=1 (#226's check: a start with
         // the session shows the icon, and no window).
-        let wanted =
-            !crate::offscreen() || std::env::var_os("MDM_TEST_TRAY").is_some_and(|v| v == "1");
+        let wanted = self.settings.tray_icon
+            && (!crate::offscreen() || std::env::var_os("MDM_TEST_TRAY").is_some_and(|v| v == "1"));
+        if !self.settings.tray_icon && self.tray_limiter.is_some() {
+            self.remove_tray_icon();
+        }
         if self.tray.is_none() && self.tray_limiter.is_none() && wanted {
             // Linux: made beside the window, which never waits for the session bus (#828); until
             // it is, the window behaves as with no tray host.
@@ -8852,21 +8937,8 @@ impl App {
                 tip.push('\n');
                 tip.push_str(&hint);
             }
-            // Download complete snoozed (#741): what finished meanwhile.
-            if self.snoozed_finished > 0 && self.snooze.active(unix_now()) {
+            for line in self.waiting_words() {
                 tip.push('\n');
-                tip.push_str(&dialogs::finished_count(self.snoozed_finished));
-            }
-            // Windows waiting for the user to be back from a full-screen app (#1773).
-            let waiting = self.hold.waiting();
-            if waiting > 0 {
-                tip.push('\n');
-                // i18n: the tip of MDM's notification area (tray) icon: {n} windows of MDM (Download complete...) wait while a full-screen game, app or presentation is on, and show when the user is back
-                let line = crate::i18n::tn(
-                    waiting as u64,
-                    "{n} window waits until you're back",
-                    "{n} windows wait until you're back",
-                );
                 tip.push_str(&line);
             }
             t.set_tooltip(&tip);
@@ -15211,6 +15283,11 @@ impl App {
                 self.dirty = true;
             }
             Cmd::ToggleMiniMode => self.set_mini_mode(!self.settings.mini_mode, ctx),
+            Cmd::ToggleTrayIcon => {
+                self.settings.tray_icon = !self.settings.tray_icon;
+                self.dirty = true;
+                ctx.request_repaint();
+            }
             Cmd::ShowMain => self.show_window(ctx),
             Cmd::Window(act) => {
                 let cmd = match act {
@@ -16406,7 +16483,14 @@ impl App {
                 self.arrange_menu(),
                 // i18n: noun: the toolbar (submenu of View with its settings)
                 Sub("Toolbar", false, vec![]),
-                Sub("&Tray icon", false, vec![]),
+                // MDM's icon in the notification area, or none (#2741), as Options → General.
+                I(
+                    // i18n: View menu: a check item: MDM's icon in the notification area (system tray) shows
+                    "&Tray icon",
+                    Cmd::ToggleTrayIcon,
+                    true,
+                    self.settings.tray_icon,
+                ),
                 // The list's columns, as the header's Columns... (#1566).
                 I("C&ustomize URL List...", Cmd::ColumnsDialog, true, false),
                 I(
@@ -22573,7 +22657,9 @@ impl App {
         // A progress window can be hidden in the tray only when there is one to bring it back.
         // Off-screen test copies have no tray icon: their windows are drawn as if they had one
         // (the captures and the accessibility checks see the hide button).
-        let tray = (self.tray.is_some() || crate::offscreen()) && crate::tray::available();
+        let tray = (self.tray.is_some() || crate::offscreen())
+            && self.settings.tray_icon
+            && crate::tray::available();
         let rename_stamp = if !self.progress.is_empty() {
             self.progress_rename_guard_stamp()
         } else {
