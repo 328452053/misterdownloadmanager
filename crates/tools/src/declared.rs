@@ -29,9 +29,18 @@ pub struct Declared {
     pub page: String,
     /// The page's name for it, without the site's name ([`without_site_name`]).
     pub name: Option<String>,
+    /// Only the page has a picture of it (its `og:image`): "Thumbnail only" is then the page's
+    /// own ([`Declared::serves`], #3524).
+    pub page_pictured: bool,
 }
 
 impl Declared {
+    /// Whether the choice `selector` is downloaded from the declared video's address; else from
+    /// the page's own.
+    pub fn serves(&self, selector: &str) -> bool {
+        !(self.page_pictured && resolve::thumbnail_only(selector))
+    }
+
     /// The browser's context `from` (the page's) as yt-dlp asks for the declared video: the page
     /// as its Referer, the same User-Agent and cookie jar (each cookie for its own site), but
     /// not the page's own Cookie header nor a stream's Origin, which are the page's site's.
@@ -60,15 +69,21 @@ pub fn read_generically(first: &Result<(Looked, LookedUp), ProcError>) -> bool {
             out.warnings.iter().any(|w| {
                 let w = w.to_ascii_lowercase();
                 w.contains("[generic]") && w.contains("generic information extractor")
-            }) || serde_json::from_slice::<serde_json::Value>(&out.json).is_ok_and(|v| {
-                v.get("extractor_key")
-                    .and_then(serde_json::Value::as_str)
-                    .is_some_and(|k| k.eq_ignore_ascii_case("generic"))
-            })
+            }) || found_in_page(out)
         }
         Ok((Looked::List(_), _)) => false,
         Err(e) => e.to_string().contains("Unsupported URL"),
     }
+}
+
+/// The video is the generic reader's own find: what is said of it (its picture) is the page's,
+/// not that of a player embedded there, read by its site's reader.
+fn found_in_page(out: &LookedUp) -> bool {
+    serde_json::from_slice::<serde_json::Value>(&out.json).is_ok_and(|v| {
+        v.get("extractor_key")
+            .and_then(serde_json::Value::as_str)
+            .is_some_and(|k| k.eq_ignore_ascii_case("generic"))
+    })
 }
 
 fn direct_manifest(page: &str) -> bool {
@@ -105,6 +120,7 @@ pub fn chosen(videos: &mdm_engine::DeclaredVideos, page: &Url) -> Option<Declare
             .map(|n| without_site_name(n, page))
             .map(|n| n.chars().take(300).collect::<String>())
             .filter(|n| !n.trim().is_empty()),
+        page_pictured: false,
     })
 }
 
@@ -161,14 +177,15 @@ pub fn look_up(
 }
 
 /// What a page's look-up answers once its declared video was looked up too (`theirs`): that
-/// video, named as the page names it; the page's own look-up (`first`) when yt-dlp found no
+/// video, named as the page names it, with the page's picture of it when it has none itself (a
+/// plain file: [`Declared::page_pictured`]); the page's own look-up (`first`) when yt-dlp found no
 /// video it knows at the declared address (an unsupported address: a site's own player page it
 /// can't read) or a list there; otherwise the declared video's error. The page said which video
 /// it is about: another one yt-dlp found in its HTML (a hidden welcome video) never comes in its
 /// place.
 fn settle(
     first: Result<(Looked, LookedUp), ProcError>,
-    declared: Declared,
+    mut declared: Declared,
     theirs: Result<(Looked, LookedUp), ProcError>,
 ) -> Result<(Looked, LookedUp, Option<Declared>), ProcError> {
     match theirs {
@@ -176,6 +193,12 @@ fn settle(
             if let Some(name) = &declared.name {
                 v.title = name.clone();
                 v.page_titled = true;
+            }
+            if !v.thumbnail
+                && matches!(&first, Ok((Looked::Video(p), out)) if p.thumbnail && found_in_page(out))
+            {
+                v.thumbnail = true;
+                declared.page_pictured = true;
             }
             Ok((Looked::Video(v), out, Some(declared)))
         }
@@ -522,6 +545,7 @@ mod tests {
             address: "https://player.vimeo.com/video/1244858801".into(),
             page: "https://www.shortverse.com/films/before-the-short-film".into(),
             name: Some("Before The - Short Film".into()),
+            page_pictured: false,
         };
         let failed = |message: &str| -> Result<(Looked, LookedUp), ProcError> {
             Err(ProcError::Failed {
@@ -537,6 +561,26 @@ mod tests {
         // Found: named as the page names it.
         let got = settle(looked(&[], WELCOME), film(), looked(&[], FILM));
         assert_eq!(title(&got), "Before The - Short Film true");
+        // The picture (#3524): the page's own when only it has one, never that of the other
+        // video found in it, and the declared video's own first.
+        const PAGE: &str = r#"{"title": "The film", "extractor_key": "Generic", "formats": [], "thumbnail": "https://films.example/film.webp"}"#;
+        const OTHER: &str = r#"{"title": "Get Started", "extractor_key": "Vimeo", "formats": [], "thumbnail": "https://films.example/other.webp"}"#;
+        const PLAIN: &str = r#"{"title": "film", "formats": []}"#;
+        const OWN: &str =
+            r#"{"title": "film", "formats": [], "thumbnail": "https://films.example/own.webp"}"#;
+        for (first, theirs, pictured, from_page) in [
+            (PAGE, PLAIN, true, true),
+            (OTHER, PLAIN, false, false),
+            (PAGE, OWN, true, false),
+        ] {
+            let got = settle(looked(&[], first), film(), looked(&[], theirs));
+            let Ok((Looked::Video(v), _, Some(d))) = got else {
+                panic!("the declared video, looked up");
+            };
+            assert_eq!((v.thumbnail, d.page_pictured), (pictured, from_page));
+            assert_eq!(d.serves(resolve::THUMB_ONLY), !from_page);
+            assert!(d.serves("22"), "the video is the declared one's");
+        }
         // Refused (Vimeo's bot check): its error, not the welcome video.
         let got = settle(
             looked(&[], WELCOME),

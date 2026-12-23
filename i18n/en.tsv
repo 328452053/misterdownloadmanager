@@ -7595,6 +7595,9 @@
 #. tooltip (why a control is greyed) in the Download video window; text in videophone.rs
 #. why Part is greyed in Download video: the site doesn't say how long the video is (a live stream, for one)
 	The site doesn't say how long this video is	The site doesn't say how long this video is
+#. text in the Download video window
+#. why Download Now is greyed in Download video: "Thumbnail only" is chosen (the picture the site shows for the video), and the site has none
+	The site gives no thumbnail for this video	The site gives no thumbnail for this video
 #. text in stats.rs
 #. Statistics window, Reliability: a failure reason: the site sent a web page, a bot check or asked to wait
 	The site held it back	The site held it back
@@ -8072,6 +8075,12 @@
 #. message or event log entry in the main window
 #. event log: a torrent goes through the user's debrid account, not to peers; {service} its name ("Real-Debrid")
 	Through {service}: the service downloads the torrent, then MDM its files	Through {service}: the service downloads the torrent, then MDM its files
+#. text in the Download video window
+#. a choice in the Download video window, after the "Audio only" ones: only the picture the site shows for the video (its thumbnail, its cover), saved as an image file (.jpg), without the video
+	Thumbnail only	Thumbnail only
+#. text in the Download video window
+#. why Part and Subtitles are greyed in Download video: "Thumbnail only" is chosen, which saves the video's picture and nothing else
+	Thumbnail only saves the picture, without the video	Thumbnail only saves the picture, without the video
 #. text in the Scheduler window
 	Thursday	Thursday
 #. text in the Scheduler window
@@ -10394,6 +10403,9 @@ extension	This system can't do that.	This system can't do that.
 #. text in the browser extension
 #. in the Downloads tab of the toolbar button's popup (the list of Mister Download Manager's newest downloads) when the app is too old to list its downloads here
 extension	This version can't list its downloads here yet.	This version can't list its downloads here yet.
+#. text in the browser extension
+#. command in the menu of the download button over a video, shown when the site has a picture of the video (its thumbnail, its cover): saves only that picture (as a .jpg file), no video and no sound, without opening the app's window; also the short name of that download shown on the button afterwards
+extension	Thumbnail only	Thumbnail only
 #. text in the browser extension
 #. button on the download button over a video when it is off on this web site: turns it on again here; verb; very short
 extension	Turn on	Turn on

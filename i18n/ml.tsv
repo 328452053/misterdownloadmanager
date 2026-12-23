@@ -13621,6 +13621,10 @@ extension	This system can't do that.	ഈ സിസ്റ്റത്തിന്
 #, machine
 extension	This version can't list its downloads here yet.	ഈ പതിപ്പിന് അതിൻ്റെ ഡൗൺലോഡുകൾ ഇവിടെ ലിസ്റ്റ് ചെയ്യാൻ ഇതുവരെ കഴിഞ്ഞിട്ടില്ല.
 #. text in the browser extension
+#. command in the menu of the download button over a video, shown when the site has a picture of the video (its thumbnail, its cover): saves only that picture (as a .jpg file), no video and no sound, without opening the app's window; also the short name of that download shown on the button afterwards
+#, machine
+extension	Thumbnail only	തംബ്നെയിൽ മാത്രം
+#. text in the browser extension
 #. button on the download button over a video when it is off on this web site: turns it on again here; verb; very short
 #, machine
 extension	Turn on	ഓൺ ചെയ്യുക

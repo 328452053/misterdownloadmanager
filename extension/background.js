@@ -5064,6 +5064,8 @@ async function videoPick(m, sender) {
       ...(typeof m.subAuto === "boolean" ? { subAuto: m.subAuto } : {}),
       // The menu's Subtitles only (#2731).
       ...(m.subsOnly === true ? { subsOnly: true } : {}),
+      // Its Thumbnail only (#3524).
+      ...(m.thumbOnly === true ? { thumbOnly: true } : {}),
     },
     private: Boolean(tab.incognito),
   });

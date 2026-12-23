@@ -308,6 +308,8 @@ struct PickAsk {
     sub_auto: Option<bool>,
     /// The menu's "Subtitles only" (#2731).
     subs_only: bool,
+    /// The menu's "Thumbnail only" (#3524).
+    thumb_only: bool,
 }
 
 /// A download the extension left to the browser: why (a `Declined` code, or `site-access`:
@@ -877,6 +879,7 @@ fn menu_command(
                         .map(str::to_owned),
                     sub_auto: p.sub_auto,
                     subs_only: p.subs_only,
+                    thumb_only: p.thumb_only,
                 }),
                 private: m.private,
                 ..Default::default()
@@ -2734,6 +2737,7 @@ mod tests {
                 sub_lang: None,
                 sub_auto: None,
                 subs_only: false,
+                thumb_only: false,
             })
         );
         assert!(cmd.private && cmd.startup && cmd.wants_reply());
@@ -2808,6 +2812,7 @@ mod tests {
                 sub_lang: Some("ext:0".into()),
                 sub_auto: Some(false),
                 subs_only: false,
+                thumb_only: false,
             })
         );
         // The menu's Subtitles only (#2731): passed on as asked, its place beyond every list.
@@ -2819,6 +2824,15 @@ mod tests {
         assert!(cmd.video_pick.is_some_and(|p| p.subs_only
             && p.sub_lang.is_none()
             && p.choice == mdm_ipc::SUBS_ONLY_CHOICE));
+        // The menu's Thumbnail only (#3524), the same way.
+        let thumb_only: Message = serde_json::from_str(
+            r#"{"videoPick":{"token":"abc","choice":1048577,"thumbOnly":true}}"#,
+        )
+        .unwrap();
+        let cmd = menu_command(MenuAsk::Pick, &thumb_only, &rules, "").unwrap();
+        assert!(cmd.video_pick.is_some_and(|p| p.thumb_only
+            && !p.subs_only
+            && p.choice == mdm_ipc::THUMB_ONLY_CHOICE));
         // The menu's subtitle chips: "None" (an empty subLang) reaches the app as no subtitles,
         // not as nothing asked (which saves Options' subtitles); a language trimmed; an
         // overlong one dropped.

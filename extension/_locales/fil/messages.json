@@ -435,6 +435,9 @@
   "video_subs_only": {
     "message": "Mga subtitle lang"
   },
+  "video_thumb_only": {
+    "message": "Thumbnail lang"
+  },
   "video_failed": {
     "message": "Hindi naka-install ang Mister Download Manager o hindi nagsimula"
   },

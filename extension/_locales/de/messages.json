@@ -435,6 +435,9 @@
   "video_subs_only": {
     "message": "Nur Untertitel"
   },
+  "video_thumb_only": {
+    "message": "Nur Miniaturansicht"
+  },
   "video_failed": {
     "message": "Mister Download Manager ist nicht installiert oder wurde nicht gestartet"
   },

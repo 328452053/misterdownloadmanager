@@ -435,6 +435,9 @@
   "video_subs_only": {
     "message": "الترجمات فقط"
   },
+  "video_thumb_only": {
+    "message": "الصورة المصغرة فقط"
+  },
   "video_failed": {
     "message": "لم يتم تثبيت Mister Download Manager أو لم يبدأ"
   },

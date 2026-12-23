@@ -110,7 +110,9 @@
 // either manifest; the app of that version isn't called older, #2471),
 // part (the button's menu's "Download a part from here...": the Download video window, its part
 // starting where the player is, #1662), subsonly (the menu's "Subtitles only" for a stream with
-// subtitles, none for one without: the subtitles alone saved by MDM, no window, #2731), calm (the button round in a feed and whole over a big
+// subtitles, none for one without: the subtitles alone saved by MDM, no window, #2731), thumbonly (its
+// "Thumbnail only" for a page that names its video's picture, none for one without: the picture
+// alone saved by MDM as a JPEG, no window, #3524), calm (the button round in a feed and whole over a big
 // player by default, faint as the pointer rests or leaves, dragged outside the player and kept for
 // the site, back in its corner from its menu and from the popup's Reset; #1735 and the feedback
 // of 2026-11-23; E2E_SHOTS: <lang>-<scheme>-feed.png, -player.png, -faint.png, -outside.png,
@@ -581,6 +583,8 @@ const PICKS = (reveal = "") => `function () {
     part: (() => { const e = m.querySelector('[data-act="part"]'); return e ? { text: e.textContent, ...at(e) } : null; })(),
     // #2731: "Subtitles only", when the look-up found subtitles.
     subs: (() => { const e = m.querySelector('[data-act="subs"]'); return e && !e.hidden ? { text: e.textContent, ...at(e) } : null; })(),
+    // #3524: "Thumbnail only", when the look-up found a picture of the video.
+    thumb: (() => { const e = m.querySelector('[data-act="thumb"]'); return e && !e.hidden ? { text: e.textContent, ...at(e) } : null; })(),
     // #1735: the filters' chips (what it lists, its file types, its codecs), and "Put the button
     // back in its corner" when it shows.
     // The video's subtitles' chips have sub (their language, "" for None) instead of a dim.
@@ -7306,6 +7310,67 @@ thumb.addEventListener("mouseleave", () => { preview.classList.add("off"); docum
       if (videos.length) throw new Error(`a video was saved too: ${videos.join(", ")}`);
       if (WIN && appWindows(pid).includes(VIDEO_WINDOW)) throw new Error("the Download video window opened");
       return `"${m.subs.text}" for the stream with subtitles only; chosen: ${item.file} (${text.split(/\r?\n/).filter(Boolean).length} lines), no video, no window`;
+    } finally {
+      await stopApp();
+    }
+  },
+
+  // #3524: the button's menu offers "Thumbnail only" once its look-up found a picture of the video
+  // (the lab's /pictured names it as og:image, a WebP), never for the same page without one;
+  // chosen, MDM saves the picture alone, as a JPEG with ffmpeg, in the Video folder, with no
+  // window. E2E_SHOTS (Chromium): <lang>-<scheme>-thumb-only-menu.png.
+  async thumbonly(t) {
+    if (!ytdlp) throw new Skip("no yt-dlp (E2E_YTDLP or PATH)");
+    await stopApp();
+    fs.rmSync(path.join(data, "ipc.json"), { force: true });
+    spawn(appExe, ["/startup"], { env: process.env, stdio: "ignore", detached: false });
+    try {
+      await until("the test instance, in the notification area", 20000, () => mdmList().then(() => true, () => false));
+      const pid = appPid();
+      const s = t.session;
+      const menuOf = async (address) => {
+        await s.navigate(`${LAB}${address}`);
+        const v = await until("the player's box", 10000, () => rect(s, "#player"));
+        // Its answer from MDM can take longer than hover() waits: the browser starts the host for
+        // it, 15 seconds on a busy computer.
+        await until(`the button over the player (${address})`, 60000, () => hover(s, v));
+        await clickArrow(s);
+        return until(`the menu, its look-up ended (${address})`, 60000, async () => {
+          const p = await s.picks("open");
+          return p && !p.busy && p.rows.length > 1 ? p : null;
+        });
+      };
+      const plain = await menuOf("/pictured?pic=no");
+      if (plain.thumb) throw new Error(`"${plain.thumb.text}" offered for a page without a picture`);
+      const m = await menuOf("/pictured");
+      if (!m.thumb || !m.thumb.text) throw new Error(`no "Thumbnail only" in the menu of the page with a picture (${m.open.text})`);
+      if (m.thumb.y <= m.part.y) throw new Error("Thumbnail only isn't under Download a part from here...");
+      const shots = process.env.E2E_SHOTS && s.shot ? path.resolve(process.env.E2E_SHOTS) : "";
+      const tag = `${process.env.E2E_LANG || "en"}-${process.env.E2E_COLOR_SCHEME || "system"}`;
+      if (shots) await s.shot(path.join(shots, `${tag}-thumb-only-menu.png`), { l: Math.max(0, m.box.l - 8), t: Math.max(0, m.box.t - 8), r: m.box.r + 8, b: m.box.b + 8 });
+      const before = new Set((await mdmList()).map((d) => d.id));
+      const folder = path.join(downloads, "Video");
+      const files = () => (fs.existsSync(folder) ? fs.readdirSync(folder) : []);
+      const had = new Set(files());
+      await s.mouse(m.thumb.x, m.thumb.y, "click");
+      const item = await until("the picture in Mister Download Manager", 60000, async () => {
+        const d = (await mdmList()).find((x) => !before.has(x.id));
+        if (d && d.status === "Error") throw new Error(`MDM's download failed: ${d.error}`);
+        return d && d.status === "Complete" ? d : null;
+      });
+      if (path.dirname(path.resolve(item.path)) !== path.resolve(folder)) throw new Error(`saved in ${item.path}, not the Video folder`);
+      const bytes = fs.readFileSync(item.path);
+      const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && /\.jpg$/i.test(item.path);
+      const webp = bytes.toString("latin1", 8, 12) === "WEBP" && /\.webp$/i.test(item.path);
+      // Without ffmpeg the picture stays as the site has it.
+      if (!jpeg && !webp) throw new Error(`${item.path} (${bytes.length} bytes) isn't the picture under its own type`);
+      const added = files().filter((f) => !had.has(f));
+      if (added.length !== 1) throw new Error(`more than the picture was saved: ${added.join(", ")}`);
+      if (WIN && appWindows(pid).includes(VIDEO_WINDOW)) throw new Error("the Download video window opened");
+      // Off the list with its file, so the next browser's is a new download.
+      await ipc({ action: "delete", ids: [item.id] });
+      fs.rmSync(item.path, { force: true });
+      return `"${m.thumb.text}" for the page with a picture only; chosen: ${item.file} (${jpeg ? "JPEG" : "WebP"}, ${bytes.length} bytes), no video, no window`;
     } finally {
       await stopApp();
     }

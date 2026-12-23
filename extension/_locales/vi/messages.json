@@ -435,6 +435,9 @@
   "video_subs_only": {
     "message": "Chỉ phụ đề"
   },
+  "video_thumb_only": {
+    "message": "Chỉ hình thu nhỏ"
+  },
   "video_failed": {
     "message": "Mister Download Manager chưa được cài đặt hoặc chưa khởi động"
   },

@@ -435,6 +435,9 @@
   "video_subs_only": {
     "message": "Endast undertexter"
   },
+  "video_thumb_only": {
+    "message": "Endast miniatyr"
+  },
   "video_failed": {
     "message": "Mister Download Manager är inte installerad eller startade inte"
   },

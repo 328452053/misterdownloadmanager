@@ -435,6 +435,9 @@
   "video_subs_only": {
     "message": "শুধুমাত্র সাবটাইটেল"
   },
+  "video_thumb_only": {
+    "message": "শুধুমাত্র থাম্বনেইল"
+  },
   "video_failed": {
     "message": "Mister Download Manager ইনস্টল করা নেই বা চালু হয়নি"
   },

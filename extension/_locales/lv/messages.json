@@ -435,6 +435,9 @@
   "video_subs_only": {
     "message": "Tikai subtitri"
   },
+  "video_thumb_only": {
+    "message": "Tikai sīktēls"
+  },
   "video_failed": {
     "message": "Mister Download Manager nav instalēts vai nav palaists"
   },

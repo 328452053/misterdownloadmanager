@@ -435,6 +435,9 @@
   "video_subs_only": {
     "message": "Yalnızca altyazılar"
   },
+  "video_thumb_only": {
+    "message": "Yalnızca küçük resim"
+  },
   "video_failed": {
     "message": "Mister Download Manager yüklü değil veya başlatılamadı"
   },

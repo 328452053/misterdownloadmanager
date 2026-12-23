@@ -435,6 +435,9 @@
   "video_subs_only": {
     "message": "Csak feliratok"
   },
+  "video_thumb_only": {
+    "message": "Csak bélyegkép"
+  },
   "video_failed": {
     "message": "Az Mister Download Manager nincs telepítve, vagy nem indult el"
   },

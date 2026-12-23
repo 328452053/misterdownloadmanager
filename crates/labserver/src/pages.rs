@@ -15,6 +15,8 @@ use crate::faults::parse_flag;
 const PAGE_CSS: &str = include_str!("../assets/page.css");
 const STREAM_JS: &str = include_str!("../assets/stream.js");
 const FEED_JS: &str = include_str!("../assets/feed.js");
+/// A 1280x720 WebP picture, made for the lab: `/pictured`'s thumbnail.
+const PICTURE: &[u8] = include_bytes!("../assets/picture.webp");
 
 /// What `video=1` (and a page that asks for nothing else) plays.
 const DEFAULT_VIDEO: &str = "/gen/1M/clip.mp4?inline=1";
@@ -601,6 +603,35 @@ pub(crate) async fn ytmini() -> Response {
     html(body)
 }
 
+/// `/pictured?pic=no`: a video's page as a video site writes it (#3524): the page names its video
+/// and its picture (`og:video`, `og:image`: `/assets/picture.webp`, whole addresses, as sites
+/// give them), and its player plays from a MediaSource (blob:), so the video is looked up by the
+/// page's address. `pic=no` leaves the picture out.
+pub(crate) async fn pictured(RawQuery(q): RawQuery, headers: HeaderMap) -> Response {
+    let picture = !pairs(q).iter().any(|(k, v)| k == "pic" && v == "no");
+    let host = headers
+        .get(header::HOST)
+        .and_then(|h| h.to_str().ok())
+        .unwrap_or("127.0.0.1");
+    let named = |property: &str, content: &str| {
+        format!(
+            "<meta property=\"{property}\" content=\"{}\">",
+            esc(content)
+        )
+    };
+    let mut body = head("The Pictured Film");
+    body += &named("og:title", "The Pictured Film");
+    body += &named("og:video", &format!("http://{host}{DECLARED_FILM}"));
+    body += &named("og:video:type", "video/mp4");
+    if picture {
+        body += &named("og:image", &format!("http://{host}/assets/picture.webp"));
+    }
+    body += "<video id=player width=640 height=360 controls></video>\
+             <script>document.getElementById('player').src=\
+             URL.createObjectURL(new MediaSource())</script>";
+    html(body)
+}
+
 /// `/feed/post/{n}`: a feed's post's own page, without its video (yt-dlp finds none there).
 pub(crate) async fn feed_post(Path(n): Path<u32>) -> Response {
     let mut body = head(&format!("post {n}"));
@@ -608,8 +639,11 @@ pub(crate) async fn feed_post(Path(n): Path<u32>) -> Response {
     html(body)
 }
 
-/// `/assets/{file}`: the pages' stylesheet and the players' scripts.
+/// `/assets/{file}`: the pages' stylesheet, the players' scripts and `/pictured`'s picture.
 pub(crate) async fn asset(Path(file): Path<String>) -> Response {
+    if file == "picture.webp" {
+        return ([(header::CONTENT_TYPE, "image/webp")], PICTURE).into_response();
+    }
     let (ty, text) = match file.as_str() {
         "page.css" => ("text/css; charset=utf-8", PAGE_CSS),
         "stream.js" => ("text/javascript; charset=utf-8", STREAM_JS),

@@ -62,11 +62,18 @@ fn main() -> ExitCode {
             println!("fake_ytdlp: the tracks' checks ok");
             return ExitCode::SUCCESS;
         }
+        // `MDM_FAKE_ONLY=thumbnail`: only the picture saved alone (#3524).
+        if std::env::var_os("MDM_FAKE_ONLY").is_some_and(|o| o == "thumbnail") {
+            thumbnail_only_checks(&me);
+            println!("fake_ytdlp: the thumbnail's checks ok");
+            return ExitCode::SUCCESS;
+        }
         private_cookie_checks(&me);
         proxy_checks(&me);
         held_output_checks(&me);
         checks(&me);
         subs_only_checks(&me);
+        thumbnail_only_checks(&me);
         job_checks(&me);
         merge_checks(&me);
         container_checks(&me);
@@ -2151,6 +2158,158 @@ fn container_checks(me: &Path) {
         );
         assert!(!args.iter().any(|a| a == "--remux-video"), "{args:?}");
     }
+}
+
+/// Pictures by their path, on 127.0.0.1, each request's path kept; a path without one is a 404.
+/// The threads end with the test's process.
+fn picture_server(
+    pictures: Vec<(&'static str, Vec<u8>)>,
+) -> (String, std::sync::Arc<std::sync::Mutex<Vec<String>>>) {
+    use std::io::{BufRead, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let asked = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let seen = asked.clone();
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let Ok(mut stream) = stream else { continue };
+            let mut lines = std::io::BufReader::new(stream.try_clone().unwrap()).lines();
+            let first = lines.next().and_then(Result::ok).unwrap_or_default();
+            while lines
+                .next()
+                .and_then(Result::ok)
+                .is_some_and(|l| !l.is_empty())
+            {}
+            let path = first.split(' ').nth(1).unwrap_or("/").to_owned();
+            let found = pictures.iter().find(|(p, _)| *p == path);
+            seen.lock().unwrap().push(path);
+            let (status, body) = match found {
+                Some((_, b)) => ("200 OK", b.as_slice()),
+                None => ("404 Not Found", &b""[..]),
+            };
+            let _ = write!(
+                stream,
+                "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                body.len()
+            );
+            let _ = stream.write_all(body);
+        }
+    });
+    (base, asked)
+}
+
+/// #3524: Thumbnail only saves the video's picture and nothing else: the largest the page names,
+/// the next one when it isn't there; a JPEG as it came; no format asked for, and yt-dlp never
+/// run to download; a page that names no picture, or only ones that don't come, fails it, said
+/// so, with nothing left in the folder.
+fn thumbnail_only_checks(me: &Path) {
+    const SELECTOR: &str = "thumb:";
+    let jpeg = |n: u8| [&[0xFF, 0xD8, 0xFF, 0xE0][..], &[n; 64], &[0xFF, 0xD9]].concat();
+    let (base, asked) = picture_server(vec![
+        ("/small.jpg", jpeg(1)),
+        ("/large.jpg", jpeg(2)),
+        ("/page.html", b"<html>not a picture</html>".to_vec()),
+    ]);
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let run = |thumbs: serde_json::Value| {
+        let tools = tempfile::tempdir().unwrap();
+        let out = tempfile::tempdir().unwrap();
+        let exe = fake_in(me, tools.path());
+        let mut page: serde_json::Value = serde_json::from_str(PAGE).unwrap();
+        for (k, v) in thumbs.as_object().unwrap() {
+            page[k] = v.clone();
+        }
+        std::fs::write(tools.path().join("page.json"), page.to_string()).unwrap();
+        asked.lock().unwrap().clear();
+        let job = VideoJob::start(
+            &exe,
+            "https://video.example/talk",
+            SELECTOR,
+            out.path(),
+            "Talk",
+            None,
+            None,
+            None,
+            &Default::default(),
+            // The last video's subtitles: not with a picture alone.
+            &Subs {
+                langs: vec!["en".into()],
+                automatic: true,
+                embed: false,
+            },
+            Some(mdm_tools::streams::Engine {
+                handle: rt.handle().clone(),
+                opts: Default::default(),
+            }),
+        )
+        .expect("started");
+        let end = Instant::now() + Duration::from_secs(60);
+        let p = loop {
+            let p = job.progress();
+            if p.state != State::Running {
+                break p;
+            }
+            assert!(Instant::now() < end, "still running: {p:?}");
+            // sleep-ok: the pause between polls of the job, under the deadline above
+            std::thread::sleep(Duration::from_millis(20));
+        };
+        let mut files: Vec<(String, Vec<u8>)> = std::fs::read_dir(out.path())
+            .unwrap()
+            .filter_map(Result::ok)
+            .map(|e| {
+                let name = e.file_name().to_string_lossy().into_owned();
+                (name, std::fs::read(e.path()).unwrap())
+            })
+            .collect();
+        files.sort();
+        (p, files, asked.lock().unwrap().clone())
+    };
+
+    // The largest, though the page's own `thumbnail` is a smaller one.
+    let sized = serde_json::json!([
+        {"url": format!("{base}/large.jpg"), "width": 1280, "height": 720},
+        {"url": format!("{base}/small.jpg"), "width": 320, "height": 180},
+    ]);
+    let (p, files, asked) = run(serde_json::json!({
+        "thumbnail": format!("{base}/small.jpg"), "thumbnails": sized}));
+    match &p.state {
+        State::Done(f) => assert_eq!(f.file_name().unwrap().to_string_lossy(), "Talk.jpg"),
+        other => panic!("thumbnail only: {other:?}"),
+    }
+    assert_eq!(
+        files,
+        [("Talk.jpg".to_owned(), jpeg(2))],
+        "the picture, and nothing else"
+    );
+    assert_eq!(asked, ["/large.jpg"]);
+    assert_eq!((p.downloaded, p.total), (70, Some(70)), "its own size");
+
+    // The largest isn't there, the next answers with a page: the one after them.
+    let (p, files, asked) = run(serde_json::json!({"thumbnails": [
+        {"url": format!("{base}/small.jpg"), "width": 320, "height": 180},
+        {"url": format!("{base}/gone.jpg"), "width": 1920, "height": 1080},
+        {"url": format!("{base}/page.html"), "width": 1280, "height": 720},
+    ]}));
+    assert!(matches!(p.state, State::Done(_)), "{:?}", p.state);
+    assert_eq!(files, [("Talk.jpg".to_owned(), jpeg(1))]);
+    assert_eq!(asked, ["/gone.jpg", "/page.html", "/small.jpg"]);
+
+    // None named, and none that comes: said so, nothing saved.
+    let failed = |p: &mdm_tools::video::Progress| match &p.state {
+        State::Failed(e) => e.clone(),
+        other => panic!("no picture: {other:?}"),
+    };
+    let (p, files, _) = run(serde_json::json!({}));
+    assert_eq!(failed(&p), "The site gives no thumbnail for this video");
+    assert!(files.is_empty(), "{files:?}");
+    let (p, files, _) = run(serde_json::json!({"thumbnail": format!("{base}/gone.jpg")}));
+    let why = failed(&p);
+    assert!(
+        why.starts_with("The video's thumbnail couldn't be downloaded: "),
+        "{why}"
+    );
+    assert!(why.contains("404"), "{why}");
+    assert!(files.is_empty(), "{files:?}");
 }
 
 /// #79 and #94: the job never gives up while yt-dlp works, never leaves it running when it does

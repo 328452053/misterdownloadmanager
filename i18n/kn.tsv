@@ -13621,6 +13621,10 @@ extension	This system can't do that.	ಈ ಸಿಸ್ಟಮ್ ಅದನ್ನ�
 #, machine
 extension	This version can't list its downloads here yet.	ಈ ಆವೃತ್ತಿಯು ತನ್ನ ಡೌನ್‌ಲೋಡ್‌ಗಳನ್ನು ಇಲ್ಲಿ ಪಟ್ಟಿ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.
 #. text in the browser extension
+#. command in the menu of the download button over a video, shown when the site has a picture of the video (its thumbnail, its cover): saves only that picture (as a .jpg file), no video and no sound, without opening the app's window; also the short name of that download shown on the button afterwards
+#, machine
+extension	Thumbnail only	ಥಂಬ್‌ನೇಲ್ ಮಾತ್ರ
+#. text in the browser extension
 #. button on the download button over a video when it is off on this web site: turns it on again here; verb; very short
 #, machine
 extension	Turn on	ಆನ್ ಮಾಡಿ

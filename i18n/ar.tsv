@@ -8974,6 +8974,10 @@
 #. why Part is greyed in Download video: the site doesn't say how long the video is (a live stream, for one)
 #, machine
 	The site doesn't say how long this video is	لا يذكر الموقع مدة هذا الفيديو
+#. text in the Download video window
+#. why Download Now is greyed in Download video: "Thumbnail only" is chosen (the picture the site shows for the video), and the site has none
+#, machine
+	The site gives no thumbnail for this video	لا يوفّر الموقع صورة مصغرة لهذا الفيديو
 #. text in stats.rs
 #. Statistics window, Reliability: a failure reason: the site sent a web page, a bot check or asked to wait
 #, machine
@@ -9561,6 +9565,14 @@
 #. message or event log entry in the main window
 #. event log: a torrent goes through the user's debrid account, not to peers; {service} its name ("Real-Debrid")
 	Through {service}: the service downloads the torrent, then MDM its files	عبر {service}: تجلب الخدمة التورنت، ثم يجلب MDM ملفاته
+#. text in the Download video window
+#. why Part and Subtitles are greyed in Download video: "Thumbnail only" is chosen, which saves the video's picture and nothing else
+#, machine
+	Thumbnail only saves the picture, without the video	«الصورة المصغرة فقط» يحفظ الصورة من دون الفيديو
+#. text in the Download video window
+#. a choice in the Download video window, after the "Audio only" ones: only the picture the site shows for the video (its thumbnail, its cover), saved as an image file (.jpg), without the video
+#, machine
+	Thumbnail only	الصورة المصغرة فقط
 #. text in the Scheduler window
 	Thursday	الخميس
 #. text in the Scheduler window
@@ -12347,6 +12359,10 @@ extension	This system can't do that.	لا يمكن لهذا النظام الق�
 #. in the Downloads tab of the toolbar button's popup (the list of Mister Download Manager's newest downloads) when the app is too old to list its downloads here
 #, machine
 extension	This version can't list its downloads here yet.	لا يمكن لهذا الإصدار سرد تنزيلاته هنا بعد.
+#. text in the browser extension
+#. command in the menu of the download button over a video, shown when the site has a picture of the video (its thumbnail, its cover): saves only that picture (as a .jpg file), no video and no sound, without opening the app's window; also the short name of that download shown on the button afterwards
+#, machine
+extension	Thumbnail only	الصورة المصغرة فقط
 #. text in the browser extension
 #. button on the download button over a video when it is off on this web site: turns it on again here; verb; very short
 #, machine

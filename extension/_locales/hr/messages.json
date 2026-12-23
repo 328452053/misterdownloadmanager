@@ -435,6 +435,9 @@
   "video_subs_only": {
     "message": "Samo titlovi"
   },
+  "video_thumb_only": {
+    "message": "Samo sličica"
+  },
   "video_failed": {
     "message": "Mister Download Manager nije instaliran ili se nije pokrenuo"
   },

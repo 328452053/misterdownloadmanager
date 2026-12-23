@@ -435,6 +435,9 @@
   "video_subs_only": {
     "message": "Лише субтитри"
   },
+  "video_thumb_only": {
+    "message": "Лише мініатюра"
+  },
   "video_failed": {
     "message": "Mister Download Manager не встановлено або не запущено"
   },

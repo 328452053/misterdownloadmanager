@@ -424,7 +424,16 @@ pub struct VideoPick {
     /// ([`api::VideoLookupAnswer::subs_only`]), with `choice` [`SUBS_ONLY_CHOICE`].
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub subs_only: bool,
+    /// The menu's "Thumbnail only" (#3524): the video's picture alone, saved as the Download video
+    /// window's choice saves it, instead of a quality. Sent only when the look-up's answer offered
+    /// it ([`api::VideoLookupAnswer::thumb_only`]), with `choice` [`THUMB_ONLY_CHOICE`].
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub thumb_only: bool,
 }
+
+/// [`VideoPick::choice`] with [`VideoPick::thumb_only`] (#3524): beyond every list, as
+/// [`SUBS_ONLY_CHOICE`], for an app that doesn't know the field.
+pub const THUMB_ONLY_CHOICE: usize = SUBS_ONLY_CHOICE + 1;
 
 /// [`VideoPick::choice`] with [`VideoPick::subs_only`] (#2731): a place no menu has (0.6.0's
 /// app takes at most 96 and refuses any other, answering `use-window`), so an app that doesn't

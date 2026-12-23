@@ -465,6 +465,7 @@ impl LabServer {
             .route("/feed", get(pages::feed))
             .route("/feed/post/{n}", get(pages::feed_post))
             .route("/ytmini", get(pages::ytmini))
+            .route("/pictured", get(pages::pictured))
             .route("/leadon", get(pages::leadon))
             .route("/declared", get(pages::declared))
             .route("/formpage", get(pages::formpage))
@@ -1049,7 +1050,10 @@ GET /declared?film=PATH&hidden=PATH&name=TEXT&title=TEXT&how=jsonld|og|twitter|n
     /gen/1M/welcome.mp4?seed=2&inline=1) in a <video> inside <div hidden>; film (default
     /gen/2M/film.mp4?seed=3&inline=1) named name (default "The Film") in its JSON-LD VideoObject
     (contentUrl), og:video (og:title), twitter:player (twitter:title), or nowhere (none)
-GET /assets/page.css  /assets/stream.js  /assets/feed.js
+GET /pictured?pic=no   a video's page (#3524): its video and its picture named by og:video and
+    og:image (/assets/picture.webp, 1280x720), its player on a MediaSource (blob:), so it is
+    looked up by its page; pic=no: no picture named
+GET /assets/page.css  /assets/stream.js  /assets/feed.js  /assets/picture.webp
 
 STREAMS  3 segments of 4 s per track. HLS: real MPEG-TS, a grey H.264 picture (25 fps) on the
     video tracks, AAC silence on the audio track (ffmpeg remuxes and merges them); DASH: fake bytes

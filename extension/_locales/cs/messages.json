@@ -435,6 +435,9 @@
   "video_subs_only": {
     "message": "Pouze titulky"
   },
+  "video_thumb_only": {
+    "message": "Pouze miniatura"
+  },
   "video_failed": {
     "message": "Aplikace Mister Download Manager není nainstalovaná nebo se nespustila"
   },

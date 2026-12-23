@@ -4457,6 +4457,36 @@ function videoButton({ stored = {}, location, iframes, videos, audios = [], answ
       assert.ok(/if \(row && row\.subsOnly\) \{\s*if \(!subsOnlyOffered\(l\)\) return setStatus\([^;]*;\s*return await pick\(j, l, SUBS_ONLY_CHOICE, true\);/.test(fn("download")), "as the window's Subtitles only, only where the app offered it");
       ok("#2731: the video button's menu offers Subtitles only when its look-up found subtitles, and sends it with the language picked, else none");
     }
+    // #3524: the menu's Thumbnail only: the video's picture alone, from the same look-up, without
+    // the subtitles picked among the chips.
+    {
+      const THUMB = 1048577;
+      const look = (token) => ({ state: "ready", thumb_only: true, subs_only: true, token, picked: false, choices: [{ label: "720p MP4" }], subtitles: [{ code: "de", label: "German" }] });
+      const sent = [];
+      const said = [];
+      const c3 = { ...context, subPick: "de", subPickAuto: false, showFlash: (a, l, words) => said.push(words), send: async (m) => { sent.push({ ...m }); return { lookup: { state: "sent" } }; } };
+      vm.createContext(c3);
+      vm.runInContext(["qualityName", "replyState", "lookupAction", "playedJob", "pick", "subsOnlyOffered", "thumbOnlyOffered"].map(fn).join("\n"), c3);
+      await c3.pick({}, look("p1"), THUMB, false, true);
+      assert.deepEqual(sent, [{ type: "video-pick", token: "p1", choice: THUMB, thumbOnly: true }]);
+      assert.deepEqual(said, ["video_thumb_only"], "the button says what it saved");
+      // An older MDM's look-up never says thumb_only: nothing is sent.
+      const older = { ...look("old"), thumb_only: undefined };
+      await c3.pick({}, older, THUMB, false, true);
+      assert.equal(sent.length, 1);
+      assert.equal(older.picked, false);
+      assert.ok(source.includes("const THUMB_ONLY_CHOICE = 1048577;"), "a place no menu has");
+      const offered = c3.thumbOnlyOffered;
+      assert.equal(offered({ state: "ready", token: "t", thumb_only: true }), true);
+      for (const l of [null, { state: "pending", token: "t", thumb_only: true }, { state: "ready", token: "t" }, { state: "ready", token: "", thumb_only: true }, { state: "ready", token: "t", thumb_only: true, file: "a.mp4" }]) {
+        assert.equal(offered(l), false, JSON.stringify(l));
+      }
+      assert.ok(/data-act="subs" hidden>[\s\S]*?<\/button>\s*<button role="menuitem" data-act="thumb" hidden>/.test(source), "its item, hidden, under Subtitles only");
+      assert.ok(source.includes('item("thumb").hidden = !thumbOnlyOffered(look);'), "shown as the look-up says");
+      assert.ok(/if \(act === "thumb"\) return download\(\{ thumbOnly: true, token:/.test(source), "its click downloads from the look-up");
+      assert.ok(/if \(row && row\.thumbOnly\) \{\s*if \(!thumbOnlyOffered\(l\)\) return setStatus\([^;]*;\s*return await pick\(j, l, THUMB_ONLY_CHOICE, false, true\);/.test(fn("download")), "only where the app offered it");
+      ok("#3524: the video button's menu offers Thumbnail only when its look-up found a picture, and sends it alone");
+    }
     assert.equal(statuses.at(-1).text, "video_sent");
     const busyLook = { token: "lookup-two", picked: false, choices: [{}] };
     context.send = async () => ({ lookup: { state: "busy" } });
@@ -9317,6 +9347,11 @@ const until = async (what, ms, check) => {
   // #2731: the menu's Subtitles only goes to the host as asked; nothing else turns it on.
   await askMsg(listeners, { type: "video-pick", token: "t-sub", choice: 1048576, subsOnly: true }, from);
   assert.deepEqual(natives(calls).filter((x) => x.videoPick).at(-1).videoPick, { token: "t-sub", choice: 1048576, subsOnly: true });
+  // #3524: its Thumbnail only the same way.
+  await askMsg(listeners, { type: "video-pick", token: "t-sub", choice: 1048577, thumbOnly: true }, from);
+  assert.deepEqual(natives(calls).filter((x) => x.videoPick).at(-1).videoPick, { token: "t-sub", choice: 1048577, thumbOnly: true });
+  await askMsg(listeners, { type: "video-pick", token: "t-sub", choice: 0, thumbOnly: "yes" }, from);
+  assert.deepEqual(natives(calls).filter((x) => x.videoPick).at(-1).videoPick, { token: "t-sub", choice: 0 });
   await askMsg(listeners, { type: "video-pick", token: "t-sub", choice: 0, subsOnly: "yes" }, from);
   assert.deepEqual(natives(calls).filter((x) => x.videoPick).at(-1).videoPick, { token: "t-sub", choice: 0 });
 }

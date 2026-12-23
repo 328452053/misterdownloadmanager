@@ -435,6 +435,9 @@
   "video_subs_only": {
     "message": "Iba titulky"
   },
+  "video_thumb_only": {
+    "message": "Iba miniatúra"
+  },
   "video_failed": {
     "message": "Mister Download Manager nie je nainštalovaný alebo sa nespustil"
   },

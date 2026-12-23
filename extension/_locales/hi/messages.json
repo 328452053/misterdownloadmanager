@@ -435,6 +435,9 @@
   "video_subs_only": {
     "message": "केवल उपशीर्षक"
   },
+  "video_thumb_only": {
+    "message": "केवल थंबनेल"
+  },
   "video_failed": {
     "message": "Mister Download Manager स्थापित नहीं है या शुरू नहीं हुआ"
   },

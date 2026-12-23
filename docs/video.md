@@ -206,6 +206,15 @@ From the browser, the video button's menu has **Subtitles only** once MDM has lo
 - **Put them into the video**, **Only a part** and the chapters are greyed: there is no video.
 - If the site refuses them, MDM asks once more after 20 seconds, as for a video; if none comes, the download fails and says so.
 
+### Only the thumbnail {#thumbnail-only}
+
+To keep the picture a site shows for a video, without the video, choose **Thumbnail only** in the qualities, just before **Subtitles only**, and click **Download Now**. The browser's video button has it in its menu too, once MDM has looked the video up and found a picture: one click saves it without opening the window.
+
+- MDM saves the largest picture the site has. If the largest can't be had, it takes the next one.
+- The file is named as the video would be, and it's a JPEG: `My video.jpg`. A WebP or PNG picture is made a JPEG with ffmpeg. One with see-through parts keeps its own type, and so does any picture when ffmpeg isn't there.
+- The video and its sound aren't downloaded, so **Subtitles**, **Only a part**, the chapters and the file type are greyed.
+- When the site has no picture for the video, **Download Now** is greyed and says so, and the browser's menu leaves the line out. A playlist's window doesn't have it.
+
 ### Subtitles the page's own player shows
 
 Many sites play their subtitles from files of their own (`.vtt`, `.srt`, `.ass`, `.ttml`) that yt-dlp doesn't know of. The browser add-on notes the subtitle tracks the page's player declares and the subtitle files it loads (not the picture strips some players use for previews), and offers them in the **Subtitles** list too, by their name and language, and in the **Download video** button's menu, where **None** downloads the video without them. The one you choose is saved beside the video as SRT when ffmpeg is there (a name already taken gets a number, a file you had is never replaced), and put into the video with **Put them into the video** (MP4, MKV or WebM). Subtitles of an address on your computer or your local network are only taken from a page that is there too.
