@@ -3538,6 +3538,247 @@ mod tests {
         session.stop().await;
     }
 
+    /// A torrent of one 12 MB file in 4 MB pieces, a copy on 127.0.0.1 that has it all, and a
+    /// session without it: what the speed's tests download over (#3670).
+    struct Pair {
+        tmp: tempfile::TempDir,
+        bytes: Vec<u8>,
+        hash: String,
+        seeder: Arc<Torrents>,
+        session: Arc<Torrents>,
+    }
+
+    const PIECE: u64 = 4 << 20;
+    /// How fast it comes: a piece takes 8 s, longer than the 5 s without a byte after which a
+    /// speed is 0.
+    const PACE: u64 = 512 << 10;
+
+    impl Pair {
+        async fn new() -> Pair {
+            use mdm_torrent::librqbit;
+            let tmp = tempfile::tempdir().unwrap();
+            let source = tmp.path().join("source");
+            std::fs::create_dir_all(&source).unwrap();
+            let data: Vec<u8> = (0..3 * PIECE / 4)
+                .flat_map(|i| (i as u32).wrapping_mul(2_654_435_761).to_le_bytes())
+                .collect();
+            std::fs::write(source.join("a.bin"), data).unwrap();
+            let spawner = librqbit::spawn_utils::BlockingSpawner::new(1);
+            let options = librqbit::CreateTorrentOptions {
+                name: Some("Set"),
+                trackers: Vec::new(),
+                piece_length: Some(PIECE as u32),
+            };
+            let made = librqbit::create_torrent(&source, options, &spawner)
+                .await
+                .unwrap();
+            let bytes = made.as_bytes().unwrap().to_vec();
+            let start = async |name: &str| {
+                let config = Config {
+                    offline: true,
+                    dht: false,
+                    require_authorization: false,
+                    ..Config::new(tmp.path().join(name))
+                };
+                Arc::new(Torrents::start(config).await.unwrap())
+            };
+            let (seeder, session) = (start("seeder").await, start("session").await);
+            let hash = seeder
+                .add(&bytes, &source, None, Vec::new(), false)
+                .await
+                .unwrap();
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+            while seeder.stats(&hash).unwrap().phase != Phase::Finished {
+                assert!(std::time::Instant::now() < deadline, "seeder never checked");
+                // sleep-ok: a pause between polls, under the deadline above
+                tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+            }
+            session.set_download_limit(Some(PACE));
+            Pair {
+                tmp,
+                bytes,
+                hash,
+                seeder,
+                session,
+            }
+        }
+
+        /// It downloads, from the seeder when `peer`; its row, as the list has it.
+        async fn download(&self, peer: bool) -> crate::model::Item {
+            let peers = peer.then(|| self.seeder.listen_addr().expect("seeder listens"));
+            let out = self.tmp.path().join("out");
+            self.session
+                .add(&self.bytes, &out, None, peers.into_iter().collect(), false)
+                .await
+                .unwrap();
+            let mut item = crate::model::Item::new(
+                1,
+                magnet_url(&self.hash, "Set"),
+                out,
+                crate::model::Category::General,
+            );
+            item.torrent = Some(a_spec());
+            item.size = Some(3 * PIECE);
+            self.run(&mut item);
+            item
+        }
+
+        /// The row's torrent runs (again).
+        fn run(&self, item: &mut crate::model::Item) {
+            let run = Run {
+                state: Arc::new(Mutex::new(RunState::Ready(self.session.clone()))),
+                rt: tokio::runtime::Handle::current(),
+                hash: self.hash.clone(),
+                url: item.url.clone(),
+                stopped: Arc::new(Mutex::new(false)),
+                sharing: Sharing::Stop,
+                waiting: Arc::default(),
+                folder: self.tmp.path().join("out"),
+                marked: Arc::default(),
+                limit: Arc::new(Mutex::new((None, None))),
+                order: Arc::new(Mutex::new(mdm_torrent::PieceOrder::RarestFirst)),
+                priorities: Arc::new(Mutex::new(Vec::new())),
+                busy: Arc::default(),
+                last: Mutex::new((0, None)),
+                releasing: Arc::default(),
+            };
+            let job = crate::model::Job::Torrent(run);
+            item.live = Some(crate::model::Live::new(job, item.downloaded));
+            item.status = crate::model::Status::Downloading;
+        }
+
+        async fn stop(self) {
+            self.session.stop().await;
+            self.seeder.stop().await;
+        }
+    }
+
+    /// The row read ten times a second, as the window reads it, for `secs` seconds from its
+    /// first byte; its speed must be the one the session's bytes really come at, measured here
+    /// beside it (however slowly a busy computer lets them come), once both had 3 s to settle.
+    async fn shows_what_arrives(item: &mut crate::model::Item, secs: f64) {
+        use crate::model::{SPEED_TAU, average};
+        use std::time::{Duration, Instant};
+        let deadline = Instant::now() + Duration::from_secs(60);
+        let mut first = None;
+        // The bytes last counted and when, when one last came, and their average.
+        let (mut last, mut moved) = ((Instant::now(), 0), Instant::now());
+        let mut avg = 0.0;
+        // The real speed at each reading: the figure shown is up to a second older.
+        let mut real: Vec<(Instant, f64)> = Vec::new();
+        let (mut compared, mut off) = (0, Vec::new());
+        loop {
+            item.poll();
+            let crate::model::Job::Torrent(run) = &*item.live.as_ref().expect("it runs").dl else {
+                unreachable!()
+            };
+            let (now, fetched) = (Instant::now(), run.fetched().unwrap_or(0));
+            assert!(now < deadline, "no byte came");
+            if fetched > last.1 {
+                moved = now;
+            }
+            if let Some(first) = first {
+                let dt = now.duration_since(last.0).as_secs_f64();
+                avg = average(avg, fetched - last.1, dt, SPEED_TAU);
+                let t = now.duration_since(first).as_secs_f64();
+                if t >= secs {
+                    break;
+                }
+                real.push((now, avg / (1.0 - (-t / SPEED_TAU).exp())));
+                let lately = real
+                    .iter()
+                    .filter(|(at, _)| now.duration_since(*at) <= Duration::from_secs(1))
+                    .map(|(_, r)| *r);
+                let (lo, hi) =
+                    lately.fold((f64::MAX, 0.0f64), |(lo, hi), r| (lo.min(r), hi.max(r)));
+                // Nothing for nearly 5 s: the speed shown may be 0 by now.
+                if t >= 3.0 && now.duration_since(moved) < Duration::from_secs(4) {
+                    compared += 1;
+                    let shown = item.rate();
+                    if !(lo * 0.75..=hi * 1.35).contains(&shown) {
+                        off.push(format!(
+                            "{shown:.0} shown at {t:.1} s, really {lo:.0} to {hi:.0}"
+                        ));
+                    }
+                }
+            } else if fetched > 0 {
+                first = Some(now);
+            }
+            last = (now, fetched);
+            // sleep-ok: the interval the window reads at, under the deadline above
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        assert!(compared > 0, "no byte came for long");
+        assert!(off.is_empty(), "bytes a second: {off:#?}");
+    }
+
+    /// #3670: with pieces that take 8 s each, the speed shown is the one the bytes arrive at from
+    /// the first piece on, never 0, nor a whole piece at once; after a pause and a resume too,
+    /// where the count of what arrived starts over.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn a_torrents_speed_follows_its_bytes_not_its_pieces() {
+        let pair = Pair::new().await;
+        let mut item = pair.download(true).await;
+        shows_what_arrives(&mut item, 10.0).await;
+        assert!(item.downloaded.is_multiple_of(PIECE), "checked pieces only");
+
+        pair.session.pause(&pair.hash).await.unwrap();
+        item.live = None;
+        assert_eq!(item.rate(), 0.0);
+        pair.session.resume(&pair.hash).await.unwrap();
+        pair.run(&mut item);
+        shows_what_arrives(&mut item, 7.0).await;
+        assert!(item.seconds_left().is_some_and(|s| s > 1.0));
+        pair.stop().await;
+    }
+
+    /// #3670: a piece that fails its check did arrive: its speed shows, and nothing of it counts
+    /// as downloaded.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn a_piece_that_fails_its_check_shows_its_speed_and_no_progress() {
+        let pair = Pair::new().await;
+        // The seeder's file changes after its check: every piece it sends is wrong.
+        let file = pair.tmp.path().join("source").join("a.bin");
+        let mut data = std::fs::read(&file).unwrap();
+        for piece in data.chunks_mut(PIECE as usize) {
+            let last = piece.len() - 1;
+            piece[last] ^= 0xff;
+        }
+        {
+            use std::io::{Seek, Write};
+            let mut f = std::fs::OpenOptions::new().write(true).open(&file).unwrap();
+            f.rewind().unwrap();
+            f.write_all(&data).unwrap();
+        }
+        let mut item = pair.download(true).await;
+        shows_what_arrives(&mut item, 6.5).await;
+        // Wait for the check itself: the piece is thrown away with its peer.
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        while pair.session.stats(&pair.hash).unwrap().fetched < PIECE {
+            assert!(std::time::Instant::now() < deadline, "the piece never came");
+            // sleep-ok: a pause between polls, under the deadline above
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
+        item.poll();
+        assert_eq!(item.downloaded, 0);
+        pair.stop().await;
+    }
+
+    /// #3670: no peer, no byte: no speed and no time left.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn a_torrent_without_peers_shows_no_speed() {
+        let pair = Pair::new().await;
+        let mut item = pair.download(false).await;
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(2);
+        while std::time::Instant::now() < until {
+            item.poll();
+            assert_eq!((item.rate(), item.seconds_left()), (0.0, None));
+            // sleep-ok: the interval the window reads at; the 2 s watched are the point
+            tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        }
+        pair.stop().await;
+    }
+
     /// #2477: a finished torrent the session doesn't hold shows what its kept .torrent says:
     /// its files (the chosen ones whole), its trackers; never another torrent's file.
     #[test]
