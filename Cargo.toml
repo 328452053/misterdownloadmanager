@@ -409,13 +409,16 @@ accesskit = { git = "https://github.com/anefzaoui/accesskit.git", rev = "720b909
 accesskit_consumer = { git = "https://github.com/anefzaoui/accesskit.git", rev = "720b909ce7082f12d83edd4841c18aef3c0790ef" }
 accesskit_windows = { git = "https://github.com/anefzaoui/accesskit.git", rev = "720b909ce7082f12d83edd4841c18aef3c0790ef" }
 accesskit_android = { git = "https://github.com/anefzaoui/accesskit.git", rev = "720b909ce7082f12d83edd4841c18aef3c0790ef" }
-# winit: storytold's craft fork at a517b38 with two changes, from the owner's fork (branch
-# fix/wayland-hide-unmaps). On Windows, `TaskbarCreated` no longer holds the window-state lock
+# winit: storytold's craft fork at a517b38 with four changes, from the owner's fork (branch
+# fix/x11-late-dpi). On Windows, `TaskbarCreated` no longer holds the window-state lock
 # across Explorer's COM call, where a second `TaskbarCreated` re-entered and hung the window thread
 # for good (#2728; proposed to storytold/winit's craft/0.30.13). On Wayland, `set_visible(false)`
 # takes the window off the screen (unmaps it) and `set_visible(true)` maps it again, where both did
-# nothing (#3615). Back to storytold's commit once craft/0.30.13 has both.
-winit = { git = "https://github.com/anefzaoui/winit.git", rev = "1330a5c5d6f98cd37543ee1275371e9fef64989e" }
+# nothing (#3615). On X11, `scale_factor()` follows a scale that changes while the window stays put
+# (rust-windowing/winit pull request 4852), and a late `Xft.dpi` in the X resources is noticed:
+# GNOME sets the scale only once the first X11 program starts XWayland (#3676). Back to storytold's
+# commit once craft/0.30.13 has them all.
+winit = { git = "https://github.com/anefzaoui/winit.git", rev = "6c8710c37be625b59ed8906b98783d44c7408dd3" }
 # wgpu-hal 30.0.1 (the v30.0.1 release commit) with one change: a window's Direct3D 12 swap chain
 # is made with DXGI_SCALING_NONE instead of STRETCH, so while a dialog resizes, Windows shows the
 # last frame unscaled until one of the new size comes, instead of stretching it (#471, by
