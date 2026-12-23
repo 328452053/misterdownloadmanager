@@ -3865,6 +3865,9 @@ These ship in the next version.
 - ✅ **Subtitles put into the video keep their names**: each embedded subtitle track carries its name
   (MP4's handler name, MKV's title) and a three-letter language code, so a player's subtitle menu
   lists "Turkish", "English"… instead of `mov_text` entries
+- ✅ Windows: the mouse wheel reaches an open drop-down list under the pointer also when Windows'
+  "Scroll inactive windows when I hover over them" is off, and on Windows 7, for the long lists that scroll
+  ([#3628](https://github.com/anefzaoui/misterdownloadmanager/pull/3628))
 - ✅ Clipboard: a copied link on a site or at an address that Options → File types leaves to the
   browser is no longer offered for download; the clipboard's check looked at the file type only
   ([#3245](https://github.com/anefzaoui/misterdownloadmanager/issues/3245), in

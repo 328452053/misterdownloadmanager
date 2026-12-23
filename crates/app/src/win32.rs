@@ -690,7 +690,9 @@ mod event_target_tests {
             "the hook is installed"
         );
         // The only event loop of this test program (winit makes one per process).
-        let event_loop = EventLoop::builder().with_any_thread(true).build().unwrap();
+        let mut builder = EventLoop::<eframe::UserEvent>::with_user_event();
+        event_loop_hook()(&mut builder);
+        let event_loop = builder.with_any_thread(true).build().unwrap();
         assert!(
             CBT_HOOK.with(|h| h.get()).is_null(),
             "the hook goes once winit's window is made"
@@ -732,7 +734,30 @@ mod event_target_tests {
                 "still painted where it is"
             );
         }
-        drop(event_loop);
+        the_wheel_reaches_a_popup_through_winit(event_loop);
+    }
+
+    /// [`event_loop_hook`] in winit's own loop (here, as a test program has only one): the wheel
+    /// queued for a dialog while a popup is under the pointer is the popup's, once, and one
+    /// queued for the popup itself too.
+    fn the_wheel_reaches_a_popup_through_winit(
+        mut event_loop: egui_winit::winit::event_loop::EventLoop<eframe::UserEvent>,
+    ) {
+        use super::wheel_to_popup_tests::{Off, at, got};
+        use egui_winit::winit::platform::pump_events::EventLoopExtPumpEvents;
+        use windows_sys::Win32::UI::WindowsAndMessaging::{PostMessageW, WM_MOUSEWHEEL};
+        let (x, y) = (-24000, -24000);
+        let dialog = Off::new("winit's dialog", x, y, false);
+        let popup = Off::new("winit's list", x + 200, y, true);
+        let (turn, over) = ((120 << 16) as WPARAM, at(x + 210, y + 10));
+        for to in [&dialog, &popup] {
+            // SAFETY: a message posted to a window of this thread.
+            assert_ne!(unsafe { PostMessageW(to.0, WM_MOUSEWHEEL, turn, over) }, 0);
+        }
+        #[allow(deprecated)] // the closure form: no application to make for one look
+        event_loop.pump_events(Some(std::time::Duration::ZERO), |_, _| {});
+        let once = (popup.0 as isize, WM_MOUSEWHEEL, turn, over);
+        assert_eq!(got(), [once, once]);
     }
 }
 
@@ -5695,7 +5720,7 @@ pub fn popup_window(title: &str, kind: Popup) -> bool {
     // the DWM attributes are read from locals during the calls.
     unsafe {
         // Done once (comctl32 5.8, which MDM links, has no GetWindowSubclass to ask by).
-        let done: Vec<u16> = "MDM.popup\0".encode_utf16().collect();
+        let done = popup_mark();
         if !GetPropW(hwnd, done.as_ptr()).is_null() {
             return false;
         }
@@ -5747,6 +5772,262 @@ pub fn popup_window(title: &str, kind: Popup) -> bool {
         }
     }
     true
+}
+
+/// A message winit took from the queue, before it goes to its window: a turn of the wheel that
+/// Windows sent to a window of ours while one of our borderless windows (a menu, a drop-down
+/// list) is under the pointer goes to that one instead. True when it was handed over: it must
+/// not go to its first window too.
+///
+/// Windows sends the wheel to the window under the pointer only while its setting "Scroll
+/// inactive windows when I hover over them" is on. With it off, and always on Windows 7, the
+/// wheel goes to the window with the keyboard focus. A menu's window never takes the focus
+/// ([`Popup::Menu`]), so its rows couldn't be scrolled: the dialog under it got the wheel and
+/// left it alone, the pointer not being over the dialog. Only these windows are handed the
+/// wheel: the user turned the setting off for every other one. The sideways wheel stays where
+/// Windows sends it (nothing in these windows scrolls sideways).
+///
+/// # Safety
+/// `msg` was taken from this thread's queue.
+unsafe fn wheel_to_popup(msg: &windows_sys::Win32::UI::WindowsAndMessaging::MSG) -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{DispatchMessageW, MSG, WM_MOUSEWHEEL};
+    if msg.message != WM_MOUSEWHEEL {
+        return false;
+    }
+    // The pointer's place on the screen, two signed halves.
+    let (x, y) = (msg.lParam as i16, (msg.lParam >> 16) as i16);
+    let Some(popup) = popup_at(x.into(), y.into()) else {
+        return false;
+    };
+    if popup == msg.hwnd {
+        return false;
+    }
+    // SAFETY: the message as it came, to another window of this thread; now, not posted, so that
+    // the keys held (Ctrl, Shift) are still those of this turn.
+    unsafe {
+        DispatchMessageW(&MSG {
+            hwnd: popup,
+            ..*msg
+        })
+    };
+    true
+}
+
+/// The borderless window of ours ([`popup_window`]) at this point of the screen, when it is the
+/// topmost window there and belongs to this thread.
+fn popup_at(x: i32, y: i32) -> Option<HWND> {
+    use windows_sys::Win32::Foundation::POINT;
+    use windows_sys::Win32::System::Threading::GetCurrentThreadId;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetPropW, WindowFromPoint};
+    // SAFETY: plain queries; the window may be gone or another program's, which they allow.
+    unsafe {
+        let hwnd = WindowFromPoint(POINT { x, y });
+        let ours = !hwnd.is_null()
+            && GetWindowThreadProcessId(hwnd, std::ptr::null_mut()) == GetCurrentThreadId()
+            && !GetPropW(hwnd, popup_mark().as_ptr()).is_null();
+        ours.then_some(hwnd)
+    }
+}
+
+/// The property that marks a window [`popup_window`] made a popup.
+fn popup_mark() -> Vec<u16> {
+    "MDM.popup\0".encode_utf16().collect()
+}
+
+/// The hook for `NativeOptions::event_loop_builder`: every message winit takes from the queue
+/// goes through [`wheel_to_popup`] first.
+pub fn event_loop_hook() -> eframe::EventLoopBuilderHook {
+    use egui_winit::winit::platform::windows::EventLoopBuilderExtWindows;
+    use windows_sys::Win32::UI::WindowsAndMessaging::MSG;
+    Box::new(|builder| {
+        builder.with_msg_hook(|msg| {
+            // SAFETY: winit passes the MSG it just took from this thread's queue.
+            unsafe {
+                msg.cast::<MSG>()
+                    .as_ref()
+                    .is_some_and(|m| wheel_to_popup(m))
+            }
+        });
+    })
+}
+
+#[cfg(test)]
+mod wheel_to_popup_tests {
+    use super::*;
+    use std::cell::RefCell;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        CreateWindowExW, DestroyWindow, DispatchMessageW, MSG, SW_SHOWNOACTIVATE, ShowWindow,
+        WM_MOUSEHWHEEL, WM_MOUSEWHEEL, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
+    };
+
+    const SIZE: i32 = 60;
+    /// A notch down with Shift held, and a touchpad's fine step up.
+    const NOTCH: WPARAM = ((-120i16 as u16 as usize) << 16) | 0x0004;
+    const FINE: WPARAM = 7 << 16;
+
+    thread_local! {
+        /// The wheel messages this thread's test windows got: window, message, wParam, lParam.
+        static GOT: RefCell<Vec<(isize, u32, WPARAM, LPARAM)>> = const { RefCell::new(Vec::new()) };
+    }
+
+    unsafe extern "system" fn record(
+        hwnd: HWND,
+        msg: u32,
+        wparam: WPARAM,
+        lparam: LPARAM,
+        _id: usize,
+        _data: usize,
+    ) -> LRESULT {
+        const HTCLIENT: LRESULT = 1;
+        match msg {
+            WM_MOUSEWHEEL | WM_MOUSEHWHEEL => {
+                GOT.with(|g| g.borrow_mut().push((hwnd as isize, msg, wparam, lparam)));
+                0
+            }
+            // A STATIC window lets the pointer through; winit's don't.
+            WM_NCHITTEST => HTCLIENT,
+            // SAFETY: the subclass's own arguments, passed on.
+            _ => unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) },
+        }
+    }
+
+    /// A shown window far off every screen, never activated, gone with the guard.
+    pub(super) struct Off(pub HWND);
+
+    impl Off {
+        pub(super) fn new(name: &str, x: i32, y: i32, popup: bool) -> Off {
+            let title = format!("mdm wheel test {name} {}", std::process::id());
+            let wide: Vec<u16> = title.encode_utf16().chain(Some(0)).collect();
+            let class: Vec<u16> = "STATIC\0".encode_utf16().collect();
+            // SAFETY: a window of the system's STATIC class on this thread, destroyed by the
+            // guard; the strings are NUL-terminated.
+            let hwnd = unsafe {
+                CreateWindowExW(
+                    WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW,
+                    class.as_ptr(),
+                    wide.as_ptr(),
+                    WS_POPUP,
+                    x,
+                    y,
+                    SIZE,
+                    SIZE,
+                    std::ptr::null_mut(),
+                    std::ptr::null_mut(),
+                    std::ptr::null_mut(),
+                    std::ptr::null(),
+                )
+            };
+            assert!(!hwnd.is_null());
+            if popup {
+                assert!(popup_window(&title, Popup::Menu { border: 0 }));
+            }
+            // SAFETY: our own window, on its thread; the proc lives as long as the program.
+            unsafe {
+                SetWindowSubclass(hwnd, Some(record), 1, 0);
+                ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+            }
+            Off(hwnd)
+        }
+    }
+
+    impl Drop for Off {
+        fn drop(&mut self) {
+            // SAFETY: the guard's own window, on its thread.
+            unsafe { DestroyWindow(self.0) };
+        }
+    }
+
+    /// The pointer's place as a wheel message carries it.
+    pub(super) fn at(x: i32, y: i32) -> LPARAM {
+        ((x as i16 as u16 as u32) | ((y as i16 as u16 as u32) << 16)) as i32 as LPARAM
+    }
+
+    pub(super) fn got() -> Vec<(isize, u32, WPARAM, LPARAM)> {
+        GOT.with(|g| std::mem::take(&mut *g.borrow_mut()))
+    }
+
+    /// One message as winit's loop handles it: the hook, then its own window.
+    fn deliver(to: &Off, message: u32, wparam: WPARAM, lparam: LPARAM) {
+        // SAFETY: a plain C struct; all zero is its empty value.
+        let mut msg: MSG = unsafe { zeroed() };
+        (msg.hwnd, msg.message, msg.wParam, msg.lParam) = (to.0, message, wparam, lparam);
+        // SAFETY: a message for a window of this thread, as if taken from its queue.
+        unsafe {
+            if !wheel_to_popup(&msg) {
+                DispatchMessageW(&msg);
+            }
+        }
+    }
+
+    #[test]
+    fn the_wheel_sent_to_a_dialog_scrolls_the_popup_under_the_pointer() {
+        let (x, y) = (-21000, -21000);
+        let dialog = Off::new("dialog", x, y, false);
+        let popup = Off::new("list", x + 200, y, true);
+        let over = at(x + 210, y + 10);
+        // With "Scroll inactive windows" off (and on Windows 7) the dialog gets the wheel: the
+        // list has it, once, a touchpad's fine step and the keys held unchanged.
+        for turn in [NOTCH, FINE] {
+            deliver(&dialog, WM_MOUSEWHEEL, turn, over);
+            assert_eq!(got(), [(popup.0 as isize, WM_MOUSEWHEEL, turn, over)]);
+        }
+        // With it on, Windows sends it to the list itself: once too.
+        deliver(&popup, WM_MOUSEWHEEL, NOTCH, over);
+        assert_eq!(got(), [(popup.0 as isize, WM_MOUSEWHEEL, NOTCH, over)]);
+    }
+
+    #[test]
+    fn the_wheel_stays_with_its_window_everywhere_else() {
+        let (x, y) = (-22000, -22000);
+        let dialog = Off::new("dialog 2", x, y, false);
+        let _other = Off::new("other", x + 200, y, false);
+        let _popup = Off::new("list 2", x + 400, y, true);
+        for (what, place) in [
+            ("the dialog", at(x + 10, y + 10)),
+            ("a window of ours that isn't a popup", at(x + 210, y + 10)),
+            ("no window", at(x, y + 500)),
+        ] {
+            deliver(&dialog, WM_MOUSEWHEEL, NOTCH, place);
+            assert_eq!(
+                got(),
+                [(dialog.0 as isize, WM_MOUSEWHEEL, NOTCH, place)],
+                "over {what}"
+            );
+        }
+        // The sideways wheel, over the popup.
+        let over = at(x + 410, y + 10);
+        deliver(&dialog, WM_MOUSEHWHEEL, NOTCH, over);
+        assert_eq!(got(), [(dialog.0 as isize, WM_MOUSEHWHEEL, NOTCH, over)]);
+    }
+
+    /// A popup that isn't this thread's (another program's, for one) is left alone.
+    #[test]
+    fn the_wheel_never_goes_to_another_thread_s_window() {
+        let (x, y) = (-23000, -23000);
+        let dialog = Off::new("dialog 3", x, y, false);
+        let (made, is_made) = std::sync::mpsc::channel();
+        let (done, is_done) = std::sync::mpsc::channel::<()>();
+        let other = std::thread::spawn(move || {
+            let popup = Off::new("list 3", x + 200, y, true);
+            made.send(popup.0 as isize).unwrap();
+            let _ = is_done.recv();
+            drop(popup);
+            got()
+        });
+        let popup = is_made.recv().unwrap();
+        let over = at(x + 210, y + 10);
+        let point = windows_sys::Win32::Foundation::POINT {
+            x: x + 210,
+            y: y + 10,
+        };
+        // SAFETY: a plain query.
+        let under = unsafe { windows_sys::Win32::UI::WindowsAndMessaging::WindowFromPoint(point) };
+        deliver(&dialog, WM_MOUSEWHEEL, NOTCH, over);
+        drop(done);
+        assert_eq!(other.join().unwrap(), []);
+        assert_eq!(under as isize, popup, "the other thread's popup is there");
+        assert_eq!(got(), [(dialog.0 as isize, WM_MOUSEWHEEL, NOTCH, over)]);
+    }
 }
 
 /// Width of `text` in Segoe UI 12 px as GDI measures it (whole-pixel hinted advances) — the
