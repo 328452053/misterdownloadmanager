@@ -77,7 +77,7 @@
 //! driver: [`gl_crash_testing`]).
 
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 use serde::{Deserialize, Serialize};
@@ -2455,6 +2455,40 @@ fn gl_paint_failed(main: bool, error: &str, in_a_row: u32, failing_for: std::tim
     start_again(&why);
 }
 
+/// Where the main window is, for the copy that takes over when MDM starts again
+/// ([`start_again`], from any thread): [`IN_SIGHT`], [`HIDDEN`] or [`MINIMIZED`].
+static WINDOW: AtomicU8 = AtomicU8::new(IN_SIGHT);
+const IN_SIGHT: u8 = 0;
+const HIDDEN: u8 = 1;
+const MINIMIZED: u8 = 2;
+
+/// The command line's word for a start that shows the main window minimized: MDM started again
+/// while it was ([`start_again`]).
+pub const START_MINIMIZED: &str = "/minimized";
+
+/// The main window as it is now, noted as MDM starts and at each tick: `hidden` in the
+/// notification area, or `minimized`.
+pub fn note_window(hidden: bool, minimized: bool) {
+    let at = match (hidden, minimized) {
+        (true, _) => HIDDEN,
+        (_, true) => MINIMIZED,
+        _ => IN_SIGHT,
+    };
+    WINDOW.store(at, Ordering::Relaxed);
+}
+
+/// The command line of the copy that takes over: the window goes where it was (`window`), so a
+/// graphics card's reset doesn't bring MDM in front out of the notification area.
+fn again_args(window: u8) -> Vec<&'static str> {
+    let mut args = vec![crate::update::UPDATED];
+    match window {
+        HIDDEN => args.push(mdm_ipc::FROM_HOST),
+        MINIMIZED => args.push(START_MINIMIZED),
+        _ => {}
+    }
+    args
+}
+
 /// End this copy and start MDM again: the new one waits for this one to be gone (as after
 /// an update), and draws as the failure markers now say.
 pub fn start_again(why: &str) -> ! {
@@ -2469,7 +2503,7 @@ pub fn start_again(why: &str) -> ! {
     let program = crate::unix::program();
     let started = program.and_then(|exe| {
         std::process::Command::new(exe)
-            .arg(crate::update::UPDATED)
+            .args(again_args(WINDOW.load(Ordering::Relaxed)))
             // An override would bring the same failure back.
             .env_remove("MDM_RENDERER")
             .spawn()
@@ -3662,6 +3696,28 @@ fn choose(
 mod tests {
     use super::*;
     use std::time::Duration;
+
+    /// A graphics card lost while MDM is hidden in the notification area or minimized: the copy
+    /// that takes over is told so, and only then.
+    #[test]
+    fn started_again_the_window_stays_where_it_was() {
+        use crate::update::UPDATED;
+        assert_eq!(again_args(IN_SIGHT), [UPDATED]);
+        assert_eq!(again_args(HIDDEN), [UPDATED, mdm_ipc::FROM_HOST]);
+        assert_eq!(again_args(MINIMIZED), [UPDATED, START_MINIMIZED]);
+        // Hidden, it opens nothing: the command only says how the start goes.
+        let args = again_args(HIDDEN)
+            .into_iter()
+            .map(str::to_owned)
+            .collect::<Vec<_>>();
+        let cmd = mdm_ipc::parse_args(&args).unwrap();
+        assert!(cmd.hidden && !cmd.startup && cmd.show.is_none());
+        let args = again_args(MINIMIZED)
+            .into_iter()
+            .map(str::to_owned)
+            .collect::<Vec<_>>();
+        assert!(mdm_ipc::parse_args(&args).is_none());
+    }
 
     /// #3345: a new window waits while the graphics card is busy, at most `NEW_WINDOW_WAIT`
     /// counted from the first pass it waited in; never while the card has nothing to do.
