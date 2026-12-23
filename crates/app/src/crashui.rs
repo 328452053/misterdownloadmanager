@@ -110,7 +110,7 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
     // MDM's other windows that come up by themselves do (#1773); the dump is written already.
     if settings.hold_popups {
         let mut told = false;
-        while let Some(why) = crate::hold::system() {
+        while let Some(why) = crate::hold::system_waited() {
             if !told {
                 told = true;
                 tracing::info!("crash monitor: the report waits: {} is on", why.says());

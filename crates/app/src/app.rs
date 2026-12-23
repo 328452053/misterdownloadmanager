@@ -1913,6 +1913,35 @@ fn at_login(since: Duration, icon: Option<Duration>, host: bool) -> AtLogin {
     }
 }
 
+/// A window left in the taskbar, minimized, only because Windows had no icon of MDM's: closed, or
+/// started with the session, it belongs in the notification area, and goes there once the icon is
+/// there (#3409), unless the user opened it meanwhile.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum TrayOwed {
+    #[default]
+    No,
+    /// Asked to minimize, not seen minimized yet: the window says so a frame or two later.
+    Asked,
+    Minimized,
+}
+
+impl TrayOwed {
+    /// At each frame: `minimized` the window, `there` MDM's icon. True once it is time to hide.
+    #[cfg_attr(not(windows), allow(dead_code))]
+    fn step(&mut self, minimized: bool, there: bool) -> bool {
+        *self = match (*self, minimized) {
+            (TrayOwed::No, _) | (TrayOwed::Minimized, false) => TrayOwed::No,
+            (_, true) => TrayOwed::Minimized,
+            (TrayOwed::Asked, false) => TrayOwed::Asked,
+        };
+        let hide = *self == TrayOwed::Minimized && there;
+        if hide {
+            *self = TrayOwed::No;
+        }
+        hide
+    }
+}
+
 /// Hand the memory the process isn't using now back to the system (#72, #2446): Windows empties
 /// the working set (`win32::trim_working_set`); glibc's Linux gives the heap's free pages back
 /// (`unix::trim_heap`); macOS and the other allocators return them by themselves.
@@ -2507,6 +2536,9 @@ pub struct App {
     tray_wait_browser: bool,
     tray_wait_icon: Option<Instant>,
     tray_wait_checked: Option<Instant>,
+    /// Windows: the window waits in the taskbar for want of the icon ([`TrayOwed`]).
+    #[cfg_attr(not(windows), allow(dead_code))]
+    tray_owed: TrayOwed,
     exiting: bool,
     /// Run without a window (`--headless`, #157): nothing is shown or asked; what arrives is
     /// added as the remote control adds it.
@@ -3744,6 +3776,7 @@ impl App {
             tray_wait_browser: start == crate::Start::Hidden,
             tray_wait_icon: None,
             tray_wait_checked: None,
+            tray_owed: TrayOwed::No,
             exiting: false,
             headless: false,
             confirm_delete: None,
@@ -3962,6 +3995,12 @@ impl App {
             left += "   ";
             left += &crate::i18n::tn(selected, "{n} selected", "{n} selected");
         }
+        let mut whole = left.clone();
+        if let Some((short, why)) = self.tray_refused() {
+            whole = format!("{left}\n{why}");
+            left += "   ";
+            left += &short;
+        }
         let right = self.strip_right(p, w);
         // For screen readers, a status bar of what it says (#1190), read with the reader's status
         // bar key (NVDA+End); not a Tab stop, as Windows' status bars aren't. Made first, under
@@ -3982,12 +4021,13 @@ impl App {
             true,
             None,
         );
-        winui::fit(
+        winui::fit_whole(
             ui,
             p,
             o.x + 8.0,
             baseline,
             &left,
+            &whole,
             winui::MUTED(),
             o.x + w / 2.0,
             "strip-left",
@@ -3995,6 +4035,24 @@ impl App {
         if let Some(right) = right {
             winui::text_right(p, o.x + w - 10.0, baseline, &right, winui::MUTED());
         }
+    }
+
+    /// What the status strip says while Windows refuses MDM's icon (#3409), and why it matters, on
+    /// hover: closing and minimizing leave the window on the taskbar, and nothing said so. Only
+    /// where the user has either hide the window. It goes by itself once the icon is there.
+    fn tray_refused(&self) -> Option<(String, String)> {
+        #[cfg(windows)]
+        let refused = self.tray.as_ref().is_some_and(|t| t.refused());
+        #[cfg(not(windows))]
+        let refused = false;
+        (refused && (self.settings.close_to_tray || self.settings.minimize_to_tray)).then(|| {
+            (
+                // i18n: the status strip under the list: Windows hasn't accepted MDM's icon for the notification area (system tray), so the window can't be hidden there
+                crate::i18n::t("No icon in the notification area").into(),
+                // i18n: tooltip of "No icon in the notification area"
+                crate::i18n::t("Windows hasn't accepted Mister Download Manager's icon for the notification area, so closing or minimizing the window leaves it on the taskbar. Mister Download Manager keeps trying. If the icon doesn't come, restart Windows Explorer in Task Manager, or sign out of Windows and in again.").into(),
+            )
+        })
     }
 
     /// The status strip's right side, in its half of `w` (`p` measures): a list file Import is
@@ -8403,6 +8461,7 @@ impl App {
                     ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
                 }
                 crate::dialogs::minimize(ctx, self.main_hwnd);
+                self.tray_owed = TrayOwed::Asked;
             }
             OnClose::Quit => {
                 tracing::info!("close: quitting");
@@ -8463,6 +8522,7 @@ impl App {
     fn show_window(&mut self, ctx: &egui::Context) {
         // Asked for (a second launch, the tray icon): no start with the session or browser to settle.
         self.tray_wait = None;
+        self.tray_owed = TrayOwed::No;
         #[cfg(target_os = "macos")]
         if self.hidden {
             crate::unix::macos_show_in_dock(true);
@@ -8588,10 +8648,19 @@ impl App {
             return;
         }
         self.tray_wait_checked = Some(Instant::now());
-        if self.tray.is_some() && self.tray_wait_icon.is_none() {
+        // Windows: still being handed to a busy Explorer (#3183): its time starts after that.
+        #[cfg(windows)]
+        let making = self.tray.as_ref().is_some_and(|t| !t.made());
+        #[cfg(not(windows))]
+        let making = false;
+        if self.tray.is_some() && !making && self.tray_wait_icon.is_none() {
             self.tray_wait_icon = Some(Instant::now());
         }
-        let icon = self.tray_wait_icon.map(|t| t.elapsed());
+        let icon = if making {
+            Some(Duration::ZERO)
+        } else {
+            self.tray_wait_icon.map(|t| t.elapsed())
+        };
         let since = started.elapsed();
         let shown = icon.is_some() && self.tray_icon() == crate::tray::Icon::There;
         let why = if self.tray_wait_browser {
@@ -8626,6 +8695,7 @@ impl App {
                 #[cfg(target_os = "macos")]
                 crate::unix::macos_show_in_dock(true);
                 self.hidden = false;
+                self.tray_owed = TrayOwed::Asked;
                 ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
                 ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
                 // X11 and XWayland: left maximized, maximized again once the window manager has
@@ -8653,9 +8723,12 @@ impl App {
                 self.tray_setup =
                     Some(crate::tray::Setup::start(ctx, self.settings.speed_limit_on));
             }
+            // Windows: made beside the window too, which never waits for Explorer (#3183); the
+            // icon's state is unknown until the shell has answered.
             #[cfg(not(target_os = "linux"))]
             {
                 self.tray = crate::tray::Tray::new(ctx, self.settings.speed_limit_on);
+                #[cfg(not(windows))]
                 if self.tray.is_some() {
                     tracing::info!("tray icon shown");
                 }
@@ -8674,6 +8747,10 @@ impl App {
                 }
                 crate::tray::Came::Failed => self.tray_setup = None,
             }
+        }
+        #[cfg(windows)]
+        if self.tray.as_ref().is_some_and(|t| t.failed()) {
+            self.tray = None;
         }
         if !crate::offscreen() {
             let spec = self
@@ -8776,14 +8853,31 @@ impl App {
         // back to the taskbar, minimized. Never on no answer, or while Explorer isn't running
         // (it gives the icon back as it starts again).
         #[cfg(windows)]
-        if self.hidden && self.tray_wait.is_none() && self.tray.as_ref().is_some_and(|t| t.rescue())
+        if self.hidden
+            && self.tray_wait.is_none()
+            && self.tray.as_ref().is_some_and(|t| t.refused())
         {
             tracing::info!(
                 "hidden, and the shell has no tray icon of MDM's: back in the taskbar, minimized"
             );
             self.hidden = false;
+            self.tray_owed = TrayOwed::Asked;
             ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
             ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+        }
+        // And once the shell takes the icon, a window that waits there for want of it goes where
+        // it belongs (#3409).
+        #[cfg(windows)]
+        if self.tray_owed != TrayOwed::No {
+            let minimized = ctx.input(|i| i.viewport().minimized == Some(true));
+            let there = self
+                .tray
+                .as_ref()
+                .is_some_and(|t| t.icon() == crate::tray::Icon::There);
+            if self.tray_owed.step(minimized, there) {
+                tracing::info!("the tray icon is there now: from the taskbar to it");
+                self.hide_to_tray(ctx);
+            }
         }
         // When the window was last focused, for Toggle below. Kept every frame:
         // by the time a tray click arrives the taskbar already took the focus.
@@ -24369,6 +24463,37 @@ mod at_login_tests {
         // No icon at all (the tray couldn't be made): the grace from the start.
         assert_eq!(at_login(TRAY_GRACE, None, false), AtLogin::Minimize);
         assert_eq!(at_login(s(60), None, true), AtLogin::Minimize);
+    }
+}
+
+#[cfg(test)]
+mod tray_owed_tests {
+    use super::TrayOwed;
+
+    /// #3409: closed or started with the session while Windows has no icon of MDM's, the window
+    /// waits minimized, and goes to the notification area once the icon is there.
+    #[test]
+    fn a_window_waiting_for_the_icon_goes_to_it_once() {
+        let mut owed = TrayOwed::Asked;
+        // Not minimized yet, even with the icon there: nothing is hidden under the user's eyes.
+        assert!(!owed.step(false, false));
+        assert!(!owed.step(false, true));
+        assert!(!owed.step(true, false));
+        assert_eq!(owed, TrayOwed::Minimized);
+        assert!(owed.step(true, true));
+        // Once: minimized again by hand later, it stays in the taskbar.
+        assert_eq!(owed, TrayOwed::No);
+        assert!(!owed.step(true, true));
+    }
+
+    /// Opened from the taskbar meanwhile, the window is the user's: the icon coming hides nothing.
+    #[test]
+    fn a_window_opened_meanwhile_is_left_alone() {
+        let mut owed = TrayOwed::Asked;
+        assert!(!owed.step(true, false));
+        assert!(!owed.step(false, false));
+        assert_eq!(owed, TrayOwed::No);
+        assert!(!owed.step(true, true));
     }
 }
 

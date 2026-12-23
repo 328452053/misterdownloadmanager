@@ -3928,6 +3928,12 @@ These ship in the next version.
 - ✅ Browser add-on: a window a page fills or uses itself stays open when MDM takes the file its
   form is answered with; only a tab opened just for the download closes
   ([#3601](https://github.com/anefzaoui/misterdownloadmanager/issues/3601))
+- ✅ Windows: MDM's notification area icon no longer freezes the window while Windows Explorer is
+  busy or doesn't answer, nor does asking it whether pop-ups should wait; the icon is offered
+  again until Windows takes it, and the line under the list says when there is none; a window
+  closed, or started with Windows, meanwhile goes to the notification area once the icon is there
+  ([#3183](https://github.com/anefzaoui/misterdownloadmanager/issues/3183),
+  [#3409](https://github.com/anefzaoui/misterdownloadmanager/issues/3409))
 - ✅ Browser add-on: signing in works again on forums that send their form into a hidden frame
   ([#3638](https://github.com/anefzaoui/misterdownloadmanager/issues/3638))
 - ✅ Videos: a site rule's headers are handled more carefully when a video's server redirects

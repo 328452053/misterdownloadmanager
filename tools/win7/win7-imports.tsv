@@ -536,6 +536,7 @@ user32.dll	RemoveMenu	5.0	docs: sdk-api-src/content/winuser/nf-winuser-removemen
 user32.dll	RemovePropW	5.0	docs: sdk-api-src/content/winuser/nf-winuser-removepropa.md (Windows 2000 Professional [desktop apps only])
 user32.dll	ScreenToClient	5.0	docs: sdk-api-src/content/winuser/nf-winuser-screentoclient.md (Windows 2000 Professional [desktop apps only])
 user32.dll	SendInput	5.0	docs: sdk-api-src/content/winuser/nf-winuser-sendinput.md (Windows 2000 Professional [desktop apps only])
+user32.dll	SendMessageTimeoutW	5.0	docs: sdk-api-src/content/winuser/nf-winuser-sendmessagetimeoutw.md (Windows 2000 Professional [desktop apps only])
 user32.dll	SendMessageW	5.0	docs: sdk-api-src/content/winuser/nf-winuser-sendmessage.md (Windows 2000 Professional [desktop apps only])
 user32.dll	SetCapture	5.0	docs: sdk-api-src/content/winuser/nf-winuser-setcapture.md (Windows 2000 Professional [desktop apps only])
 user32.dll	SetCaretPos	5.0	docs: sdk-api-src/content/winuser/nf-winuser-setcaretpos.md (Windows 2000 Professional [desktop apps only])

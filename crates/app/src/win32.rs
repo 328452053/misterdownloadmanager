@@ -4767,6 +4767,156 @@ pub fn tray_icon_tip(hwnd: isize, id: u32, tip: &str) -> bool {
     unsafe { Shell_NotifyIconW(NIM_MODIFY, &nid) != 0 }
 }
 
+/// How long [`tray_icon_add`] waits for the tray's thread: longer than a busy Explorer holds it
+/// (8 s in #3183), and not for ever.
+const TRAY_ADD_WAIT_MS: u32 = 15_000;
+
+/// Have the notification-area icon of `hwnd` (the tray's own hidden window) added again, as when a
+/// new taskbar starts: tray-icon answers that message, `TaskbarCreated`, by taking its icon out
+/// and adding it, with its picture and menu, and never adds one the shell refused by itself
+/// (#3409). Only that window is told. It waits for the tray's thread, which waits for Explorer, so
+/// it runs on the tray's watcher thread, as [`tray_icon_ask`] does.
+pub fn tray_icon_add(hwnd: isize) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        RegisterWindowMessageW, SMTO_NORMAL, SendMessageTimeoutW,
+    };
+    let name: Vec<u16> = "TaskbarCreated\0".encode_utf16().collect();
+    // SAFETY: a NUL-ended name; then a message without pointers to a window of this program, which
+    // may be gone by now (the call then fails); no answer is read.
+    unsafe {
+        let created = RegisterWindowMessageW(name.as_ptr());
+        if created != 0 {
+            SendMessageTimeoutW(
+                hwnd as HWND,
+                created,
+                0,
+                0,
+                SMTO_NORMAL,
+                TRAY_ADD_WAIT_MS,
+                std::ptr::null_mut(),
+            );
+        }
+    }
+}
+
+/// The wait of a thread that keeps windows: for their messages, which it hands to them (the
+/// tray's thread, `tray/beside.rs`). Holds that thread's id once it can be woken.
+#[derive(Default)]
+pub struct MessageTurn(std::sync::atomic::AtomicU32);
+
+impl crate::tray::Turn for MessageTurn {
+    fn begin(&self) {
+        use windows_sys::Win32::System::Threading::GetCurrentThreadId;
+        use windows_sys::Win32::UI::WindowsAndMessaging::{MSG, PM_NOREMOVE, PeekMessageW};
+        // SAFETY: a local for the message; looking for one gives the thread its queue, without
+        // which a wake would be lost.
+        unsafe {
+            let mut msg: MSG = zeroed();
+            PeekMessageW(&mut msg, std::ptr::null_mut(), 0, 0, PM_NOREMOVE);
+            self.0
+                .store(GetCurrentThreadId(), std::sync::atomic::Ordering::Release);
+        }
+    }
+
+    fn wait(&self) {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            DispatchMessageW, GetMessageW, MSG, TranslateMessage,
+        };
+        // SAFETY: a local for the message, which goes to the window it is for, on this thread.
+        unsafe {
+            let mut msg: MSG = zeroed();
+            if GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) > 0 {
+                TranslateMessage(&msg);
+                DispatchMessageW(&msg);
+            }
+        }
+    }
+
+    fn wake(&self) {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{PostThreadMessageW, WM_NULL};
+        let thread = self.0.load(std::sync::atomic::Ordering::Acquire);
+        if thread != 0 {
+            // SAFETY: a message that means nothing, to a thread's queue; it fails harmlessly once
+            // the thread is gone.
+            unsafe { PostThreadMessageW(thread, WM_NULL, 0, 0) };
+        }
+    }
+}
+
+#[cfg(test)]
+mod message_turn_tests {
+    use super::*;
+    use crate::tray::Turn;
+
+    /// A window on the thread gets its messages while the thread waits, and a wake ends the wait
+    /// whether it comes before it or during it.
+    #[test]
+    fn a_wake_ends_the_wait_and_a_window_gets_its_messages() {
+        use std::sync::mpsc::channel;
+        use std::time::Duration;
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            CreateWindowExW, DestroyWindow, GetWindowTextLengthW, HWND_MESSAGE, SMTO_NORMAL,
+            SendMessageTimeoutW, WM_SETTEXT,
+        };
+        let turn = std::sync::Arc::new(MessageTurn::default());
+        turn.wake(); // No thread yet: nothing to wake, nothing fails.
+        let (tell, told) = channel();
+        let on = turn.clone();
+        let thread = std::thread::spawn(move || {
+            on.begin();
+            let class: Vec<u16> = "STATIC\0".encode_utf16().collect();
+            // SAFETY: a system class, a message-only window: it shows nowhere.
+            let hwnd = unsafe {
+                CreateWindowExW(
+                    0,
+                    class.as_ptr(),
+                    std::ptr::null(),
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    HWND_MESSAGE,
+                    std::ptr::null_mut(),
+                    std::ptr::null_mut(),
+                    std::ptr::null(),
+                )
+            };
+            tell.send(hwnd as isize).unwrap();
+            on.wait();
+            // SAFETY: this thread's own window.
+            let len = unsafe { GetWindowTextLengthW(hwnd) };
+            tell.send(len as isize).unwrap();
+            on.wait();
+            tell.send(-1).unwrap();
+            // SAFETY: as above.
+            unsafe { DestroyWindow(hwnd) };
+        });
+        let wait = Duration::from_secs(10);
+        let hwnd = told.recv_timeout(wait).unwrap() as HWND;
+        assert!(!hwnd.is_null());
+        let text: Vec<u16> = "tray\0".encode_utf16().collect();
+        // SAFETY: the text lives for the call, which waits for the window's answer.
+        let answered = unsafe {
+            SendMessageTimeoutW(
+                hwnd,
+                WM_SETTEXT,
+                0,
+                text.as_ptr() as LPARAM,
+                SMTO_NORMAL,
+                10_000,
+                std::ptr::null_mut(),
+            )
+        };
+        assert_ne!(answered, 0, "the window answered while its thread waited");
+        turn.wake();
+        assert_eq!(told.recv_timeout(wait), Ok(4), "the text the window got");
+        turn.wake();
+        assert_eq!(told.recv_timeout(wait), Ok(-1));
+        thread.join().unwrap();
+    }
+}
+
 /// Windows 10 1607+ HiDPI functions resolved from `user32.dll` at run time so builds start on
 /// older Windows versions (such as Windows 10 1507 / build 10240) without static import errors.
 #[derive(Clone, Copy)]
@@ -7485,18 +7635,29 @@ static SESSION_LOCKED: std::sync::atomic::AtomicBool = std::sync::atomic::Atomic
 
 /// Why MDM's pop-ups wait now: the session locked, what the shell says of the user (the state
 /// Windows holds its own notifications by: `SHQueryUserNotificationState`), or a frameless
-/// window in front filling its monitor (any monitor: [`foreground_full_screen`]). None when
-/// notifications are welcome, or when the shell can't say.
-pub fn pop_ups_wait() -> Option<crate::hold::Busy> {
-    use windows_sys::Win32::UI::Shell::SHQueryUserNotificationState;
+/// window in front filling its monitor (any monitor: [`foreground_full_screen`]). Free when
+/// notifications are welcome, or when the shell can't say. Never waits: only the shell can take
+/// long to answer, and it is asked beside the window ([`crate::hold::Question`]).
+pub fn pop_ups_wait() -> crate::hold::Says {
+    use crate::hold::{Busy, Question, Says};
+    static SHELL: Question<fn() -> Option<Busy>> = Question::new(shell_says);
     if SESSION_LOCKED.load(std::sync::atomic::Ordering::Relaxed) {
-        return Some(crate::hold::Busy::Away);
+        return Says::Busy(Busy::Away);
     }
+    match SHELL.look(std::time::Instant::now()) {
+        Says::Free | Says::NotYet if foreground_full_screen() => Says::Busy(Busy::FullScreen),
+        says => says,
+    }
+}
+
+/// What the shell says of the user. Waits for Explorer: 7 s when it doesn't answer (measured on
+/// Windows 7, 10 and 11), and then says "busy" (Windows 11). Never on the window's thread.
+fn shell_says() -> Option<crate::hold::Busy> {
+    use windows_sys::Win32::UI::Shell::SHQueryUserNotificationState;
     let mut state = 0;
     // SAFETY: a plain query writing one i32 we own.
     let hr = unsafe { SHQueryUserNotificationState(&mut state) };
-    let busy = if hr < 0 { None } else { busy_of(state) };
-    busy.or_else(|| foreground_full_screen().then_some(crate::hold::Busy::FullScreen))
+    if hr < 0 { None } else { busy_of(state) }
 }
 
 /// Whether the window in front fills its whole monitor without a frame: a game, a video or a
@@ -7764,7 +7925,7 @@ mod pop_ups_wait_tests {
             ON_LOCK.with(|c| *c.borrow_mut() = Some(Box::new(move || seen.set(seen.get() + 1))));
             SetWindowSubclass(hwnd, Some(lock_proc), LOCK_SUBCLASS, 0);
             SendMessageW(hwnd, WM_WTSSESSION_CHANGE, WTS_SESSION_LOCK as WPARAM, 0);
-            assert_eq!(pop_ups_wait(), Some(Busy::Away));
+            assert_eq!(pop_ups_wait(), crate::hold::Says::Busy(Busy::Away));
             assert_eq!(woke.get(), 1);
             SendMessageW(hwnd, WM_WTSSESSION_CHANGE, WTS_SESSION_UNLOCK as WPARAM, 0);
             assert!(!SESSION_LOCKED.load(std::sync::atomic::Ordering::Relaxed));
