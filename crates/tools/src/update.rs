@@ -274,6 +274,9 @@ pub fn app_bundle(exe: &Path) -> Option<PathBuf> {
 pub struct Progress {
     pub got: AtomicU64,
     pub total: AtomicU64,
+    /// Set, the download stops, its files closed by the time the fetch returns (dropping the
+    /// fetch leaves the engine to end by itself, its resume state written after that).
+    pub stop: std::sync::atomic::AtomicBool,
 }
 
 impl Progress {
@@ -318,6 +321,79 @@ pub async fn fetch(
     std::fs::rename(&part, &file)?;
     crate::mark_downloaded(&file, &url(name)?);
     Ok(file)
+}
+
+/// The largest checksum list taken: a few lines, one per release file.
+const LIST_LIMIT: u64 = 64 * 1024;
+
+/// What a checksum list without a signature gives for release file `name`: its SHA-256, and the
+/// size its server announces for `url` (None when it doesn't say). For Android's update, whose
+/// trust is the app's signing certificate, checked by the app and again by Android itself: the
+/// sum here only finds a damaged or incomplete file, never who made it. The desktop's files,
+/// which nothing else vouches for, take [`fetch`] and its signed list.
+pub async fn unsigned_entry(
+    list: &str,
+    url: &str,
+    name: &str,
+    net: &mdm_engine::Options,
+) -> Result<([u8; 32], Option<u64>), Error> {
+    let mut answer = crate::client(net, list)?
+        .get(list)
+        .send()
+        .await?
+        .error_for_status()?;
+    let mut body = Vec::new();
+    while let Some(chunk) = answer.chunk().await? {
+        if (body.len() + chunk.len()) as u64 > LIST_LIMIT {
+            return Err(Error::BadRelease("the checksum list is too long".into()));
+        }
+        body.extend_from_slice(&chunk);
+    }
+    let sum = sum_for(&String::from_utf8_lossy(&body), name)
+        .ok_or_else(|| Error::Missing(format!("checksum for {name}")))?;
+    let head = crate::client(net, url)?
+        .head(url)
+        .send()
+        .await?
+        .error_for_status()?;
+    let size = head
+        .headers()
+        .get("content-length")
+        .and_then(|v| v.to_str().ok()?.parse().ok())
+        .filter(|n| *n > 0);
+    Ok((sum, size))
+}
+
+/// Fetch `url` into `path` with MDM's own engine, accepted only with this SHA-256 (and `size`,
+/// when known); a file that doesn't match is removed. See [`unsigned_entry`].
+pub async fn fetch_summed(
+    url: &str,
+    path: &Path,
+    sum: [u8; 32],
+    size: Option<u64>,
+    net: &mdm_engine::Options,
+    progress: &Progress,
+) -> Result<(), Error> {
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    crate::fetch_verified_sized(url, path, sum, size, net, Some(progress)).await
+}
+
+/// Everything a fetch of `path` leaves: the file, its unfinished part and its resume state.
+pub fn discard(path: &Path) {
+    for file in [
+        path.to_owned(),
+        mdm_engine::naming::part_path(path),
+        mdm_engine::state::state_path(path),
+    ] {
+        match std::fs::remove_file(&file) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                tracing::warn!("{}: {e}", file.display());
+            }
+            _ => {}
+        }
+    }
 }
 
 /// Unpack every file of `zip` into `dest`, keeping its folders (nothing can climb out of it).

@@ -9,6 +9,7 @@
 # its yt-dlp downloading a video from the lab server's HLS, its picture and sound merged into an
 # MP4 and its sound made an MP3 by the APK's own ffmpeg (tools/ffmpeg/build.sh, #2349), checked
 # with the host's ffprobe.
+# The full edition then updates itself to a newer build from a test server (update-steps.sh).
 # Each edition's first start, freshly installed, opens the phone's own Welcome page, never the
 # desktop's setup window; neither edition crashes. Screenshots, the notifications and the app's
 # log go to $OUT.
@@ -40,6 +41,8 @@ PKG=com.misterdownloadmanager.android.debug
 [ "$RELEASE" = 1 ] && PKG=com.misterdownloadmanager.android
 # Every adb call bounded, `wait_for`, MDM's transfer job.
 . "$(dirname "$0")/device.sh"
+# The full edition's update to a newer build.
+. "$(dirname "$0")/update-steps.sh"
 # The app's own storage (getFilesDir()/mdm: the list, the settings, the logs, ipc.json).
 APPDATA=/data/user/0/$PKG/files/mdm
 ACTIVITY=com.misterdownloadmanager.android.MainActivity
@@ -87,6 +90,7 @@ as_app() {
 # passed, and a black screen 15 s after the start, the download never asked for.
 keep_evidence() {
   local status=$?
+  update_server_stop
   [ "$status" -eq 0 ] && return 0
   set +e
   echo "== the test failed (exit $status): keeping the evidence in $OUT/failed-*"
@@ -880,6 +884,141 @@ if grep -F "desktop window on the phone:" "$OUT/full-guard.log"; then
   fail "a desktop window was drawn on the phone (above)"
 fi
 uninstall_app full
+
+# The full edition updates itself (selfupdate.rs, SelfUpdate.kt): an older build finds a newer one
+# on a test server on this computer's 127.0.0.1 (update-steps.sh), as a person meets it. What
+# another key signed is refused; then the consent, Android's permission page (left once without
+# the permission), a download that runs, Android's own question (refused once), and the new
+# version with the list, the settings and that download kept. MDM's buttons are pressed on the
+# screen, Android's found by their words.
+echo "== the full edition updates itself"
+update_server_start "$FULL_APK"
+adb install -r "$UPDATE_DIR/older.apk"
+adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
+printf '{"next_id":1,"items":[],"settings":{"language":"en","language_asked":true,"helpers_asked":true,"extension_never_ask":true,"show_progress":false,"cnl_on":true,"update_check":false}}' > "$OUT/.seed.json"
+adb push "$OUT/.seed.json" /data/local/tmp/mdm-seed.json > /dev/null
+rm -f "$OUT/.seed.json"
+adb shell chmod 644 /data/local/tmp/mdm-seed.json
+as_app mkdir -p files/mdm
+as_app cp /data/local/tmp/mdm-seed.json files/mdm/downloads.json
+adb shell am start -W -n "$PKG/$ACTIVITY"
+wait_for 60 first_frame_drawn || fail "the older build drew no first frame"
+sleep 8
+older=$(version_code)
+read -r newer newer_name < "$UPDATE_DIR/version"
+echo "installed: $older; on the server: $newer ($newer_name)"
+[ "$older" -lt "$newer" ] || fail "the older build isn't older ($older, $newer)"
+adb shell am start -n "$PKG/$ACTIVITY" --es "$TEST" "$(device_arg "http://10.0.2.2:8090/gen/1M/before-update.bin")"
+wait_for 60 in_downloads before-update.bin || fail "the download before the update didn't finish"
+
+# The page's main button; on a network Android calls metered, its question answered too.
+stage_file_gone_apk() { ! as_app ls files/mdm/updates | grep -q "\.apk"; }
+# Twice: after Android's question was refused, and in the new version.
+update_resumed() { [ "$(app_log | grep -c "the update is over: 1 download(s) go on")" -ge 2 ]; }
+update_go() {
+  tap_sheet_main
+  asked_or_going() { stage_is 'Metered*' || stage_is Downloading || stage_is Checking || stage_is Permission || stage_is 'Failed*'; }
+  wait_for 60 asked_or_going || fail "the update didn't start (it is at \"$(update_stage)\")"
+  if stage_is 'Metered*'; then
+    sleep 2
+    shot 20-update-metered
+    tap_sheet_main
+  fi
+}
+echo "-- signed with another key: refused before Android is asked"
+update_open stranger
+shot 20-update-offered
+tap_sheet_main
+stage_wait Consent
+shot 20-update-consent
+update_go
+stage_wait 'Failed(OtherSigner)' 180
+shot 20-update-other-signer
+[ -z "$(as_app ls files/mdm/updates | tr -d '\r' | grep -v '^state.json$' || true)" ] || fail "the refused APK is still there"
+[ "$(version_code)" = "$older" ] || fail "the build signed with another key went in"
+# Close, then the page left.
+tap_sheet_main
+sleep 1
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+
+echo "-- the newer build, with a download running"
+adb shell am start -n "$PKG/$ACTIVITY" --es "$TEST" "$(device_arg "http://10.0.2.2:8090/gen/24M/through-update.bin?rate=64K&max_conns=1")"
+sleep 5
+update_open newer
+update_go
+stage_wait Permission 180
+shot 21-update-permission
+tap_sheet_main
+wait_for 30 settings_in_front || fail "Android's page for installing unknown apps didn't open"
+sleep 2
+shot 21-update-android-permission
+# Back without it: what to do is said.
+adb shell input keyevent KEYCODE_BACK
+stage_wait NotAllowed 30
+shot 21-update-not-allowed
+tap_sheet_main
+allow_source
+shot 21-update-android-allowed
+# Back with it: the app goes on by itself (in a new process where Android ended it).
+if settings_in_front; then adb shell input keyevent KEYCODE_BACK; fi
+if ! wait_for 20 mdm_in_front; then
+  echo "Android ended the app as it was allowed: opened again"
+  adb shell am start -W -n "$PKG/$ACTIVITY"
+fi
+stage_wait Running 60
+shot 22-update-downloads-run
+# Install now, the button at the start.
+tap_sheet_main rtl
+stage_wait Installing 60
+wait_for 60 view_there Update || { shot failed-update-question; fail "Android's question didn't come"; }
+shot 22-update-android-asks
+update_log | grep -q "1 download(s) and 0 queue(s) paused for it" || fail "the running download wasn't paused for the install"
+tap_view Cancel || fail "no Cancel in Android's question"
+stage_wait 'Failed(Cancelled)' 30
+shot 22-update-cancelled
+update_log | grep -q "the update is over: 1 download(s) go on" || fail "the download didn't go on after Android's question was refused"
+# Try again: no second download of the APK, the same choice, then yes.
+tap_sheet_main
+stage_wait Running 30
+tap_sheet_main rtl
+wait_for 60 view_there Update || { shot failed-update-question; fail "Android's question didn't come again"; }
+[ "$(grep -c "GET /newer/.*\.apk" "$OUT/update-server.log" || true)" -ge 1 ] || fail "the APK never came from the test server"
+tap_view Update || fail "no Update in Android's question"
+updated() { [ "$(version_code)" = "$newer" ]; }
+wait_for 180 updated || { shot failed-update; fail "the new version didn't go in ($(version_code), not $newer)"; }
+told() { notes | grep -q "was updated to version"; }
+wait_for 30 told || fail "nothing said that the app was updated"
+notes | grep "was updated to version" | tee "$OUT/update-notice.txt"
+wait_for 30 stage_file_gone_apk || fail "the update's APK is still there after it"
+adb shell am start -W -n "$PKG/$ACTIVITY"
+said_updated() { update_log | grep -q "updated from .* to $newer_name"; }
+wait_for 60 said_updated || fail "the new version didn't say it was updated"
+sleep 1
+shot 23-updated
+wait_for 60 update_resumed || fail "the download paused for the update didn't go on in the new version"
+sleep 5
+as_app cat "$APPDATA/downloads.json" > "$OUT/update-list.json"
+python3 -I -c '
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+names = json.dumps(d["items"])
+assert "before-update.bin" in names and "through-update.bin" in names, "the list lost a download"
+assert d["settings"].get("cnl_on") is True, "a setting was lost"' "$OUT/update-list.json" || fail "the list or the settings weren't kept"
+wait_for 420 in_downloads through-update.bin || fail "the download that ran through the update didn't finish"
+size=$(adb shell stat -c %s "$(dl_files | grep -F /through-update.bin | head -n 1)" | tr -d '\r')
+[ "$size" = 25165824 ] || fail "the download that ran through the update is $size bytes, not 25165824"
+app_log > "$OUT/update-app.log"
+adb logcat -d > "$OUT/update-logcat.txt" || true
+no_crash update
+echo "update: $older to $newer_name, its list, settings and running download kept; another key's build refused"
+uninstall_app full
+adb reverse --remove "tcp:$UPDATE_PORT" || true
+update_server_stop
+adb shell rm -f "$DL/before-update.bin" "$DL/through-update.bin" || true
+
+echo "== the Play edition holds no updater"
+python3 -I "$UPDATE_LAB" no-updater "$FULL_APK" "$PLAY_APK" || fail "the Play edition isn't free of the updater (above)"
 
 echo "== the Play edition: YouTube addresses refused, however they come in"
 adb install -r "$PLAY_APK"

@@ -90,7 +90,7 @@ fn asset_of(
 }
 
 /// Where update files are kept until the next start.
-fn folder() -> Option<PathBuf> {
+pub(crate) fn folder() -> Option<PathBuf> {
     mdm_ipc::data_dir().map(|d| d.join("updates"))
 }
 

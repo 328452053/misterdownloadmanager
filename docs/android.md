@@ -14,9 +14,28 @@ one.)
 
 Open the file on the phone and let Android install it. The APK is the **full edition**. A
 **Google Play edition** is coming to Google Play; it never downloads from YouTube or its video
-servers, and never updates its helper programs by itself (the store updates the app). Everything
+servers, and never updates itself or its helper programs (the store updates the app). Everything
 else is the same. How the computer treats the two editions when you send a download:
 [Control MDM from your phone](remote-control.md#editions).
+
+## Update it
+
+After 0.6.1, the APK from GitHub updates itself in the app. When a newer version is out, a notice
+over your downloads says so, and **Settings → About → Check for updates** looks at any time.
+**Update now** downloads the new version from GitHub, checks it and hands it to Android, which asks
+you before it installs anything. Your list, settings and downloads stay.
+
+- The first time, MDM asks whether it may update from GitHub, and Android asks you to allow MDM to
+  install apps: turn on **Allow from this source**, then come back.
+- On mobile data MDM asks first, and says the size.
+- With downloads running, the update waits for them, or pauses them and resumes them after.
+- MDM refuses a file that isn't signed by the same publisher as the copy you have.
+- **Later** asks again another time; **Skip this version** waits for the next one. To stop the
+  look at every start, turn off **Check for updates at every start** on the same page.
+
+A copy from an app store such as F-Droid is best updated there: Android can't update it with
+GitHub's file when the store signed it with its own key. The Google Play edition updates through
+Google Play only.
 
 ## What is there
 

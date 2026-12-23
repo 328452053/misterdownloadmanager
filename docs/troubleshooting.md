@@ -194,9 +194,10 @@ When there is one, **Update now** downloads it, checks it, puts it in place and 
 | Mac | Replaces the app in Applications. |
 | Linux, the AppImage or the .tar.gz | Replaces the AppImage, or the programs in their folder. |
 | Linux, the .deb or .rpm | Opens the checked package in your system's package installer, which asks for your password. |
+| Android, the APK from GitHub (after 0.6.1) | Downloads the new APK, checks it and asks Android to install it; Android asks you to confirm. It must be signed by the same publisher as your copy ([MDM on Android](android.md#update-it)). |
 | Linux, another package manager's package (pacman, ...) | Nothing: the window says so, and your system's updates bring the new version. |
 
-MDM installs an update only when the release's list of checksums is signed by MDM's release key and the file matches it; anything else is refused, and **Download** opens the [Releases](https://github.com/anefzaoui/misterdownloadmanager/releases) page instead. Updating this way starts with version 0.2.1: earlier versions open the Releases page.
+On a computer, MDM installs an update only when the release's list of checksums is signed by MDM's release key and the file matches it; anything else is refused, and **Download** opens the [Releases](https://github.com/anefzaoui/misterdownloadmanager/releases) page instead. Updating this way starts with version 0.2.1: earlier versions open the Releases page.
 
 MDM asks GitHub's API for the newest version (of MDM, and of yt-dlp). GitHub answers 60 such questions an hour for each internet address, so on a network many people share (a mobile or home internet provider that puts many customers behind one address, a campus, an office) others can use them up. MDM then reads GitHub's ordinary release pages instead, with the same checks of what it downloads. If GitHub refuses those too, the window says **api.github.com refused the request (403 Forbidden): too many requests from your network for now**: try again in an hour, or from another network.
 

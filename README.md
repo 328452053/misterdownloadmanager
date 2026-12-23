@@ -413,7 +413,9 @@ right-to-left window.
   sends videos and downloads to MDM, and link sites' Click'n'Load buttons too if you turn that on
   (after 0.6.1; not in the Google Play version) ([docs](docs/android-browser.md)). It takes the
   downloads of phone browsers that hand them to another app, such as Kiwi and Firefox (after 0.6.1)
-  ([how](docs/android.md#downloads-from-your-browser)). Control MDM on your computer
+  ([how](docs/android.md#downloads-from-your-browser)). The APK from GitHub updates itself in the
+  app (after 0.6.1), and nothing is installed before you confirm ([how](docs/android.md#update-it)).
+  Control MDM on your computer
   from a phone's browser, or **Send to** another MDM on your network
   ([how](docs/remote-control.md#send-downloads-to-a-phone-or-another-computer)).
 - **On a server**: run it without a window on a NAS (Docker, Unraid) ([how](docs/server.md)).

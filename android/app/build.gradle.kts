@@ -114,8 +114,9 @@ val verifierVersion: String = repoRoot.resolve("Cargo.lock").readLines().let { l
  * - `play`, for Google Play: libmdm.so built with the `play` feature (no YouTube, no updating
  *   itself or its helpers from outside Play), with yt-dlp in the APK, frozen at the version
  *   pinned below (`bundleYtDlp`) and updated only with the app.
- * Both carry the helper programs (Python, QuickJS, MDM's own ffmpeg). Part 3's self-updater goes in
- * `full` only, as one more field here.
+ * Both carry the helper programs (Python, QuickJS, MDM's own ffmpeg). `full` updates itself from
+ * GitHub: its code is in src/full (SelfUpdate.kt), and libmdm.so leaves its part and its texts out
+ * with the `play` feature.
  */
 data class Edition(val cargoFeatures: List<String>, val bundledYtDlp: Boolean)
 

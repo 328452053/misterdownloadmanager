@@ -1422,7 +1422,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Canada	Canada
-#. text in android/notices.rs; button in the Batch download window; text in batchphone.rs; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; button in extracting archives (a download's log, the Archive password window); text in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Options window; text in phonebrowser.rs; text in phonedl.rs; text in phonekit.rs; text in phonesettings.rs; text in a download's progress window; button in the Refresh download address window; text in remote.rs; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Add torrent window; button in torrentfiles.rs; text in torrentphone.rs; button in traypanel.rs; text in the Download video window; text in zipphone.rs; text in zippreview.rs
+#. text in android/notices.rs; text in android/selfupdate.rs; button in the Batch download window; text in batchphone.rs; button in categories.rs; text in the Checksum window; button in a dialog box; text in a dialog box; button in extracting archives (a download's log, the Archive password window); text in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Options window; text in phonebrowser.rs; text in phonedl.rs; text in phonekit.rs; text in phonesettings.rs; text in phoneupdate.rs; text in a download's progress window; button in the Refresh download address window; text in remote.rs; button in the Scheduler window; button in sharelimits.rs; text in sharelimits.rs; button in softgl.rs; button in the Add torrent window; button in torrentfiles.rs; text in torrentphone.rs; button in traypanel.rs; text in the Download video window; text in zipphone.rs; text in zippreview.rs
 #. button: stop downloading the update
 #. the phone's browser: a button, cancel
 	Cancel	Cancel
@@ -1532,10 +1532,10 @@
 #. text in rssdlg.rs
 #. RSS feeds window, at the bottom: "Check feeds every [30] minutes"
 	Check feeds every	Check feeds every
-#. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in helpers.rs; text in helpersphone.rs; text in phoneoptions.rs; text in settingsnames.rs
+#. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in helpers.rs; text in helpersphone.rs; text in phoneoptions.rs; text in phoneupdate.rs; text in settingsnames.rs
 #. Helpers: button: look for newer versions of MDM's own helpers now, and install them
 	Check for updates	Check for updates
-#. checkbox in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. checkbox in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phoneupdate.rs
 #. check box in the update window: look for a new version every time MDM starts
 	Check for updates at every start	Check for updates at every start
 #. text in phonesystem.rs
@@ -1584,7 +1584,7 @@
 #. message or event log entry in the main window
 #. event log entry: a torrent's files are being read and checked again (Recheck)
 	Checking every piece again	Checking every piece again
-#. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in helpers.rs; text in phonesystem.rs
+#. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in helpers.rs; text in phonesystem.rs; text in phoneupdate.rs
 #. Helpers: MDM is asking whether a newer version of a helper exists
 #. the trailing ... means it is still going on: keep it
 	Checking for updates...	Checking for updates...
@@ -1730,7 +1730,7 @@
 	Clipboard	Clipboard
 #. text in the Options window; text in phoneoptions.rs; text in settingsnames.rs
 	Clock:	Clock:
-#. text in archtest.rs; text in the Checksum window; text in the main window (menus, toolbar, Categories pane); text in crashui.rs; button in a dialog box; text in a dialog box; button in extension.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in helpers.rs; button in the download list; text in minimode.rs; button in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonekit.rs; button in rssdlg.rs; button in setup.rs; button in statswin.rs; button in torrentfiles.rs; text in traypanel.rs; text in standard windows
+#. text in android/selfupdate.rs; text in archtest.rs; text in the Checksum window; text in the main window (menus, toolbar, Categories pane); text in crashui.rs; button in a dialog box; text in a dialog box; button in extension.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in helpers.rs; button in the download list; text in minimode.rs; button in the Options window; text in phone.rs; text in phonebrowser.rs; text in phonekit.rs; button in rssdlg.rs; button in setup.rs; button in statswin.rs; button in torrentfiles.rs; text in traypanel.rs; text in standard windows
 #. both verbs: Verify = check the file now; Close = close the window
 #. tooltip of the × that closes the Categories pane
 #. verb: closes this window
@@ -2220,7 +2220,7 @@
 #. button in the Options window; text in phoneoptions.rs
 #. button (short): move the account down the list
 	Down	Down
-#. button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonebrowser.rs; text in phonesystem.rs; button in softgl.rs; text in the Download video window
+#. text in android/selfupdate.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonebrowser.rs; text in phonesystem.rs; button in softgl.rs; text in the Download video window
 #. the phone's browser: the download sheet: a button, download with MDM
 #. the phone's Updates page: open the new version's page to download it
 	Download	Download
@@ -3757,7 +3757,7 @@
 #. text in a download's Properties window
 #. {last} = the date and time of the last attempt to download
 	Last try  {last}	Last try  {last}
-#. button in gallerydlg.rs; text in galleryphone.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Add torrent window; text in torrentphone.rs; text in the Download video window; text in videophone.rs
+#. text in android/selfupdate.rs; button in gallerydlg.rs; text in galleryphone.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Add torrent window; text in torrentphone.rs; text in the Download video window; text in videophone.rs
 #. button: not now (download the update later)
 #. button: add it now, start downloading later
 	Later	Later
@@ -5938,7 +5938,7 @@
 #. text in the Options window; text in settingsnames.rs
 #. Options → Connection (#2694): label before a number box: how many times a download that failed for a reason that may pass (the network, a busy server) starts again by itself; 0 = never
 	Retries when a download fails:	Retries when a download fails:
-#. button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonedl.rs; text in phonesystem.rs
+#. button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonedl.rs; text in phonesystem.rs; text in phoneupdate.rs
 #. button: check for updates again
 	Retry	Retry
 #. text in phone.rs
@@ -8189,7 +8189,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Trinidad and Tobago	Trinidad and Tobago
-#. text in a dialog box; text in phonebrowser.rs; text in videophone.rs
+#. text in android/selfupdate.rs; text in a dialog box; text in phonebrowser.rs; text in videophone.rs
 #. the phone's Add a link sheet: looks at the address again after it failed
 #. the phone's browser: a button, try loading the page again
 	Try again	Try again
@@ -8393,7 +8393,7 @@
 #. text in phonebrowser.rs
 #. the phone's browser's settings: a button, download the block lists again
 	Update block lists	Update block lists
-#. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in helpersphone.rs; text in phonebrowser.rs
+#. text in android/selfupdate.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in helpersphone.rs; text in phonebrowser.rs
 #. button: download and install the new version, then restart
 #. the phone's Helpers: look for a newer version of this helper and download it
 #. the phone's browser: a button, download the block lists now
@@ -8416,11 +8416,11 @@
 #. the phone's browser's settings: when the lists were updated; {when} = a date and time
 #. {n} = a number (keep the braces as they are)
 	Updated {when}, {n} rules	Updated {when}, {n} rules
-#. text in phoneoptions.rs; text in phonesystem.rs
+#. text in phoneoptions.rs; text in phonesystem.rs; text in phoneupdate.rs
 #. the phone's About: the Google Play edition is updated by Google Play
 #. the phone's Updates page (Google Play's edition): where updates come from
 	Updates come from Google Play	Updates come from Google Play
-#. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonesystem.rs
+#. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonesystem.rs; text in phoneupdate.rs
 #. {error} = an error message (keep the braces as they are)
 	Updates could not be checked: {error}	Updates could not be checked: {error}
 #. text in phonebrowser.rs
@@ -8960,14 +8960,14 @@
 #. "Keep sharing?" window, a point: where the answer can be changed later
 #. the Windows Firewall question, a point: where the answer can be changed later
 	You can change this any time in Torrent settings.	You can change this any time in Torrent settings.
-#. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonesystem.rs
+#. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonesystem.rs; text in phoneupdate.rs
 #. {version} = a version number (keep the braces as they are)
 	You have the latest version of Mister Download Manager ({version}).	You have the latest version of Mister Download Manager ({version}).
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Check for updates, under the new version's line, when MDM was installed by the Linux system's package manager (pacman, ...), which MDM can't update itself
 #. {version} = a version number (keep the braces as they are)
 	You have version {version}, from your system's package manager: update it there.	You have version {version}, from your system's package manager: update it there.
-#. text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonesystem.rs
+#. text in android/selfupdate.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in phonesystem.rs; text in phoneupdate.rs
 #. {version} = a version number (keep the braces as they are)
 	You have version {version}.	You have version {version}.
 #. text in phonesystem.rs
@@ -11176,3 +11176,170 @@ unit	{n} MB/sec	{n} MB/sec
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 unit	{n} Mbit/s	{n} Mbit/s
+#. text in android/selfupdate.rs
+#. Android's updater, its first use: the button that says yes
+updater	Agree	Agree
+#. text in android/selfupdate.rs
+#. Android's updater: Android's own window asks whether to update
+updater	Android asks you to confirm	Android asks you to confirm
+#. text in android/selfupdate.rs
+#. why Android's update stopped, Android giving no reason
+updater	Android couldn't install the update.	Android couldn't install the update.
+#. text in android/selfupdate.rs
+#. why Android's update stopped; {why} Android's own message, in English
+updater	Android couldn't install the update: {why}	Android couldn't install the update: {why}
+#. text in android/selfupdate.rs
+#. Android's updater: the person came back from Android's page without allowing it
+updater	Android doesn't let the app install its update yet	Android doesn't let the app install its update yet
+#. text in android/selfupdate.rs
+#. Android's updater: Android must allow MDM to install apps first
+updater	Android needs your permission first	Android needs your permission first
+#. text in android/selfupdate.rs
+#. why Android's update stopped
+updater	Android waited too long for your answer. Try again.	Android waited too long for your answer. Try again.
+#. text in android/selfupdate.rs
+#. Android's updater: the downloaded file is being checked before it's installed
+#. the trailing ... means it is still going on: keep it
+updater	Checking the download...	Checking the download...
+#. text in android/selfupdate.rs
+#. Android's updater, its first use: the button that says no
+updater	Don't agree	Don't agree
+#. text in android/selfupdate.rs
+#. Android's updater, on mobile data, the size not known: the question's title
+updater	Download the update on this connection?	Download the update on this connection?
+#. text in android/selfupdate.rs
+#. Android's updater, on mobile data: the question's title; {size} the download's size ("92.10 MB")
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+updater	Download {size} on this connection?	Download {size} on this connection?
+#. text in android/selfupdate.rs
+#. Android's updater: the new version is being downloaded; {version} its number
+#. {version} = a version number (keep the braces as they are)
+updater	Downloading version {version}	Downloading version {version}
+#. text in android/selfupdate.rs
+#. Android's updater: the update is ready, but downloads run
+updater	Downloads are running	Downloads are running
+#. text in android/selfupdate.rs
+#. Android's updater: what else the person can do when they don't want to give the permission
+updater	If you'd rather not, cancel and get the new version from GitHub.	If you'd rather not, cancel and get the new version from GitHub.
+#. text in android/selfupdate.rs
+#. Android's updater: the button that installs the update without waiting for the downloads
+updater	Install now	Install now
+#. text in android/selfupdate.rs
+#. Android's updater: the choice between waiting for the downloads and installing now
+updater	Installing closes the app. The update can wait until they finish. If you install it now, they're paused, and go on when you open the app again.	Installing closes the app. The update can wait until they finish. If you install it now, they're paused, and go on when you open the app again.
+#. text in android/selfupdate.rs
+#. Android's updater: where the new version comes from
+updater	It comes from Mister Download Manager's page on GitHub.	It comes from Mister Download Manager's page on GitHub.
+#. text in android/selfupdate.rs
+#. Android's updater, while the update waits for the downloads
+updater	It's installed when they finish and the app is open.	It's installed when they finish and the app is open.
+#. text in android/selfupdate.rs
+#. Android's updater: asking GitHub for the new version's size and checksum
+#. the trailing ... means it is still going on: keep it
+updater	Looking at the new version...	Looking at the new version...
+#. text in android/selfupdate.rs
+#. Android's updater, once the update is in; {version} the version it is now
+#. {version} = a version number (keep the braces as they are)
+updater	Mister Download Manager was updated to version {version}.	Mister Download Manager was updated to version {version}.
+#. text in android/selfupdate.rs
+#. Android's updater, its first use: what the person agrees to
+updater	Mister Download Manager will download its new versions from its page on GitHub and install them. Each time, you start it, and Android asks you before anything is installed.	Mister Download Manager will download its new versions from its page on GitHub and install them. Each time, you start it, and Android asks you before anything is installed.
+#. text in android/selfupdate.rs
+#. Android's updater: what to do on Android's own page; "Allow from this source" is that page's switch, as Android names it in the reader's language
+updater	On the page Android opens for Mister Download Manager, turn on "Allow from this source", then come back.	On the page Android opens for Mister Download Manager, turn on "Allow from this source", then come back.
+#. text in phoneupdate.rs
+#. Android's updater: opens the version's page on GitHub, where its files are
+updater	Open its page on GitHub	Open its page on GitHub
+#. text in android/selfupdate.rs
+#. Android's updater: the button that opens Android's page where MDM is allowed to install apps
+updater	Open settings	Open settings
+#. text in android/selfupdate.rs
+#. Android's updater: Android's installer is about to ask
+#. the trailing ... means it is still going on: keep it
+updater	Opening Android's installer...	Opening Android's installer...
+#. text in phoneupdate.rs
+#. Android's updater: the notice's button, which opens the page of the new version
+updater	See the update	See the update
+#. text in phoneupdate.rs
+#. Android's updater: this version isn't offered again; the next one is
+updater	Skip this version	Skip this version
+#. text in android/selfupdate.rs
+#. Android's updater: the notification's text once the update is in, under "Mister Download Manager was updated to version {version}."
+updater	Tap to open it.	Tap to open it.
+#. text in android/selfupdate.rs
+#. Android's updater: what happens once the person confirms in Android's window
+updater	The app closes while it's updated. Open it again after that.	The app closes while it's updated. Open it again after that.
+#. text in android/selfupdate.rs
+#. why Android's update stopped
+updater	The downloaded file is damaged, so it was deleted. Try again.	The downloaded file is damaged, so it was deleted. Try again.
+#. text in android/selfupdate.rs
+#. why Android's update stopped
+updater	The downloaded file isn't newer than the version you have, so it was deleted.	The downloaded file isn't newer than the version you have, so it was deleted.
+#. text in android/selfupdate.rs
+#. why Android's update stopped
+updater	The downloaded file isn't this edition of Mister Download Manager, so it was deleted.	The downloaded file isn't this edition of Mister Download Manager, so it was deleted.
+#. text in android/selfupdate.rs
+#. why Android's update stopped: Android puts an app over another only when the same publisher signed both
+updater	The new version and your copy are signed by different publishers, so Android can't update one with the other. A copy from an app store, such as F-Droid, is updated there.	The new version and your copy are signed by different publishers, so Android can't update one with the other. A copy from an app store, such as F-Droid, is updated there.
+#. text in android/selfupdate.rs
+#. why Android's update stopped; {why} what went wrong with the network
+updater	The new version couldn't be downloaded: {why}	The new version couldn't be downloaded: {why}
+#. text in android/selfupdate.rs
+#. why Android's update stopped: Google's Play Protect, a phone maker's check or a company's administrator refused it
+updater	The phone blocked the installation. Play Protect, the phone's maker or its administrator can do that: look in the phone's security settings.	The phone blocked the installation. Play Protect, the phone's maker or its administrator can do that: look in the phone's security settings.
+#. text in android/selfupdate.rs
+#. why Android's update stopped
+updater	The release on GitHub has no file for Android yet. Try again later.	The release on GitHub has no file for Android yet. Try again later.
+#. text in android/selfupdate.rs
+#. Android's updater: the update waits for the downloads
+updater	The update waits for your downloads	The update waits for your downloads
+#. text in android/selfupdate.rs
+#. Android's updater: the update stopped; the reason is under it
+updater	The update wasn't installed	The update wasn't installed
+#. text in android/selfupdate.rs
+#. why Android's update stopped
+updater	There isn't enough free space on the phone. Make some room, then try again.	There isn't enough free space on the phone. Make some room, then try again.
+#. text in android/selfupdate.rs
+#. why Android's update stopped; {size} the free space it needs ("300.00 MB")
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+updater	There isn't enough free space: {size} is needed. Make some room, then try again.	There isn't enough free space: {size} is needed. Make some room, then try again.
+#. text in android/selfupdate.rs
+#. Android's updater: the copy came from an app store (F-Droid, IzzyOnDroid...); {store} its name
+updater	This copy was installed with {store}. This update comes from Mister Download Manager's page on GitHub instead.	This copy was installed with {store}. This update comes from Mister Download Manager's page on GitHub instead.
+#. text in android/selfupdate.rs
+#. why Android's update stopped
+updater	This phone can't run the new version.	This phone can't run the new version.
+#. text in android/selfupdate.rs
+#. Android's updater, its first use: the question's title
+updater	Update from GitHub?	Update from GitHub?
+#. text in android/selfupdate.rs; text in phoneupdate.rs
+#. Android's updater: a newer version of MDM is out; {version} its number
+#. {version} = a version number (keep the braces as they are)
+updater	Version {version} is available	Version {version} is available
+#. text in phoneupdate.rs
+#. Android's updater: the new version was published, its Android file comes a little later; {version} its number
+#. {version} = a version number (keep the braces as they are)
+updater	Version {version} is out, but its file for Android isn't on GitHub yet. Try again later.	Version {version} is out, but its file for Android isn't on GitHub yet. Try again later.
+#. text in android/selfupdate.rs
+#. Android's updater: Android's own page is open, where the person allows MDM to install apps
+#. the trailing ... means it is still going on: keep it
+updater	Waiting for Android's permission...	Waiting for Android's permission...
+#. text in phoneupdate.rs
+#. Android's updater: opens the new version's page, with the list of changes
+updater	What's new	What's new
+#. text in android/selfupdate.rs
+#. Android's updater: the button that installs the update once the downloads finish
+updater	When they finish	When they finish
+#. text in android/selfupdate.rs
+#. why Android's update stopped: the person said no in Android's window
+updater	You cancelled the installation. The new version is still ready to install.	You cancelled the installation. The new version is still ready to install.
+#. text in android/selfupdate.rs
+#. Android's updater, on a version the person chose to skip before
+updater	You chose to skip this version.	You chose to skip this version.
+#. text in android/selfupdate.rs
+#. Android's updater: why it asks before downloading on mobile data
+updater	You're on mobile data, or another connection that may cost money.	You're on mobile data, or another connection that may cost money.
+#. text in android/selfupdate.rs
+#. Android's updater: how much of the update is downloaded: "12.00 MB of 92.10 MB"
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+updater	{got} of {size}	{got} of {size}

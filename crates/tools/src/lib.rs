@@ -379,7 +379,7 @@ pub(crate) async fn fetch_verified_sized(
         if !within {
             wrong_size.store(true, std::sync::atomic::Ordering::Relaxed);
         }
-        within
+        within && !progress.is_some_and(|p| p.stop.load(std::sync::atomic::Ordering::Relaxed))
     })
     .await;
     let state = mdm_engine::state::state_path(path);

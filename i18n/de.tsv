@@ -14756,3 +14756,218 @@ unit	{n} MB/sec	{n} MB/s
 #. {n} = a number (keep the braces as they are)
 #, machine
 unit	{n} Mbit/s	{n} Mbit/s
+#. text in android/selfupdate.rs
+#. Android's updater, its first use: the button that says yes
+#, machine
+updater	Agree	Zustimmen
+#. text in android/selfupdate.rs
+#. Android's updater: Android's own window asks whether to update
+#, machine
+updater	Android asks you to confirm	Android bittet Sie um Bestätigung
+#. text in android/selfupdate.rs
+#. why Android's update stopped, Android giving no reason
+#, machine
+updater	Android couldn't install the update.	Android konnte das Update nicht installieren.
+#. text in android/selfupdate.rs
+#. why Android's update stopped; {why} Android's own message, in English
+#, machine
+updater	Android couldn't install the update: {why}	Android konnte das Update nicht installieren: {why}
+#. text in android/selfupdate.rs
+#. Android's updater: the person came back from Android's page without allowing it
+#, machine
+updater	Android doesn't let the app install its update yet	Android lässt die App ihr Update noch nicht installieren
+#. text in android/selfupdate.rs
+#. Android's updater: Android must allow MDM to install apps first
+#, machine
+updater	Android needs your permission first	Android braucht zuerst Ihre Erlaubnis
+#. text in android/selfupdate.rs
+#. why Android's update stopped
+#, machine
+updater	Android waited too long for your answer. Try again.	Android hat zu lange auf Ihre Antwort gewartet. Versuchen Sie es erneut.
+#. text in android/selfupdate.rs
+#. Android's updater: the downloaded file is being checked before it's installed
+#. the trailing ... means it is still going on: keep it
+#, machine
+updater	Checking the download...	Download wird geprüft...
+#. text in android/selfupdate.rs
+#. Android's updater, its first use: the button that says no
+#, machine
+updater	Don't agree	Nicht zustimmen
+#. text in android/selfupdate.rs
+#. Android's updater, on mobile data, the size not known: the question's title
+#, machine
+updater	Download the update on this connection?	Update über diese Verbindung herunterladen?
+#. text in android/selfupdate.rs
+#. Android's updater, on mobile data: the question's title; {size} the download's size ("92.10 MB")
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+updater	Download {size} on this connection?	{size} über diese Verbindung herunterladen?
+#. text in android/selfupdate.rs
+#. Android's updater: the new version is being downloaded; {version} its number
+#. {version} = a version number (keep the braces as they are)
+#, machine
+updater	Downloading version {version}	Version {version} wird heruntergeladen
+#. text in android/selfupdate.rs
+#. Android's updater: the update is ready, but downloads run
+#, machine
+updater	Downloads are running	Downloads laufen
+#. text in android/selfupdate.rs
+#. Android's updater: what else the person can do when they don't want to give the permission
+#, machine
+updater	If you'd rather not, cancel and get the new version from GitHub.	Wenn Sie das nicht möchten, brechen Sie ab und holen Sie die neue Version von GitHub.
+#. text in android/selfupdate.rs
+#. Android's updater: the button that installs the update without waiting for the downloads
+#, machine
+updater	Install now	Jetzt installieren
+#. text in android/selfupdate.rs
+#. Android's updater: the choice between waiting for the downloads and installing now
+#, machine
+updater	Installing closes the app. The update can wait until they finish. If you install it now, they're paused, and go on when you open the app again.	Beim Installieren wird die App geschlossen. Das Update kann warten, bis sie fertig sind. Wenn Sie es jetzt installieren, werden sie angehalten und laufen weiter, wenn Sie die App wieder öffnen.
+#. text in android/selfupdate.rs
+#. Android's updater: where the new version comes from
+#, machine
+updater	It comes from Mister Download Manager's page on GitHub.	Es kommt von der GitHub-Seite von Mister Download Manager.
+#. text in android/selfupdate.rs
+#. Android's updater, while the update waits for the downloads
+#, machine
+updater	It's installed when they finish and the app is open.	Es wird installiert, wenn sie fertig sind und die App geöffnet ist.
+#. text in android/selfupdate.rs
+#. Android's updater: asking GitHub for the new version's size and checksum
+#. the trailing ... means it is still going on: keep it
+#, machine
+updater	Looking at the new version...	Neue Version wird angesehen...
+#. text in android/selfupdate.rs
+#. Android's updater, once the update is in; {version} the version it is now
+#. {version} = a version number (keep the braces as they are)
+#, machine
+updater	Mister Download Manager was updated to version {version}.	Mister Download Manager wurde auf Version {version} aktualisiert.
+#. text in android/selfupdate.rs
+#. Android's updater, its first use: what the person agrees to
+#, machine
+updater	Mister Download Manager will download its new versions from its page on GitHub and install them. Each time, you start it, and Android asks you before anything is installed.	Mister Download Manager lädt seine neuen Versionen von seiner Seite auf GitHub herunter und installiert sie. Sie starten das jedes Mal selbst, und Android fragt Sie, bevor etwas installiert wird.
+#. text in android/selfupdate.rs
+#. Android's updater: what to do on Android's own page; "Allow from this source" is that page's switch, as Android names it in the reader's language
+#, machine
+updater	On the page Android opens for Mister Download Manager, turn on "Allow from this source", then come back.	Schalten Sie auf der Seite, die Android für Mister Download Manager öffnet, „Dieser Quelle vertrauen“ ein und kommen Sie dann zurück.
+#. text in phoneupdate.rs
+#. Android's updater: opens the version's page on GitHub, where its files are
+#, machine
+updater	Open its page on GitHub	Ihre Seite auf GitHub öffnen
+#. text in android/selfupdate.rs
+#. Android's updater: the button that opens Android's page where MDM is allowed to install apps
+#, machine
+updater	Open settings	Einstellungen öffnen
+#. text in android/selfupdate.rs
+#. Android's updater: Android's installer is about to ask
+#. the trailing ... means it is still going on: keep it
+#, machine
+updater	Opening Android's installer...	Android-Installationsprogramm wird geöffnet...
+#. text in phoneupdate.rs
+#. Android's updater: the notice's button, which opens the page of the new version
+#, machine
+updater	See the update	Update ansehen
+#. text in phoneupdate.rs
+#. Android's updater: this version isn't offered again; the next one is
+#, machine
+updater	Skip this version	Diese Version überspringen
+#. text in android/selfupdate.rs
+#. Android's updater: the notification's text once the update is in, under "Mister Download Manager was updated to version {version}."
+#, machine
+updater	Tap to open it.	Zum Öffnen tippen.
+#. text in android/selfupdate.rs
+#. Android's updater: what happens once the person confirms in Android's window
+#, machine
+updater	The app closes while it's updated. Open it again after that.	Die App wird während des Updates geschlossen. Öffnen Sie sie danach wieder.
+#. text in android/selfupdate.rs
+#. why Android's update stopped
+#, machine
+updater	The downloaded file is damaged, so it was deleted. Try again.	Die heruntergeladene Datei ist beschädigt und wurde deshalb gelöscht. Versuchen Sie es erneut.
+#. text in android/selfupdate.rs
+#, machine
+updater	The downloaded file isn't newer than the version you have, so it was deleted.	Die heruntergeladene Datei ist nicht neuer als Ihre Version und wurde deshalb gelöscht.
+#. text in android/selfupdate.rs
+#. why Android's update stopped
+#, machine
+updater	The downloaded file isn't this edition of Mister Download Manager, so it was deleted.	Die heruntergeladene Datei ist nicht diese Ausgabe von Mister Download Manager und wurde deshalb gelöscht.
+#. text in android/selfupdate.rs
+#. why Android's update stopped: Android puts an app over another only when the same publisher signed both
+#, machine
+updater	The new version and your copy are signed by different publishers, so Android can't update one with the other. A copy from an app store, such as F-Droid, is updated there.	Die neue Version und Ihre Kopie sind von verschiedenen Herausgebern signiert, deshalb kann Android die eine nicht mit der anderen aktualisieren. Eine Kopie aus einem App-Store wie F-Droid wird dort aktualisiert.
+#. text in android/selfupdate.rs
+#. why Android's update stopped; {why} what went wrong with the network
+#, machine
+updater	The new version couldn't be downloaded: {why}	Die neue Version konnte nicht heruntergeladen werden: {why}
+#. text in android/selfupdate.rs
+#. why Android's update stopped: Google's Play Protect, a phone maker's check or a company's administrator refused it
+#, machine
+updater	The phone blocked the installation. Play Protect, the phone's maker or its administrator can do that: look in the phone's security settings.	Das Telefon hat die Installation blockiert. Play Protect, der Hersteller des Telefons oder sein Administrator können das tun: Sehen Sie in den Sicherheitseinstellungen des Telefons nach.
+#. text in android/selfupdate.rs
+#, machine
+updater	The release on GitHub has no file for Android yet. Try again later.	Die Veröffentlichung auf GitHub hat noch keine Datei für Android. Versuchen Sie es später erneut.
+#. text in android/selfupdate.rs
+#. Android's updater: the update waits for the downloads
+#, machine
+updater	The update waits for your downloads	Das Update wartet auf Ihre Downloads
+#. text in android/selfupdate.rs
+#. Android's updater: the update stopped; the reason is under it
+#, machine
+updater	The update wasn't installed	Das Update wurde nicht installiert
+#. text in android/selfupdate.rs
+#, machine
+updater	There isn't enough free space on the phone. Make some room, then try again.	Auf dem Telefon ist nicht genug freier Speicherplatz. Schaffen Sie etwas Platz und versuchen Sie es dann erneut.
+#. text in android/selfupdate.rs
+#. why Android's update stopped; {size} the free space it needs ("300.00 MB")
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+updater	There isn't enough free space: {size} is needed. Make some room, then try again.	Es ist nicht genug freier Speicherplatz vorhanden: {size} werden benötigt. Schaffen Sie etwas Platz und versuchen Sie es dann erneut.
+#. text in android/selfupdate.rs
+#. Android's updater: the copy came from an app store (F-Droid, IzzyOnDroid...); {store} its name
+#, machine
+updater	This copy was installed with {store}. This update comes from Mister Download Manager's page on GitHub instead.	Diese Kopie wurde mit {store} installiert. Dieses Update kommt stattdessen von der GitHub-Seite von Mister Download Manager.
+#. text in android/selfupdate.rs
+#. why Android's update stopped
+#, machine
+updater	This phone can't run the new version.	Dieses Telefon kann die neue Version nicht ausführen.
+#. text in android/selfupdate.rs
+#. Android's updater, its first use: the question's title
+#, machine
+updater	Update from GitHub?	Von GitHub aktualisieren?
+#. text in android/selfupdate.rs; text in phoneupdate.rs
+#. Android's updater: a newer version of MDM is out; {version} its number
+#. {version} = a version number (keep the braces as they are)
+#, machine
+updater	Version {version} is available	Version {version} ist verfügbar
+#. text in phoneupdate.rs
+#. Android's updater: the new version was published, its Android file comes a little later; {version} its number
+#. {version} = a version number (keep the braces as they are)
+#, machine
+updater	Version {version} is out, but its file for Android isn't on GitHub yet. Try again later.	Version {version} ist erschienen, aber ihre Datei für Android ist noch nicht auf GitHub. Versuchen Sie es später erneut.
+#. text in android/selfupdate.rs
+#. Android's updater: Android's own page is open, where the person allows MDM to install apps
+#. the trailing ... means it is still going on: keep it
+#, machine
+updater	Waiting for Android's permission...	Warten auf die Erlaubnis von Android...
+#. text in phoneupdate.rs
+#. Android's updater: opens the new version's page, with the list of changes
+#, machine
+updater	What's new	Neuerungen
+#. text in android/selfupdate.rs
+#. Android's updater: the button that installs the update once the downloads finish
+#, machine
+updater	When they finish	Wenn sie fertig sind
+#. text in android/selfupdate.rs
+#, machine
+updater	You cancelled the installation. The new version is still ready to install.	Sie haben die Installation abgebrochen. Die neue Version ist weiterhin zur Installation bereit.
+#. text in android/selfupdate.rs
+#. Android's updater, on a version the person chose to skip before
+#, machine
+updater	You chose to skip this version.	Sie haben gewählt, diese Version zu überspringen.
+#. text in android/selfupdate.rs
+#. Android's updater: why it asks before downloading on mobile data
+#, machine
+updater	You're on mobile data, or another connection that may cost money.	Sie verwenden mobile Daten oder eine andere Verbindung, die Geld kosten kann.
+#. text in android/selfupdate.rs
+#. Android's updater: how much of the update is downloaded: "12.00 MB of 92.10 MB"
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+updater	{got} of {size}	{got} von {size}

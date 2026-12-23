@@ -1647,6 +1647,9 @@ pub(crate) mod phonesettings;
 pub(crate) mod phonesystem;
 #[path = "phonetorrent.rs"]
 pub(crate) mod phonetorrent;
+#[cfg(self_update)]
+#[path = "phoneupdate.rs"]
+mod phoneupdate;
 
 // The aria2 RPC's questions (#2171), answered from the list.
 #[path = "aria2.rs"]
@@ -2317,6 +2320,10 @@ pub struct App {
     phone_leaving: Option<phone::PhonePage>,
     /// The phone's snackbar (Pause all's, with Undo), while it shows.
     phone_snack: Option<crate::phonekit::Snack>,
+    /// Android's own updater (the full edition's, android/selfupdate.rs): what it does goes on
+    /// without its page.
+    #[cfg(self_update)]
+    self_update: crate::android::selfupdate::SelfUpdate,
     /// What the phone's snackbar's action undoes (phonedl.rs).
     phone_snack_undo: phonedl::Undo,
     /// Downloads deleted on the phone, hidden while their Undo is offered (phonedl.rs).
@@ -3670,6 +3677,8 @@ impl App {
             phone_pages: Vec::new(),
             phone_leaving: None,
             phone_snack: None,
+            #[cfg(self_update)]
+            self_update: Default::default(),
             phone_snack_undo: Default::default(),
             phone_trash: None,
             phone_delete: None,
@@ -6401,6 +6410,11 @@ impl App {
             // asks GitHub, as Help → Check for updates does.
             "tell-friend" => self.run(Cmd::TellFriend, None, ctx),
             "updates" => self.run(Cmd::CheckUpdates, None, ctx),
+            // Android's updater under test (phoneupdate.rs).
+            #[cfg(self_update)]
+            "update-feed" | "update-main" | "update-second" | "update-auto" => {
+                self.self_update_test(window, tab);
+            }
             "checksum" if first.is_some() => self.run(Cmd::VerifyChecksum, first, ctx),
             // Right-click → Test archive on the first download (#1661), for screenshots and
             // checks: its outcome's message box.
@@ -20920,6 +20934,14 @@ impl App {
         self.dirty = true;
     }
 
+    /// Google Play installed this copy (Android): Play updates it, and MDM asks nobody.
+    fn updated_by_play(&self) -> bool {
+        #[cfg(self_update)]
+        return self.self_update.from_play();
+        #[cfg(not(self_update))]
+        false
+    }
+
     /// IDM looks for a new version once a week; so do we (off: the switch in Check for updates). Found: the
     /// update window says so; otherwise nothing shows.
     /// The automatic update check: a few seconds after every start, then once a day while MDM
@@ -20955,12 +20977,17 @@ impl App {
             && crate::edition::UPDATE_CHECK
             // Off-screen test runs check only when told where (MDM_UPDATE_FEED: their own feed).
             && (!crate::offscreen() || std::env::var_os("MDM_UPDATE_FEED").is_some())
+            && !self.updated_by_play()
             && (first || again)
         {
             self.update_checked_this_run = Some(now);
             self.settings.update_checked = now;
             self.dirty = true;
-            self.auto_update = Some(crate::help::check(&self.rt, ctx));
+            #[cfg(not(self_update))]
+            let slot = crate::help::check(&self.rt, ctx);
+            #[cfg(self_update)]
+            let slot = crate::help::check_from(&self.rt, ctx, self.self_update.test_feed());
+            self.auto_update = Some(slot);
         }
         if self.updates.is_some() {
             if self.raise_updates
@@ -20989,6 +21016,14 @@ impl App {
             .and_then(|s| s.lock().unwrap().take());
         if let Some(res) = done {
             self.auto_update = None;
+            // A phone says it over the downloads (phoneupdate.rs), not in the desktop's window.
+            #[cfg(self_update)]
+            if phone::active(ctx) {
+                if let Ok(crate::help::Found::Newer(rel)) = &res {
+                    self.self_update.found(rel, true);
+                }
+                return;
+            }
             if let (Ok(crate::help::Found::Newer(rel)), None) = (res, &self.updates) {
                 tracing::info!("update available: {}", rel.version);
                 self.updates = Some(crate::help::Updates::found(rel));
@@ -23176,6 +23211,8 @@ impl App {
         if !self.headless {
             crate::crash::step(crate::crash::Step::UpdateCheck);
             self.auto_update_check(ctx);
+            #[cfg(self_update)]
+            self.self_update_tick(ctx);
             crate::crash::step(crate::crash::Step::Clipboard);
             self.watch_clipboard(ctx);
             crate::crash::step(crate::crash::Step::Tray);

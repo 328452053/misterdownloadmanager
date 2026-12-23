@@ -225,16 +225,28 @@ pub type Slot = Arc<Mutex<Option<Result<Found, String>>>>;
 /// goes wrong, even a panic in the check, lands there as a failed check (#1123): the slot never
 /// stays empty, which would leave Check for updates waiting for good.
 pub fn check(rt: &tokio::runtime::Handle, ctx: &egui::Context) -> Slot {
-    check_against(rt, ctx, VERSION)
+    check_against(rt, ctx, VERSION, None)
+}
+
+/// [`check`] by Android's own updater (android/selfupdate.rs): against the package's version,
+/// from a test's `feed` when it took one.
+#[cfg(self_update)]
+pub fn check_from(rt: &tokio::runtime::Handle, ctx: &egui::Context, feed: Option<String>) -> Slot {
+    check_against(rt, ctx, shown_version(), feed)
 }
 
 /// [`check`] against `current` instead of this copy's version: a Windows 7 copy's offer to switch
 /// to the regular build (`Updates::switch`) takes the latest release even when it is this
 /// version.
-fn check_against(rt: &tokio::runtime::Handle, ctx: &egui::Context, current: &'static str) -> Slot {
+fn check_against(
+    rt: &tokio::runtime::Handle,
+    ctx: &egui::Context,
+    current: &'static str,
+    feed: Option<String>,
+) -> Slot {
     let slot: Slot = Arc::new(Mutex::new(None));
     let (out, ctx) = (slot.clone(), ctx.clone());
-    let task = rt.spawn(latest(current));
+    let task = rt.spawn(latest(current, feed));
     rt.spawn(async move {
         let res = settled(task.await);
         *out.lock()
@@ -261,14 +273,14 @@ struct Sources {
     raw: String,
 }
 
-async fn latest(current: &str) -> Result<Found, String> {
+async fn latest(current: &str, feed: Option<String>) -> Result<Found, String> {
     // MDM_UPDATE_FEED: another address for the latest release (tests of Update now, as
     // MDM_DATA_DIR is for a separate list); MDM_UPDATE_WEB and MDM_UPDATE_RAW: other addresses
     // for GitHub's pages and files (tests of the way around the API's rate limit: the lab
     // server's fake GitHub, `/gh/web` and `/gh/raw`).
     let var = |name: &str, default: &str| std::env::var(name).unwrap_or_else(|_| default.into());
     let sources = Sources {
-        feed: var("MDM_UPDATE_FEED", LATEST),
+        feed: feed.unwrap_or_else(|| var("MDM_UPDATE_FEED", LATEST)),
         web: var("MDM_UPDATE_WEB", mdm_tools::github::WEB),
         raw: var("MDM_UPDATE_RAW", mdm_tools::github::RAW),
     };
@@ -368,6 +380,8 @@ async fn from_pages(
     };
     let mut names = vec!["SHA256SUMS.txt".to_owned(), "SHA256SUMS.txt.sig".to_owned()];
     names.extend(install.assets(version));
+    #[cfg(self_update)]
+    names.extend(crate::android::selfupdate::files_of(version));
     let mut assets = Vec::new();
     for name in names {
         let url = github::download_url(&sources.web, REPO_PATH, &tag, &name);
@@ -508,7 +522,7 @@ impl Updates {
     /// of the latest release (update.rs `offers_switch`); "Not now" leaves this copy as it is.
     pub fn switch(rt: &tokio::runtime::Handle, ctx: &egui::Context) -> Self {
         Updates {
-            slot: Some(check_against(rt, ctx, "0.0.0")),
+            slot: Some(check_against(rt, ctx, "0.0.0", None)),
             result: None,
             job: None,
             status: None,
