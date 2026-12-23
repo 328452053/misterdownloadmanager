@@ -1282,9 +1282,38 @@ fn sounds(v: &Video, can_merge: bool) -> Vec<&Format> {
             .then(b.size.unwrap_or(0).cmp(&a.size.unwrap_or(0)))
             .then(more(b.tbr, a.tbr, 0.0))
             .then(a.hls.cmp(&b.hls))
-            .then(b.id.cmp(&a.id))
+            .then(by_number(&b.id, &a.id))
     });
     out
+}
+
+/// Two format ids in order, the numbers in them compared as numbers: a playlist that says no
+/// rate, size or codec of its sounds may still name them by their rate, and `audio-128000` is
+/// more than `audio-64000` (#3244), which comes after it as text.
+fn by_number(a: &str, b: &str) -> std::cmp::Ordering {
+    let digits = |s: &str| s.len() - s.trim_start_matches(|c: char| c.is_ascii_digit()).len();
+    let (mut a, mut b) = (a, b);
+    loop {
+        let (n, m) = (digits(a), digits(b));
+        let order = if n > 0 && m > 0 {
+            let (x, y) = (
+                a[..n].trim_start_matches('0'),
+                b[..m].trim_start_matches('0'),
+            );
+            (a, b) = (&a[n..], &b[m..]);
+            x.len().cmp(&y.len()).then(x.cmp(y))
+        } else {
+            let (x, y) = (a.chars().next(), b.chars().next());
+            let (Some(c), Some(d)) = (x, y) else {
+                return x.cmp(&y);
+            };
+            (a, b) = (&a[c.len_utf8()..], &b[d.len_utf8()..]);
+            c.cmp(&d)
+        };
+        if order.is_ne() {
+            return order;
+        }
+    }
 }
 
 /// One video line before it is labelled: the format it downloads and what it shows.
@@ -3040,6 +3069,54 @@ mod tests {
             p.choice.selector,
             "30064+30280/bv*[height=720][vcodec^=avc1]+ba/bv*[height=720]+ba/b[height=720]"
         );
+    }
+
+    /// #3244: a playlist that gives its sounds no rate, size or codec: the one named by the
+    /// larger number is the best, whatever order they are listed in.
+    #[test]
+    fn sounds_without_a_rate_go_by_the_number_in_their_name() {
+        let page = |ids: [&str; 3]| {
+            let sounds = ids.map(|id| {
+                format!(r#"{{"format_id": "{id}", "ext": "mp4", "vcodec": "none", "protocol": "m3u8_native"}}"#)
+            });
+            format!(
+                r#"{{"id": "1", "title": "t", "formats": [{}, {{"format_id": "832", "ext": "mp4", "height": 720, "vcodec": "avc1.64001F", "acodec": "none", "protocol": "m3u8_native"}}]}}"#,
+                sounds.join(", ")
+            )
+        };
+        for ids in [
+            [
+                "audio-32000-Audio",
+                "audio-64000-Audio",
+                "audio-128000-Audio",
+            ],
+            [
+                "audio-128000-Audio",
+                "audio-64000-Audio",
+                "audio-32000-Audio",
+            ],
+        ] {
+            let v = parse(page(ids).as_bytes()).unwrap();
+            let c = choices(&v, true);
+            let selector = &pick(&c, None).unwrap().choice.selector;
+            assert!(
+                selector.starts_with("832+audio-128000-Audio/"),
+                "{selector}"
+            );
+        }
+        use std::cmp::Ordering::{Equal, Greater, Less};
+        for (a, b, order) in [
+            ("251", "140", Greater),
+            ("a-9", "a-10", Less),
+            ("a-10-x", "a-10-y", Less),
+            ("a-10", "a-10-drc", Less),
+            ("a", "1", Greater),
+            ("007", "7", Equal),
+            ("", "", Equal),
+        ] {
+            assert_eq!(by_number(a, b), order, "{a} {b}");
+            assert_eq!(by_number(b, a), order.reverse(), "{b} {a}");
+        }
     }
 
     /// #1240: a height the page doesn't offer: the nearest below it, said; below every one, the
