@@ -1812,9 +1812,10 @@ button:focus-visible { outline: none; }
   }
   // What the button sends for a video, and its look-up's key: what it plays (its blob:) when
   // nothing names it (#1092: what the tab played for it may still be offered), else the page (the
-  // stream it wrote for it, read as the look-up starts).
+  // stream it wrote for it, read as the look-up starts). Beside other players of the page, what it
+  // plays too: a post's video and the one it quotes have one page (#3244).
   const lookKey = (d) =>
-    d.url === null ? (d.blob ? `played ${d.blob}` : d.page ? `page ${location.href}` : null) : `${d.url} ${d.src}`;
+    d.url === null ? (d.blob ? `played ${d.blob}` : d.page ? `page ${location.href}` : null) : `${d.url} ${d.src}${d.beside ? ` ${d.blob}` : ""}`;
   // What download sends for the video now ({v, d, key}), kept a moment (the DOM walk is not free).
   let current = null;
   function describeNow(v) {
@@ -1901,6 +1902,7 @@ button:focus-visible { outline: none; }
       title: (og || document.title || "").trim(),
       url: c.d.url,
       at: c.d.at,
+      over: playedFacts(c.v),
       ...(c.d.embed ? { embed: true } : {}),
       ...(domSubs.length ? { subs: domSubs } : {}),
     };
@@ -2905,6 +2907,8 @@ button:focus-visible { outline: none; }
       // its look-up starts (pageStream), not here: this runs as the button follows the pointer.
       page: !embed && !file && !/^blob:/i.test(m.currentSrc || ""),
       ...(embed ? { embed: true } : {}),
+      // Named by the page alone, and not its only player (#3244).
+      ...(!file && !embed && url === location.href && !playedFacts(v).alone ? { beside: true } : {}),
       url,
       // The middle of the video: where the background asks the page's own player what it plays.
       at: { x: r.left + r.width / 2, y: r.top + r.height / 2 },
@@ -3232,7 +3236,7 @@ button:focus-visible { outline: none; }
   async function useWindow(j, { direct = false, words = "" } = {}) {
     if (!firstWindow(j)) return;
     // Where the video is now, for the background to ask the page's player there.
-    const r = await send({ type: "video", ...j.asked, ...(direct ? { direct: true } : {}), at: middle(j.video, j.asked.at) });
+    const r = await send({ type: "video", ...j.asked, over: playedFacts(j.video), ...(direct ? { direct: true } : {}), at: middle(j.video, j.asked.at) });
     if (r.gone) return;
     if (r.ok) {
       lastShow = r.show || "";

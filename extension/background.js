@@ -2595,6 +2595,42 @@ function playedChoice(cands, v) {
   return unsure.length ? { several: unsure.length } : {};
 }
 
+// The manifests of a frame's streams, each read once.
+const readStreams = (tab, frameId) =>
+  Promise.all(tab.items.filter((it) => it.frameId === frameId && isStream(it) && !it.info).map(async (it) => (it.info = await probe(it))));
+
+// What the page says of a player (video.js playedFacts), checked.
+function playerFacts(m) {
+  const num = (x) => (Number.isFinite(Number(x)) && Number(x) > 0 ? Number(x) : 0);
+  return {
+    duration: num(m.duration),
+    live: m.live === true,
+    height: num(m.height),
+    audio: m.audio === true,
+    began: num(m.began),
+    nextBegan: num(m.nextBegan),
+    alone: m.alone === true,
+  };
+}
+
+// The stream of the video the button is over, on a page with several players (#3244: an X post and
+// the one it quotes, one frame, the quoted video's stream loaded first): the one as long as it
+// (`over`: video.js playedFacts). "" with one player or one stream, or when no length or more than
+// one says it: `streamFor`'s then, as before.
+async function streamOver(over, sender) {
+  const tabId = sender.tab && sender.tab.id;
+  const frameId = sender.frameId || 0;
+  const tab = media.get(tabId);
+  if (!over || over.alone !== false || !tab) return "";
+  if (tab.items.filter((it) => it.frameId === frameId && isStream(it)).length < 2) return "";
+  await readStreams(tab, frameId);
+  if (media.get(tabId) !== tab) return "";
+  keepMedia();
+  const v = playerFacts(over);
+  const { pick } = playedChoice(playedCandidates(tab, frameId).filter((c) => c.stream), v);
+  return pick && pick.duration > 0 && v.duration > 0 ? pick.url : "";
+}
+
 // The button's question when the page's look-up found nothing (video.js playedLook): what the
 // tab played for the video under it, from that video's frame. {played: {url, stream, ext, size,
 // height, duration}}, {several: n}, or {}.
@@ -2610,24 +2646,14 @@ async function videoPlayed(m, sender) {
   const mine = (it) => it.frameId === frameId;
   const files = [...tab.items.filter((x) => mine(x) && !isStream(x) && !pageSound(x)), ...(tab.ranged || []).filter(mine)].slice(-PLAYED_FILES);
   await Promise.all([
-    ...tab.items.filter((it) => mine(it) && isStream(it) && !it.info).map(async (it) => (it.info = await probe(it))),
+    readStreams(tab, frameId),
     ...files
       .filter((it) => !it.head)
       .map(async (it) => (it.head = (mp4Like(it) && (await mp4Head((start, len) => bytesAt(it.url, start, len)))) || { failed: true })),
   ]);
   if (media.get(tabId) !== tab) return {};
   keepMedia();
-  const num = (x) => (Number.isFinite(Number(x)) && Number(x) > 0 ? Number(x) : 0);
-  const v = {
-    duration: num(m.duration),
-    live: m.live === true,
-    height: num(m.height),
-    audio: m.audio === true,
-    began: num(m.began),
-    nextBegan: num(m.nextBegan),
-    alone: m.alone === true,
-  };
-  const r = playedChoice(playedCandidates(tab, frameId), v);
+  const r = playedChoice(playedCandidates(tab, frameId), playerFacts(m));
   if (r.several) return { several: r.several };
   if (!r.pick) return {};
   const c = r.pick;
@@ -4923,7 +4949,7 @@ async function videoTarget(m, page, sender) {
   // (`video-played`): goes as its `src`, a feed's or a post's too, with the page's title (the
   // only one there is for it).
   const played = playedItem(tab.id, m.played, sender.frameId || 0);
-  const src = file || (played ? played.url : "") || (post || feed || embedded ? "" : await streamFor(sender));
+  const src = file || (played ? played.url : "") || (post || feed || embedded ? "" : (await streamOver(m.over, sender)) || (await streamFor(sender)));
   if (!named && !src) return null;
   const own = named || page;
   return {
