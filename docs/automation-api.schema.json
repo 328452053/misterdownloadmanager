@@ -976,7 +976,7 @@
         },
         "video_direct": {
           "default": false,
-          "description": "With `video_page`, from that button over a video that plays a plain file (no stream, no\npage to read): `video_page` is that file, downloaded as any file at once, with no window.",
+          "description": "With `video_page`, from that button over a video that plays a plain file (no stream, no\npage to read): `video_page` is that file, downloaded as any file, without the Download\nvideo window: through Download File Info when Options shows it (#3383), at once otherwise.",
           "type": "boolean"
         },
         "video_lookup": {

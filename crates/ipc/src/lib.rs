@@ -200,7 +200,8 @@ pub struct Command {
     /// From that button's "Turn on" (after "Never on <site>"): show it on this site again.
     pub panel_show_site: Option<String>,
     /// With `video_page`, from that button over a video that plays a plain file (no stream, no
-    /// page to read): `video_page` is that file, downloaded as any file at once, with no window.
+    /// page to read): `video_page` is that file, downloaded as any file, without the Download
+    /// video window: through Download File Info when Options shows it (#3383), at once otherwise.
     pub video_direct: bool,
     /// That button's "Show", once a download was added: the main window comes up with the newest
     /// download of this address (the video's page as it was looked up, or its file) selected.
