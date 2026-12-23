@@ -17,7 +17,6 @@ loopback | crates/remote/tests/server.rs | for listen in ["0.0.0.0" | addresses 
 # data-dir
 data-dir | crates/cli/tests/launcher.rs | | the launcher starts this test's own program, copied in as a stand-in for the app; no MDM runs
 data-dir | tools/lab/macos/showcase.sh | | lib.sh's start function gives every copy its own MDM_DATA_DIR (mdm_settings writes it first)
-data-dir | tools/lab/update/upd-win.ps1 | | each copy is portable, with its own data folder beside it (data\ next to the copied program)
 
 # android-exported
 android-exported | android/app/src/main/AndroidManifest.xml | .MainActivity | the launcher activity: Android starts it, and it takes shared links and files (SEND, VIEW)
