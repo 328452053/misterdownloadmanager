@@ -1944,6 +1944,17 @@ fn piece_media(data: &[u8]) -> Option<&[u8]> {
     media.then_some(rest)
 }
 
+/// Whether `body` starts as an HTML page does. Subtitles in XML (TTML) don't.
+fn is_web_page(body: &[u8]) -> bool {
+    let start = body.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(body);
+    let start = start.trim_ascii_start();
+    [&b"<!doctype html"[..], b"<html"].iter().any(|tag| {
+        start
+            .get(..tag.len())
+            .is_some_and(|s| s.eq_ignore_ascii_case(tag))
+    })
+}
+
 /// Whether `body`, a piece that came without a length (a connection closed early ends it as if
 /// whole), came short as far as it can tell: encrypted, not whole AES blocks; MPEG-TS, not whole
 /// 188-byte packets.
@@ -2079,6 +2090,15 @@ async fn fetch_piece(
             return Err(PieceError::Again(format!("{} {e}", run.one())));
         }
     };
+    // A web page (a sign-in wall, an error page answered with a 200) instead of the piece: no
+    // media in it either (#3146), looked at before a key is tried on it.
+    if run.files.is_none() && is_web_page(&body) {
+        undo(got);
+        return Err(PieceError::Empty(format!(
+            "{} holds no media: a web page came instead ({got} bytes)",
+            run.one()
+        )));
+    }
     // No length said: a connection closed early looks like the end. A gallery's file is
     // gallery-dl's to check.
     if len.is_none()
@@ -2650,6 +2670,42 @@ mod tests {
             other => panic!("expected a failure, got {other:?} ({notes:?})"),
         }
         assert!(!first.path().join("v.ts").exists());
+    }
+
+    /// #3146: a piece answered with a web page (200) on every try is asked again, then skipped,
+    /// the log saying so, instead of the page joined into the video.
+    #[test]
+    fn a_piece_that_stays_a_web_page_is_skipped() {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let lab = rt
+            .block_on(mdm_labserver::LabServer::start(Default::default()))
+            .unwrap();
+        for body in ["", "&html_body=challenge"] {
+            let (mut list, whole) = lab_playlist(&lab, 6, "rate=4M");
+            let page = format!("/gen/96K/s2.ts?seed=102&html=1{body}");
+            list[2].url = Url::parse(&lab.url(&page)).unwrap();
+            let dir = tempfile::tempdir().unwrap();
+            let (ended, notes, _) = pieces_of(list, dir.path(), 2, None);
+            assert!(matches!(ended, Ended::Done(_)), "{ended:?} {notes:?}");
+            let got = std::fs::read(dir.path().join("v.ts")).unwrap();
+            assert!(got == without(&whole, &[2]), "{} bytes", got.len());
+            assert!(
+                notes.iter().any(|n| n.starts_with("Piece 3 of 6")
+                    && n.contains("a web page came instead")
+                    && n.contains("skipped")),
+                "{notes:?}"
+            );
+        }
+        rt.block_on(lab.settled());
+        let pages = lab
+            .log()
+            .iter()
+            .filter(|e| e.outcome == "fault:html")
+            .count();
+        assert!(pages > 2, "asked again: {:?}", lab.log());
+        assert!(is_web_page(b"\xEF\xBB\xBF\r\n<!DOCTYPE HTML PUBLIC>"));
+        assert!(!is_web_page(b"<?xml version=\"1.0\"?><tt>"));
+        assert!(!is_web_page(b"<htm"));
     }
 
     /// The pieces of `list` joined into a file in `dir` with up to `connections` at once; how it
