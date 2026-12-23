@@ -8071,6 +8071,17 @@ fn moved_away_text(path: &Path) -> String {
     )
 }
 
+/// That a download's file isn't where MDM saved it any more.
+pub fn gone_text(path: &Path) -> String {
+    let name = crate::i18n::isolate(&path.file_name().unwrap_or_default().to_string_lossy());
+    crate::i18n::fmt(
+        crate::i18n::t(
+            "{file} is no longer where it was saved (moved or deleted). Redownload, in its right-click menu, gets it again.",
+        ),
+        &[("file", &name)],
+    )
+}
+
 /// Hand the downloaded file `path` to `hand` (which opens it, or shows a chooser for it), or say
 /// why not: moved or deleted since (`moved_away`: dragged out to a place MDM couldn't learn,
 /// #869), or `hand`'s error. True when it was handed over. Waits for `hand`, so it runs on a
@@ -8087,12 +8098,7 @@ fn hand_over(
     let failed = if !path.exists() && moved_away {
         moved_away_text(path)
     } else if !path.exists() {
-        crate::i18n::fmt(
-            crate::i18n::t(
-                "{file} is no longer where it was saved (moved or deleted). Redownload, in its right-click menu, gets it again.",
-            ),
-            &[("file", &name)],
-        )
+        gone_text(path)
     } else if let Err(e) = hand(path) {
         // The phone's message offers Share and Open folder for it instead (minor 24).
         *OPEN_FAILED.lock().unwrap_or_else(|e| e.into_inner()) = Some(path.to_owned());

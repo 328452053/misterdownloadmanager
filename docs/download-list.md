@@ -265,6 +265,11 @@ its folder is still there: a download on an unplugged drive or a network share t
 isn't greyed out, since its file may come back. MDM looks only at the rows you see, without
 holding up the window, and again each time you come back to the window.
 
+While the file is missing, what needs it is greyed in the right-click menu: **Open**, **Open
+with...**, **Move/Rename**, **Verify checksum...**, **Extract**, **Test archive** and the devices
+under **Send to**. Opening the menu looks for the file again, so they work as soon as it is back.
+**Open folder** still shows where the file was, and **Redownload** gets it again.
+
 **Delete Missing** takes these downloads off the list: on the toolbar next to **Delete
 Completed**, in the **Downloads** menu, in the list's right-click menu, and in the phone's ⋮
 menu. It always asks first, saying how many entries will be removed; **No** is the default, so

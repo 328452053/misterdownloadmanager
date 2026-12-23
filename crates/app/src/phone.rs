@@ -1245,9 +1245,11 @@ impl App {
                         // A tap (or a long press) adds the row or takes it away.
                         self.selection
                             .apply(crate::selection::Pick::Toggle(i), &ids);
+                        self.recheck_chosen(None);
                     } else if held {
                         // A long press picks the row and starts selection mode.
                         self.selection.apply(crate::selection::Pick::Only(i), &ids);
+                        self.recheck_chosen(None);
                         picking = true;
                     } else {
                         // A tap opens it, as Android's lists do: a torrent its page of tabs, a
@@ -1558,6 +1560,7 @@ impl App {
         {
             // The picked downloads' other commands: a sheet of the phone's own (phonedl.rs).
             self.phone_pick_more = self.selection.ids().first().copied();
+            self.recheck_chosen(None);
         }
         // Back ends the search (a menu over it closes first), and the search ends with it.
         if searching
