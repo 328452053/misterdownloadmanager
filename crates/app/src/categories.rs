@@ -466,6 +466,12 @@ pub fn apply(settings: &mut Settings, e: CategoryEdit, downloads: &Path) -> Cate
         Target::Edit(c) if !c.editable() => c,
         Target::Edit(Category::Custom(id)) => {
             if let Some(c) = settings.custom_categories.iter_mut().find(|c| c.id == id) {
+                // Its "Change folder … on last selected" goes with it (#3271).
+                for (name, _) in &mut settings.category_change_folder {
+                    if *name == c.name {
+                        *name = e.name.clone();
+                    }
+                }
                 c.name = e.name.clone();
                 c.types = e.types.clone();
                 c.sites = e.sites.clone();
@@ -526,7 +532,11 @@ pub fn apply(settings: &mut Settings, e: CategoryEdit, downloads: &Path) -> Cate
 /// downloads still in it become General (`items`), files stay put. General and Torrents stay.
 pub fn delete(settings: &mut Settings, cat: Category, items: &mut [crate::model::Item]) {
     match cat {
-        Category::Custom(id) => settings.custom_categories.retain(|c| c.id != id),
+        Category::Custom(id) => {
+            let key = cat.key();
+            settings.category_change_folder.retain(|(c, _)| *c != *key);
+            settings.custom_categories.retain(|c| c.id != id);
+        }
         c if c.editable() => builtin_entry(settings, c).deleted = true,
         _ => return,
     }
@@ -546,6 +556,9 @@ pub fn restore(settings: &mut Settings) {
         .builtin_categories
         .retain(|e| !keys.iter().any(|k| *k == *e.category.key()));
     settings.category_dirs.retain(|(c, _)| !keys.contains(c));
+    settings
+        .category_change_folder
+        .retain(|(c, _)| !keys.contains(c));
     settings.publish_categories();
 }
 

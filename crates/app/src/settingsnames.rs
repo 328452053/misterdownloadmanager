@@ -597,6 +597,11 @@ pub const NAMES: &[(&str, &str, How)] = &[
         How::Plain,
     ),
     (
+        "category_change_folder",
+        crate::i18n::mark("Change folder for this category on last selected"),
+        How::Pair(&How::Translated, &How::Plain),
+    ),
+    (
         "one_folder",
         // i18n: Import settings: Options → Save to's choice to save every download in General's folder
         crate::i18n::mark("One folder for every download"),

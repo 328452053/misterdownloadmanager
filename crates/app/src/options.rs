@@ -2370,13 +2370,11 @@ impl OptionsDialog {
         } else {
             with_category(template)
         };
-        winui::checkbox_light(
-            ui,
-            o + vec2(33.0, 271.0),
-            &mut self.s.change_folder_on_last,
-            &line,
-            true,
-        );
+        let mut changes = self.s.changes_folder(cat);
+        winui::checkbox_light(ui, o + vec2(33.0, 271.0), &mut changes, &line, true);
+        if changes != self.s.changes_folder(cat) {
+            self.s.set_changes_folder(cat, changes);
+        }
         let one_line = with_general(crate::i18n::t(
             // i18n: Options → Save to, a check box: new downloads of every category go to General's folder; {category} is General's name
             "Save every download in \"{category}\" category's folder",

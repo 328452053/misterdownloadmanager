@@ -2971,6 +2971,9 @@ pub struct FileInfo {
     /// Options → Save to → one folder for every download (#1973): General's folder whatever
     /// the category, and "Remember this path" is General's.
     one_folder: bool,
+    /// Options → Save to → "Change folder for … category on last selected" for the categories
+    /// ([`crate::model::changes_folder`]'s `rest` and `own`).
+    change_folder: (bool, Vec<(String, bool)>),
     category_open: bool,
     /// The phone's pencil: the file's new name typed in a dialog (Android's pickers give a
     /// folder, never a name, #2474), over this window while open.
@@ -3246,6 +3249,7 @@ impl FileInfo {
             dirs,
             given_dir,
             one_folder: false,
+            change_folder: (false, Vec::new()),
             category_open: false,
             renaming: None,
             context,
@@ -3327,7 +3331,7 @@ impl FileInfo {
                 let from_browser = crate::debrid::browser_started(&self.context);
                 if !self.edited {
                     let name = mdm_engine::naming::file_name(None, &url);
-                    self.category = Category::of_download(&name, url.as_str(), &self.context);
+                    self.move_to(Category::of_download(&name, url.as_str(), &self.context));
                     let dir = self.start_folder(self.category);
                     self.save_as = self.place.name_in(&dir, &name);
                 }
@@ -3695,8 +3699,23 @@ impl FileInfo {
         self.place.own(dest);
     }
 
-    pub(crate) fn set_category(&mut self, c: Category) {
+    /// Its category is `c`: "Remember this path" becomes as Options has it for `c` where that
+    /// differs from the category left; else it stays as the user set it.
+    fn move_to(&mut self, c: Category) {
+        let (rest, own) = &self.change_folder;
+        let as_set = |c| {
+            let c = crate::model::folder_category(c, self.one_folder);
+            crate::model::changes_folder(c, *rest, own)
+        };
+        let now = as_set(c);
+        if now != as_set(self.category) {
+            self.remember = now;
+        }
         self.category = c;
+    }
+
+    pub(crate) fn set_category(&mut self, c: Category) {
+        self.move_to(c);
         // Picked in the window: its folder, not the one the command line gave (#2633).
         self.given_dir = None;
         let name = Path::new(&self.save_as)
@@ -3706,6 +3725,13 @@ impl FileInfo {
         let folder = self.folder_of(c);
         self.save_as = self.place.name_in(&folder, &name);
         self.typed = false;
+    }
+
+    /// Options → Save to → "Change folder for … category on last selected", for "Remember this
+    /// path" to follow when the category changes.
+    pub fn with_change_folder(mut self, rest: bool, own: Vec<(String, bool)>) -> Self {
+        self.change_folder = (rest, own);
+        self
     }
 
     /// Options → Save to → one folder for every download (#1973): Save As starts in General's
@@ -12459,6 +12485,23 @@ mod tests {
         fi.save_as = own.display().to_string();
         assert_eq!(fi.dest(), own);
         assert_eq!(kept(&fi), Some((Category::General, d.path().join("Talks"))));
+    }
+
+    /// #3271: "Remember this path" follows the option of the category picked where it differs
+    /// from the one left, and stays as the user set it where it doesn't.
+    #[test]
+    fn remember_this_path_follows_the_category() {
+        let d = tempfile::tempdir().unwrap();
+        let (fi, _rt) = file_info(d.path(), "clip.mp4");
+        let mut fi = fi.with_change_folder(true, vec![("Music".into(), false)]);
+        fi.remember = true;
+        fi.set_category(Category::Music);
+        assert!(!fi.remember);
+        fi.set_category(Category::Video);
+        assert!(fi.remember);
+        fi.remember = false;
+        fi.set_category(Category::Documents);
+        assert!(!fi.remember, "unticked by the user");
     }
 
     /// #2633: the command line's `/p` folder is Save As's folder in Download File Info, as it

@@ -690,6 +690,14 @@ pub fn folder_category(cat: Category, one_folder: bool) -> Category {
     if one_folder { Category::General } else { cat }
 }
 
+/// Options → Save to → "Change folder for … category on last selected" for `cat`: its own answer
+/// in `own` (by [`Category::key`]), else `rest`, the answer of every category without one.
+pub fn changes_folder(cat: Category, rest: bool, own: &[(String, bool)]) -> bool {
+    own.iter()
+        .find(|(c, _)| *c == *cat.key())
+        .map_or(rest, |(_, on)| *on)
+}
+
 /// The folder a new download of `cat` goes to: [`category_folder`] of [`folder_category`].
 pub fn save_folder(
     cat: Category,

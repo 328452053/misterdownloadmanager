@@ -59,7 +59,7 @@ This is not **Save every download in "General" category's folder** ([below](#one
 
 ## Remember the last folder I chose {#change-folder-on-last}
 
-**Change folder for "…" category on last selected**: when you pick another folder in **Download File Info**, it becomes the category's folder from then on. On by default. It sets the first state of **Remember this path for "…" category** in that window, where you can still untick it for one download. Starting a download in the folder the category has already changes nothing: a category that follows General's folder goes on following it.
+**Change folder for "…" category on last selected**: when you pick another folder in **Download File Info**, it becomes the category's folder from then on. On by default, and each category has its own: choose the category under **Category**, then tick or untick it. It sets the first state of **Remember this path for "…" category** in that window, where you can still untick it for one download. Starting a download in the folder the category has already changes nothing: a category that follows General's folder goes on following it.
 
 ## Save every download in one folder {#one-folder}
 
