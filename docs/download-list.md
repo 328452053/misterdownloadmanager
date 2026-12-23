@@ -182,7 +182,7 @@ haven't finished stay behind.
 
 The right-click menu has everything you can do with a download: **Open**, **Open with...**, **Preview**, **Open folder**, **Move/Rename**, **Redownload**, **Resume Download**, **Stop Download**, **Refresh download address**, **Verify checksum...**, **Remove**, **Add to queue** and **Properties**.
 
-**Open folder** shows the file selected in your file manager. On Linux, if you chose another file manager for folders than the one your desktop asks to show a file (Nemo or Thunar on GNOME, Nautilus on KDE Plasma), MDM opens the folder in the one you chose, without the file selected: there is no way to ask for that which every file manager understands.
+**Open folder** shows the file selected in your file manager. On Windows, when the folder is already open in Explorer, that window comes to the front with the file selected; when it is only open in a tab behind another one, a new window opens. On Linux, if you chose another file manager for folders than the one your desktop asks to show a file (Nemo or Thunar on GNOME, Nautilus on KDE Plasma), MDM opens the folder in the one you chose, without the file selected: there is no way to ask for that which every file manager understands.
 
 ## Properties
 

@@ -3811,6 +3811,9 @@ These ship in the next version.
 - ✅ macOS: downloads to a network share (SMB) save their progress and finish instead of stopping
   after a few seconds with "Operation not supported"
   ([#3252](https://github.com/anefzaoui/misterdownloadmanager/issues/3252))
+- ✅ Windows: **Open folder** brings the Explorer window already open on the folder to the front with
+  the file selected, instead of opening one more window each time
+  ([#3627](https://github.com/anefzaoui/misterdownloadmanager/issues/3627))
 - ✅ macOS: the Delete key (⌫) removes the selected downloads, with Shift their files too (both ask
   first), and the menus show that key
   ([#3562](https://github.com/anefzaoui/misterdownloadmanager/issues/3562))

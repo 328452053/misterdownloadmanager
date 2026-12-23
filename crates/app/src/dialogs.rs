@@ -8133,33 +8133,7 @@ fn show_in_folder_now(path: &Path) {
         return;
     }
     #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        if !path.exists() {
-            if let Some(dir) = path.parent().filter(|d| d.is_dir()) {
-                crate::launch::open(dir);
-            }
-            return;
-        }
-        // Another file manager set up to open folders (#446): Explorer's `/select` would start
-        // Explorer anyway. The folder goes to the system, which runs that one; it can't be told
-        // which file to select in a way every file manager reads.
-        if let Some(opener) = crate::win32::folder_opener() {
-            tracing::info!("show in folder: folders open with {opener}");
-            if let Some(dir) = path.parent().filter(|d| d.is_dir()) {
-                crate::launch::open(dir);
-                return;
-            }
-        }
-        // Explorer reads `/select,"C:\a b\c.mp4"` — quoted after the comma. Rust's own quoting
-        // would wrap the whole argument ("/select,C:\a b\c.mp4"), which Explorer doesn't
-        // understand: it opened its default folder for any path with a space (user report
-        // 2026-10-29, a user folder with a space in its name). Windows paths can't contain a
-        // quote.
-        let _ = std::process::Command::new("explorer")
-            .raw_arg(format!("/select,\"{}\"", path.display()))
-            .spawn();
-    }
+    crate::launch::folders::show_file(path, &crate::launch::folders::Windows);
     #[cfg(unix)]
     crate::unix::show_in_folder(path);
 }
