@@ -528,7 +528,7 @@ pub enum Error {
     /// a notice or an empty answer in the file's place (a link that works once, or only in the
     /// browser), never saved as the file.
     #[error(
-        "the server sent only {} where the browser's file is {} (a link that works once, or only in the browser): Alt+click the link to let the browser download it",
+        "the server sent only {} where the browser's file is {} (a link that works once, or only in the browser): hold the configured key while clicking the link to let the browser download it",
         disk::human(*sent),
         disk::human(*size)
     )]

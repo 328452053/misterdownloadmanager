@@ -186,7 +186,25 @@
     "message": "Laajennuksella ei ole lupaa lukea tätä sivustoa (selaimen sivustokäyttö)."
   },
   "popup_alt": {
-    "message": "Pidä Alt-näppäintä painettuna napsauttaessasi linkkiä, jotta selain lataa sen."
+    "message": "Pidä $key$-näppäintä painettuna napsauttaessasi linkkiä, jotta selain lataa sen.",
+    "placeholders": {
+      "key": {
+        "content": "$1",
+        "example": "Alt"
+      }
+    }
+  },
+  "bypass_key_alt": {
+    "message": "Alt"
+  },
+  "bypass_key_ctrl": {
+    "message": "Ctrl"
+  },
+  "bypass_key_shift": {
+    "message": "Shift"
+  },
+  "bypass_key_delete": {
+    "message": "Del/Delete"
   },
   "popup_media": {
     "message": "Sivun media"

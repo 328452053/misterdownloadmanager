@@ -35,7 +35,8 @@
 // opened only for a download closes, #3601), emptyframe (a form sent into an
 // empty hidden frame the page made: the add-on adds no load of its own there, #3638), alt (Alt+click leaves it
 // to the browser: a link, a redirect, a page's script, a bot check's page that runs its script first,
-// #1494; Firefox's own default too, #332), sites (a listed
+// #1494; Firefox's own default too, #332), bypasskey (Options → General → Keys: Delete+click leaves
+// the link to the browser, a plain click on the same link after it is MDM's, #2741), sites (a listed
 // site's page linking to a file on another host leaves it to the browser, #1049), manylinks
 // (Download all links on a page of 20,000 long links, in parts, to one Link grabber list), opened
 // (a PDF or MP3 the browser would show or play), pages (web pages stay pages while that is on,
@@ -787,18 +788,26 @@ async function chromium(bin, profile, dl, page, ready, name = "Chromium") {
       );
     };
     await navigate(page);
-    // `act`: "move" (the default), "click", or "down" / "up" for a drag.
+    // `act`: "move" (the default), "click", or "down" / "up" for a drag. `alt`, `ctrl`, `shift`:
+    // held as mouse modifiers; `del`: Delete pressed around the pointer's actions (#2741).
     let held = false;
-    const mouse = async (x, y, act = "move", { alt = false } = {}) => {
-      const at = { x, y, button: "left", buttons: held ? 1 : 0, modifiers: alt ? 1 : 0 };
-      await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at }, sessionId);
-      if (act === "click" || act === "down") {
-        held = true;
-        await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", ...at, buttons: 1, clickCount: 1 }, sessionId);
-      }
-      if (act === "click" || act === "up") {
-        held = false;
-        await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...at, buttons: 0, clickCount: 1 }, sessionId);
+    const mouse = async (x, y, act = "move", { alt = false, ctrl = false, shift = false, del = false } = {}) => {
+      const modifiers = (alt ? 1 : 0) | (ctrl ? 2 : 0) | (shift ? 8 : 0);
+      const at = { x, y, button: "left", buttons: held ? 1 : 0, modifiers };
+      const DEL = { key: "Delete", code: "Delete", windowsVirtualKeyCode: 46 };
+      if (del) await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...DEL }, sessionId);
+      try {
+        await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at }, sessionId);
+        if (act === "click" || act === "down") {
+          held = true;
+          await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", ...at, buttons: 1, clickCount: 1 }, sessionId);
+        }
+        if (act === "click" || act === "up") {
+          held = false;
+          await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...at, buttons: 0, clickCount: 1 }, sessionId);
+        }
+      } finally {
+        if (del) await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", ...DEL }, sessionId);
       }
     };
     // A PNG of a page rectangle (CSS pixels, the device's own pixel ratio) in `file`.
@@ -1100,20 +1109,28 @@ async function firefox(bin, profile, dl, page, ready, name = "Firefox") {
       await until("the page", 15000, () => evaluate("document.readyState === 'complete'").catch(() => false));
     };
     await navigate(page);
-    // Alt held: a key source pressing it around the pointer's actions, tick for tick.
-    const mouse = async (x, y, act = "move", { alt = false } = {}) => {
+    // Keys held around the pointer's actions, tick for tick: Alt (Option), Ctrl, Shift, or
+    // Delete (#2741).
+    const mouse = async (x, y, act = "move", { alt = false, ctrl = false, shift = false, del = false } = {}) => {
       const actions = [{ type: "pointerMove", x: Math.round(x), y: Math.round(y) }];
       if (act === "click" || act === "down") actions.push({ type: "pointerDown", button: 0 });
       if (act === "click" || act === "up") actions.push({ type: "pointerUp", button: 0 });
       const sources = [{ type: "pointer", id: "mouse", actions }];
-      if (alt) {
-        const ALT = "\uE00A";
+      const held = [alt && "\uE00A", ctrl && "\uE009", shift && "\uE008", del && "\uE017"].filter(Boolean);
+      if (held.length) {
         sources.push({
           type: "key",
           id: "keyboard",
-          actions: [{ type: "keyDown", value: ALT }, ...actions.slice(1).map(() => ({ type: "pause" })), { type: "keyUp", value: ALT }],
+          actions: [
+            ...held.map((value) => ({ type: "keyDown", value })),
+            ...actions.slice(1).map(() => ({ type: "pause" })),
+            ...held
+              .slice()
+              .reverse()
+              .map((value) => ({ type: "keyUp", value })),
+          ],
         });
-        actions.push({ type: "pause" });
+        for (let i = 1; i < 2 * held.length; i++) actions.push({ type: "pause" });
       }
       await bidi.send("input.performActions", { context, actions: sources });
     };
@@ -4539,6 +4556,113 @@ const CASES = {
       }
     }
     return `the browser's own download, MDM untouched: ${done.join(", ")}`;
+  },
+
+  // #2741: Options → General → Keys... chooses the key held while clicking a link to leave its
+  // download to the browser. Delete chosen: Delete+click leaves the link to the browser, MDM
+  // untouched; a plain click on the same link after it has gone through is MDM's again (one
+  // bypass click leaves one download). The extension asks the host for the new key (Chromium's
+  // worker; Firefox's popup, opened in a tab), as returning to the browser does.
+  async bypasskey(t) {
+    const file = `e2e-bypasskey-${t.name}.zip`;
+    const p = `/gen/1M/${file}`;
+    const saved = JSON.parse(fs.readFileSync(path.join(data, "downloads.json"), "utf8").replace(/^\uFEFF/, ""));
+    const was = saved.settings.capture_bypass_key || "Alt";
+    const labels = { Alt: "Alt", Ctrl: "Ctrl", Shift: "Shift", Delete: "Del/Delete" };
+    const learn = async (key) => {
+      if (t.kind === "chromium") {
+        const got = await t.session.inExtension("refreshRules().then((r) => r && r.bypassKey)");
+        if (got !== key) throw new Error(`the extension's rules say ${got}, not ${key}`);
+      } else {
+        if (!t.session.tab || !t.session.base) throw new Skip("the popup in a tab of its own");
+        const popup = await t.session.tab(`${t.session.base}popup.html`);
+        try {
+          await until(`the popup's hint naming ${labels[key]}`, 10000, () =>
+            popup.evaluate(`document.readyState === "complete" && (document.getElementById("popup-alt") || {}).textContent.includes(${JSON.stringify(labels[key])})`).catch(() => false),
+          );
+        } finally {
+          await popup.close();
+        }
+      }
+    };
+    const tabs = async () => {
+      if (t.kind === "chromium") return t.session.inExtension("chrome.tabs.query({}).then((ts) => ts.map((x) => ({ id: x.id, url: x.pendingUrl || x.url || '' })))");
+      const r = await t.session.bidi("browsingContext.getTree", {});
+      return r.contexts.map((c) => ({ id: c.context, url: c.url || "" }));
+    };
+    const closeTabs = async (ids) => {
+      if (!ids.length) return;
+      if (t.kind === "chromium") await t.session.inExtension(`chrome.tabs.remove(${JSON.stringify(ids)}).catch(() => {}).then(() => true)`);
+      else for (const id of ids) await t.session.bidi("browsingContext.close", { context: id }).catch(() => {});
+    };
+    const fileToBrowser = async (label, link, name) => {
+      const at = path.join(t.dl, name);
+      try {
+        await until(`${name} in the browser's folder`, 20000, () => fs.existsSync(at) && fs.statSync(at).size === 1 << 20);
+      } catch (e) {
+        const item = (await mdmList()).find((d) => d.file === name);
+        e.message += ` (${label}; MDM: ${item ? `${item.status} ${item.path}` : "nothing"}; requests: ${(await requests(link)).map(brief).join("; ") || "none"}; the browser's folder: ${fs.readdirSync(t.dl).join(", ") || "empty"})`;
+        throw e;
+      }
+      await sleep(1500); // sleep-ok: the point of the test, MDM doesn't get the file in that time
+      if ((await mdmList()).some((d) => d.file === name)) throw new Error(`${label}: MDM got it too`);
+      const own = await requests(link);
+      if (own.length !== 1) throw new Error(`${label}: ${own.length} requests for it (only the browser's expected): ${own.map(brief).join("; ")}`);
+      fs.rmSync(at);
+    };
+    await panelSettings({ capture_bypass_key: "Delete" });
+    try {
+      await learn("Delete");
+      await t.session.navigate(`${LAB}/page?link=${encodeURIComponent(p)}`);
+      const a = await rect(t.session, "#link");
+      await t.session.mouse((a.l + a.r) / 2, (a.t + a.b) / 2, "click", { del: true });
+      await fileToBrowser("Delete+click", p, file);
+      // The same link, clicked plainly now: MDM's, since one bypass click left one download.
+      await clickLink(t, p);
+      await arrived(file, 1 << 20);
+      await keptNothing(t.dl);
+
+      // Ctrl chosen: Ctrl+click keeps the browser's new-tab behavior for an ordinary link (the
+      // page stays where it was), and a file link's download stays with the browser.
+      await panelSettings({ capture_bypass_key: "Ctrl" });
+      await learn("Ctrl");
+      const target = `${LAB}/page?link=${encodeURIComponent("/gen/1M/e2e-bypasskey-target.zip")}`;
+      await t.session.navigate(`${LAB}/page?link=${encodeURIComponent(target)}`);
+      const before = await tabs();
+      const b = await rect(t.session, "#link");
+      await t.session.mouse((b.l + b.r) / 2, (b.t + b.b) / 2, "click", { ctrl: true });
+      let opened = [];
+      try {
+        opened = await until("a new tab from Ctrl+click", 10000, async () => {
+          const now = await tabs();
+          const added = now.filter((x) => !before.some((y) => y.id === x.id));
+          return added.length ? added : false;
+        });
+      } catch (e) {
+        e.message += ` (tabs: ${JSON.stringify(await tabs())})`;
+        throw e;
+      }
+      const here = await t.session.evaluate("location.href");
+      if (here !== `${LAB}/page?link=${encodeURIComponent(target)}`) throw new Error(`Ctrl+click: the original tab left its page: ${here}`);
+      const other = opened.find((x) => x.url === target) || (await until("the new tab's page", 10000, async () => (await tabs()).find((x) => !before.some((y) => y.id === x.id) && x.url === target)).catch(() => null));
+      if (!other) throw new Error(`Ctrl+click: the new tab is not ${target}: ${JSON.stringify(await tabs())}`);
+      await closeTabs(opened.map((x) => x.id));
+
+      const cfile = `e2e-bypasskey-ctrl-${t.name}.zip`;
+      const cp = `/gen/1M/${cfile}`;
+      await t.session.navigate(`${LAB}/page?link=${encodeURIComponent(cp)}`);
+      const beforeFile = await tabs();
+      const c = await rect(t.session, "#link");
+      await t.session.mouse((c.l + c.r) / 2, (c.t + c.b) / 2, "click", { ctrl: true });
+      await fileToBrowser("Ctrl+click", cp, cfile);
+      const extra = (await tabs()).filter((x) => !beforeFile.some((y) => y.id === x.id)).map((x) => x.id);
+      await closeTabs(extra);
+      await keptNothing(t.dl);
+      return "Delete+click leaves the file to the browser and a plain click after it is MDM's; Ctrl+click opens an ordinary link in a new tab (the old tab stays) and leaves a file link's download to the browser";
+    } finally {
+      await panelSettings({ capture_bypass_key: was });
+      await learn(was).catch(() => {});
+    }
   },
 
   // #1049: a site in Options' excluded sites keeps the files its pages link to on another host

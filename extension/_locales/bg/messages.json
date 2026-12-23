@@ -186,7 +186,25 @@
     "message": "Разширението няма разрешение да чете този сайт (достъпът на браузъра до сайта)."
   },
   "popup_alt": {
-    "message": "Задръжте Alt, докато щраквате върху връзка, за да позволите на браузъра да я изтегли."
+    "message": "Задръжте $key$, докато щраквате върху връзка, за да позволите на браузъра да я изтегли.",
+    "placeholders": {
+      "key": {
+        "content": "$1",
+        "example": "Alt"
+      }
+    }
+  },
+  "bypass_key_alt": {
+    "message": "Alt"
+  },
+  "bypass_key_ctrl": {
+    "message": "Ctrl"
+  },
+  "bypass_key_shift": {
+    "message": "Shift"
+  },
+  "bypass_key_delete": {
+    "message": "Del/Delete"
   },
   "popup_media": {
     "message": "Мултимедия на тази страница"

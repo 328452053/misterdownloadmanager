@@ -186,7 +186,25 @@
     "message": "Ekstensi tidak diizinkan untuk membaca situs ini (akses situs browser)."
   },
   "popup_alt": {
-    "message": "Tahan Alt saat mengeklik tautan agar browser mengunduhnya."
+    "message": "Tahan $key$ saat mengeklik tautan agar browser mengunduhnya.",
+    "placeholders": {
+      "key": {
+        "content": "$1",
+        "example": "Alt"
+      }
+    }
+  },
+  "bypass_key_alt": {
+    "message": "Alt"
+  },
+  "bypass_key_ctrl": {
+    "message": "Ctrl"
+  },
+  "bypass_key_shift": {
+    "message": "Shift"
+  },
+  "bypass_key_delete": {
+    "message": "Del/Delete"
   },
   "popup_media": {
     "message": "Media di halaman ini"

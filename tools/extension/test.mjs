@@ -221,12 +221,17 @@ function fakeApi({
       onCreated: event("tabCreated"),
       onRemoved: event("tabRemoved"),
       onUpdated: event("tabUpdated"),
+      onActivated: event("tabActivated"),
       // Without the "tabs" permission Firefox gives a blank tab no `url` (seen in Firefox 162).
       get: async (id) => tabs[id] || { id, ...(firefox ? {} : { url: "about:blank" }), status: "complete" },
       remove: async (id) => calls.push(["closeTab", id]),
       query: async (q) => (q && q.active ? (activeTab ? [activeTab] : []) : allTabs),
       create: async (t) => calls.push(["openTab", t.url]),
       sendMessage: async (id, m, opts) => calls.push(["tabMessage", id, m, opts]),
+    },
+    windows: {
+      WINDOW_ID_NONE: -1,
+      onFocusChanged: event("focusChanged"),
     },
     webRequest: {
       onBeforeRequest: event("beforeRequest"),
@@ -677,6 +682,65 @@ const ok = (what) => {
   ok("the app's file types decide, asked once");
 }
 
+// Options changed in the app reach the extension without opening the popup: the local app can
+// only change them while the browser is not focused, so losing focus marks the rules possibly
+// changed and regaining it asks once. Tab switches and downloads within the fresh window ask
+// nothing; a minute's fallback refreshes for a file edited by hand.
+{
+  const clock = { t: Date.now() };
+  class FakeDate extends Date {
+    static now() {
+      return clock.t;
+    }
+  }
+  const rules = { types: "PNG", capture: true, opened: true, bypassKey: "Alt" };
+  const { api, calls, listeners, store } = fakeApi({ firefox: true, rules });
+  const ctx = load(api, false, { Date: FakeDate });
+  await settle();
+  const asked = () => calls.filter((c) => c[0] === "rules").length;
+  assert.equal(asked(), 1, "asked at startup");
+  clock.t += 5000;
+  listeners.focusChanged(1);
+  await settle();
+  assert.equal(asked(), 2, "a focus gain with stale rules refreshes (the loss event may have been missed)");
+  assert.equal(listeners.tabActivated, undefined, "no tab-switch listener: switching tabs changes no settings");
+  listeners.focusChanged(-1);
+  await settle();
+  assert.equal(asked(), 2, "losing focus asks nothing");
+  assert.equal(store.rulesMayHaveChanged, true, "the away flag is kept for a sleeping worker");
+  rules.bypassKey = "Delete";
+  listeners.focusChanged(1);
+  await settle();
+  assert.equal(asked(), 3, "regaining focus refreshes");
+  assert.equal(ctx.__mdmDebugState().rules.bypassKey, "Delete", "the change is stored");
+  assert.equal(store.rulesMayHaveChanged, false, "and the away flag is cleared");
+  // Within the fallback minute, page questions and downloads use the stored rules.
+  clock.t += 3000;
+  rules.bypassKey = "Ctrl";
+  calls.length = 0;
+  const pageRules = await new Promise((r) =>
+    listeners.message(
+      { type: "rules" },
+      { id: "ours", frameId: 0, url: "https://x.test/", tab: { id: 3, url: "https://x.test/" } },
+      (v) => r(JSON.parse(JSON.stringify(v))),
+    ),
+  );
+  assert.equal(pageRules.rules.bypassKey, "Delete", "a page's question within the minute is answered from storage");
+  assert.equal(asked(), 0, "no host question for it");
+  listeners.created({ id: 30, url: "https://x/pic.png", filename: "C:\\dl\\pic.png" });
+  await settle();
+  assert.equal(asked(), 0, "a download within the minute asks nothing");
+  // After the fallback minute, the next download asks and applies the change.
+  clock.t += 61000;
+  rules.types = "ZIP";
+  calls.length = 0;
+  listeners.created({ id: 31, url: "https://x/pic2.png", filename: "C:\\dl\\pic2.png" });
+  await settle();
+  assert.equal(asked(), 1, "the download refreshed the stale rules");
+  assert.equal(natives(calls).length, 0, "a file type no longer listed is left to the browser");
+  ok("Options changes reach the extension on returning to the browser, with a minute's fallback");
+}
+
 // Mister Download Manager not installed (no host): everything stays with the browser, and the
 // toolbar button says something is wrong.
 {
@@ -887,6 +951,133 @@ const ok = (what) => {
   await send({ type: "exclude-site", host: "files.test" });
   assert.ok(natives(calls).some((m) => m.excludeSite === "files.test"));
   ok("the popup: state, pause, never this site");
+}
+
+// Options → General → Keys: the host tells the extension which key leaves a download to the
+// browser, and the popup's `state` answer gives it to the hint. An older host that doesn't say
+// (or says an unknown key) keeps Alt, as before the choice.
+{
+  const asked = async (bypassKey) => {
+    const opts = bypassKey === undefined ? {} : { rules: { bypassKey } };
+    const { api, listeners, store } = fakeApi(opts);
+    load(api, false);
+    const send = (m) => new Promise((r) => listeners.message(m, { id: "ours" }, (v) => r(JSON.parse(JSON.stringify(v)))));
+    const state = await send({ type: "state" });
+    return { state, stored: store.rules };
+  };
+  let got = await asked("Delete");
+  assert.equal(got.stored.bypassKey, "Delete", "the host's key is kept with the rules");
+  assert.equal(got.state.bypassKey, "Delete", "and sent to the popup");
+  got = await asked("Del");
+  assert.equal(got.stored.bypassKey, "Delete", "the key's other label is normalised");
+  assert.equal(got.state.bypassKey, "Delete");
+  got = await asked("Cmd");
+  assert.equal(got.stored.bypassKey, "Alt", "the old Cmd key falls back to Alt");
+  assert.equal(got.state.bypassKey, "Alt");
+  got = await asked("bogus");
+  assert.equal(got.stored.bypassKey, "Alt", "an unknown key falls back to Alt");
+  assert.equal(got.state.bypassKey, "Alt");
+  got = await asked();
+  assert.equal(got.stored.bypassKey, "Alt", "a host before the setting says Alt");
+  assert.equal(got.state.bypassKey, "Alt");
+  ok("Options' bypass key reaches the stored rules and the popup; an older host means Alt");
+}
+
+// The popup's hint uses the key the background gives it (Options → General → Keys), not always
+// Alt: `popup_alt` has a $key$ placeholder filled from `state`.
+{
+  const en = JSON.parse(readText("../../extension/_locales/en/messages.json"));
+  const getMessage = (key, subs = []) => {
+    const m = en[key];
+    if (!m) return "";
+    let text = m.message;
+    for (const [name, ph] of Object.entries(m.placeholders || {})) text = text.replaceAll(`$${name}$`, subs[Number(ph.content.slice(1)) - 1] ?? "");
+    return text;
+  };
+  const t = (key, ...subs) => getMessage(key, subs) || key;
+  const popup = readText("../../extension/popup.js");
+  const at = popup.indexOf("async function show()");
+  const body = popup.slice(at, popup.indexOf("\n}\n", at) + 2);
+  assert.ok(body.includes('$("popup-alt").textContent = t("popup_alt"'), "the hint is filled from the state");
+  assert.ok(body.includes("bypass_key_delete"), "the key name comes from this extension's locales");
+  for (const key of ["Alt", "Ctrl", "Shift", "Delete"]) assert.ok(en[`bypass_key_${key.toLowerCase()}`], `a name for ${key}`);
+  const hint = async (bypassKey) => {
+    const els = new Proxy({}, { get: (o, k) => (o[k] ??= { hidden: true, textContent: "", title: "", href: "", checked: false, disabled: false, classList: { add() {}, remove() {} }, dataset: {} }) });
+    const run = new Function("t", "$", "ask", "HELP", "showDeclined", "renderRemotes", "currentTab", "showSitePause", "showExcluded", "showMedia", "showImages", "showQualities", "document", `${body}\nreturn show();`);
+    await run(
+      t,
+      (id) => els[id],
+      async () => ({ connected: true, app: "0.2.5", paused: false, declined: null, remotes: [], remote: null, bypassKey }),
+      "https://help.test/browser-help.html",
+      () => {}, () => {}, async () => null, async () => {}, async () => {}, async () => {}, () => {}, () => {},
+      { body: { dataset: { tab: "downloads" } } },
+    );
+    return els["popup-alt"].textContent;
+  };
+  assert.equal(await hint("Ctrl"), "Hold Ctrl while clicking a link to let the browser download it.");
+  assert.equal(await hint("Delete"), "Hold Del/Delete while clicking a link to let the browser download it.");
+  assert.equal(await hint("Shift"), "Hold Shift while clicking a link to let the browser download it.");
+  assert.equal(await hint(undefined), "Hold Alt while clicking a link to let the browser download it.");
+  ok("the popup's Alt hint names the key chosen in Options");
+}
+
+// Developer tracing: `mdmDebug` is off by default; when set in storage, the rules pass and the
+// console handle are logged without changing what the extension decides.
+{
+  const logs = [];
+  const loggingConsole = {
+    log: (...a) => logs.push(a.map(String).join(" ")),
+    warn: quietConsole.warn,
+    error: quietConsole.error,
+  };
+  const { api, listeners } = fakeApi({ rules: { types: "ZIP", capture: true, opened: true, bypassKey: "Delete" } });
+  await api.storage.local.set({ mdmDebug: true });
+  const ctx = load(api, false, { console: loggingConsole });
+  await settle();
+  assert.equal(ctx.__mdmDebugState().mdmDebug, true, "the flag is read from storage");
+  await new Promise((r) => listeners.message({ type: "state" }, { id: "ours" }, (v) => r(JSON.parse(JSON.stringify(v)))));
+  assert.ok(logs.some((l) => l.startsWith("[mdm:host-rules]")), "the host's rules reply is traced");
+  assert.ok(logs.some((l) => l.startsWith("[mdm:rules-stored]")), "the stored rules are traced");
+  await new Promise((r) =>
+    listeners.message({ type: "rules", away: true }, { id: "ours", frameId: 0, url: "https://x.test/", tab: { id: 3 } }, (v) => r(JSON.parse(JSON.stringify(v)))),
+  );
+  assert.ok(logs.some((l) => l.startsWith("[mdm:rules-question]")), "a page's rules question is traced in the worker too");
+  assert.equal(ctx.__mdmDebugState().rules.bypassKey, "Delete", "tracing doesn't change the rules");
+  const quiet = [];
+  const quietApi = fakeApi({ rules: { types: "ZIP", capture: true, opened: true, bypassKey: "Delete" } }).api;
+  const quietCtx = load(quietApi, false, { console: { ...loggingConsole, log: (...a) => quiet.push(a.join(" ")) } });
+  await settle();
+  assert.equal(quietCtx.__mdmDebugState().mdmDebug, false, "the flag defaults off");
+  assert.equal(quiet.length, 0, "no trace without the flag");
+  ok("opt-in tracing shows the rules pass without changing it");
+}
+// No trace, and not the console handle either, holds an address, a site or a file name.
+{
+  const logs = [];
+  const page = { id: "ours", url: "https://private-page.test/list?token=s3cret", frameId: 0, tab: { id: 3, url: "https://private-page.test/list?token=s3cret" } };
+  const { api, listeners } = fakeApi({ firefox: false, rules: { types: "ZIP", capture: true, opened: true, bypassKey: "Ctrl", excludedSites: "private-site.test", excludedAddresses: ["https://private-address.test/x"] } });
+  await api.storage.local.set({ mdmDebug: true });
+  const ctx = load(api, false, { console: { ...quietConsole, log: (...a) => logs.push(JSON.stringify(a)) } });
+  await settle();
+  const send = (m) => new Promise((r) => listeners.message(m, page, r));
+  const file = (id, url, referrer) => listeners.determining({ id, url, referrer, filename: "private-name.zip" }, () => {});
+  await send({ type: "rules", away: true });
+  await send({ type: "bypass", url: "https://private-link.test/a.zip?token=s3cret" });
+  file(110, "https://private-link.test/a.zip?token=s3cret", page.url);
+  await settle();
+  await send({ type: "bypass", url: "https://private-link.test/check?token=s3cret" });
+  file(111, "https://private-link.test/b.zip", "https://private-link.test/check?token=s3cret");
+  await settle();
+  await send({ type: "plain-click", url: "https://private-link.test/c.zip?token=s3cret" });
+  file(112, "https://private-link.test/c.zip?token=s3cret", page.url);
+  await settle();
+  listeners.focusChanged(-1);
+  listeners.focusChanged(1);
+  await settle();
+  for (const tag of ["download-left", "bypass-message", "plain-click", "rules-question", "focus-change"]) assert.ok(logs.some((l) => l.includes(`[mdm:${tag}]`)), `${tag} is traced`);
+  const all = [...logs, JSON.stringify(ctx.__mdmDebugState())].join("\n");
+  assert.ok(!/https?:|private-|s3cret|\.test/.test(all), "no address in a trace or the console handle");
+  ok("tracing holds no address, site or file name");
 }
 
 // #404: "Never take downloads from <site>" says it worked, and its Undo takes the site off the
@@ -6436,6 +6627,210 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
   assert.deepEqual(await post(false, null), [""], "Chromium names every field: none is none");
   ok("forms: one Firefox lists no field of is never sent again empty");
 }
+// One bypass click leaves one download to the browser: once that download has gone through, the
+// same link is MDM's again. A plain click on a link cancels a bypass still waiting on a bot
+// check, so a normal click on the same link is MDM's too.
+{
+  const clock = { t: Date.now() };
+  class FakeDate extends Date {
+    static now() {
+      return clock.t;
+    }
+  }
+  const page = { id: "ours", url: "https://site.test/files", frameId: 0, tab: { id: 3, url: "https://site.test/files" } };
+  const { api, calls, listeners } = fakeApi({ firefox: false });
+  load(api, false, { Date: FakeDate });
+  const send = (m) => new Promise((r) => listeners.message(m, page, (v) => r(JSON.parse(JSON.stringify(v)))));
+  const kept = async (item) => {
+    let suggested = false;
+    listeners.determining(item, () => (suggested = true));
+    await settle();
+    return suggested;
+  };
+  // One bypass click, one bypassed download: the same link again is MDM's, even inside the minute.
+  await send({ type: "bypass", url: "https://site.test/one.zip" });
+  assert.ok(await kept({ id: 80, url: "https://site.test/one.zip", referrer: "https://site.test/files", filename: "one.zip" }), "the bypassed download");
+  clock.t += 3000;
+  assert.ok(!(await kept({ id: 81, url: "https://site.test/one.zip", referrer: "https://site.test/files", filename: "one.zip" })), "the same link again, still inside the minute");
+  assert.equal(natives(calls).length, 1, "MDM took the second");
+  // A new bypass click on it is a new leave.
+  calls.length = 0;
+  await send({ type: "bypass", url: "https://site.test/one.zip" });
+  assert.ok(await kept({ id: 82, url: "https://site.test/one.zip", referrer: "https://site.test/files", filename: "one.zip" }), "a new bypass click");
+  // A double-click with the key held: two presses, so both downloads are the browser's; the word
+  // of the second click, after its download, leaves nothing more.
+  calls.length = 0;
+  const twice = { url: "https://site.test/twice.zip", referrer: "https://site.test/files", filename: "twice.zip" };
+  await send({ type: "bypass", url: twice.url, press: true });
+  await send({ type: "bypass", url: twice.url });
+  assert.ok(await kept({ id: 84, ...twice }), "a double-click's first download");
+  clock.t += 200;
+  await send({ type: "bypass", url: twice.url, press: true });
+  assert.ok(await kept({ id: 85, ...twice }), "a double-click's second download");
+  await send({ type: "bypass", url: twice.url });
+  assert.ok(!(await kept({ id: 86, ...twice })), "nothing more is left to the browser");
+  assert.equal(natives(calls).length, 1, "MDM took the third");
+  // A pending bypass (a bot check still running) is cancelled by a plain click on the link.
+  calls.length = 0;
+  await send({ type: "bypass", url: "https://site.test/check" });
+  await send({ type: "plain-click", url: "https://site.test/check" });
+  assert.ok(!(await kept({ id: 83, url: "https://site.test/check", referrer: "https://site.test/files", filename: "check.zip" })), "a plain click cancels the pending bypass");
+  assert.equal(natives(calls).length, 1, "MDM took it");
+  ok("one bypass click leaves one download to the browser; a plain click cancels a pending bypass");
+}
+// With Ctrl or Shift chosen, every ordinary link opened in a new tab or window is a bypass-key
+// click. A plain click after it is MDM's all the same: on a file in the page that opened, and on
+// one in the page the link was on. What a bot check's script starts there stays the browser's.
+for (const key of ["Ctrl", "Shift"]) {
+  const clock = { t: Date.now() };
+  class FakeDate extends Date {
+    static now() {
+      return clock.t;
+    }
+  }
+  const list = "https://site.test/files";
+  const article = "https://site.test/article?id=1";
+  const from = (url, id) => ({ id: "ours", url, frameId: 0, tab: { id, url } });
+  const send = (listeners, m, sender) => new Promise((r) => listeners.message(m, sender, (v) => r(JSON.parse(JSON.stringify(v)))));
+  // Chromium: downloads by their referrer.
+  {
+    const { api, calls, listeners } = fakeApi({ firefox: false, rules: { types: "ZIP", capture: true, opened: true, bypassKey: key } });
+    load(api, false, { Date: FakeDate });
+    await settle();
+    const kept = async (item) => {
+      let suggested = false;
+      listeners.determining(item, () => (suggested = true));
+      await settle();
+      return suggested;
+    };
+    const taken = () => natives(calls).filter((m) => m.url).map((m) => m.url);
+    // The new page: the file is linked there, half a minute later.
+    await send(listeners, { type: "bypass", url: article }, from(list, 3));
+    clock.t += 30000;
+    await send(listeners, { type: "plain-click", url: "https://cdn.test/a.zip" }, from(article, 4));
+    clock.t += 100;
+    assert.ok(!(await kept({ id: 100, url: "https://cdn.test/a.zip", referrer: article, filename: "a.zip" })), `${key}: a plain click in the page that opened`);
+    // The page the link was on, seconds later; the file's link redirects.
+    clock.t += 61000;
+    await send(listeners, { type: "bypass", url: article }, from(list, 3));
+    clock.t += 3000;
+    await send(listeners, { type: "plain-click", url: "https://site.test/get?id=2" }, from(list, 3));
+    clock.t += 100;
+    assert.ok(!(await kept({ id: 101, url: "https://site.test/get?id=2", finalUrl: "https://cdn.test/b.zip", referrer: list, filename: "b.zip" })), `${key}: a plain click in the page the link was on`);
+    assert.deepEqual(taken(), ["https://cdn.test/a.zip", "https://site.test/get?id=2"], `${key}: both are MDM's`);
+    // The page that opened is a bot check: its script goes to the file, no click on it.
+    clock.t += 20000;
+    assert.ok(await kept({ id: 102, url: "https://cdn.test/c.zip", referrer: `${article}&__cf_chl_rt_tk=abc`, filename: "c.zip" }), `${key}: a bot check's download`);
+    // The key held on a link clicked plainly before: that download is the browser's.
+    clock.t += 1000;
+    await send(listeners, { type: "bypass", url: "https://site.test/get?id=2" }, from(list, 3));
+    clock.t += 100;
+    assert.ok(await kept({ id: 103, url: "https://site.test/get?id=2", finalUrl: "https://cdn.test/b.zip", referrer: list, filename: "b.zip" }), `${key}: the key held after a plain click`);
+    assert.equal(taken().length, 2, `${key}: MDM got neither`);
+  }
+  // Firefox: the page load's answer, by its tab too.
+  {
+    const { api, listeners } = fakeApi({ firefox: true, rules: { types: "ZIP", capture: true, opened: true, bypassKey: key } });
+    load(api, true, { Date: FakeDate });
+    await settle();
+    const zip = { "Content-Type": "application/zip" };
+    await send(listeners, { type: "bypass", url: article }, from(list, 3));
+    clock.t += 3000;
+    await send(listeners, { type: "plain-click", url: "https://cdn.test/d.zip" }, from(list, 3));
+    clock.t += 100;
+    assert.deepEqual(await held(listeners, answer("https://cdn.test/d.zip", zip)), { cancel: true }, `${key}: Firefox, a plain click in the same tab`);
+    assert.deepEqual(await held(listeners, answer("https://cdn.test/e.zip", zip, { requestId: "r2" })), {}, `${key}: Firefox, a script's download`);
+  }
+  ok(`${key} chosen: a plain click after a link opened with it is MDM's, there and here; a bot check's download stays the browser's`);
+}
+// The scenario: Delete bypassed link A; the user leaves for the app, changes the key to Alt and
+// returns. A key press asks for the rules and gets Alt: Alt+click B bypasses, a Delete click C
+// is MDM's. Link A's bypass entry doesn't affect them.
+{
+  const clock = { t: Date.now() };
+  class FakeDate extends Date {
+    static now() {
+      return clock.t;
+    }
+  }
+  const page = { id: "ours", url: "https://site.test/files", frameId: 0, tab: { id: 3, url: "https://site.test/files" } };
+  const rules = { types: "ZIP", capture: true, opened: true, bypassKey: "Delete" };
+  const { api, listeners } = fakeApi({ firefox: false, rules });
+  const ctx = load(api, false, { Date: FakeDate });
+  await settle();
+  const send = (m) => new Promise((r) => listeners.message(m, page, (v) => r(JSON.parse(JSON.stringify(v)))));
+  const kept = async (item) => {
+    let suggested = false;
+    listeners.determining(item, () => (suggested = true));
+    await settle();
+    return suggested;
+  };
+  await send({ type: "bypass", url: "https://site.test/a.zip" });
+  assert.ok(await kept({ id: 90, url: "https://site.test/a.zip", referrer: "https://site.test/files", filename: "a.zip" }), "Delete+click A bypassed");
+  clock.t += 5000;
+  listeners.focusChanged(-1);
+  await settle();
+  rules.bypassKey = "Alt";
+  listeners.focusChanged(1);
+  await settle();
+  assert.equal(ctx.__mdmDebugState().rules.bypassKey, "Alt", "returning to the browser refreshed the key");
+  const asked = await send({ type: "rules" });
+  assert.equal(asked.rules.bypassKey, "Alt", "a key press's rules question gets Alt");
+  await send({ type: "bypass", url: "https://site.test/b.zip" });
+  assert.ok(await kept({ id: 91, url: "https://site.test/b.zip", referrer: "https://site.test/files", filename: "b.zip" }), "Alt+click B bypassed");
+  assert.ok(!(await kept({ id: 92, url: "https://site.test/c.zip", referrer: "https://site.test/files", filename: "c.zip" })), "Delete+click C is MDM's");
+  ok("changing the key while away applies on return: Alt+click B bypasses, Delete+click C doesn't");
+}
+// A page returning from being away refreshes even if the browser's focus event was missed (a
+// sleeping worker, a browser without it): the page's `away` question is enough.
+{
+  const clock = { t: Date.now() };
+  class FakeDate extends Date {
+    static now() {
+      return clock.t;
+    }
+  }
+  const rules = { types: "PNG", capture: true, opened: true, bypassKey: "Alt" };
+  const { api, calls, listeners } = fakeApi({ firefox: true, rules });
+  const ctx = load(api, false, { Date: FakeDate });
+  await settle();
+  assert.equal(calls.filter((c) => c[0] === "rules").length, 1, "asked at startup");
+  clock.t += 10001;
+  rules.bypassKey = "Delete";
+  calls.length = 0;
+  const reply = await new Promise((r) =>
+    listeners.message(
+      { type: "rules", away: true },
+      { id: "ours", frameId: 0, url: "https://x.test/", tab: { id: 3, url: "https://x.test/" } },
+      (v) => r(JSON.parse(JSON.stringify(v))),
+    ),
+  );
+  assert.equal(reply.rules.bypassKey, "Delete", "the away page got the new key");
+  assert.equal(calls.filter((c) => c[0] === "rules").length, 1, "the host was asked once");
+  assert.equal(ctx.__mdmDebugState().rules.bypassKey, "Delete");
+  // Staleness is bounded, not zero: a page question within RULES_AWAY_MS of that refresh uses
+  // the stored copy, so going from tab to tab doesn't start the host's program each time.
+  clock.t += 9000;
+  rules.bypassKey = "Ctrl";
+  calls.length = 0;
+  const fresh = await new Promise((r) =>
+    listeners.message(
+      { type: "rules", away: true },
+      { id: "ours", frameId: 0, url: "https://x.test/", tab: { id: 3, url: "https://x.test/" } },
+      (v) => r(JSON.parse(JSON.stringify(v))),
+    ),
+  );
+  assert.equal(fresh.rules.bypassKey, "Delete", "a freshly refreshed copy stands");
+  assert.equal(calls.filter((c) => c[0] === "rules").length, 0, "no host ask within the fresh window");
+  // The browser itself left and come back to: asked at once, however fresh the rules are.
+  listeners.focusChanged(-1);
+  await settle();
+  listeners.focusChanged(1);
+  await settle();
+  assert.equal(calls.filter((c) => c[0] === "rules").length, 1, "back in the browser: asked");
+  assert.equal(ctx.__mdmDebugState().rules.bypassKey, "Ctrl", "and the change applies");
+  ok("a page returning from away refreshes the rules even without the window-focus event");
+}
 // A private window's download goes as one; a tab opened only for it closes with it.
 {
   const { api, calls, listeners } = fakeApi({ firefox: true });
@@ -7186,9 +7581,12 @@ for (const here of [true, false]) {
   calls.length = 0;
   assert.deepEqual(await send({ type: "link", url: "https://x.test/f/bad%ZZ.zip" }, sender), { taken: true });
   assert.equal(natives(calls)[0].filename, "bad%ZZ.zip", "not percent-encoding: left as it is");
-  // page.js's "rules" at a page's start: fresh ones aren't asked for again.
+  // page.js's "rules" at a page's start: fresh ones aren't asked for again, and the answer
+  // carries them so the page can learn them directly.
   calls.length = 0;
-  assert.deepEqual(await send({ type: "rules" }, sender), { ok: true });
+  const freshRules = await send({ type: "rules" }, sender);
+  assert.equal(freshRules.ok, true);
+  assert.equal(freshRules.rules.bypassKey, "Alt");
   await settle();
   assert.deepEqual(natives(calls), []);
   // A PDF is the browser's own to open unless Options say to take such files too.
@@ -7216,9 +7614,11 @@ for (const here of [true, false]) {
 // and (when it isn't taken) clicks again; Alt and other types are never held.
 {
   const pageCode = readText("../../extension/page.js");
-  const run = async ({ safari, firefox, taken, types = "ZIP ISO R0*", capture = true, torrents = true, rules: customRules } = {}) => {
+  const run = async ({ safari, firefox, taken, types = "ZIP ISO R0*", capture = true, torrents = true, rules: customRules, mdmDebug = false, Date: FakeDate } = {}) => {
     const sent = [];
+    const logs = [];
     const handlers = {};
+    let onStorage = null;
     class Element {
       constructor(href, attrs = {}) {
         Object.assign(this, { href, attrs });
@@ -7246,15 +7646,20 @@ for (const here of [true, false]) {
         Object.assign(this, { type }, init);
       }
     }
-    const stored = { rules: customRules === undefined ? { types, capture, torrents } : customRules };
+    const stored = { rules: customRules === undefined ? { types, capture, torrents } : customRules, mdmDebug };
+    const focusState = { focused: true };
+    const document = { visibilityState: "visible", hasFocus: () => focusState.focused };
+    let pollFocus = null;
     const api = {
       runtime: {
         id: "ours",
         getManifest: () => (safari ? { browser_specific_settings: { safari: {} } } : {}),
         getURL: (p) => (firefox ? "moz-extension://5d0c/" : safari ? "safari-web-extension://5d0c/" : "chrome-extension://ours/") + p,
-        sendMessage: async (m) => (sent.push(JSON.parse(JSON.stringify(m))), m.type === "link" || m.type === "magnet" ? { taken } : { ok: true }),
+        sendMessage: async (m) =>
+          (sent.push(JSON.parse(JSON.stringify(m))),
+          m.type === "link" || m.type === "magnet" ? { taken } : m.type === "rules" ? { ok: true, rules: stored.rules } : { ok: true }),
       },
-      storage: { local: { get: async () => stored }, onChanged: { addListener() {}, removeListener() {} } },
+      storage: { local: { get: async () => stored }, onChanged: { addListener: (f) => (onStorage = f), removeListener() {} } },
     };
     vm.runInNewContext(pageCode, {
       browser: api,
@@ -7262,30 +7667,67 @@ for (const here of [true, false]) {
       MouseEvent,
       URL,
       Promise,
+      console: { log: (...a) => logs.push(JSON.stringify(a)) },
+      ...(FakeDate ? { Date: FakeDate } : {}),
+      document,
+      setTimeout,
+      setInterval: (f) => ((pollFocus = f), 1),
+      clearInterval: () => (pollFocus = null),
       // The capture listeners by the event's name, the bubbling ones as "name:bubble".
       addEventListener: (n, f, capture) => (handlers[capture ? n : `${n}:bubble`] = f),
       removeEventListener() {},
     });
     await settle();
+    // Delete isn't on mouse events: page.js hears the keys themselves. `blur` and a hidden tab
+    // clear it when no keyup reaches the page. `isTrusted` false: an event the page dispatched.
+    const keyDown = (which = "Delete", isTrusted = true) => handlers.keydown({ key: which, isTrusted });
+    const keyUp = (which = "Delete", isTrusted = true) => handlers.keyup({ key: which, isTrusted });
     // A person's click: the button pressed, then the click going down to the link (capture) and
     // back up to the window (`page`: what the page's own listener does with it on the way).
     const click = (href, extra = {}, attrs, page = () => {}) => {
+      const { deleteKey, ...keys } = extra;
+      if (deleteKey) keyDown(deleteKey === true ? "Delete" : deleteKey);
       const a = new Element(href, attrs);
-      const e = { type: "click", button: 0, isTrusted: true, altKey: false, target: a, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...extra };
+      const e = { type: "click", button: 0, isTrusted: true, altKey: false, target: a, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...keys };
       handlers.pointerdown({ ...e, type: "pointerdown" });
       handlers.click(e);
-      page(e);
-      handlers["click:bubble"](e);
+      // `false`: the page stopped the click, so it never reaches the window again.
+      if (page(e) !== false) handlers["click:bubble"](e);
+      if (deleteKey) keyUp(deleteKey === true ? "Delete" : deleteKey);
       return { a, e };
     };
-    return { click, sent, settle };
+    const blur = (isTrusted = true) => handlers.blur({ isTrusted });
+    const focus = (isTrusted = true) => handlers.focus({ isTrusted });
+    // The tab hidden or shown, as `visibilitychange` says it.
+    const visibility = (state, isTrusted = true) => {
+      document.visibilityState = state;
+      handlers.visibilitychange({ isTrusted });
+    };
+    const pointerDown = (isTrusted = true) => handlers.pointerdown({ type: "pointerdown", button: 0, isTrusted });
+    const changeRules = (next) => {
+      const old = stored.rules;
+      stored.rules = next;
+      if (onStorage) onStorage({ rules: { oldValue: old, newValue: next } }, "local");
+    };
+    // The rules the background would answer with, changed without a storage event.
+    const setRules = (next) => {
+      stored.rules = next;
+    };
+    const setFocus = (focused) => {
+      focusState.focused = focused;
+    };
+    const poll = () => {
+      if (pollFocus) pollFocus();
+    };
+    const polling = () => pollFocus !== null;
+    return { blur, changeRules, click, focus, keyDown, keyUp, logs, pointerDown, polling, poll, sent, setFocus, setRules, settle, visibility };
   };
   let t = await run({ safari: true, taken: true });
   let { a, e } = t.click("https://x.test/f/a.zip");
   await t.settle();
   assert.ok(e.defaultPrevented && a.clicks === 0);
   // At the page's start it has the rules refreshed when old (Safari's background sees no downloads).
-  assert.deepEqual(t.sent, [{ type: "rules" }, { type: "link", url: "https://x.test/f/a.zip" }]);
+  assert.deepEqual(t.sent, [{ type: "rules" }, { type: "plain-click", url: "https://x.test/f/a.zip" }, { type: "link", url: "https://x.test/f/a.zip" }]);
   // The address's last name is decoded once for the type. The request keeps the exact link.
   const encoded = "https://x.test/f/Report%2Ez%69p?file=page.html#part";
   assert.ok(t.click(encoded).e.defaultPrevented, "encoded dot and extension");
@@ -7341,7 +7783,7 @@ for (const here of [true, false]) {
     assert.ok(e.defaultPrevented && a.clicks === 0, `${who}: not before the background has it`);
     await t.settle();
     assert.ok(a.clicks === 1 && !a.again.altKey && a.again.isTrusted !== true, `${who}: followed`);
-    assert.deepEqual(t.sent.slice(0, 2), [{ type: "bypass", url: "https://x.test/go?f=a" }, { type: "bypass", url: "https://x.test/go?f=a" }], `${who}: at the press, and the click`);
+    assert.deepEqual(t.sent.slice(0, 2), [{ type: "bypass", url: "https://x.test/go?f=a", press: true }, { type: "bypass", url: "https://x.test/go?f=a" }], `${who}: at the press, and the click`);
     assert.ok(t.sent.every((m) => m.type === "bypass" && m.url === "https://x.test/go?f=a"));
     // A link with a `download` name: followed the same way (the browser then downloads it under
     // that name, as a plain click does).
@@ -7359,13 +7801,265 @@ for (const here of [true, false]) {
       assert.ok(!e.defaultPrevented && a.clicks === 0, `${who}: ${JSON.stringify(keys)}`);
       assert.deepEqual(t.sent.at(-1), { type: "bypass", url: "https://x.test/go?f=c" });
     }
-    // Without Alt nothing changes.
+    // Without Alt the click is the browser's own, and said to be a plain one.
     const said = t.sent.length;
     ({ a, e } = t.click("https://x.test/f/a.zip"));
     await t.settle();
-    assert.ok(!e.defaultPrevented && a.clicks === 0 && t.sent.length === said, `${who}: a plain click`);
+    assert.ok(!e.defaultPrevented && a.clicks === 0, `${who}: a plain click`);
+    assert.deepEqual(t.sent.slice(said), [{ type: "plain-click", url: "https://x.test/f/a.zip" }], `${who}: said once, as plain`);
   }
   ok("Safari: page.js holds a click on a listed file type, never Alt or other types; #332, #1494: Alt said at the press, the link followed in every browser");
+
+  // Options → General → Keys: another key is the one that leaves a link's download to the
+  // browser; Alt is then the browser's own, like any other modifier.
+  t = await run({ firefox: false, taken: true, rules: { types: "ZIP ISO R0*", capture: true, torrents: true, bypassKey: "Ctrl" } });
+  ({ a, e } = t.click("https://x.test/go?f=k", { ctrlKey: true }));
+  assert.ok(!e.defaultPrevented && a.clicks === 0, "Ctrl: the browser's own click (a new tab), not stopped");
+  await t.settle();
+  assert.deepEqual(t.sent.slice(0, 2), [{ type: "bypass", url: "https://x.test/go?f=k", press: true }, { type: "bypass", url: "https://x.test/go?f=k" }], "said at the press and the click");
+  // A plain click on the same link cancels the bypass still pending on it.
+  ({ a, e } = t.click("https://x.test/go?f=k"));
+  await t.settle();
+  assert.deepEqual(t.sent.at(-1), { type: "plain-click", url: "https://x.test/go?f=k" }, "a plain click cancels the pending bypass");
+  // Ctrl with another modifier opens a tab or window: that is the browser's own, but said.
+  for (const keys of [{ shiftKey: true }, { metaKey: true }, { altKey: true }, { button: 1 }]) {
+    ({ a, e } = t.click("https://x.test/go?f=m", { ctrlKey: true, ...keys }));
+    await t.settle();
+    assert.ok(!e.defaultPrevented && a.clicks === 0, `Ctrl with ${JSON.stringify(keys)}`);
+    assert.deepEqual(t.sent.at(-1), { type: "bypass", url: "https://x.test/go?f=m" });
+  }
+  // Alt on its own is now one of the browser's modifiers: no bypass is said.
+  const said = t.sent.length;
+  ({ a, e } = t.click("https://x.test/f/a.zip", { altKey: true }));
+  await t.settle();
+  assert.ok(!e.defaultPrevented && a.clicks === 0 && t.sent.length === said, "Alt is no longer the bypass key");
+  // A magnet link clicked with Ctrl is the browser's, as one clicked with Alt is by default.
+  const magnet = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Show";
+  t = await run({ firefox: false, taken: true, torrents: true, rules: { types: "ZIP ISO R0*", capture: true, torrents: true, bypassKey: "Ctrl" } });
+  ({ a, e } = t.click(magnet, { ctrlKey: true }));
+  await t.settle();
+  assert.ok(!e.defaultPrevented && a.clicks === 0 && !t.sent.some((m) => m.type === "magnet"), "Ctrl + magnet is left to the browser");
+  ({ a, e } = t.click(magnet));
+  await t.settle();
+  assert.deepEqual(t.sent.at(-1), { type: "magnet", url: magnet }, "a plain click still goes to MDM");
+  ok("Options' bypass key: Ctrl leaves the link to the browser and keeps the browser's own click; Alt no longer does; magnets follow it");
+
+  // Delete is not a mouse-event modifier: page.js hears it on keydown, keeps it until keyup or a
+  // lost focus, and uses it in place of the old Cmd choice.
+  t = await run({ firefox: false, taken: true, rules: { types: "ZIP ISO R0*", capture: true, torrents: true, bypassKey: "Delete" } });
+  ({ a, e } = t.click("https://x.test/go?f=d", { deleteKey: true }));
+  assert.ok(!e.defaultPrevented && a.clicks === 0, "Delete: the browser's own click, not stopped");
+  await t.settle();
+  assert.deepEqual(t.sent.slice(0, 2), [{ type: "bypass", url: "https://x.test/go?f=d", press: true }, { type: "bypass", url: "https://x.test/go?f=d" }], "said at the press and the click");
+  // `Del` (the key's other label) works too.
+  ({ a, e } = t.click("https://x.test/go?f=del", { deleteKey: "Del" }));
+  await t.settle();
+  assert.ok(!e.defaultPrevented && t.sent.filter((m) => m.url === "https://x.test/go?f=del").length >= 2, "Del: the same key");
+  // Delete with Ctrl (a new tab) is the browser's own, but still said.
+  for (const keys of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }, { shiftKey: true }, { button: 1 }]) {
+    ({ a, e } = t.click("https://x.test/go?f=o", { deleteKey: true, ...keys }));
+    await t.settle();
+    assert.ok(!e.defaultPrevented && a.clicks === 0, `Delete with ${JSON.stringify(keys)}`);
+    assert.deepEqual(t.sent.at(-1), { type: "bypass", url: "https://x.test/go?f=o" });
+  }
+  // Losing focus while Delete is down clears it: no stuck bypass on the next click.
+  const beforeHold = t.sent.filter((m) => m.type === "bypass").length;
+  t.keyDown("Delete");
+  t.blur();
+  ({ a, e } = t.click("https://x.test/go?f=blur"));
+  await t.settle();
+  assert.ok(
+    !e.defaultPrevented && a.clicks === 0 && t.sent.filter((m) => m.type === "bypass").length === beforeHold,
+    "blur clears Delete",
+  );
+  // A magnet link clicked with Delete is left to the browser.
+  const deleteMagnet = "magnet:?xt=urn:btih:89abcdef0123456789abcdef0123456789abcdef01&dn=Show";
+  ({ a, e } = t.click(deleteMagnet, { deleteKey: true }));
+  await t.settle();
+  assert.ok(!e.defaultPrevented && a.clicks === 0 && !t.sent.some((m) => m.type === "magnet"), "Delete + magnet is left to the browser");
+  ok("Options' bypass key: held Delete (or Del) leaves the link to the browser, clears on blur; magnets follow it");
+
+  // A download or navigation can take focus before Delete's keyup reaches the page. The trusted
+  // click still ends the press, or every later click on the page would be bypassed too.
+  t = await run({ firefox: false, taken: true, rules: { types: "ZIP", capture: true, torrents: true, bypassKey: "Delete" } });
+  t.keyDown("Delete");
+  ({ a, e } = t.click("https://x.test/held.zip"));
+  await t.settle();
+  assert.ok(!e.defaultPrevented && t.sent.some((m) => m.type === "bypass" && m.url === "https://x.test/held.zip"), "the first click is bypassed with Delete held");
+  const afterHeld = t.sent.length;
+  ({ a, e } = t.click("https://x.test/next.zip"));
+  await t.settle();
+  assert.ok(!e.defaultPrevented, "the next click is the browser's own");
+  assert.deepEqual(t.sent.slice(afterHeld), [{ type: "plain-click", url: "https://x.test/next.zip" }], "a lost keyup does not bypass the next click");
+  // Also when the page stops the click before it reaches the window again.
+  t.keyDown("Delete");
+  t.click("https://x.test/stopped.zip", {}, undefined, () => false);
+  await t.settle();
+  const afterStopped = t.sent.length;
+  t.click("https://x.test/after-stopped.zip");
+  await t.settle();
+  assert.deepEqual(t.sent.slice(afterStopped), [{ type: "plain-click", url: "https://x.test/after-stopped.zip" }], "a click the page stopped ends the press too");
+  ok("Delete: a trusted click ends the press, so a lost keyup cannot bypass every later click");
+
+  // A rules refresh reaching the page while Delete is held must not clear it (the keydown that
+  // asked for the refresh is often the Delete press of the click about to happen); changing the
+  // key away from Delete ends the held press.
+  t = await run({ firefox: false, taken: true, rules: { types: "ZIP", capture: true, torrents: true, bypassKey: "Delete" } });
+  t.keyDown("Delete");
+  t.changeRules({ types: "ZIP", capture: true, torrents: true, bypassKey: "Delete" });
+  ({ a, e } = t.click("https://x.test/go?f=held"));
+  await t.settle();
+  assert.ok(!e.defaultPrevented && t.sent.some((m) => m.type === "bypass" && m.url === "https://x.test/go?f=held"), "a same-key refresh keeps the held Delete");
+  t.keyUp("Delete");
+  t.keyDown("Delete");
+  t.changeRules({ types: "ZIP", capture: true, torrents: true, bypassKey: "Alt" });
+  ({ a, e } = t.click("https://x.test/go?f=switched"));
+  await t.settle();
+  assert.ok(
+    !e.defaultPrevented && !t.sent.some((m) => m.type === "bypass" && m.url === "https://x.test/go?f=switched"),
+    "a changed key no longer uses the held Delete",
+  );
+  ok("a rules refresh keeps a held Delete when the key stays Delete, and clears it when the key changes");
+
+  // The scenario: the key was Delete and link A was bypassed; the page is left, Options changes
+  // the key to Alt, and returning to the page asks for the rules at once (even if the last
+  // learned ones were fresh): a key press after leaving, or focus returning, so Alt+click
+  // bypasses and a Delete+click does not.
+  {
+    t = await run({
+      firefox: false,
+      taken: true,
+      rules: { types: "ZIP", capture: true, torrents: true, bypassKey: "Delete" },
+    });
+    ({ a, e } = t.click("https://x.test/a.zip", { deleteKey: true }));
+    await t.settle();
+    assert.ok(!e.defaultPrevented && t.sent.some((m) => m.type === "bypass" && m.url === "https://x.test/a.zip"), "Delete+click A bypasses");
+    t.blur();
+    t.setRules({ types: "ZIP", capture: true, torrents: true, bypassKey: "Alt" });
+    const beforeAsk = t.sent.filter((m) => m.type === "rules").length;
+    t.keyDown("Alt");
+    await t.settle();
+    assert.equal(t.sent.filter((m) => m.type === "rules").length, beforeAsk + 1, "a key press after leaving asks for the rules");
+    assert.equal(t.sent.at(-1).away, true, "the question says the page was away");
+    ({ a, e } = t.click("https://x.test/b.zip", { altKey: true }));
+    await t.settle();
+    assert.ok(e.defaultPrevented && a.clicks === 1, "Alt+click B bypasses with the new key");
+    const bypassForC = t.sent.filter((m) => m.type === "bypass" && m.url === "https://x.test/c.zip").length;
+    ({ a, e } = t.click("https://x.test/c.zip", { deleteKey: true }));
+    await t.settle();
+    assert.ok(
+      !e.defaultPrevented && a.clicks === 0 && t.sent.filter((m) => m.type === "bypass" && m.url === "https://x.test/c.zip").length === bypassForC,
+      "Delete+click C does not bypass",
+    );
+    // Returning by focus (no key press) asks too.
+    t.blur();
+    t.setRules({ types: "ZIP", capture: true, torrents: true, bypassKey: "Delete" });
+    const beforeFocus = t.sent.filter((m) => m.type === "rules").length;
+    t.focus();
+    await t.settle();
+    assert.equal(t.sent.filter((m) => m.type === "rules").length, beforeFocus + 1, "focus return asks for the rules");
+    assert.equal(t.sent.at(-1).away, true, "the question says the page was away");
+    ok("after leaving the page, returning to it asks for the changed bypass key before the click");
+  }
+
+  // Switching to another application can miss the page's blur/focus events: polling hasFocus()
+  // catches the loss and the return, and the return asks for the rules with away.
+  {
+    t = await run({
+      firefox: false,
+      taken: true,
+      rules: { types: "ZIP", capture: true, torrents: true, bypassKey: "Delete" },
+    });
+    t.setFocus(false);
+    t.poll();
+    t.setRules({ types: "ZIP", capture: true, torrents: true, bypassKey: "Alt" });
+    const before = t.sent.filter((m) => m.type === "rules").length;
+    t.poll();
+    assert.equal(t.sent.filter((m) => m.type === "rules").length, before, "still unfocused: no question");
+    t.setFocus(true);
+    t.poll();
+    await t.settle();
+    assert.equal(t.sent.filter((m) => m.type === "rules").length, before + 1, "focus return by polling asks for the rules");
+    assert.equal(t.sent.at(-1).away, true);
+    ({ a, e } = t.click("https://x.test/p.zip", { altKey: true }));
+    await t.settle();
+    assert.ok(e.defaultPrevented && a.clicks === 1, "Alt+click bypasses after the polled return");
+    // A hidden tab isn't polled; shown again, it is.
+    assert.ok(t.polling(), "polled while shown");
+    t.visibility("hidden");
+    assert.ok(!t.polling(), "not while hidden");
+    t.visibility("visible");
+    assert.ok(t.polling(), "again once shown");
+    ok("polling focus catches a switch to another application and back, only in a page that is shown");
+  }
+
+  // A page dispatches events of its own (not trusted): none of them holds or lets go of the key,
+  // and none has the rules asked for.
+  {
+    const own = async () => {
+      const page = await run({ firefox: false, taken: true, rules: { types: "ZIP", capture: true, torrents: true, bypassKey: "Delete" } });
+      return { page, count: (type) => page.sent.filter((m) => m.type === type).length };
+    };
+    let { page, count } = await own();
+    page.keyDown("Delete", false);
+    page.click("https://x.test/fake-down.zip");
+    await page.settle();
+    assert.equal(count("bypass"), 0, "keydown: a page can't hold Delete");
+    for (const [what, fake] of [
+      ["keyup", () => page.keyUp("Delete", false)],
+      ["blur", () => page.blur(false)],
+      ["visibilitychange", () => page.visibility("visible", false)],
+    ]) {
+      ({ page, count } = await own());
+      page.keyDown("Delete");
+      fake();
+      page.click("https://x.test/fake-up.zip");
+      await page.settle();
+      assert.equal(count("bypass"), 2, `${what}: a page can't let go of the held Delete`);
+    }
+    // Away for real: the page's own events don't ask for the rules, the user's do.
+    for (const [what, act] of [
+      ["keydown", (trusted) => page.keyDown("a", trusted)],
+      ["focus", (trusted) => page.focus(trusted)],
+      ["visibilitychange", (trusted) => page.visibility("visible", trusted)],
+      ["pointerdown", (trusted) => page.pointerDown(trusted)],
+    ]) {
+      ({ page, count } = await own());
+      page.blur();
+      act(false);
+      await page.settle();
+      assert.equal(count("rules"), 0, `${what}: the page's own asks nothing`);
+      act(true);
+      await page.settle();
+      assert.equal(count("rules"), 1, `${what}: the user's asks`);
+    }
+    // Not away: a blur or a hidden tab the page made up doesn't count as leaving it.
+    for (const [what, act] of [["blur", () => page.blur(false)], ["visibilitychange", () => page.visibility("hidden", false)]]) {
+      ({ page, count } = await own());
+      act();
+      page.keyDown("a");
+      await page.settle();
+      assert.equal(count("rules"), 0, `${what}: the page isn't away`);
+    }
+    ok("a page's own events never hold or let go of the bypass key, nor have the rules asked for");
+  }
+
+  // The page's traces (`mdmDebug`) hold no address either.
+  for (const bypassKey of ["Alt", "Ctrl", "Delete"]) {
+    t = await run({ firefox: false, taken: true, mdmDebug: true, rules: { types: "ZIP", capture: true, torrents: true, bypassKey, excludedSites: "private-site.test" } });
+    const held = { Alt: { altKey: true }, Ctrl: { ctrlKey: true }, Delete: { deleteKey: true } }[bypassKey];
+    t.click("https://private-link.test/a.zip?token=s3cret", held);
+    await t.settle();
+    t.click("https://private-link.test/b.zip?token=s3cret");
+    t.click("magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=private-name");
+    await t.settle();
+    t.blur();
+    t.focus();
+    await t.settle();
+    for (const tag of ["press", "click", "page-learn", "page-ask-rules"]) assert.ok(t.logs.some((l) => l.includes(`[mdm:${tag}]`)), `${bypassKey}: ${tag} is traced`);
+    assert.ok(!/https?:|magnet:\?|private-|s3cret/.test(t.logs.join("\n")), `${bypassKey}: no address in the page's traces`);
+  }
+  ok("the page's traces hold no address");
 
   // #2025: plain clicks on magnet:? links in every browser while rules take torrents; modifier
   // clicks and pages that preventDefault stay the browser's; background `magnet` checks rules.

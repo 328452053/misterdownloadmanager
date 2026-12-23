@@ -151,6 +151,7 @@ PLACEHOLDERS = {
     "text": "text the user searched for", "mb": "a number of megabytes",
     "hours": "a number of hours", "h": "hours", "m": "minutes", "s": "seconds",
     "name": "a file name", "count": "a number", "rate": "a speed such as \"1.2 MB/sec\"",
+    "key": "a key name such as \"Alt\"",
 }
 NOTE = re.compile(r"//\s*i18n:\s*(.*)$")
 # A text chosen before it is translated (an `if`/`match` arm, a tuple, `Some(…)`, a `let`): a

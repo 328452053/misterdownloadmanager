@@ -79,8 +79,8 @@ enum Sub {
     /// General → Download panels → Edit...: (the button over videos on, its size (#1278), its
     /// scale in percent (#1923), the sites it stays off, what Export / Import said).
     Panels(bool, PanelSize, u16, String, String),
-    /// General → Keys...: (also take the files the browser would open).
-    Keys(bool),
+    /// General → Keys...: (also take the files the browser would open, the bypass key).
+    Keys(bool, String),
     /// Downloads → Customize "Download progress" dialog → Edit... (#1041, #1966, #3020): (show
     /// it when a download starts, starts it minimized, download windows stack in a corner).
     Progress {
@@ -602,7 +602,12 @@ impl OptionsDialog {
                     stack: self.s.stack_download_windows,
                 })
             }
-            "keys" => self.sub = Some(Sub::Keys(self.s.capture_opened)),
+            "keys" => {
+                self.sub = Some(Sub::Keys(
+                    self.s.capture_opened,
+                    self.s.capture_bypass_key.clone(),
+                ))
+            }
             // Export / Import... (#1891).
             "settings" => self.sub = Some(Sub::Transfer),
             "certs" => {
@@ -1998,7 +2003,10 @@ impl OptionsDialog {
         )
         .clicked()
         {
-            self.sub = Some(Sub::Keys(self.s.capture_opened));
+            self.sub = Some(Sub::Keys(
+                self.s.capture_opened,
+                self.s.capture_bypass_key.clone(),
+            ));
         }
         // The last two rows only 7 px lower, not a whole row: the gap under Keys gives the rest,
         // so the panels row keeps its space above OK (#2661).
@@ -6815,7 +6823,8 @@ impl OptionsDialog {
                     Outcome::Closed => {}
                 }
             }
-            Sub::Keys(mut opened) => {
+            Sub::Keys(mut opened, mut bypass) => {
+                let extra = crate::dialogs::grow_extra(ctx, "opt-keys");
                 let out = window(
                     ctx,
                     "opt-keys",
@@ -6823,36 +6832,98 @@ impl OptionsDialog {
                     "Keys",
                     [
                         400.0,
-                        160.0 + crate::app::phone::phone_buttons_extra(ctx, 1),
+                        176.0 + extra + crate::app::phone::phone_buttons_extra(ctx, 1),
                     ],
                     false,
                     LIGHT_BG(),
                     |ui, o| {
                         let p = ui.painter().clone();
-                        winui::paragraph(
+                        let key = crate::settings::bypass_key_label(&bypass);
+                        // On a Mac Ctrl isn't in the list (Ctrl+click is the context menu), so the
+                        // note under the list speaks of Shift only there.
+                        let hint = if cfg!(target_os = "macos") {
+                            // i18n: Options → General → Keys, under the key list (Mac): Shift+click still opens a new window; with Shift chosen here, a download that starts stays with the browser
+                            crate::i18n::t(
+                                "Shift+click still opens a new window; with Shift chosen, the download stays with the browser.",
+                            )
+                        } else {
+                            // i18n: Options → General → Keys, under the key list: Ctrl+click and Shift+click still open a new tab or window; with Ctrl or Shift chosen here, a download that starts stays with the browser
+                            crate::i18n::t(
+                                "Ctrl+click and Shift+click still open a new tab or window; with Ctrl or Shift chosen, the download stays with the browser.",
+                            )
+                        };
+                        let text = format!(
+                            "{}\n\n{}",
+                            crate::i18n::fmt(
+                                // i18n: Options → General → Keys: the key named by {key} (Alt, Ctrl, Shift or Delete) is held while clicking a link to leave its download to the browser
+                                crate::i18n::t(
+                                    "Hold {key} while clicking a link to let the browser download it instead of Mister Download Manager.",
+                                ),
+                                &[("key", &crate::i18n::ltr(key))],
+                            ),
+                            hint,
+                        );
+                        let lines = winui::paragraph(
                             &p,
                             o.x + 14.0,
                             o.y + 22.0,
-                            crate::i18n::t(
-                                "Hold Alt while clicking a link to let the browser download it instead of Mister Download Manager.",
-                            ),
+                            &text,
                             LIGHT_TEXT(),
                             o.x + 386.0,
                             14.0,
                         );
+                        // What the sentence took beyond its two lines: the controls move down and
+                        // the window grows.
+                        let dy = lines.saturating_sub(2) as f32 * 14.0;
+                        crate::dialogs::grow_px(ui.ctx(), "opt-keys", dy);
+                        let label = crate::i18n::t("Key to hold:");
+                        let keys = mdm_ipc::capture::OFFERED_BYPASS_KEYS;
+                        let labels = crate::settings::offered_bypass_key_labels();
+                        let combo_w = winui::combo_fit_width(&p, &labels, 80.0, 140.0);
+                        let combo_x = (14.0 + winui::text_width(&p, label) + 10.0)
+                            .clamp(110.0, 386.0 - combo_w);
+                        let (rc, cut) = winui::label_into(
+                            &p,
+                            o.x + 14.0,
+                            o.y + 68.0 + dy,
+                            label,
+                            LIGHT_TEXT(),
+                            o.x + combo_x - 6.0,
+                            o.x + 14.0,
+                        );
+                        if cut {
+                            winui::full_on_hover(ui, rc, "opt-keys-label", label);
+                        }
+                        let at = keys
+                            .iter()
+                            .position(|k| *k == mdm_ipc::capture::clean_bypass_key(&bypass))
+                            .unwrap_or(0);
+                        if let Some(i) = winui::combo_light(
+                            ui,
+                            r(o, combo_x, 54.0 + dy, combo_w, 21.0),
+                            &labels,
+                            at,
+                            true,
+                            "opt-keys-bypass",
+                        ) {
+                            bypass = keys[i].to_owned();
+                        }
                         winui::checkbox_light(
                             ui,
-                            o + vec2(14.0, 70.0),
+                            o + vec2(14.0, 88.0 + dy),
                             &mut opened,
                             "Also take files the browser would open (PDF, music, video)",
                             true,
                         );
-                        ok_cancel(ui, o, 232.0, 127.0, true)
+                        ok_cancel(ui, o, 232.0, 144.0 + dy, true)
                     },
                 );
                 match out {
-                    Outcome::Open => self.sub = Some(Sub::Keys(opened)),
-                    Outcome::Done(()) => self.s.capture_opened = opened,
+                    Outcome::Open => self.sub = Some(Sub::Keys(opened, bypass)),
+                    Outcome::Done(()) => {
+                        self.s.capture_opened = opened;
+                        self.s.capture_bypass_key = bypass;
+                    }
                     Outcome::Closed => {}
                 }
             }

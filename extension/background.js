@@ -36,6 +36,23 @@ const APP_NAME = ext.runtime.getBrowserInfo
 
 const t = (key, ...subs) => ext.i18n.getMessage(key, subs) || key;
 
+// Developer tracing, off by default: set `mdmDebug` to true in the extension's local storage
+// (`chrome.storage.local.set({mdmDebug: true})` in this service worker's console). A trace never
+// holds an address, a site or a file name: they can carry sign-in tokens and say what was visited.
+let mdmDebug = false;
+ext.storage.local.get({ mdmDebug: false }).then((v) => (mdmDebug = Boolean(v.mdmDebug)), () => {});
+ext.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.mdmDebug) mdmDebug = Boolean(changes.mdmDebug.newValue);
+  if (area === "local" && changes.rules) {
+    const old = changes.rules.oldValue || {};
+    const next = changes.rules.newValue || {};
+    dbg("rules-stored", { oldAt: old.at, newAt: next.at, oldKey: old.bypassKey, newKey: next.bypassKey, oldCapture: old.capture, newCapture: next.capture });
+  }
+});
+const dbg = (tag, data) => {
+  if (mdmDebug) console.log(`[mdm:${tag}]`, data);
+};
+
 // ---- the native host ---------------------------------------------------------------------
 
 // How long an answer may take: the host starts Mister Download Manager when it isn't running
@@ -964,7 +981,19 @@ ext.tabs.onRemoved.addListener((id) => {
 // `torrents`: false while the app's Torrent settings leave .torrent files to the browser (#1058;
 // a host before it doesn't say, and takes them as listed). `magnets`: false while they leave
 // magnet links to it (#1958: saving .torrent links as files takes no magnet link).
+// `bypassKey`: the key held while clicking a link to leave its download to the browser (Options →
+// General → Keys): Alt, Ctrl, Shift or Delete; Alt from a host before it says.
+const BYPASS_KEYS = ["Alt", "Ctrl", "Shift", "Delete"];
+const cleanBypassKey = (key) => (key === "Del" ? "Delete" : BYPASS_KEYS.includes(key) ? key : "Alt");
 let rules = null;
+// A console handle: `__mdmDebugState()` in the service worker shows what is cached right now,
+// without the excluded sites and addresses.
+globalThis.__mdmDebugState = () => ({
+  mdmDebug,
+  rules: rules && { bypassKey: rules.bypassKey, capture: rules.capture, opened: rules.opened, at: rules.at },
+  rulesAskedAt,
+  why: status && status.why,
+});
 
 async function storedRules() {
   if (!rules) rules = (await ext.storage.local.get({ rules: null })).rules;
@@ -973,11 +1002,51 @@ async function storedRules() {
 
 // One question at a time: callers meanwhile get its answer.
 let asking = null;
-// When Safari's page.js last had them asked for (once a minute at most, from every page).
+// When the rules were last asked for (the popup, a focus change, a page's key press): at most
+// once a second.
 let rulesAskedAt = 0;
 function refreshRules() {
   asking = asking || askRules().finally(() => (asking = null));
   return asking;
+}
+
+// Options changed in the app reach the extension without opening the popup: the host reads
+// downloads.json fresh on every question. The local app's settings can only change while the
+// browser is not focused (server mode and the remote API have no settings route), so losing
+// focus marks the rules possibly changed and regaining it asks the host once. A page shown again
+// (another tab chosen) says it was away too, in case the browser's own focus event was missed: that
+// asks the host only when the rules are older than RULES_AWAY_MS (each question starts the host's
+// program). A minute's fallback covers a file edited by hand or a future API.
+const RULES_ASK_EVERY_MS = 1000;
+const RULES_FRESH_MS = 1500;
+const RULES_AWAY_MS = 10000;
+const RULES_MAX_AGE_MS = 60000;
+let rulesMayHaveChanged = false;
+// Kept in storage too: the worker may sleep while the browser is away.
+async function rulesAway() {
+  if (!rulesMayHaveChanged) {
+    const v = await ext.storage.local.get({ rulesMayHaveChanged: false });
+    if (v.rulesMayHaveChanged) rulesMayHaveChanged = true;
+  }
+  return rulesMayHaveChanged;
+}
+function rulesFreshNow() {
+  if (!rulesMayHaveChanged) return;
+  rulesMayHaveChanged = false;
+  ext.storage.local.set({ rulesMayHaveChanged: false }).catch(() => {});
+}
+async function refreshRulesSoon(maxAgeMs = RULES_MAX_AGE_MS, force = false) {
+  const r = await storedRules();
+  const now = Date.now();
+  const away = await rulesAway();
+  if (r && !away && now - r.at <= maxAgeMs) return r;
+  // Throttled: share the question in flight, or the stored rules when it brings none (a host
+  // that can't be reached must not hide the rules already known).
+  if (!force && now - rulesAskedAt < RULES_ASK_EVERY_MS) {
+    return (asking ? await asking.catch(() => null) : null) || r;
+  }
+  rulesAskedAt = now;
+  return (await refreshRules().catch(() => null)) || r;
 }
 
 async function askRules() {
@@ -994,9 +1063,13 @@ async function askRules() {
       torrents: reply.torrents !== false,
       // A host before #1958 doesn't say: magnet links follow `torrents`, as they did.
       magnets: typeof reply.magnets === "boolean" ? reply.magnets : reply.torrents !== false,
+      // A host before the Keys setting doesn't say: Alt, as it was.
+      bypassKey: cleanBypassKey(reply.bypassKey),
       at: Date.now(),
     };
     await ext.storage.local.set({ rules });
+    rulesFreshNow();
+    dbg("host-rules", { ok: reply.ok, bypassKey: reply.bypassKey, storedKey: rules.bypassKey, capture: rules.capture, opened: rules.opened, minKb: rules.minKb, magnets: rules.magnets, at: rules.at });
     await syncOpenedRule();
     return rules;
   }
@@ -1004,23 +1077,51 @@ async function askRules() {
   // keeps the files it would open).
   if (await remoteTarget()) {
     // `guessed`: no MDM said them (the media list keeps its own floor, `listedFrom`).
-    rules = { types: DEFAULT_TYPES, capture: true, excludedSites: "", excludedAddresses: [], opened: false, minKb: 0, torrents: true, magnets: true, guessed: true, at: Date.now() };
+    rules = { types: DEFAULT_TYPES, capture: true, excludedSites: "", excludedAddresses: [], opened: false, minKb: 0, torrents: true, magnets: true, guessed: true, bypassKey: "Alt", at: Date.now() };
     // Kept as the app's are: Safari's page.js holds links by the stored copy.
     await ext.storage.local.set({ rules });
+    rulesFreshNow();
+    dbg("host-rules-fallback", { why: "no-host", bypassKey: rules.bypassKey, at: rules.at });
     return rules;
   }
+  dbg("host-rules", { ok: false, why: "no-rules" });
   return null;
 }
 
-// The rules to decide by now: the stored ones at once (refreshed meanwhile once a minute old;
-// the host checks every offer again), else asked. None while the host can't be reached: then
-// the browser keeps everything.
+// The rules to decide by now: the stored ones while fresh, else the fresh ones asked for (the
+// host checks every offer again). None while the host can't be reached: then the browser keeps
+// everything.
 async function currentRules() {
   const r = await storedRules();
   const { why } = await readStatus();
-  if (!r || (why && why !== "update-app")) return refreshRules();
-  if (Date.now() - r.at > 60000) refreshRules();
-  return r;
+  const age = r ? Date.now() - r.at : null;
+  const broken = Boolean(why && why !== "update-app");
+  const away = await rulesAway();
+  const refresh = !r || broken || away || age > RULES_MAX_AGE_MS;
+  dbg("rules-cache", { at: r && r.at, ageMs: age, key: r && r.bypassKey, capture: r && r.capture, why, away, refresh });
+  if (!refresh) return r;
+  const fresh = await refreshRules().catch(() => null);
+  return broken ? fresh : fresh || r;
+}
+
+// Options changed while the browser was away: losing focus marks the rules possibly changed (the
+// local app could have been used), and regaining focus asks the host once. Switching tabs or
+// windows within the browser changes nothing.
+if (ext.windows?.onFocusChanged?.addListener) {
+  ext.windows.onFocusChanged.addListener((id) => {
+    const none = id === (ext.windows.WINDOW_ID_NONE ?? -1);
+    dbg("focus-change", { id, none });
+    if (none) {
+      rulesMayHaveChanged = true;
+      ext.storage.local.set({ rulesMayHaveChanged: true }).catch(() => {});
+    } else {
+      // Gaining focus implies the window lost it before: if that loss event was missed (a
+      // sleeping worker), still refresh when the stored rules aren't fresh.
+      rulesAway()
+        .then((away) => refreshRulesSoon(away ? RULES_MAX_AGE_MS : RULES_FRESH_MS, away))
+        .catch(() => {});
+    }
+  });
 }
 
 function typePatterns(list) {
@@ -1144,7 +1245,7 @@ async function noteLeft(why, name, url, incognito, told) {
   await native({ declined: { why, name: declined.name, site: declined.site }, ...(incognito ? { private: true } : {}) });
 }
 
-// ---- what the page told us: forms posted, links clicked with Alt -------------------------
+// ---- what the page told us: forms posted, links clicked with the bypass key ---------------
 
 // Forms posted in a page or frame, by address: a download they lead to is posted again by the
 // app, with the same body (it can't be sent as a GET). Kept two minutes.
@@ -1344,7 +1445,8 @@ function firstUrl(item) {
   return r && Date.now() - r.at < 120000 ? r.from : item.url;
 }
 
-// Links clicked with Alt (Option on a Mac) held (page.js): the browser keeps their download. By
+// Links clicked with the bypass key held (page.js; Options → General → Keys, Alt by default): the
+// browser keeps their download. By
 // the link's address (the click's own download, the start of a redirect), and once per click the
 // download that follows it under another address (#332): one whose referrer is the link's own
 // page (a bot check's page that sends to the file once its script ran, #1494), or, in the next
@@ -1352,39 +1454,51 @@ function firstUrl(item) {
 // page the link was on (a page's script that starts the download, a link to a page whose script
 // does).
 const bypass = new Map(); // address -> {at, tab, page, used}
-// The link can include a #part that the browser leaves off the request or its redirects.
-// Keep the query and any encoded # in the address.
-function clickAddress(url) {
-  return url.split("#", 1)[0];
-}
-
 // The page a link opens may be a site's bot check ("Just a moment...", Cloudflare's): its script
 // runs in the tab (some want a box ticked) before the file comes. The link's own address, and a
 // download its page starts, stay the browser's that long; anything else only BYPASS_MS.
 const BYPASS_CHECK_MS = 60000;
 const BYPASS_MS = 10000;
-// The press and the click that follow it: page.js says the same Alt+click twice this close
+// The press and the click that follow it: page.js says the same bypass-key click twice this close
 // together, and only the first lets the browser's download through.
 const BYPASS_PRESS_MS = 2000;
+// Links clicked plainly, by address, kept as long as a bypass is: what such a click downloads is
+// MDM's, whatever bypass-key click on another link came before it (with Ctrl or Shift chosen,
+// every link opened in a new tab or window is one).
+const plainClicks = new Map(); // address -> {at}
+// The one form of a link's address `bypass` and `plainClicks` are kept and looked up by: without
+// its #part, which the browser leaves off the request or its redirects. The query stays, and any
+// encoded # in it.
+const clickKey = (url) => url.split("#", 1)[0];
 
-// `clicked`: the download is a link the user just clicked without Alt (Safari's `link`), never
-// one that follows an Alt+click.
+// `clicked`: the download is a link the user just clicked without the bypass key (Safari's `link`),
+// never one that follows a bypass-key click.
 function altClicked(item, url, first, clicked = false) {
   forget(bypass, BYPASS_CHECK_MS);
-  const exact = [item.url, url, first].map((u) => u && bypass.get(clickAddress(u))).find(Boolean);
+  forget(plainClicks, BYPASS_CHECK_MS);
+  const keys = [item.url, url, first].filter(Boolean).map(clickKey);
+  // When this download's link was last clicked plainly: only a bypass-key click after it counts.
+  const plainAt = Math.max(0, ...keys.map((k) => plainClicks.get(k)?.at || 0));
+  // One bypass click leaves one download to the browser: a used entry doesn't match again, so a
+  // normal click on the same link later is MDM's until the bypass key is held once more.
+  const exact = keys.map((k) => bypass.get(k)).find((b) => b && !b.used && b.at > plainAt);
   if (exact) {
     exact.used = true;
+    dbg("download-left", { why: "exact-url", ageMs: Date.now() - exact.at });
     return true;
   }
   if (clicked) return false;
   const ref = item.referrer || "";
   const now = Date.now();
   for (const [link, b] of bypass) {
-    if (b.used) continue;
+    if (b.used || b.at <= plainAt) continue;
     const soon = now - b.at <= BYPASS_MS;
     const tab = soon && Number.isInteger(item.tabId) && item.tabId >= 0 && item.tabId === b.tab;
-    if (tab || linkPage(ref, link) || (soon && (fromPage(ref, link) || fromPage(ref, b.page)))) {
+    const onLink = linkPage(ref, link);
+    const onPage = soon && (fromPage(ref, link) || fromPage(ref, b.page));
+    if (tab || onLink || onPage) {
       b.used = true;
+      dbg("download-left", { why: tab ? "same-tab" : onLink ? "link-page" : "from-page", ageMs: now - b.at });
       return true;
     }
   }
@@ -3371,8 +3485,8 @@ function weTransferWorkerOnly(...urls) {
 
 // The file name to offer the app the download under (`{name}`), or why Options leave it to
 // the browser (`{left, name}`), or null: the browser keeps it and there is nothing to say (not a
-// web address, paused, Alt held, a form that can't be posted again, MDM not reached).
-// `clicked`: a link just clicked without Alt (Safari's `link`, see `altClicked`).
+// web address, paused, the bypass key held, a form that can't be posted again, MDM not reached).
+// `clicked`: a link just clicked without the bypass key (Safari's `link`, see `altClicked`).
 async function candidate(item, url, clicked = false) {
   if (!/^https?:/i.test(url)) return null; // blob:, data:, file: stay the browser's
   const { paused } = await ext.storage.local.get({ paused: false });
@@ -3380,7 +3494,7 @@ async function candidate(item, url, clicked = false) {
   const first = firstUrl(item);
   const page = pageForSiteRules(item, first, url);
   if (await onPausedSite(item, first, url, page)) return null; // the popup's "Pause on this site" (#2741)
-  if (altClicked(item, url, first, clicked) || postOf(first) === null) return null; // Alt; a form not to post again
+  if (altClicked(item, url, first, clicked) || postOf(first) === null) return null; // the bypass key; a form not to post again
   if (DRIVE_PRINT_PDF.test(first) || DRIVE_PRINT_PDF.test(url)) return null;
   if (colabRuntimeProxy(first, url)) return null;
   if (telegramWebStream(first, url)) return null;
@@ -3444,7 +3558,7 @@ async function offer(item, url, name, nameGuessed = false) {
 }
 
 // Safari: a link clicked in a page (page.js) that may be a download, offered as the browser's own
-// downloads are: through `candidate` (Options' rules, Alt, pause) then `offer`. `{taken: true}`
+// downloads are: through `candidate` (Options' rules, the bypass key, pause) then `offer`. `{taken: true}`
 // when the app took it; else page.js lets the click go on, so nothing is lost. The link's file
 // name is its `download` attribute's (`name`), else its address's (Safari names a download only
 // when it starts, which is too late).
@@ -3698,7 +3812,7 @@ if (SAFARI) {
 // Options → General in the app: also take the listed types the browser shows or plays when a
 // link leads to one, or a page shows one in a frame, an <embed> or an <object> (a course's PDF,
 // #1087). Chromium: a session rule marks such answers as attachments, so they come down the
-// download path above (where the rules and Alt apply). Firefox: taken from the answer as a
+// download path above (where the rules and the bypass key apply). Firefox: taken from the answer as a
 // download is (`headersReceived`), else it opens. A file a page's script fetches (its own PDF
 // viewer reading it, then showing what it read) stays the page's: taken, the page would get
 // nothing and say the file failed to load.
@@ -5015,23 +5129,39 @@ async function pageMessage(m, sender) {
   if (m.type === "magnet" && typeof m.url === "string") {
     return magnet(m.url, page || "", Boolean(tab.incognito));
   }
-  // Safari's page.js, at each page: the rules it holds links by, refreshed when old (see `link`).
+  // page.js asks when a key that may be the bypass key goes down (and Safari's at each page):
+  // Options changed in the app apply to the click that follows. The answer carries the rules so
+  // the page learns them at once, not only through storage.
   if (m.type === "rules") {
-    const r = await storedRules();
-    if ((!r || Date.now() - r.at > 60000) && Date.now() - rulesAskedAt > 60000) {
-      rulesAskedAt = Date.now();
-      refreshRules().catch(() => {});
-    }
+    // A page returning from being away is answered from the host if the stored copy is older than
+    // RULES_AWAY_MS (or the background's away flag is set); a recently refreshed copy stands.
+    // Traced here so the page's request is visible in the worker console too (page.js's logs go
+    // to the web page's DevTools console).
+    dbg("rules-question", { away: m.away === true });
+    const r = await refreshRulesSoon(m.away === true ? RULES_AWAY_MS : RULES_MAX_AGE_MS);
+    return r ? { ok: true, rules: r } : { ok: true };
+  }
+  // The bypass key held on a link: as the button went down, and at the click (page.js).
+  if (m.type === "bypass" && typeof m.url === "string") {
+    // The same press says itself twice (`press` as the button goes down, then the click, whose
+    // download may have come between them); another press on the same link, a double-click's
+    // second too, is a new one, and lets its own download through.
+    const link = clickKey(m.url);
+    const was = bypass.get(link);
+    const samePress = m.press !== true && was && Date.now() - was.at < BYPASS_PRESS_MS;
+    plainClicks.delete(link);
+    bypass.set(link, { at: Date.now(), tab: tab.id, page: page || "", used: Boolean(samePress && was.used) });
+    dbg("bypass-message", { samePress: Boolean(samePress), tab: tab.id });
     return { ok: true };
   }
-  // Alt held on a link: as the button went down, and at the click (page.js).
-  if (m.type === "bypass" && typeof m.url === "string") {
-    // The same press says itself twice (button down, then click); a later Alt+click on the
-    // same link is a new one, and lets its own download through.
-    const link = clickAddress(m.url);
-    const was = bypass.get(link);
-    const samePress = was && Date.now() - was.at < BYPASS_PRESS_MS;
-    bypass.set(link, { at: Date.now(), tab: tab.id, page: page || "", used: Boolean(samePress && was.used) });
+  // A plain click on a link: its download is MDM's. A bypass still pending on the link (a bot
+  // check's) ends, and one pending on another link doesn't take the download (`altClicked`).
+  if (m.type === "plain-click" && typeof m.url === "string") {
+    const link = clickKey(m.url);
+    bypass.delete(link);
+    forget(plainClicks, BYPASS_CHECK_MS);
+    plainClicks.set(link, { at: Date.now() });
+    dbg("plain-click", { tab: tab.id });
     return { ok: true };
   }
   if (m.type === "video" && page) {
@@ -5106,8 +5236,9 @@ async function popupMessage(m) {
     const { declined } = await ext.storage.local.get({ declined: null });
     const remote = await remoteTarget();
     const remotes = (await readRemotes()).map((x) => x.url);
-    if (remote) return { connected: true, why: null, remote: remote.url, remotes, version: VERSION, paused, declined };
-    return { connected: Boolean(r) && (!s.why || s.why === "update-app"), why: s.why, error: s.error || "", app: s.app, remote: null, remotes, version: VERSION, paused, declined };
+    const bypassKey = cleanBypassKey(r && r.bypassKey);
+    if (remote) return { connected: true, why: null, remote: remote.url, remotes, version: VERSION, paused, declined, bypassKey };
+    return { connected: Boolean(r) && (!s.why || s.why === "update-app"), why: s.why, error: s.error || "", app: s.app, remote: null, remotes, version: VERSION, paused, declined, bypassKey };
   }
   if (m.type === "remote-pair" && typeof m.url === "string" && typeof m.code === "string") return remotePair(m.url, m.code);
   if (m.type === "remote-select" && typeof m.url === "string") return remoteSelect(m.url);

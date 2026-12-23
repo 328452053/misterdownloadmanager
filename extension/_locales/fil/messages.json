@@ -186,7 +186,25 @@
     "message": "Hindi pinapayagan ang extension na basahin ang site na ito (pag-access ng site ng browser)."
   },
   "popup_alt": {
-    "message": "Pindutin nang matagal ang Alt habang nagki-click ng link para i-download ito gamit ang browser."
+    "message": "Pindutin nang matagal ang $key$ habang nagki-click ng link para i-download ito gamit ang browser.",
+    "placeholders": {
+      "key": {
+        "content": "$1",
+        "example": "Alt"
+      }
+    }
+  },
+  "bypass_key_alt": {
+    "message": "Alt"
+  },
+  "bypass_key_ctrl": {
+    "message": "Ctrl"
+  },
+  "bypass_key_shift": {
+    "message": "Shift"
+  },
+  "bypass_key_delete": {
+    "message": "Del/Delete"
   },
   "popup_media": {
     "message": "Media sa pahinang ito"

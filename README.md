@@ -381,8 +381,10 @@ right-to-left window.
 **Many links, the way you work**
 
 - **Catches downloads from Firefox, Chrome, Edge, Brave, Opera, Vivaldi and Helium**, and gives
-  them back when MDM isn't running. **Pause on** a site, and **all the images on a page**, are in
-  the extension ([how](docs/browser-integration.md)).
+  them back when MDM isn't running; **Options → General → Keys...** chooses the key to hold while
+  clicking a link to leave that download to the browser (**Alt** by default). **Pause on** a
+  site, and **all the images on a page**, are in the extension
+  ([how](docs/browser-integration.md)).
 - **Link grabber**: sorts links into packages, lists magnet links next to web links, takes an FTP
   folder or an "Index of" page, a Hugging Face model or a GitHub release, and adds them **to the
   queue you choose**. **Batch download** is a tab of the same window ([how](docs/link-grabber.md)).

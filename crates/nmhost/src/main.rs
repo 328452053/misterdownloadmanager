@@ -348,6 +348,11 @@ struct Reply {
     /// For `rules`: also take listed types the browser would open itself (a PDF, an MP3).
     #[serde(skip_serializing_if = "Option::is_none")]
     opened: Option<bool>,
+    /// For `rules`: the key held while clicking a link to leave its download to the browser
+    /// ("Alt", "Ctrl", "Shift" or "Delete"; `CaptureRules::bypass_key`, no Ctrl on a Mac). A host
+    /// before it doesn't say: the extension takes Alt.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    bypass_key: Option<String>,
     /// For `rules`: files smaller than this (KB) stay with the browser.
     #[serde(skip_serializing_if = "Option::is_none")]
     min_kb: Option<u64>,
@@ -503,6 +508,7 @@ fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Reply {
             excluded_sites: Some(rules.excluded_sites.clone()),
             excluded_addresses: Some(rules.excluded_addresses.clone()),
             opened: Some(rules.capture_opened),
+            bypass_key: Some(rules.bypass_key().to_owned()),
             min_kb: Some(rules.capture_min_kb),
             capture_off: rules.capture_off(browser).map(|d| d.code()),
             torrents: Some(rules.takes_torrents()),
@@ -3148,6 +3154,7 @@ mod tests {
         };
         let r = answer(hello(), &rules);
         assert!(r.ok && r.capture == Some(true) && r.opened == Some(true));
+        assert_eq!(r.bypass_key.as_deref(), Some("Alt"));
         assert_eq!(r.version, Some(env!("CARGO_PKG_VERSION")));
         assert!(r.excluded_sites.unwrap().contains("windowsupdate"));
         rules.browsers = vec![("Mozilla Firefox".into(), false)];
@@ -3157,8 +3164,13 @@ mod tests {
             "this browser off"
         );
         // The wire names.
+        rules.capture_bypass_key = "Del".into();
         let json = serde_json::to_string(&answer(hello(), &rules)).unwrap();
-        assert!(json.contains("\"excludedSites\"") && json.contains("\"capture\":false"));
+        assert!(
+            json.contains("\"excludedSites\"")
+                && json.contains("\"capture\":false")
+                && json.contains("\"bypassKey\":\"Delete\"")
+        );
         // Links that aren't downloads are refused without anything sent.
         let r = answer(
             Message {

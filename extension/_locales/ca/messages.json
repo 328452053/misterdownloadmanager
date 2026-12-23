@@ -186,7 +186,25 @@
     "message": "L'extensió no té permís per llegir aquest lloc (accés al lloc del navegador)."
   },
   "popup_alt": {
-    "message": "Mantén premuda la tecla Alt mentre fas clic en un enllaç perquè el navegador el baixi."
+    "message": "Mantén premuda la tecla $key$ mentre fas clic en un enllaç perquè el navegador el baixi.",
+    "placeholders": {
+      "key": {
+        "content": "$1",
+        "example": "Alt"
+      }
+    }
+  },
+  "bypass_key_alt": {
+    "message": "Alt"
+  },
+  "bypass_key_ctrl": {
+    "message": "Ctrl"
+  },
+  "bypass_key_shift": {
+    "message": "Shift"
+  },
+  "bypass_key_delete": {
+    "message": "Del/Delete"
   },
   "popup_media": {
     "message": "Contingut multimèdia en aquesta pàgina"

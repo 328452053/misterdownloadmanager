@@ -417,8 +417,12 @@ pub struct Settings {
     /// `mdm_ipc::capture::VIDEO_PANEL_SCALES` (80, 100 or 120). The host reads it too.
     pub video_panel_scale: u16,
     /// General: also take the listed types the browser would open itself (a PDF in its viewer,
-    /// an MP3 in its player); holding Alt while clicking leaves one to the browser.
+    /// an MP3 in its player); holding the bypass key while clicking leaves one to the browser.
     pub capture_opened: bool,
+    /// General → Keys: the key held while clicking a link to leave its download to the browser
+    /// instead of MDM: one of `mdm_ipc::capture::BYPASS_KEYS` ("Alt", "Ctrl", "Shift" or
+    /// "Delete"); Alt by default. The browser extension reads it (`bypassKey`).
+    pub capture_bypass_key: String,
     /// File types: files smaller than this (KB) stay with the browser; 0 takes any size.
     pub capture_min_kb: u64,
     /// Options → Regional: how dates and times are written.
@@ -966,6 +970,7 @@ impl Default for Settings {
             video_panel_full: false,
             video_panel_scale: 100,
             capture_opened: true,
+            capture_bypass_key: mdm_ipc::capture::BYPASS_KEYS[0].into(),
             capture_min_kb: 0,
             regional: crate::regional::Regional::default(),
             speed_bits: false,
@@ -1970,6 +1975,63 @@ pub fn share_dns(dns: mdm_engine::DnsChoice) {
 static OWN_ROUTE: std::sync::RwLock<mdm_engine::Route> =
     std::sync::RwLock::new(mdm_engine::Route::Any);
 
+/// Options → General → Keys: the key names as the Options, the errors and the Link grabber show
+/// them, in the order of `mdm_ipc::capture::BYPASS_KEYS` (the Key to hold list offers
+/// [`offered_bypass_key_labels`], without Ctrl on a Mac).
+pub const BYPASS_KEY_LABELS: [&str; 4] = [
+    // i18n: Options → General → Keys: the Alt key (Option on a Mac), held while clicking a link to leave its download to the browser
+    crate::i18n::mark("Alt"),
+    // i18n: Options → General → Keys: the Ctrl key, held while clicking a link to leave its download to the browser
+    crate::i18n::mark("Ctrl"),
+    // i18n: Options → General → Keys: the Shift key, held while clicking a link to leave its download to the browser
+    crate::i18n::mark("Shift"),
+    // i18n: Options → General → Keys: the Delete key (Del on some keyboards), held while clicking a link to leave its download to the browser
+    crate::i18n::mark("Del/Delete"),
+];
+
+/// The key's name as the interface shows it ("Alt", "Ctrl", "Shift" or "Del/Delete"), translated
+/// as the keyboard shows key names; Alt for anything else (Ctrl on a Mac too).
+pub fn bypass_key_label(key: &str) -> &'static str {
+    let at = mdm_ipc::capture::BYPASS_KEYS
+        .iter()
+        .position(|k| *k == mdm_ipc::capture::clean_bypass_key(key))
+        .unwrap_or(0);
+    crate::i18n::t(BYPASS_KEY_LABELS[at])
+}
+
+/// The keys Options → General → Keys lists on this platform, as its list shows them, in the
+/// order of `mdm_ipc::capture::OFFERED_BYPASS_KEYS` (no Ctrl on a Mac, where Ctrl+click is the
+/// context menu).
+pub fn offered_bypass_key_labels() -> Vec<&'static str> {
+    mdm_ipc::capture::OFFERED_BYPASS_KEYS
+        .iter()
+        .map(|k| bypass_key_label(k))
+        .collect()
+}
+
+/// The bypass key the errors' and the Link grabber's advice name (Options → General → Keys),
+/// kept in step by the app ([`share_bypass_key`]); Alt in a process without them.
+static OWN_BYPASS_KEY: std::sync::RwLock<Option<String>> = std::sync::RwLock::new(None);
+
+/// Keep [`bypass_key`] on the settings' bypass key (cheap when it didn't change).
+pub fn share_bypass_key(key: &str) {
+    let key = mdm_ipc::capture::clean_bypass_key(key);
+    let mut slot = OWN_BYPASS_KEY.write().unwrap_or_else(|e| e.into_inner());
+    if slot.as_deref() != Some(key) {
+        *slot = Some(key.to_owned());
+    }
+}
+
+/// The key held while clicking a link to leave its download to the browser, as the settings
+/// saved it (Alt before the app shared it).
+pub fn bypass_key() -> String {
+    OWN_BYPASS_KEY
+        .read()
+        .unwrap_or_else(|e| e.into_inner())
+        .clone()
+        .unwrap_or_else(|| mdm_ipc::capture::BYPASS_KEYS[0].to_owned())
+}
+
 /// Keep [`own_net`], yt-dlp and the media-server checks on the chosen network adapter as it is
 /// now (#35; the adapter watch in `netwatch`).
 pub fn share_route(route: mdm_engine::Route) {
@@ -2670,6 +2732,31 @@ mod tests {
         assert!(r.takes_torrents());
         assert_eq!(r.auto_types, d.auto_types);
         assert_eq!(r.capture_min_kb, d.capture_min_kb);
+        // Options → General → Keys: the key held while clicking a link to leave it to the browser.
+        assert_eq!(r.bypass_key(), "Alt");
+        let ctrl = Settings {
+            capture_bypass_key: "Ctrl".into(),
+            ..Settings::default()
+        };
+        assert_eq!(
+            read(&ctrl).bypass_key(),
+            if cfg!(target_os = "macos") {
+                "Alt"
+            } else {
+                "Ctrl"
+            },
+            "Ctrl is not offered on a Mac, where Ctrl+click is the context menu"
+        );
+        let del = Settings {
+            capture_bypass_key: "Del".into(),
+            ..Settings::default()
+        };
+        assert_eq!(read(&del).bypass_key(), "Delete", "the key's other label");
+        let cmd = Settings {
+            capture_bypass_key: "Cmd".into(),
+            ..Settings::default()
+        };
+        assert_eq!(read(&cmd).bypass_key(), "Alt", "the old choice is gone");
         for on in [false, true] {
             let s = Settings {
                 torrent_associations: Some(on),

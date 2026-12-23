@@ -1292,6 +1292,10 @@
 #. Link grabber, a link's status: the remedy from the failure's sentence, for a site whose bot check lets only browsers through. The sentence, with the same advice, is the cell's hover tip
 #, machine
 	Alt+click the link	Alt+Klick auf den Link
+#. text in the settings
+#. Options → General → Keys: the Alt key (Option on a Mac), held while clicking a link to leave its download to the browser
+#, machine
+	Alt	Alt
 #. text in requestedit.rs
 #. Site rule: check box; on, MDM connects the way a browser does from the first request to these sites, instead of only after a site turned it away ("this site lets only browsers through")
 #, machine
@@ -2585,6 +2589,14 @@
 #. a country's name (where a download's server is)
 #, machine
 	Croatia	Kroatien
+#. text in the settings
+#. Options → General → Keys: the Ctrl key, held while clicking a link to leave its download to the browser
+#, machine
+	Ctrl	Strg
+#. text in the Options window
+#. Options → General → Keys, under the key list: Ctrl+click and Shift+click still open a new tab or window; with Ctrl or Shift chosen here, a download that starts stays with the browser
+#, machine
+	Ctrl+click and Shift+click still open a new tab or window; with Ctrl or Shift chosen, the download stays with the browser.	Strg+Klicken und Umschalt+Klicken öffnen weiterhin eine neue Registerkarte oder ein neues Fenster; ist hier Strg oder Umschalt gewählt, bleibt der Download beim Browser.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2694,6 +2706,10 @@
 #. text in the Options window
 #, machine
 	Default max. conn. number	Standard max. Verbindungsanzahl
+#. text in the settings
+#. Options → General → Keys: the Delete key (Del on some keyboards), held while clicking a link to leave its download to the browser
+#, machine
+	Del/Delete	Entf
 #. text in the main window's messages (deleting downloads' files); text in a dialog box; button in a dialog box; button in the Options window; text in phonedl.rs; text in phonekit.rs; text in phoneoptions.rs; text in phonesystem.rs; button in rssdlg.rs; text in torrent downloads
 #. button: deletes the category
 #. verb: delete the item
@@ -4296,6 +4312,11 @@
 #. text in the Options window
 #, machine
 	Hold Alt while clicking a link to let the browser download it instead of Mister Download Manager.	Halten Sie Alt gedrückt, während Sie auf einen Link klicken, damit der Browser ihn anstelle von Mister Download Manager herunterlädt.
+#. text in the Options window
+#. Options → General → Keys: the key named by {key} (Alt, Ctrl, Shift or Delete) is held while clicking a link to leave its download to the browser
+#. {key} = a key name such as "Alt" (keep the braces as they are)
+#, machine
+	Hold {key} while clicking a link to let the browser download it instead of Mister Download Manager.	Halten Sie {key} gedrückt, während Sie auf einen Link klicken, damit der Browser ihn statt Mister Download Manager herunterlädt.
 #. text in phone.rs; text in phonebrowser.rs
 #. the phone's bottom bar: the dashboard page (the speed, the counts, the storage)
 #. the phone's browser: a button, the home page
@@ -4888,6 +4909,13 @@
 #. Edit tracker: under the box
 #, machine
 	Kept with the torrent, in the tracker's place. Empty, it is removed.	Wird beim Torrent anstelle des Trackers gespeichert. Leer gelassen wird er entfernt.
+#. text in settingsnames.rs
+#. Import settings: Options → General → Keys: the key held while clicking a link to leave its download to the browser
+#, machine
+	Key held while clicking a link to leave it to the browser	Taste, die beim Klicken auf einen Link gedrückt wird, um ihn dem Browser zu überlassen
+#. text in the Options window
+#, machine
+	Key to hold:	Festhalten:
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Keyboard shortcuts	Tastenkombinationen
@@ -8400,6 +8428,14 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Shield up: {n} blocked on this page	Schutz aktiv: {n} auf dieser Seite blockiert
+#. text in the settings
+#. Options → General → Keys: the Shift key, held while clicking a link to leave its download to the browser
+#, machine
+	Shift	Umschalt
+#. text in the Options window
+#. Options → General → Keys, under the key list (Mac): Shift+click still opens a new window; with Shift chosen here, a download that starts stays with the browser
+#, machine
+	Shift+click still opens a new window; with Shift chosen, the download stays with the browser.	Umschalt+Klicken öffnet weiterhin ein neues Fenster; ist hier Umschalt gewählt, bleibt der Download beim Browser.
 #. text in the Options window; text in settingsnames.rs
 #. Options → General: label for the global keyboard shortcut that shows or hides MDM's main window (#558)
 	Shortcut to show or hide window:	Tastenkürzel zum Ein-/Ausblenden:
@@ -9970,6 +10006,11 @@
 #, machine
 	the server sent only {sent} where the browser's file is {size} (a link that works once, or only in the browser): Alt+click the link to let the browser download it	Der Server hat nur {sent} gesendet, obwohl die Browserdatei {size} groß ist (ein Link, der nur einmal oder nur im Browser funktioniert): Alt+Klick auf den Link, um ihn vom Browser herunterladen zu lassen
 #. text in errors.rs
+#. why a download failed (#1460): the browser's own download of the link was a file of {size} (such as 117.65 MB), but when MDM asked the server for it, it sent only {sent} (such as 4.65 KB): an error or a notice, not the file. Some links work only once, or only in the browser. {key}: the key held while clicking the link (Alt by default), which leaves the download to the browser
+#. {size} = a file size such as "4.2 MB"; {key} = a key name such as "Alt" (keep the braces as they are)
+#, machine
+	the server sent only {sent} where the browser's file is {size} (a link that works once, or only in the browser): {key}+click the link to let the browser download it	Der Server hat nur {sent} gesendet, obwohl die Browserdatei {size} groß ist (ein Link, der nur einmal oder nur im Browser funktioniert): {key}+Klick auf den Link, um ihn vom Browser herunterladen zu lassen
+#. text in errors.rs
 #. why a download failed (#2643): the server sent the file compressed for the way ({coding} is the compression's name, such as gzip, left as is) and what arrived doesn't uncompress: it was damaged or cut short on the way
 #, machine
 	the server sent the file compressed ({coding}) and it doesn't uncompress: it arrived damaged (download it again)	Der Server hat die Datei komprimiert gesendet ({coding}), sie lässt sich aber nicht entpacken: Sie wurde beschädigt übertragen (erneut herunterladen)
@@ -10514,6 +10555,10 @@
 #. why a download failed: the site's bot check (Cloudflare) lets browsers through, not programs. Alt+click: the link clicked with the Alt key held, which leaves the download to the browser
 #, machine
 	this site lets only browsers through; Alt+click the link	Diese Website lässt nur Browser zu; Alt+Klick auf den Link
+#. text in errors.rs
+#. {key} = a key name such as "Alt" (keep the braces as they are)
+#, machine
+	this site lets only browsers through; {key}+click the link	Diese Website lässt nur Browser zu; {key}+Klick auf den Link
 #. text in the Download video window
 #. the Download video window on a phone: the site lets only signed-in viewers have this video; the button under it opens the site in MDM's browser to sign in
 #, machine
@@ -12307,6 +12352,11 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	{kb} wasn't installed: {error}	{kb} wurde nicht installiert: {error}
+#. text in the Link grabber window
+#. Link grabber, a link's status: the remedy from the failure's sentence, for a site whose bot check lets only browsers through; {key} is the key held while clicking the link (Alt by default)
+#. {key} = a key name such as "Alt" (keep the braces as they are)
+#, machine
+	{key}+click the link	{key}+Klick auf den Link
 #. text in the Download video window
 #. in Download video's Sound list: a language's sound track that describes the picture for people who can't see it; {language} is the language's name
 #, machine
@@ -12811,6 +12861,10 @@ extension	All qualities and subtitles...	Alle Qualitäten und Untertitel...
 #, machine
 extension	Allow on all sites	Auf allen Websites erlauben
 #. text in the browser extension
+#. name of the Alt key (Option on a Mac) in the popup's hint; the app's Options → General → Keys chooses it
+#, machine
+extension	Alt	Alt
+#. text in the browser extension
 #. choice under Send downloads to: an MDM running on another computer of the network, such as a home server; keep the name Mister Download Manager as it is
 #, machine
 extension	Another Mister Download Manager (a server)	Ein anderer Mister Download Manager (ein Server)
@@ -12913,6 +12967,14 @@ extension	Copy link	Link kopieren
 #. in the menu under the download button over a video: finding the video's qualities failed; the app's own explanation follows on the next line
 #, machine
 extension	Could not look it up	Abfrage nicht möglich
+#. text in the browser extension
+#. name of the Ctrl key in the popup's hint; the app's Options → General → Keys chooses it
+#, machine
+extension	Ctrl	Strg
+#. text in the browser extension
+#. name of the Delete key (Del on some keyboards) in the popup's hint; the app's Options → General → Keys chooses it
+#, machine
+extension	Del/Delete	Entf
 #. text in the browser extension
 #. button of the question in the Downloads tab of the toolbar button's popup (the list of Mister Download Manager's newest downloads): deletes the file; verb
 #, machine
@@ -13060,9 +13122,10 @@ extension	Hide on this video	Auf diesem Video ausblenden
 #, machine
 extension	Hide the download button in full screen	Download-Schaltfläche im Vollbildmodus ausblenden
 #. text in the browser extension
-#. hint in the toolbar button's popup; Alt is the keyboard key
+#. hint in the toolbar button's popup; $key$ is the keyboard key held while clicking a link (Alt by default, set in the app's Options → General → Keys)
+#. {key} = a key name such as "Alt" (keep the braces as they are)
 #, machine
-extension	Hold Alt while clicking a link to let the browser download it.	Halten Sie Alt gedrückt, während Sie auf einen Link klicken, damit der Browser ihn herunterlädt.
+extension	Hold {key} while clicking a link to let the browser download it.	Halten Sie {key} gedrückt, während Sie auf einen Link klicken, damit der Browser ihn herunterlädt.
 #. text in the browser extension
 #. link under a connection problem in the toolbar button's popup, to the help page's section for it
 #, machine
@@ -13475,6 +13538,10 @@ extension	Settings	Einstellungen
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Share...	Teilen...
+#. text in the browser extension
+#. name of the Shift key in the popup's hint; the app's Options → General → Keys chooses it
+#, machine
+extension	Shift	Umschalt
 #. text in the browser extension
 #. button on the download button over a video after a download was added: shows that download in the app's window; verb; very short
 #. name of the row of filters in the Downloads tab of the toolbar button's popup (the list of Mister Download Manager's newest downloads) (All, Running, Done, Failed), read by screen readers; verb

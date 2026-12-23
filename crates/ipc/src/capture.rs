@@ -68,6 +68,9 @@ pub struct CaptureRules {
     /// Options → General: also take the listed types the browser would open itself (a PDF in
     /// its viewer, an MP3 in its player), not only what it downloads.
     pub capture_opened: bool,
+    /// Options → General → Keys: the key held while clicking a link to leave its download to
+    /// the browser instead of MDM: one of [`OFFERED_BYPASS_KEYS`] (`bypass_key`).
+    pub capture_bypass_key: String,
     /// Options → File types: files smaller than this (KB) stay with the browser (a receipt, an
     /// icon); 0 takes any size. Only when the browser knows the size.
     pub capture_min_kb: u64,
@@ -84,6 +87,31 @@ pub struct CaptureRules {
     /// Torrent settings → "Leave magnet links to another program" (#2669): on, the add-on
     /// leaves magnet links to the browser whatever `torrent_handler` says.
     pub torrent_no_magnets: bool,
+}
+
+/// Options → General → Keys: the keys that may be held while clicking a link to leave its
+/// download to the browser, as the extension hears them (`bypassKey`). The first is the default.
+/// On a Mac Ctrl+click is the context menu, so Ctrl isn't offered there ([`OFFERED_BYPASS_KEYS`]).
+pub const BYPASS_KEYS: [&str; 4] = ["Alt", "Ctrl", "Shift", "Delete"];
+
+/// Options → General → Keys: the keys the Key to hold list offers on this platform, in the
+/// list's order: [`BYPASS_KEYS`] without Ctrl on a Mac, where Ctrl+click is the context menu.
+#[cfg(not(target_os = "macos"))]
+pub const OFFERED_BYPASS_KEYS: &[&str] = &BYPASS_KEYS;
+#[cfg(target_os = "macos")]
+pub const OFFERED_BYPASS_KEYS: &[&str] = &["Alt", "Shift", "Delete"];
+
+/// The bypass key a name means: `Del` (the key's other label) reads as `Delete`, and anything
+/// else reads as [`BYPASS_KEYS`]' default (Alt): the old Cmd choice, and Ctrl on a Mac, where
+/// Ctrl+click is the context menu and Ctrl isn't offered.
+pub fn clean_bypass_key(key: &str) -> &'static str {
+    match key {
+        "Alt" => "Alt",
+        "Ctrl" if cfg!(not(target_os = "macos")) => "Ctrl",
+        "Shift" => "Shift",
+        "Delete" | "Del" => "Delete",
+        _ => BYPASS_KEYS[0],
+    }
 }
 
 /// Options → Download panels → Button size's scale steps (#1923), in percent.
@@ -112,6 +140,7 @@ impl Default for CaptureRules {
             video_panel_full: false,
             video_panel_scale: 100,
             capture_opened: true,
+            capture_bypass_key: BYPASS_KEYS[0].into(),
             capture_min_kb: 0,
             torrent_handler: None,
             torrent_save_file: false,
@@ -225,6 +254,12 @@ impl CaptureRules {
     /// program" (#2669).
     pub fn takes_magnets(&self) -> bool {
         self.torrent_handler != Some(false) && !self.torrent_no_magnets
+    }
+
+    /// The key held while clicking a link to leave its download to the browser: one of
+    /// [`OFFERED_BYPASS_KEYS`], Alt when unset or not one of them (Ctrl on a Mac too).
+    pub fn bypass_key(&self) -> &'static str {
+        clean_bypass_key(&self.capture_bypass_key)
     }
 
     /// Is a file of `size` bytes (the browser's figure, when it has one) too small to take?
@@ -1378,5 +1413,45 @@ mod tests {
         r.advanced_integration = false;
         assert_eq!(r.capture_off(CHROME), Some(Declined::IntegrationOff));
         assert!(!r.captures(CHROME));
+    }
+
+    /// Options → General → Keys: the bypass key is one of the keys offered on this platform;
+    /// unset or unknown reads as Alt, as before the choice; Ctrl isn't offered on a Mac, where
+    /// Ctrl+click is the context menu.
+    #[test]
+    fn the_bypass_key_is_one_of_the_known_keys_or_alt() {
+        let mut r = CaptureRules::default();
+        assert_eq!(r.bypass_key(), "Alt");
+        for key in OFFERED_BYPASS_KEYS {
+            r.capture_bypass_key = (*key).into();
+            assert_eq!(r.bypass_key(), *key);
+        }
+        r.capture_bypass_key = "Ctrl".into();
+        assert_eq!(
+            r.bypass_key(),
+            if cfg!(target_os = "macos") {
+                "Alt"
+            } else {
+                "Ctrl"
+            },
+            "Ctrl is offered everywhere but a Mac, where Ctrl+click is the context menu"
+        );
+        r.capture_bypass_key = "Del".into();
+        assert_eq!(r.bypass_key(), "Delete", "the key's other label");
+        for bad in ["", "Control", "Meta", "Cmd", "alt", "A"] {
+            r.capture_bypass_key = bad.into();
+            assert_eq!(r.bypass_key(), "Alt", "{bad:?}");
+        }
+    }
+
+    /// Options → General → Keys: the Key to hold list offers every bypass key, without Ctrl on
+    /// a Mac, where Ctrl+click is the context menu.
+    #[test]
+    fn the_offered_bypass_keys_leave_ctrl_out_on_a_mac() {
+        if cfg!(target_os = "macos") {
+            assert_eq!(OFFERED_BYPASS_KEYS, &["Alt", "Shift", "Delete"][..]);
+        } else {
+            assert_eq!(OFFERED_BYPASS_KEYS, &BYPASS_KEYS[..]);
+        }
     }
 }

@@ -236,8 +236,30 @@
     "description": "why a download stayed with the browser: the user limited the extension's access to web sites in the browser, so it can't pass the sign-in on"
   },
   "popup_alt": {
-    "message": "Hold Alt while clicking a link to let the browser download it.",
-    "description": "hint in the toolbar button's popup; Alt is the keyboard key"
+    "message": "Hold $key$ while clicking a link to let the browser download it.",
+    "description": "hint in the toolbar button's popup; $key$ is the keyboard key held while clicking a link (Alt by default, set in the app's Options → General → Keys)",
+    "placeholders": {
+      "key": {
+        "content": "$1",
+        "example": "Alt"
+      }
+    }
+  },
+  "bypass_key_alt": {
+    "message": "Alt",
+    "description": "name of the Alt key (Option on a Mac) in the popup's hint; the app's Options → General → Keys chooses it"
+  },
+  "bypass_key_ctrl": {
+    "message": "Ctrl",
+    "description": "name of the Ctrl key in the popup's hint; the app's Options → General → Keys chooses it"
+  },
+  "bypass_key_shift": {
+    "message": "Shift",
+    "description": "name of the Shift key in the popup's hint; the app's Options → General → Keys chooses it"
+  },
+  "bypass_key_delete": {
+    "message": "Del/Delete",
+    "description": "name of the Delete key (Del on some keyboards) in the popup's hint; the app's Options → General → Keys chooses it"
   },
   "popup_media": {
     "message": "Media on this page",

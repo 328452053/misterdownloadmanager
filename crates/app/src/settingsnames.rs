@@ -236,6 +236,12 @@ fn language(v: &Value) -> Option<String> {
     }
 }
 
+/// Options → General → Keys: the key held while clicking a link to leave it to the browser, by
+/// its name as the keyboard shows it.
+fn bypass_key(v: &Value) -> Option<String> {
+    Some(crate::settings::bypass_key_label(v.as_str()?).to_owned())
+}
+
 /// A video's sound language by its name; empty: each video's original.
 fn sound_language(v: &Value) -> Option<String> {
     match v.as_str()? {
@@ -550,6 +556,12 @@ pub const NAMES: &[(&str, &str, How)] = &[
         "capture_opened",
         crate::i18n::mark("Also take files the browser would open (PDF, music, video)"),
         How::Plain,
+    ),
+    (
+        "capture_bypass_key",
+        // i18n: Import settings: Options → General → Keys: the key held while clicking a link to leave its download to the browser
+        crate::i18n::mark("Key held while clicking a link to leave it to the browser"),
+        How::With(bypass_key),
     ),
     (
         "capture_min_kb",
