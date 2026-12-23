@@ -8529,17 +8529,20 @@ pub struct QueuePick {
 #[derive(Clone, Default)]
 pub struct QueueChoices {
     names: Vec<String>,
+    marks: Vec<crate::queue::QueueMark>,
     icons: Vec<winui::ItemIcon>,
 }
 
 impl QueueChoices {
     /// The queues: each one's name, and whether it is a synchronization queue.
     pub fn new(queues: Vec<(String, bool)>) -> Self {
-        let icons = queues
+        let marks = crate::queue::marks(queues.iter().map(|(_, sync)| *sync));
+        let icons = marks
             .iter()
-            .map(|(_, sync)| winui::ItemIcon::Shell(crate::scheduler::queue_icon(*sync)))
+            .map(|m| winui::ItemIcon::Shell(crate::chrome::IconKey::Queue(*m)))
             .collect();
         QueueChoices {
+            marks,
             names: queues.into_iter().map(|(name, _)| name).collect(),
             icons,
         }
@@ -8569,13 +8572,19 @@ impl QueueChoices {
 }
 
 impl QueuePick {
-    /// The queues: each one's name, and whether it is a synchronization queue.
-    pub fn new(queues: Vec<(String, bool)>) -> Self {
+    /// `queues` to choose from, `chosen` offered first.
+    pub fn new(queues: QueueChoices, chosen: usize) -> Self {
         QueuePick {
-            queues: QueueChoices::new(queues),
-            chosen: 0,
+            queues,
+            chosen,
             start: false,
         }
+    }
+
+    /// The queue on offer now (the tests read it).
+    #[cfg(test)]
+    pub fn chosen(&self) -> usize {
+        self.chosen
     }
 
     pub fn show(&mut self, ctx: &egui::Context) -> Outcome<(usize, bool)> {
@@ -8643,9 +8652,9 @@ impl QueuePick {
 
     /// [`QueuePick::show`] on a phone: phonekit's sheet.
     fn phone(&mut self, ctx: &egui::Context) -> Outcome<(usize, bool)> {
-        use crate::app::phone::Ico;
         use crate::phonekit::{self as kit, Row, Trailing};
         let names = self.queues.names.clone();
+        let marks = self.queues.marks.clone();
         let (chosen, start) = (self.chosen, self.start);
         let mut pick = None;
         let mut flip = false;
@@ -8661,8 +8670,9 @@ impl QueuePick {
                 );
                 for (k, name) in names.iter().enumerate() {
                     let shown = crate::i18n::t(name);
+                    let (uri, bytes) = crate::icons::queue_svg(marks[k]);
                     let r = Row::new(shown)
-                        .icon(Ico::Queues)
+                        .picture(uri, bytes)
                         .trailing(Trailing::Radio(k == chosen));
                     if kit::row(ui, egui::Id::unique(("phone-queue-pick-row", k)), &r).clicked() {
                         pick = Some(k);
@@ -11088,14 +11098,19 @@ mod tests {
         );
     }
 
-    /// #2008: Download later's queue list shows each queue's icon, the Scheduler's: the linked
-    /// folder for a synchronization queue.
+    /// #2008, #3611: Download later's queue list shows each queue's own icon, the one it has in
+    /// the list, the Categories pane and the Scheduler.
     #[test]
-    fn each_queue_in_the_pick_has_the_schedulers_icon() {
-        let q = QueuePick::new(vec![("Main".into(), false), ("Sync".into(), true)]);
-        assert_eq!(q.queues.names, ["Main", "Sync"]);
-        let silk = |name| winui::ItemIcon::Shell(crate::chrome::IconKey::Silk(name));
-        assert!(q.queues.icons == [silk("folder"), silk("folder_link")]);
+    fn each_queue_in_the_pick_has_its_own_icon() {
+        use crate::queue::QueueMark::{Main, Own, Sync};
+        let q = QueueChoices::new(vec![
+            ("Main".into(), false),
+            ("Sync".into(), true),
+            ("Tonight".into(), false),
+        ]);
+        assert_eq!(q.names, ["Main", "Sync", "Tonight"]);
+        let icon = |m| winui::ItemIcon::Shell(crate::chrome::IconKey::Queue(m));
+        assert!(q.icons == [icon(Main), icon(Sync), icon(Own(0))]);
     }
 
     /// #1741: the first Download File Info is the window it always was; the others are

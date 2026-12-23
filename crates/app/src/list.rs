@@ -204,7 +204,7 @@ pub fn filter_values(col: usize) -> Option<&'static [&'static str]> {
 /// (nothing on screen would say why rows are missing).
 #[cfg(test)]
 pub fn matches(st: &ListState, row: &Row) -> bool {
-    matches_by(st, row.queued, row.status_group, |c| {
+    matches_by(st, row.queue.is_some(), row.status_group, |c| {
         std::borrow::Cow::Borrowed(&row.cells[c])
     })
 }
@@ -495,8 +495,9 @@ pub struct Row {
     /// streams chosen): a turning ring stands in for its status icon.
     pub busy: bool,
     pub icon: IconKey,
-    /// In a queue: the Q column shows a queue icon (IDM: stacked files).
-    pub queued: bool,
+    /// The queue it is in: the Q column shows that queue's own icon (#3611), its name in the
+    /// cell's tip and for a screen reader.
+    pub queue: Option<(crate::queue::QueueMark, String)>,
     pub cells: [String; COLS],
     /// The Status cell's whole text when the cell shows it short ("Checking 45%" for
     /// "Verifying... (45%)", #736): the cell's tip starts with it, and a screen reader says it.
@@ -1082,7 +1083,7 @@ pub fn show(
     let last_right = cols.last().map_or(cl, |s| s.2);
     let mut cut_under_pointer = None;
     let keys_in_use = winui::keyboard_in_use(ui.ctx());
-    // A screen reader's row: the name, then Status and Size, selected or not, its place among all
+    // A screen reader's row: the name, then Status, Size and its queue, selected or not, its place among all
     // the rows, where it is (out of view: above or below the list).
     let ppp = ui.ctx().pixels_per_point();
     // The rows are the list's children (UI Automation reads "12 of 40" from the list, and finds
@@ -1111,6 +1112,7 @@ pub fn show(
                 _ if *c == 3 || *c == 2 => row.cells[*c].replacen("  ", " ", 1),
                 _ => row.cells[*c].clone(),
             })
+            .chain(row.queue.as_ref().map(|(_, name)| name.clone()))
             .chain(row.private.clone())
             .chain(
                 row.missing
@@ -1254,13 +1256,10 @@ pub fn show(
                 } else {
                     x0 + 6.0
                 };
-                if *c == 1 && row.queued {
-                    icons.paint_in(
-                        ui,
-                        &bp,
-                        IconKey::Silk("page_white_stack"),
-                        pos2(x0 + 2.0, top),
-                    );
+                if *c == 1
+                    && let Some((mark, _)) = &row.queue
+                {
+                    icons.paint_in(ui, &bp, IconKey::Queue(*mark), pos2(x0 + 2.0, top));
                 }
                 let cell = Rect::from_min_max(pos2(*x0, top), pos2(*x1 - 1.0, top + row_h()));
                 if *c == SOURCE {
@@ -1311,6 +1310,8 @@ pub fn show(
                         } else {
                             note.to_owned()
                         }
+                    } else if *c == 1 {
+                        row.queue.as_ref().map_or(String::new(), |(_, q)| q.clone())
                     } else if *c == RATE && !row.cells[*c].is_empty() {
                         row.rate_tip.clone().unwrap_or_default()
                     } else {
@@ -2131,7 +2132,7 @@ mod tests {
             warned: false,
             busy: false,
             icon: IconKey::Silk("page_white"),
-            queued,
+            queue: queued.then(|| (crate::queue::QueueMark::Main, "Main".to_owned())),
             cells,
             status_whole: None,
             private: None,
@@ -2499,7 +2500,7 @@ mod tests {
                 warned: false,
                 busy: false,
                 icon: IconKey::Silk("page_white"),
-                queued: false,
+                queue: None,
                 cells: std::array::from_fn(|c| match c {
                     0 => format!("file-{i}.zip"),
                     2 => "1.00  MB".to_owned(),
@@ -2652,7 +2653,7 @@ mod tests {
                     warned: false,
                     busy: false,
                     icon: IconKey::Silk("page_white"),
-                    queued: false,
+                    queue: None,
                     cells: std::array::from_fn(|c| match c {
                         0 => format!("file-{i:05}.zip"),
                         STATUS => "Complete".to_owned(),

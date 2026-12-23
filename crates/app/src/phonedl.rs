@@ -549,6 +549,7 @@ impl App {
                 summary: r.summary,
                 icon: r.icon,
                 image: None,
+                square: false,
                 trailing: Trailing::None,
                 enabled: true,
                 danger: false,

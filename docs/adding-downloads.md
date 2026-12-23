@@ -163,7 +163,7 @@ Each link opens a **Download File Info** of its own, so several can be open side
 
 ## Download Later
 
-**Download Later** puts the download in a queue instead of starting it. By default MDM asks which one: pick the queue under **Add to queue**, and tick **Start the queue now** if you want it to run straight away. **Cancel** leaves the download in the list, in no queue.
+**Download Later** puts the download in a queue instead of starting it. By default MDM asks which one: pick the queue under **Add to queue** (the one you chose last comes first, also after a restart), and tick **Start the queue now** if you want it to run straight away. **Cancel** leaves the download in the list, in no queue.
 
 To skip that question and always use the **Main download queue**, turn off **Options → Downloads → Show queue selection panel on pressing "Download Later" button**.
 

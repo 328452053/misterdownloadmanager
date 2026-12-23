@@ -46,7 +46,7 @@ The windows you open yourself, links you click in the browser and the **Turn off
 
 ## Choose a queue for Download Later {#queue-panel}
 
-**Show queue selection panel on pressing "Download Later" button** asks which queue a download goes to when you click **Download Later**. On by default; off, it goes to the **Main download queue**.
+**Show queue selection panel on pressing "Download Later" button** asks which queue a download goes to when you click **Download Later**, with the queue you chose last already picked. On by default; off, it goes to the **Main download queue**.
 
 **Show queue selection panel on closing batch download dialogs** does the same for many downloads at once: Link grabber (and its Batch download tab) shows its **Queue** row while this is on; off, their downloads go to the Main download queue. On a phone, Batch download asks after **OK**.
 

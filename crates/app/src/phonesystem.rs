@@ -1320,11 +1320,17 @@ impl App {
                             Err(crate::i18n::t("Another queue has this name").to_owned())
                         } else {
                             match qi {
-                                Some(_) => self.edit_queues(|qs| {
-                                    if let Some(q) = qs.iter_mut().find(|q| q.name == name) {
-                                        q.name = text.clone();
+                                Some(_) => {
+                                    self.edit_queues(|qs| {
+                                        if let Some(q) = qs.iter_mut().find(|q| q.name == name) {
+                                            q.name = text.clone();
+                                        }
+                                    });
+                                    // Still the queue chosen last, under its new name.
+                                    if self.settings.last_queue.as_deref() == Some(name.as_str()) {
+                                        self.settings.last_queue = Some(text.clone());
                                     }
-                                }),
+                                }
                                 None => self.edit_queues(|qs| qs.push(Queue::new(&text, false))),
                             }
                             p.name = text.clone();

@@ -133,7 +133,7 @@ The box under the list edits the package you selected:
 
 ## Adding the links
 
-- **Queue** (left of the buttons) is the queue the downloads go to: the **Main download queue** at first, then the one you chose last time. Web links and magnet links go to the same queue. It shows while **Options → Downloads → Show queue selection panel on closing batch download dialogs** is on (the default); turned off, everything goes to the **Main download queue**.
+- **Queue** (left of the buttons) is the queue the downloads go to: the **Main download queue** at first, then the one you chose last, here or with **Download Later**. Web links and magnet links go to the same queue. It shows while **Options → Downloads → Show queue selection panel on closing batch download dialogs** is on (the default); turned off, everything goes to the **Main download queue**.
 - **Start** adds the ticked links to that queue and starts the queue. It downloads as many files at once as the queue allows.
 - **Add to queue** adds them to that queue without starting them, as IDM's import does.
 - **Cancel** closes the window and adds nothing.
