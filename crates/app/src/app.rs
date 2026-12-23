@@ -6829,13 +6829,13 @@ impl App {
         if self.take_fresh_address(&url, &cmd, ctx) {
             return;
         }
-        if !self.duplicate_gate(&url, captured_name(&cmd), || {
+        if !self.duplicate_gate(&url, captured_name(&cmd), cmd.ask_first, || {
             Pending::Command(Box::new(cmd.clone()))
         }) {
             return;
         }
         // Options → Downloads → "Show start download dialog" off: start (or only queue) at once.
-        let skip_dialog = !self.settings.show_start_dialog;
+        let skip_dialog = !self.settings.show_start_dialog && !cmd.ask_first;
         if cmd.later || cmd.silent || skip_dialog {
             let guessed = cmd.name.is_none();
             let name = cmd
@@ -18602,11 +18602,13 @@ impl App {
 
     /// Options → Downloads → "If a duplicate download link is added": true when adding `url`
     /// goes on now. 0 asks (`pending` waits), 1 adds it with a numbered name, 2 replaces the
-    /// download already there, 3 opens that one (finished) or resumes it.
+    /// download already there, 3 opens that one (finished) or resumes it. `always_ask`: asked
+    /// whatever Options says (`ipc::Command::ask_first`), so nothing is replaced or resumed.
     fn duplicate_gate(
         &mut self,
         url: &url::Url,
         name: Option<&str>,
+        always_ask: bool,
         pending: impl FnOnce() -> Pending,
     ) -> bool {
         let same = |i: &Item| {
@@ -18619,7 +18621,7 @@ impl App {
                     _ => true,
                 }
         };
-        match self.duplicate_of(same, false) {
+        match self.duplicate_of(same, always_ask) {
             DupStep::Add | DupStep::Replace(..) => true,
             DupStep::Existing(_) => false,
             DupStep::Ask(dup) => {
@@ -18741,7 +18743,7 @@ impl App {
         match pending {
             Pending::Command(cmd) => self.handle_command(*cmd, ctx),
             Pending::Url(new) => {
-                if self.duplicate_gate(&new.url, None, || {
+                if self.duplicate_gate(&new.url, None, false, || {
                     Pending::Url(dialogs::NewUrl {
                         url: new.url.clone(),
                         login: new.login.clone(),
@@ -20190,7 +20192,7 @@ impl App {
     /// An address Add URL gave, as any download: the duplicate check, then Download File Info.
     fn open_added_url(&mut self, new: dialogs::NewUrl, ctx: &egui::Context) {
         let url = new.url.clone();
-        if self.duplicate_gate(&url, None, || {
+        if self.duplicate_gate(&url, None, false, || {
             Pending::Url(dialogs::NewUrl {
                 url: new.url.clone(),
                 login: new.login.clone(),
@@ -32386,6 +32388,47 @@ mod torrent_save_file_tests {
         app.handle_command(torrent_cmd("http://127.0.0.1:9/distro.torrent", true), &ctx);
         assert!(app.duplicate.is_some());
         assert_eq!(app.items.len(), 1);
+    }
+
+    /// #2173: a download another app on the phone handed over is asked about whatever Options
+    /// says: no start, no replacing or resuming the one already in the list.
+    #[test]
+    fn a_download_asked_first_never_starts_by_itself() {
+        let rt = &runtime();
+        let ctx = egui::Context::default();
+        let cmd = |ask_first| ipc::Command {
+            url: Some("http://127.0.0.1:9/a.bin".into()),
+            name: Some("a.bin".into()),
+            ask_first,
+            ..Default::default()
+        };
+        for duplicate_action in 0..=3 {
+            let dir = tempfile::tempdir().unwrap();
+            let mut app = test_app(
+                rt,
+                Settings {
+                    show_start_dialog: false,
+                    only_add_to_queue: true,
+                    duplicate_action,
+                    ..Settings::default()
+                },
+                &dir,
+            );
+            app.handle_command(cmd(true), &ctx);
+            assert_eq!(app.file_infos.len(), 1, "its window opens");
+            assert_eq!(app.file_infos[0].context.name.as_deref(), Some("a.bin"));
+            assert!(app.items.is_empty(), "nothing is added before the answer");
+            app.file_infos.clear();
+
+            // The same address in the list already: added with no window, as Options says.
+            app.handle_command(cmd(false), &ctx);
+            assert_eq!((app.items.len(), app.file_infos.len()), (1, 0));
+            let id = app.items[0].id;
+            app.handle_command(cmd(true), &ctx);
+            assert!(app.duplicate.is_some(), "asked (action {duplicate_action})");
+            assert_eq!(app.items.iter().map(|i| i.id).collect::<Vec<_>>(), [id]);
+            assert!(app.items[0].live.is_none() && app.file_infos.is_empty());
+        }
     }
 
     #[test]

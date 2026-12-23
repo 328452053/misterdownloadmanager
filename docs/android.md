@@ -54,6 +54,45 @@ the screens.
 In any app, **Share** a link and choose MDM: its **Add link** sheet opens with the address filled in.
 MDM can also be the phone's browser (see [The browser on Android](android-browser.md)).
 
+## Downloads from your browser
+
+Some Android browsers can hand their downloads to another app. After version 0.6.1, MDM takes them
+with what the browser sends: the address, and when it gives them the file name, the page it came
+from (the Referer), the browser's User-Agent and its cookies, for that one download. **Add link**
+opens filled in, and nothing downloads until you tap **Start download**, even with **Ask before each
+download** off.
+
+- **Kiwi Browser**: in its **Settings → Downloads**, turn on **External download manager** and pick
+  MDM.
+- **Vivaldi**: **Settings → Content Settings → Downloads → External download manager**, then pick MDM.
+- **Firefox**: turn on its external download manager setting, then pick MDM when it asks what to
+  download a file with.
+
+These browsers send the address, and Kiwi and Vivaldi the file name, but no cookies: a file only
+signed-in people get may be refused. For those, use MDM's own [browser](android-browser.md).
+
+Other browsers build their list in their own way. X Browser lists only the apps it knows, and so
+does Via: only their makers can add MDM. Where MDM isn't offered, **Share** the link to MDM.
+
+### For browser makers
+
+Start MDM with an `ACTION_VIEW` intent: the file's `http` or `https` address as its data, and its
+type (`application/octet-stream` when you don't know it). Android lists MDM for it
+(`com.misterdownloadmanager.android`, activity `com.misterdownloadmanager.android.DownloadLink`).
+With an app list of your own, that package and activity are the ones to add. All of these extras
+are optional:
+
+| What | Extra |
+|---|---|
+| File name | `filename`, `com.android.extra.filename` or `extra_filename`: a text |
+| Request headers | `android.media.intent.extra.HTTP_HEADERS`, `com.android.browser.headers`, `headers` or `extra_headers`: a `Bundle` of texts, or a `String[]` of names and values in turn. MDM reads `Cookie`, `Referer` and `User-Agent`, and no other header |
+| The same, one by one | `extra_cookies`, `extra_referer`, `extra_useragent`: a text each |
+| The page it came from | Android's own `Intent.EXTRA_REFERRER`, when there is no Referer above |
+
+An address with no type opens as a web page, unless a file name comes with it. An address over
+32 KB isn't taken; a name over 1 KB, a User-Agent over 1 KB, a Referer over 8 KB, cookies over
+32 KB and any header value with a line break are left out.
+
 ## Build it yourself
 
 The app's source and how to build it are in [android/README.md](../android/README.md).

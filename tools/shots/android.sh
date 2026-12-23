@@ -144,6 +144,22 @@ screens() {
   show phone-tab:downloads 2
 }
 
+# A download a browser hands MDM, its download app (#2173, docs/android.md): Add a link's sheet
+# with the name the browser gave, in light and dark.
+handed() {
+  local lang=$1
+  night no
+  show phone-tab:downloads 2
+  adb shell am start -n "$PKG/$ACTIVITY" -a android.intent.action.VIEW -d "$LAB/gen/48M/get" \
+    --es com.android.extra.filename field-recordings-2026.zip > /dev/null
+  sleep 5
+  shot "$lang-light-handed"
+  night yes
+  shot "$lang-dark-handed"
+  night no
+  back
+}
+
 # Click'n'Load (docs/android-browser.md), in light and dark: its switch in Settings → Link
 # grabber, the question about the site whose page sent links, and Link grabber with them. The page
 # is opened once: a site brings MDM in front once a minute.
@@ -208,6 +224,7 @@ for lang in $LANGS; do
   adb shell settings put system font_scale 1.0
   sleep 3
   night no
+  handed "$lang"
   click_n_load "$lang"
   if [ "$lang" = en ]; then
     echo "== en, a tablet's screen (800 x 1280 dp)"

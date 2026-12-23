@@ -679,6 +679,110 @@ fi
 adb shell am start -n "$PKG/$ACTIVITY"
 sleep 2
 
+# A download another app hands over (#2173, HandedDownload.kt, crates/app/src/android/handed.rs): a
+# browser whose download app is MDM starts it with the file's address and what it knows of the
+# request. Add a link's sheet opens, filled in; nothing starts, and nothing is in the list, before
+# Start download.
+echo "== a browser's downloads handed to MDM: listed where browsers look, and nowhere else"
+# Android's whole answer to each question is in handed-listed.txt. `offers <what> <MDM's activity, or
+# nothing> <the question>`: the activities of MDM's in it are exactly that. For a web address with no
+# type Android names the default browser alone (here Chrome), unless it is asked for every browser
+# (131072, MATCH_ALL); a tapped link is asked about with 65536 (MATCH_DEFAULT_ONLY).
+: > "$OUT/handed-listed.txt"
+offers() {
+  local what=$1 want=$2 answer got
+  shift 2
+  answer=$(adb shell cmd package query-activities --brief "$@" -a android.intent.action.VIEW | tr -d '\r')
+  printf '== %s\n%s\n' "$what" "$answer" | tee -a "$OUT/handed-listed.txt"
+  grep -qF "/" <<< "$answer" || fail "$what: Android named no app at all"
+  got=$(grep -F "$PKG/" <<< "$answer" | sed 's/^ *//' || true)
+  [ "$got" = "$want" ] || fail "$what offers MDM as: ${got:-nothing} (not: ${want:-nothing})"
+}
+offers "Kiwi's question (its address, no type)" "$PKG/$ACTIVITY" -d http://test.com/file.rar
+offers "Firefox's question (the file's type)" "$PKG/com.misterdownloadmanager.android.DownloadLink" \
+  -c android.intent.category.BROWSABLE -d http://test.example/file.rar -t application/octet-stream
+offers "a file's link, no type" "" -d http://test.example/file.rar
+offers "a file's link, tapped" "" --query-flags 65536 -c android.intent.category.BROWSABLE -d http://test.example/file.rar
+offers "a page's link, tapped" "" --query-flags 65536 -c android.intent.category.BROWSABLE -d https://test.example/
+offers "Kiwi's address, tapped as a link" "" --query-flags 65536 -c android.intent.category.BROWSABLE -d http://test.com/file.rar
+offers "a page's link, every browser" "$PKG/$ACTIVITY" --query-flags 131072 -d https://test.example/
+
+LINK=com.misterdownloadmanager.android.DownloadLink
+HAND_LOG="another app's download: asked about, with"
+handed_said() { app_log | grep -cF "$HAND_LOG $1" || true; }
+handed_says() { [ "$(handed_said "$1")" -ge "$2" ]; }
+# Nothing named `handed-` is in the list or the Download folder.
+handed_nothing_added() {
+  as_app cat "$APPDATA/downloads.json" > "$OUT/handed-list.json"
+  python3 -I -c '
+import json, sys
+sys.exit(any("handed-" in json.dumps(i) for i in json.load(open(sys.argv[1], encoding="utf-8"))["items"]))' "$OUT/handed-list.json" \
+    && ! dl_files | grep -q "/handed-"
+}
+view() { adb shell am start -a android.intent.action.VIEW "$@" > /dev/null; }
+
+echo "== a download with only its name (no type, as Kiwi and Vivaldi send one)"
+FILE="http://10.0.2.2:8090/gen/2M/handed-1.bin"
+view -n "$PKG/$ACTIVITY" -d "$FILE" --es android.intent.extra.TEXT "$FILE" \
+  --es com.android.extra.filename "$(device_arg "../handed-named.bin")" --es title handed-named.bin --es filename handed-named.bin
+wait_for 30 handed_says '["a name"]' 1 || fail "a download handed over with its name wasn't asked about"
+wait_for 20 app_on || fail "a download handed over opened MDM's browser"
+sleep 4
+shot 10-handed-name
+handed_nothing_added || fail "a download handed over started, or was added, by itself"
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+
+echo "== a download with its cookies, Referer and User-Agent, on a server that wants them"
+GUARDED="http://10.0.2.2:8090/gen/2M/handed-2.bin?require_cookie=sid=handed1&require_referer=http://10.0.2.2:8090/list"
+view -n "$PKG/$LINK" -t application/octet-stream -d "$(device_arg "$GUARDED")" --es extra_filename handed-whole.bin \
+  --es extra_cookies "$(device_arg "sid=handed1; own=kept77")" --es extra_useragent "$(device_arg "Browser/1 (Android)")" \
+  --es extra_referer "http://10.0.2.2:8090/list?page=1"
+wait_for 30 handed_says '["a name", "a Referer", "a User-Agent", "cookies"]' 1 || fail "a download handed over with its request wasn't asked about"
+sleep 4
+shot 10-handed-request
+handed_nothing_added || fail "a download handed over with its request started, or was added, by itself"
+tap_sheet_start
+handed_done() { in_downloads handed-whole.bin; }
+wait_for 60 handed_done || { shot failed-handed; fail "Start download didn't download it with its cookies and Referer"; }
+sleep 2
+
+echo "== headers in an array; then parts too long, on two lines, and addresses that aren't the web's"
+view -n "$PKG/$LINK" -t application/zip -d "http://10.0.2.2:8090/gen/2M/handed-3.zip" \
+  --esa headers "$(device_arg "Cookie,sid=handed1,Referer,http://10.0.2.2:8090/list,Range,bytes=1-")"
+wait_for 30 handed_says '["a Referer", "cookies"]' 1 || fail "headers handed over in an array weren't read"
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+view -n "$PKG/$LINK" -t application/zip -d "http://10.0.2.2:8090/gen/2M/handed-4.zip" \
+  --es extra_filename "$(printf 'n%.0s' $(seq 1025))" --es extra_cookies "$(printf 'c%.0s' $(seq 32769))" \
+  --es extra_useragent "$(device_arg $'Browser/1\r\nX-Other: 1')" --es extra_referer "file:///sdcard/a"
+wait_for 30 handed_says '[]' 1 || fail "parts too long or on two lines weren't left out"
+sleep 3
+shot 10-handed-parts-left-out
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+asked=$(handed_said "")
+# Android 13 and later may refuse the start itself: no filter of MDM's takes these.
+for address in "ftp://10.0.2.2/handed-5.zip" "javascript:handed" "file:///sdcard/handed-6.zip"; do
+  view -n "$PKG/$LINK" -t application/zip -d "$(device_arg "$address")" --es filename handed-5.zip || true
+done
+sleep 4
+[ "$(handed_said "")" = "$asked" ] || fail "an address that isn't the web's was taken as a download"
+# Back to an empty screen: a sheet an ftp address opened (as a shared one does) closes.
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+# No value of what was handed over is in the app's log.
+if app_log | grep -nE "kept77|Browser/1|list\?page"; then fail "what another app handed over is in the log (above)"; fi
+
+echo "== a page's link (no type, no file name) still opens in the browser"
+view -n "$PKG/$ACTIVITY" -d "http://10.0.2.2:8090/gen/1K/handed-page.html?html=1" --es title "handed"
+wait_for 30 browser_on || fail "a page's link didn't open in MDM's browser"
+[ "$(handed_said "")" = "$asked" ] || fail "a page's link was taken as a download"
+adb shell am start -n "$PKG/$ACTIVITY" > /dev/null
+wait_for 20 app_on || fail "MDM's screen didn't come back"
+sleep 2
+echo "handed over: asked about each time, started only on Start download, with its cookies and Referer; nothing of it logged"
+
 # Click'n'Load in the browser (crates/cnl, ClickNLoad.kt): a link site's page posts its links to
 # 127.0.0.1:9666; the browser hands them to MDM, no port opened. Off, nothing is taken. On (the
 # setting written into the app's list, the app stopped), the site is asked about, Allow opens Link

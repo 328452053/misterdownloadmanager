@@ -211,5 +211,9 @@ tap_sheet_main() {
   [ "${1:-}" = rtl ] && across=1
   read -r w h < <(adb shell wm size | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\)$/\1 \2/p' | tail -n 1)
   dpi=$(adb shell wm density | tr -d '\r' | sed -n 's/.*: \([0-9]*\)$/\1/p' | tail -n 1)
-  adb shell input tap $((w * across / 4)) $((h - 76 * dpi / 160))
+  adb shell input tap $((w * across / 4)) $((h - ${2:-76} * dpi / 160))
 }
+
+# Start download on Add a link's sheet, whose foot has two buttons, one above the other (Download
+# later is the last): 150 dp above the screen's end, inside it over either navigation bar.
+tap_sheet_start() { tap_sheet_main ltr 150; }

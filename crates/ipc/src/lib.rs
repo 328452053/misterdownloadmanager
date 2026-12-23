@@ -124,6 +124,12 @@ pub struct Command {
     #[serde(skip)]
     #[schemars(skip)]
     pub received: Option<Received>,
+    /// Set by the Android app alone, on a download another app on the phone handed over (#2173,
+    /// never read from a request line): any app can send one, so the download's window always
+    /// opens and a duplicate is always asked about, whatever Options says.
+    #[serde(skip)]
+    #[schemars(skip)]
+    pub ask_first: bool,
     /// The aria2-compatible RPC server (#2171, crates/aria2): a program speaking aria2's RPC asks
     /// (never read from a request line); answered with an [`aria2::Answer`].
     #[serde(skip)]

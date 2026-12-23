@@ -216,8 +216,8 @@ orientation or resizing, on every release ([RELEASING.md](RELEASING.md)).
   screen turned, another display), with the font size set in Android's settings applied on top
   of MDM's interface size
 - Links in: Share (text with links), a file's link opened with MDM (also a browser's "open the
-  download with another app", such as Firefox for Android's), a magnet, a `.torrent` opened or
-  shared; files out: **Open**, **Open with...**, **Share...** and **Open folder** through
+  download with another app", such as Firefox for Android's), a download another app hands over
+  with what it knows of the request (below), a magnet, a `.torrent` opened or shared; files out: **Open**, **Open with...**, **Share...** and **Open folder** through
   Android's apps
 - Sign-ins in Android's keystore, the Scheduler's exact alarms, the clipboard
 - The **...** buttons through Android's pickers: a folder on the phone's storage (or a card), a
@@ -232,7 +232,7 @@ The bottom bar's **Browser** opens MDM's own web browser (`BrowserActivity.kt` a
 beside it; the app's side is `crates/app/src/phonebrowser.rs`, its native calls
 `crates/android/src/browser.rs`, the blocker `crates/adblock`). It can also be the phone's
 browser: Android offers MDM for web links (a link with no type; a file's link handed over with
-its type still goes to Add link). What it does for a user: [docs/android-browser.md](../docs/android-browser.md).
+its type, or with a file name, still goes to Add link). What it does for a user: [docs/android-browser.md](../docs/android-browser.md).
 
 - **Why an activity of its own:** Android's WebView in a second activity over the app's, in the
   same task, with its chrome in Android's own views in MDM's colours (the phone's design tokens,
@@ -261,6 +261,14 @@ its type still goes to Add link). What it does for a user: [docs/android-browser
   **Video found** chip, which opens MDM's Download video window for the page. The Google Play
   edition shows no chip, no download and no Add to MDM on YouTube (`edition.rs`, asked for the
   page and for each stream).
+- **Downloads other browsers hand over** (`HandedDownload.kt`, `crates/app/src/android/handed.rs`;
+  what they send: [docs/android.md](../docs/android.md#downloads-from-your-browser)). A typed
+  address reaches `.DownloadLink`; one with no type reaches `MainActivity`, and its file name tells
+  it from a page's link. Kiwi lists the apps Android names for one fixed address, and Android leaves
+  every browser but the default one out of that answer, so `MainActivity` has a filter for that
+  address alone; ordinary links offer MDM no more than before. Any app can send one, so the core checks each part,
+  logs only which parts came, and always asks (`ipc::Command::ask_first`), whatever Settings say
+  about the start window and duplicates.
 - **Click'n'Load** (`ClickNLoad.kt`, off until Settings → Link grabber turns it on; the full
   edition only, `edition::CLICK_N_LOAD`): a script at each document's start takes what a page
   posts to `127.0.0.1:9666/flash/add` and `/flash/addcrypted2` (a form, `fetch`,
