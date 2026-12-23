@@ -181,13 +181,11 @@ jobs:
 
       - name: Linux libraries
         if: runner.os == 'Linux'
-        # A slow mirror once took over 10 minutes three times in a row (#1429): each download is
-        # retried and given its own time, and the step as a whole still ends.
+        # A slow mirror is left for another within a minute or two (the script); the step as a
+        # whole still ends.
         timeout-minutes: 20
         run: |
-          echo 'Acquire::Retries "3"; Acquire::http::Timeout "30"; Acquire::https::Timeout "30";' | sudo tee /etc/apt/apt.conf.d/80-mdm-ci >/dev/null
-          sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev \
+          bash tools/ci/apt-install.sh libgtk-3-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev \
             libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev cmake libclang-dev
 
       # `--workspace`, or `-p <crate>` for each crate the pull request affects (crate names only:
@@ -504,9 +502,7 @@ jobs:
         if: steps.tests.outputs.count != '0'
         timeout-minutes: 20
         run: |
-          echo 'Acquire::Retries "3"; Acquire::http::Timeout "30"; Acquire::https::Timeout "30";' | sudo tee /etc/apt/apt.conf.d/80-mdm-ci >/dev/null
-          sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev \
+          bash tools/ci/apt-install.sh libgtk-3-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev \
             libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev cmake libclang-dev
 
       # 10 runs within 25 minutes (a run over 5 minutes is a hang: a failure); the table of
