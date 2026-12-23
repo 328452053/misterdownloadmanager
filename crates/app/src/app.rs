@@ -23297,7 +23297,7 @@ impl App {
         if self.follow_zoom(&ctx) {
             dialogs::publish_main_rect(&ctx);
         }
-        dialogs::publish_stacking(&ctx, self.settings.stack_download_windows);
+        dialogs::publish_stacking(&ctx, self.settings.download_windows_side_by_side);
         // Where the user last moved each kind of download window (#2728), kept for the next start.
         dialogs::seed_download_places(&ctx, &self.settings.download_window_places);
         if let Some(places) = dialogs::moved_download_places(&ctx) {

@@ -624,9 +624,9 @@ pub const NAMES: &[(&str, &str, How)] = &[
         How::Plain,
     ),
     (
-        "stack_download_windows",
-        // i18n: Import settings: download windows (progress, Download complete) open stacked in a corner of the screen
-        crate::i18n::mark("Download progress: stack in a corner"),
+        "download_windows_side_by_side",
+        // i18n: Import settings: download windows (progress, Download complete) open side by side in a corner of the screen, not over each other
+        crate::i18n::mark("Download windows: side by side in a corner"),
         How::Plain,
     ),
     (

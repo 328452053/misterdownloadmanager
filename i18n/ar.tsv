@@ -7926,6 +7926,18 @@
 #. Options → Downloads → Edit...: progress and Download complete windows open one beside the other in the bottom corner of the screen, not over the main window
 #, machine
 	Stack download windows in a corner of the screen	تكديس نوافذ التنزيل في إحدى زوايا الشاشة
+#. text in the Options window
+#. Options → Downloads → Edit...: over two choices, how the progress and Download complete windows open when there are several: "Over each other" or "Side by side in a corner of the screen"
+#, machine
+	When several download windows are open	عند فتح عدة نوافذ تنزيل
+#. text in the Options window
+#. Options → Downloads → Edit...: several download windows open over each other, each a small step further down and to the side, like a fan of cards, so that every title bar can be seen
+#, machine
+	Over each other, a step apart	فوق بعضها، مع إزاحة بسيطة
+#. text in the Options window
+#. Options → Downloads → Edit...: several download windows open one beside the other in the bottom corner of the screen, none over another
+#, machine
+	Side by side in a corner of the screen	جنبًا إلى جنب في إحدى زوايا الشاشة
 #. text in the Link grabber window; text in grabberphone.rs; text in phonesystem.rs; text in remote.rs
 #. Link grabber button: download the ticked links now
 #. the phone's queue card: start the queue now

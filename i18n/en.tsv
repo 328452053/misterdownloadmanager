@@ -2322,9 +2322,6 @@
 #. Import settings: a download's progress window opens with its details (connections, segments) shown, as Show details / Hide details last left it
 	Download progress: show details	Download progress: show details
 #. text in settingsnames.rs
-#. Import settings: download windows (progress, Download complete) open stacked in a corner of the screen
-	Download progress: stack in a corner	Download progress: stack in a corner
-#. text in settingsnames.rs
 #. Import settings: a download's progress window opens minimized, on the taskbar
 	Download progress: start minimized	Download progress: start minimized
 #. text in rssdlg.rs
@@ -2352,6 +2349,9 @@
 #. text in helpers.rs
 #. the headline of the first start's helpers window
 	Download videos from YouTube and 1,000+ sites	Download videos from YouTube and 1,000+ sites
+#. text in settingsnames.rs
+#. Import settings: download windows (progress, Download complete) open side by side in a corner of the screen, not over each other
+	Download windows: side by side in a corner	Download windows: side by side in a corner
 #. text in the Download video window
 #. the phone's Download video page: its go button; {choice} the quality ("1080p") or the sound's kind, {size} its size
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -5096,6 +5096,9 @@
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue" (macOS): scheduling a wake needs an administrator's password
 	On macOS, only an administrator can schedule a wake	On macOS, only an administrator can schedule a wake
+#. text in the Options window
+#. Options → Downloads → Edit..., macOS: under two greyed choices of how several download windows open
+	On macOS, they always open over each other.	On macOS, they always open over each other.
 #. text in galleryphone.rs
 	On most sites the newest come first.	On most sites the newest come first.
 #. text in remote.rs
@@ -5107,6 +5110,9 @@
 #. text in whereis.rs
 #. where a download's server is, on a phone: on this very phone (no country)
 	on this phone (local)	on this phone (local)
+#. text in the Options window
+#. Options → Downloads → Edit..., Linux: under two greyed choices of how several download windows open (Wayland is a display system's name)
+	On Wayland, your desktop decides where windows open.	On Wayland, your desktop decides where windows open.
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites, a Chrome-like browser chosen on Windows
 	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works.	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works.
@@ -5325,6 +5331,9 @@
 #. text in settingsio.rs
 #. Import settings: heading over the rest of the changes
 	Other settings	Other settings
+#. text in the Options window
+#. Options → Downloads → Edit...: several download windows open over each other, each a small step further down and to the side, like a fan of cards, so that every title bar can be seen
+	Over each other, a step apart	Over each other, a step apart
 #. text in the Add torrent window
 #. Own trackers window title
 	Own trackers	Own trackers
@@ -6450,6 +6459,9 @@
 #. text in the queues
 #. what the computer does when the queue is done (verb: shut down the computer)
 	Shut down	Shut down
+#. text in the Options window
+#. Options → Downloads → Edit...: several download windows open one beside the other in the bottom corner of the screen, none over another
+	Side by side in a corner of the screen	Side by side in a corner of the screen
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Sierra Leone	Sierra Leone
@@ -6708,9 +6720,6 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Sri Lanka	Sri Lanka
-#. checkbox in the Options window
-#. Options → Downloads → Edit...: progress and Download complete windows open one beside the other in the bottom corner of the screen, not over the main window
-	Stack download windows in a corner of the screen	Stack download windows in a corner of the screen
 #. text in the Link grabber window; text in grabberphone.rs; text in phonesystem.rs; text in remote.rs
 #. Link grabber button: download the ticked links now
 #. the phone's queue card: start the queue now
@@ -8830,6 +8839,9 @@
 	When a link is already in the list	When a link is already in the list
 #. text in the Options window
 	When it is off, downloads go on in the main window's list. Double-click one there to see its progress.	When it is off, downloads go on in the main window's list. Double-click one there to see its progress.
+#. text in the Options window
+#. Options → Downloads → Edit...: over two choices, how the progress and Download complete windows open when there are several: "Over each other" or "Side by side in a corner of the screen"
+	When several download windows are open	When several download windows are open
 #. text in phonesystem.rs
 #. the phone's queue page: what happens when every download of the queue is done
 	When the queue is done	When the queue is done

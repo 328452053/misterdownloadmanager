@@ -413,7 +413,7 @@ A small window of the running downloads that stays on top while the main window 
 
 ### Windows that stack in a corner {#f111}
 
-When several downloads start together, their progress windows line up in a corner of the screen instead of piling up over each other.
+When several downloads start together, their progress windows line up in a corner of the screen instead of piling up over each other. After 0.6.1 they open over each other, a step apart, and the corner is a choice in Options.
 
 *Coming in 0.6* · Windows, macOS, Linux · [Download manager news](/news.html)
 

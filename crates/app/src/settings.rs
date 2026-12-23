@@ -455,14 +455,16 @@ pub struct Settings {
     /// taskbar, and doesn't take the focus. Only when `show_progress` is on; a list from before
     /// has neither it nor the choice: it opens normally.
     pub show_progress_minimized: bool,
-    /// The same dialog's "Stack download windows in a corner of the screen" (#3020): progress
-    /// and Download complete windows open in a stack in the bottom corner of the main window's
-    /// screen. Off, they open over the main window as before. On.
-    pub stack_download_windows: bool,
+    /// The same dialog's "Side by side in a corner of the screen" (#3020): progress and Download
+    /// complete windows open beside each other in the bottom corner of the main window's screen.
+    /// Off, they open over each other, a step apart. Off. (Up to 0.6.1 `stack_download_windows`
+    /// said it, on unless turned off: a new name, so that everyone starts with this default
+    /// once; the old one is among [`RETIRED`].)
+    pub download_windows_side_by_side: bool,
     /// Where the user last moved each kind of download window (#2728: "progress", "complete",
     /// "group-done"): its top left corner in screen pixels. The next window of that kind opens
-    /// there (inside the screen), stacked or not, after a restart too. A kind not listed opens in
-    /// the stack (or over the main window, the stack turned off).
+    /// there (inside the screen), side by side or not, after a restart too. A kind not listed opens
+    /// over the main window, or in the corner.
     pub download_window_places: Vec<(String, [i32; 2])>,
     /// The progress window's details (connections, segments; a torrent's tabs) as Show / Hide
     /// details last left them (#2759 in #2739): the next window opens so, after a restart too.
@@ -851,7 +853,12 @@ pub struct Settings {
 
 /// Setting names no MDM reads any more (each says so where it was replaced): read into nothing,
 /// so the next save drops them and an import never carries them.
-pub const RETIRED: &[&str] = &["delete_files_too", "keep_private_downloads", "ftp_pasv"];
+pub const RETIRED: &[&str] = &[
+    "delete_files_too",
+    "keep_private_downloads",
+    "ftp_pasv",
+    "stack_download_windows",
+];
 
 fn without_retired<'de, D: serde::Deserializer<'de>>(
     d: D,
@@ -984,7 +991,7 @@ impl Default for Settings {
             show_start_dialog: true,
             show_progress: true,
             show_progress_minimized: false,
-            stack_download_windows: true,
+            download_windows_side_by_side: false,
             download_window_places: Vec::new(),
             progress_details: true,
             only_add_to_queue: false,
@@ -2346,21 +2353,33 @@ mod tests {
         assert!(again.show_progress && again.show_progress_minimized);
     }
 
-    /// #3020: download windows stack in a corner unless turned off; a settings file from before
-    /// has no word on it (on), and off is saved as off.
+    /// Download windows open over each other unless side by side is chosen. A settings file from
+    /// before has another name for it, on or off: everyone starts with the new default once, the
+    /// old name is gone with the next save (0.6.1, opening that file, then has its own default),
+    /// and what is chosen from then on stays.
     #[test]
-    fn download_windows_stack_until_turned_off() {
+    fn download_windows_open_over_each_other_until_side_by_side_is_chosen() {
         use super::Settings;
-        assert!(Settings::default().stack_download_windows);
-        let old: Settings =
-            serde_json::from_value(serde_json::json!({ "show_progress": true })).unwrap();
-        assert!(old.stack_download_windows);
+        assert!(!Settings::default().download_windows_side_by_side);
+        for old in [
+            serde_json::json!({ "show_progress": true }),
+            serde_json::json!({ "stack_download_windows": true }),
+            serde_json::json!({ "stack_download_windows": false }),
+        ] {
+            let read: Settings = serde_json::from_value(old.clone()).unwrap();
+            assert!(!read.download_windows_side_by_side, "{old}");
+            let saved = serde_json::to_value(&read).unwrap();
+            assert!(saved.get("stack_download_windows").is_none(), "{old}");
+        }
         let s = Settings {
-            stack_download_windows: false,
+            download_windows_side_by_side: true,
             ..Settings::default()
         };
-        let again: Settings = serde_json::from_value(serde_json::to_value(&s).unwrap()).unwrap();
-        assert!(!again.stack_download_windows);
+        let mut saved = serde_json::to_value(&s).unwrap();
+        // Saved in between by 0.6.1, which keeps the name it doesn't know and writes its own.
+        saved["stack_download_windows"] = true.into();
+        let again: Settings = serde_json::from_value(saved).unwrap();
+        assert!(again.download_windows_side_by_side);
     }
 
     /// #668: the User-Agent for links added by hand is the default browser's unless one is set.

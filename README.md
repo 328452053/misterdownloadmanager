@@ -398,6 +398,8 @@ right-to-left window.
   **Recycle Bin** (the Trash on macOS and Linux), or for good if you ask.
 - **Mini mode**: a small window of the running downloads that stays on top
   ([how](docs/getting-started.md#mini-mode)).
+- **Several download windows** open over each other, a step apart, with every title bar in sight, or
+  side by side in a corner of the screen ([how](docs/options-downloads.md#progress-window)).
 - **Downloads overnight** with queues and a scheduler that can wake the computer, then shut it
   down or exit MDM if you like. Drag downloads onto a queue to move them
   ([how](docs/queues-and-scheduler.md)).

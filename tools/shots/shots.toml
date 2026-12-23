@@ -672,7 +672,7 @@ id = "options-progress-dialog"
 page = "options-downloads.md"
 under = "Hide the progress window when a download starts"
 take = "options:progress"
-alt = "The Download progress window's settings: Show normally, Show minimized or Don't show, and Stack download windows in a corner of the screen"
+alt = "The Download progress window's settings: Show normally, Show minimized or Don't show, and how several download windows open"
 caption = "Customize \"Download progress\" dialog: show it, start it minimized or not at all."
 
 [[shot]]
