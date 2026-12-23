@@ -1698,22 +1698,16 @@ pub(crate) fn validators_match(
     if is_other_server_copy(ours, theirs, at, same_len) {
         return true;
     }
-    if let (Some(a), Some(b)) = (&ours.etag, &theirs.etag) {
-        if a == b {
-            return true;
-        }
+    // A copy whose bytes were compared with the download's and found the same (`vet_copy`: a CDN
+    // whose servers each keep their own copy) counts as the download's own.
+    let known_date = |d: &String| ours.knows_date(d);
+    if let (Some(_), Some(b)) = (&ours.etag, &theirs.etag) {
         // Another CDN node behind the same download may issue its own ETag for the same file
         // when length and Last-Modified agree (`per_node_etag`).
-        return same_len
-            && ours.last_modified.is_some()
-            && theirs.last_modified == ours.last_modified;
+        return ours.knows_etag(b)
+            || (same_len && theirs.last_modified.as_ref().is_some_and(known_date));
     }
-    if let (Some(a), Some(b)) = (&ours.last_modified, &theirs.last_modified)
-        && a != b
-    {
-        return false;
-    }
-    true
+    ours.last_modified.is_none() || theirs.last_modified.as_ref().is_none_or(known_date)
 }
 
 async fn probe_kept_with(
@@ -10862,6 +10856,30 @@ mod tests {
         // Different ETag and different Last-Modified fails.
         let changed = copy_validators("\"v2\"", host, lm2);
         assert!(!validators_match(&ours, &changed, &at, true));
+
+        // Another copy of the file, found the same by its bytes earlier (#3486), passes under its
+        // ETag, or under its date at the same length; a copy never compared still fails.
+        let mut compared = ours.clone();
+        compared.same_etags.push("\"v2\"".to_owned());
+        assert!(validators_match(&compared, &changed, &at, true));
+        let mut compared = ours.clone();
+        let lm3 = "Wed, 21 Oct 2015 07:45:00 GMT";
+        compared.same_dates.push(lm3.to_owned());
+        let copy = copy_validators("\"v2\"", host, lm3);
+        assert!(!validators_match(&ours, &copy, &at, true));
+        assert!(validators_match(&compared, &copy, &at, true));
+        assert!(!validators_match(&compared, &copy, &at, false));
+        let third = copy_validators("\"v3\"", host, "Wed, 21 Oct 2015 07:50:00 GMT");
+        assert!(!validators_match(&compared, &third, &at, true));
+        // The same with dates alone.
+        let dated = |d: &str| Validators {
+            last_modified: Some(d.to_owned()),
+            ..Default::default()
+        };
+        let mut compared = dated(lm);
+        assert!(!validators_match(&compared, &dated(lm2), &at, true));
+        compared.same_dates.push(lm2.to_owned());
+        assert!(validators_match(&compared, &dated(lm2), &at, true));
 
         // Server omits validators on probe: allowed (overlap check verifies bytes).
         assert!(validators_match(&ours, &Validators::default(), &at, true));

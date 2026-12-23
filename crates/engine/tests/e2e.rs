@@ -5572,6 +5572,7 @@ async fn check_fresh_address_verifies_size_validators_and_web_pages() {
     let s = server("rate=1M").await;
     let (dir, state) = paused(&s, "/gen/8M/file.bin?seed=1744").await;
     let saved = mdm_engine::state::ResumeState::load(&state).unwrap();
+    let opts = fast_opts();
     let expect = FreshExpect {
         state_file: Some(state.clone()),
         size: Some(saved.size),
@@ -5625,11 +5626,39 @@ async fn check_fresh_address_verifies_size_validators_and_web_pages() {
         FreshCheck::Mismatch(FreshMismatch::Validators)
     ));
 
+    // Another copy behind the CDN (an ETag and a date of its own) is rejected too, until its bytes
+    // were compared with the download's (#3486): then it is the same file, and the download goes
+    // on from it to its end.
+    s.set_faults(Faults::parse("rate=4M&node=1").unwrap());
+    let copy: Url = s.url("/gen/8M/file.bin?seed=1744").parse().unwrap();
+    let ask = || check_fresh_address(copy.clone(), HeaderMap::new(), &opts, expect.clone());
+    assert!(matches!(
+        ask().await.unwrap(),
+        FreshCheck::Mismatch(FreshMismatch::Validators)
+    ));
+    let mut compared = saved.clone();
+    let own = saved.validators.etag.as_deref().unwrap();
+    let theirs = format!("{}-n1\"", own.trim_end_matches('"'));
+    compared.validators.same_etags.push(theirs);
+    std::fs::write(&state, serde_json::to_vec(&compared).unwrap()).unwrap();
+    assert!(matches!(ask().await.unwrap(), FreshCheck::Match { .. }));
+
     // An HTML web page is rejected.
     let page: Url = s.url("/page").parse().unwrap();
-    let got = check_fresh_address(page, HeaderMap::new(), &fast_opts(), expect)
+    let got = check_fresh_address(page, HeaderMap::new(), &fast_opts(), expect.clone())
         .await
         .unwrap();
     assert!(matches!(got, FreshCheck::Mismatch(FreshMismatch::WebPage)));
+
+    let done = tokio::time::timeout(
+        std::time::Duration::from_secs(60),
+        Download::resume(state, Default::default(), fast_opts())
+            .unwrap()
+            .wait(),
+    )
+    .await
+    .expect("it ends")
+    .expect("the compared copy goes on");
+    assert_eq!(content_len(&done.path, 1744), Some(8 << 20));
     drop(dir);
 }
