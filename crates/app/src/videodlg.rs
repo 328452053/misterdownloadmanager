@@ -550,6 +550,16 @@ impl VideoDialog {
         &self.page
     }
 
+    /// Nothing asked in it yet: opened from the menu, with no address in it.
+    pub(crate) fn is_empty(&self) -> bool {
+        self.page.trim().is_empty() && self.lookup.is_none()
+    }
+
+    /// Whether it asks about the video that `page`, handed over with `context`, names.
+    pub(crate) fn is_for(&self, page: &str, context: &mdm_ipc::Command) -> bool {
+        self.page.trim() == page_context(page, context.clone()).0
+    }
+
     /// Opened for `page` (Add URL was given a video's page, or the browser's button was
     /// clicked with `context`): looks it up at once.
     pub fn for_page(folder: PathBuf, page: &str, context: mdm_ipc::Command) -> Self {
