@@ -168,6 +168,9 @@ async function show() {
   }
   $("problem").hidden = !problem;
   $("problem-text").textContent = problem;
+  const words = (problem && !s.connected && s.error) || "";
+  $("problem-said").hidden = !words;
+  $("problem-said").textContent = words;
   const fix = $("fix");
   fix.hidden = s.connected && s.why !== "update-app";
   fix.href = `${HELP}#${s.why || "not-installed"}`;

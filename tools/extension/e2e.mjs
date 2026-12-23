@@ -93,6 +93,8 @@
 // real sites' players, tools/extension/panel-survey.json; off by default), reconnect (a tab opened while
 // the host couldn't start gets the button once it can, no reload; then MDM started by a click, and
 // reached after it quits and starts again, #474), start (MDM not running: the host starts it),
+// hostfail (each way the browser can fail to start the host, or the host to answer, tried in the real
+// browser: the popup keeps and shows the browser's own words, #3620; E2E_HOST_NAME only),
 // exclude (the toolbar button's "Never take downloads from <site>" says it worked, and is switched
 // off again, #404), sitepause (the popup's "Pause on this site": II on the site's tab, a link
 // clicked there the browser's without a reload, MDM's again once switched off, #2741), recent (the popup's Downloads tab: MDM's downloads with their icons, states and
@@ -8106,6 +8108,16 @@ body{margin:0;font:16px system-ui}
     return done.join("; ");
   },
 
+  // #3620: the browser can't start MDM's host, or it stops before it answers. Chromium starts it
+  // through the program the ComSpec variable names, Firefox directly: each way it can go wrong is
+  // tried in the real browser (the test host's manifest pointed at a copy in an awkward folder, at
+  // a program that stops, talks out of turn or never answers; a browser of its own for each
+  // ComSpec). E2E_SHOTS (Chromium): <lang>-<scheme>-host-failed.png, the popup then.
+  // E2E_HOSTFAIL_TABLE=<file>: what the browser said to each, one line per try.
+  async hostfail(t) {
+    return hostFail(t);
+  },
+
   // MDM not running: the host starts it (off the screens, with the test's data folder: both
   // reach it through the browser's environment) and hands the download over.
   async start(t) {
@@ -8389,6 +8401,147 @@ export function regRestore(before, dir, written = []) {
   return { changed, differ: differ.map((b) => b.key) };
 }
 
+// The hostfail case (#3620).
+async function hostFail(t) {
+  const manifest = testManifests[t.kind];
+  if (!manifest) throw new Skip("E2E_HOST_NAME only: it points the test host's manifest elsewhere");
+  const chromiumKind = t.kind === "chromium";
+  const good = JSON.parse(fs.readFileSync(manifest, "utf8"));
+  const dir = path.join(work, "hostfail", t.name);
+  fs.mkdirSync(dir, { recursive: true });
+  const point = (program) => fs.writeFileSync(manifest, JSON.stringify({ ...good, path: program }, null, 2));
+  // One question to the host as the extension asks it, one no host can read (an address that is a
+  // number: nothing is noted of the browser): its refusal is an answer; else the browser's own words.
+  const ask = async (s, wait = 6000) => {
+    const popup = await s.tab(`${s.base}popup.html`);
+    try {
+      return await until("the popup's page", 10000, () =>
+        popup
+          .evaluate(
+            `Promise.race([(globalThis.browser ?? chrome).runtime.sendNativeMessage(${JSON.stringify(good.name)}, { url: 1 }).then((r) => "answered " + (r && r.why), (e) => String((e && e.message) || e)), new Promise((r) => setTimeout(() => r("no answer in ${wait / 1000} s"), ${wait}))])`,
+          )
+          .catch(() => ""),
+      );
+    } finally {
+      await popup.close();
+    }
+  };
+  // What the extension kept of a failure, and what its popup shows.
+  const shots = process.env.E2E_SHOTS ? path.resolve(process.env.E2E_SHOTS) : "";
+  let shown = false;
+  const kept = async (s) => {
+    const popup = await s.tab(`${s.base}popup.html`);
+    try {
+      const said = await until("the popup's problem", 15000, () =>
+        popup
+          .evaluate(
+            `(async () => { const { status } = await (globalThis.browser ?? chrome).storage.local.get({ status: {} }); const box = document.getElementById("problem"); const said = document.getElementById("problem-said"); return status.why && !box.hidden ? { why: status.why, error: status.error ?? null, said: said && !said.hidden ? said.textContent : null } : null; })()`,
+          )
+          .catch(() => null),
+      );
+      if (shots && popup.shot && !shown) {
+        shown = true;
+        await popup.shot(path.join(shots, `${process.env.E2E_LANG || "en"}-${process.env.E2E_COLOR_SCHEME || "system"}-host-failed.png`));
+      }
+      return said;
+    } finally {
+      await popup.close();
+    }
+  };
+  const table = [];
+  const wrong = [];
+  const note = (what, said, expected) => {
+    table.push(`${t.name}\t${what}\t${said}`);
+    if (expected && !expected.test(said)) wrong.push(`${what}: ${said}`);
+  };
+  const ANSWERED = /^answered refused$/;
+  try {
+    // The host's folder: names a command line can trip over.
+    const nmhost = exe("misterdownloadmanager-nmhost");
+    for (const folder of ["plain", "with space", "R&D", "R&D space", "a(1)", "a^b", "a%TEMP%b", "a%b", "a!b", "a,b;c=d", "a'b", "Đặng 用户"]) {
+      const at = path.join(dir, folder);
+      fs.mkdirSync(at);
+      const copy = path.join(at, path.basename(nmhost));
+      fs.copyFileSync(nmhost, copy);
+      point(copy);
+      note(`folder ${folder}`, await ask(t.session));
+    }
+    // A program that isn't MDM's host, run by node: gone at once, words before its message, no
+    // answer at all.
+    const stub = path.join(dir, "stub.mjs");
+    fs.writeFileSync(
+      stub,
+      `const say = (v) => { const b = Buffer.from(JSON.stringify(v)); const n = Buffer.alloc(4); n.writeUInt32LE(b.length); process.stdout.write(Buffer.concat([n, b])); };
+const how = process.argv[2];
+if (how === "exit") process.exit(1);
+if (how === "words") process.stdout.write("Hello from a start script\\r\\n");
+if (how === "late") setTimeout(() => say({ why: "refused" }), 4000);
+else if (how !== "never") say({ why: "refused" });
+process.stdin.resume();
+process.stdin.on("end", () => process.exit(0));
+`,
+    );
+    for (const how of ["fine", "exit", "words", "late", "never"]) {
+      const cmd = path.join(dir, `${how}.cmd`);
+      fs.writeFileSync(cmd, `@"${process.execPath}" "${stub}" ${how}\r\n`);
+      point(cmd);
+      note(`a host that is ${how}`, await ask(t.session));
+    }
+    // Not a program at all.
+    const broken = path.join(dir, "broken.exe");
+    fs.writeFileSync(broken, "not a program");
+    point(broken);
+    note("a damaged program", await ask(t.session));
+    point(path.join(dir, "gone.exe"));
+    note("a program that is gone", await ask(t.session));
+    point(good.path);
+    note("the host itself", await ask(t.session), ANSWERED);
+
+    // ComSpec, in a browser of its own started with it. null: not set.
+    const cmdExe = path.join(process.env.SystemRoot, "System32", "cmd.exe");
+    const driver = chromiumKind ? chromium : firefox;
+    const specs = {
+      "ComSpec as Windows sets it": cmdExe,
+      "ComSpec not set": null,
+      "ComSpec names a file that is gone": "C:\\gone\\cmd.exe",
+      "ComSpec ends in ;": `${cmdExe};`,
+      "ComSpec in quotes": `"${cmdExe}"`,
+      "ComSpec unexpanded": "%SystemRoot%\\system32\\cmd.exe",
+      "ComSpec is PowerShell": path.join(process.env.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
+    };
+    for (const [n, [what, value]] of Object.entries(specs).entries()) {
+      const profile = path.join(work, `profile-${t.name}-comspec-${n}`);
+      fs.mkdirSync(profile);
+      const before = process.env.ComSpec;
+      if (value === null) delete process.env.ComSpec;
+      else process.env.ComSpec = value;
+      // The driver starts the browser before it first waits: only that start has this ComSpec.
+      const starting = driver(t.bin, profile, t.dl, `${LAB}/page?link=none`, async () => {}, `${t.name} (${what})`);
+      process.env.ComSpec = before;
+      const s = await starting;
+      try {
+        const said = await ask(s);
+        const works = !chromiumKind || n === 0;
+        note(what, said, works ? ANSWERED : null);
+        if (ANSWERED.test(said)) continue;
+        const { why, error, said: shows } = await kept(s);
+        note(`${what}: the popup`, `${why}; kept: ${error}; shown: ${shows}`);
+        if (why !== "host-failed" || error !== said || shows !== said) wrong.push(`${what}: the browser said "${said}", the popup keeps "${error}" and shows "${shows}" (${why})`);
+      } finally {
+        s.close();
+      }
+    }
+  } finally {
+    fs.writeFileSync(manifest, JSON.stringify(good, null, 2));
+    if (process.env.E2E_HOSTFAIL_TABLE) fs.appendFileSync(path.resolve(process.env.E2E_HOSTFAIL_TABLE), `${table.join("\n")}\n`);
+  }
+  if (wrong.length) throw new Error(wrong.join("; "));
+  return `${table.length} ways tried`;
+}
+
+// The test host's manifests, by browser family (testHost), for the hostfail case.
+let testManifests = {};
+
 // E2E_HOST_NAME=com.mdm.sometest (Windows): the host is registered under that test name only, for
 // this run's browsers only (per user), instead of `nmhost --register`'s every browser under the
 // real name: a browser you have open never reaches the test's host. The extensions loaded are
@@ -8444,6 +8597,7 @@ function testHost(name, browsers, nmhost) {
     write("firefox", { allowed_extensions: [id] });
     firefoxExtension = { type: "path", path: dir };
   }
+  testManifests = manifests;
   // One key per browser family's registry place (Firefox and its forks share one).
   const entries = [...new Map(browsers.map((b) => [`HKCU\\${TEST_HOST_KEYS[b]}\\${name}`, manifests[BROWSERS[b][0]]])).entries()];
   const keys = entries.map(([k]) => k);
@@ -8685,7 +8839,7 @@ async function run() {
             }
           }).then(() => sleep(300)); // its answer stored
         session = await (kind === "firefox" ? firefox : chromium)(bin, profile, dl, `${LAB}/page?link=none`, ready, name);
-        const t = { name, kind, session, dl, snap, last: name === names[names.length - 1], ua: await session.evaluate("navigator.userAgent") };
+        const t = { name, kind, bin, session, dl, snap, last: name === names[names.length - 1], ua: await session.evaluate("navigator.userAgent") };
         // Firefox's family: whether it asks what to do with each new type (E2E_FIREFOX_ASK).
         const asks = session.inBrowser
           ? `, asks for new types: ${await session.inBrowser(`Services.prefs.getBoolPref("browser.download.always_ask_before_handling_new_types", false)`)}`

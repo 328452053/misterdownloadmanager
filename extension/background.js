@@ -61,6 +61,11 @@ function hostProblem(error) {
   return "host-failed";
 }
 
+// The browser's own words for a failed connection (#3620): kept with the status and shown in the
+// popup, since they say which half failed ("Failed to start native messaging host.": it never
+// ran; "Native host has exited.": it stopped before it answered). They name no address.
+const browserWords = (error) => String((error && error.message) || error || "").trim().slice(0, 300);
+
 // `message` as it goes to the host: with the browser and the extension's version.
 async function stamped(message) {
   const app = await APP_NAME;
@@ -86,8 +91,8 @@ async function native(message, ms = HOST_WAIT) {
   } catch (e) {
     const why = hostProblem(e);
     // With another MDM chosen, this computer's needn't be there.
-    if (!(await remoteTarget())) await noteStatus(why);
-    return { ok: false, why, error: String((e && e.message) || e) };
+    if (!(await remoteTarget())) await noteStatus(why, null, browserWords(e));
+    return { ok: false, why, error: browserWords(e) };
   }
 }
 
@@ -404,7 +409,7 @@ function hostAsk(message) {
       try {
         nativePort = ext.runtime.connectNative(HOST);
       } catch (e) {
-        resolve({ ok: false, why: hostProblem(e) });
+        resolve({ ok: false, why: hostProblem(e), error: browserWords(e) });
         return;
       }
       const port = nativePort;
@@ -416,7 +421,7 @@ function hostAsk(message) {
         const e = ext.runtime.lastError || port.error;
         if (nativePort === port) nativePort = null;
         const why = e ? hostProblem(e) : "not-running";
-        for (const r of hostWaiting.splice(0)) r({ ok: false, why });
+        for (const r of hostWaiting.splice(0)) r({ ok: false, why, error: browserWords(e) });
         if (awakeWanted && !e) holdAwake();
       });
     }
@@ -440,7 +445,7 @@ function hostAsk(message) {
     try {
       nativePort.postMessage(await stamped(message));
     } catch (e) {
-      finish({ ok: false, why: hostProblem(e) });
+      finish({ ok: false, why: hostProblem(e), error: browserWords(e) });
     }
   });
 }
@@ -452,7 +457,7 @@ async function nativeQuietly(message) {
   try {
     return (await withTimeout(ext.runtime.sendNativeMessage(HOST, await stamped(message)), RECENT_WAIT)) || {};
   } catch (e) {
-    return { ok: false, why: hostProblem(e) };
+    return { ok: false, why: hostProblem(e), error: browserWords(e) };
   }
 }
 
@@ -649,7 +654,7 @@ async function recentList(ask) {
   // Not answered: MDM not running (`off`), older than the list (`old`: an older helper refuses
   // the question), busy, or not reached (`why`).
   const old = reply.why === "refused";
-  if (reply.why && !old) await noteStatus(reply.why);
+  if (reply.why && !old) await noteStatus(reply.why, null, reply.error);
   // Busy is this question's timeout, not the app having no downloads: the count the badge
   // shows and the watch that keeps it fresh stay as they were.
   if (reply.appState !== "busy") await noteRunning(0);
@@ -784,13 +789,15 @@ async function readStatus() {
   return status;
 }
 
-// `why`: null when connected, else the reason (the help page's section). Written only when it
-// changes.
-async function noteStatus(why, app) {
+// `why`: null when connected, else the reason (the help page's section). `error`: the browser's
+// own words, kept for a connection that failed (the other reasons say it all). Written only when
+// it changes.
+async function noteStatus(why, app, error) {
   const now = await readStatus();
-  if (now.why === why && (!app || now.app === app)) return;
+  const words = why === "host-failed" ? error || "" : "";
+  if (now.why === why && (now.error || "") === words && (!app || now.app === app)) return;
   const was = !now.why || now.why === "update-app";
-  status = { ...now, why, app: app || now.app || null, at: Date.now() };
+  status = { ...now, why, error: words, app: app || now.app || null, at: Date.now() };
   await ext.storage.local.set({ status });
   await showStatus();
   // Unreachable, PDFs and music open in the browser again (and back once connected).
@@ -5100,7 +5107,7 @@ async function popupMessage(m) {
     const remote = await remoteTarget();
     const remotes = (await readRemotes()).map((x) => x.url);
     if (remote) return { connected: true, why: null, remote: remote.url, remotes, version: VERSION, paused, declined };
-    return { connected: Boolean(r) && (!s.why || s.why === "update-app"), why: s.why, app: s.app, remote: null, remotes, version: VERSION, paused, declined };
+    return { connected: Boolean(r) && (!s.why || s.why === "update-app"), why: s.why, error: s.error || "", app: s.app, remote: null, remotes, version: VERSION, paused, declined };
   }
   if (m.type === "remote-pair" && typeof m.url === "string" && typeof m.code === "string") return remotePair(m.url, m.code);
   if (m.type === "remote-select" && typeof m.url === "string") return remoteSelect(m.url);

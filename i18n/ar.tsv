@@ -1975,6 +1975,22 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Christmas Island	جزيرة كريسماس
+#. text in extension.rs
+#. a check of Test browser integration (Windows): Chrome and Edge can start MDM's small helper program (misterdownloadmanager-nmhost)
+#, machine
+	Chrome and Edge can start the helper program	يمكن لـ Chrome وEdge تشغيل برنامج المساعد
+#. text in extension.rs
+#. a check of Test browser integration (Windows): Chrome and Edge can't start MDM's small helper program (misterdownloadmanager-nmhost); what happened shows on the line under it
+#, machine
+	Chrome and Edge can't start the helper program	لا يمكن لـ Chrome وEdge تشغيل برنامج المساعد
+#. text in extension.rs
+#. under "Chrome and Edge can't start the helper program" (Test browser integration, Windows): the environment variable ComSpec names another program than Windows' Command Prompt; {path} is what it should be. Command Prompt is Windows' own program: use Windows' name for it in this language
+#, machine
+	Chrome and Edge start it through Windows' Command Prompt, which the environment variable ComSpec names. Set ComSpec to {path}, then sign out of Windows and in again.	يشغّله Chrome وEdge عبر موجه الأوامر في Windows، الذي يحدده متغير البيئة ComSpec. اضبط ComSpec على {path}، ثم سجّل الخروج من Windows وسجّل الدخول من جديد.
+#. text in extension.rs
+#. under "Chrome and Edge can't start the helper program" (Test browser integration, Windows). Command Prompt is Windows' own program: use Windows' name for it in this language
+#, machine
+	Chrome and Edge start it through Windows' Command Prompt; Firefox doesn't need it. Security software or a policy can stop that: allow misterdownloadmanager-nmhost.exe there, then restart the browser.	يشغّله Chrome وEdge عبر موجه الأوامر في Windows، ولا يحتاج إليه Firefox. قد يمنع ذلك برنامج حماية أو سياسة: اسمح هناك بالبرنامج misterdownloadmanager-nmhost.exe، ثم أعد تشغيل المتصفح.
 #. button in the download list; button in the Options window; text in phonekit.rs
 #. verb: clears this filter
 	Clear	مسح

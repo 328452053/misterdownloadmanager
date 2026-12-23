@@ -4,7 +4,7 @@
 
 When the browser can't hand a download to MDM, it keeps the download itself, so nothing is lost. The extension's toolbar button then shows a red **!**. Click it to see what's wrong, then **How to fix it** brings you to the matching section below.
 
-To check MDM's side, open **Options → General** in MDM and click **Test browser integration...**. It checks that browser integration is on, that this is the installed copy, that the browsers can find MDM, and which browsers' extension has connected; **How to fix it** opens the section for the first that fails.
+To check MDM's side, open **Options → General** in MDM and click **Test browser integration...**. It checks that browser integration is on, that this is the installed copy, that the browsers can find MDM, on Windows that Chrome and Edge can start its helper program, and which browsers' extension has connected; **How to fix it** opens the section for the first that fails.
 
 ## MDM isn't installed, or browser integration isn't set up {#not-installed}
 
@@ -32,9 +32,24 @@ When MDM isn't running, the browser starts it for each download and waits for it
 
 ## The connection to MDM failed {#host-failed}
 
-The browser started MDM's helper, but it stopped before answering. Security software is the usual cause.
+The browser found MDM's helper program, but couldn't start it, or the helper stopped before it answered. The popup shows the browser's own words under the message; they say which:
+
+| The browser says | What happened |
+|---|---|
+| Failed to start native messaging host. | Chrome, Edge or another Chromium browser couldn't start the helper. On Windows, look at **ComSpec** first (below). |
+| Error when communicating with the native messaging host., or Native host has exited. | The helper couldn't run, or stopped before it answered. Security software is a common cause. |
+| An unexpected error occurred | Firefox couldn't start the helper, or it stopped before it answered. |
+
+**On Windows, Firefox connects but Chrome and Edge don't?** Firefox starts the helper directly. Chrome, Edge and the other Chromium browsers start it through Windows' Command Prompt, which they find by the environment variable **ComSpec**. When ComSpec is missing or names something else, only they fail, and Command Prompt itself still opens as usual.
+
+1. In MDM, open **Options → General → Test browser integration...**. It starts the helper the way Chrome and Edge do. If it says **Chrome and Edge can't start the helper program**, the lines under it say why and what to do.
+2. To look at ComSpec yourself, press **Win + R**, type `cmd`, press Enter, then type `reg query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v ComSpec` and press Enter. It should say `%SystemRoot%\system32\cmd.exe`, with nothing after it, such as a `;`. Then type `reg query HKCU\Environment /v ComSpec`: it should find nothing.
+3. To put it right, search the Start menu for **environment variables** and open **Edit the system environment variables → Environment Variables...**. Set **ComSpec** under **System variables** to `%SystemRoot%\system32\cmd.exe`, and delete a **ComSpec** under your user's variables. Then sign out of Windows and in again.
+
+**Otherwise:**
 
 - Allow `misterdownloadmanager-nmhost.exe` (in MDM's folder) in your antivirus or anti-malware program.
+- On a work or school computer, a policy can turn Command Prompt off: ask who manages it.
 - Reinstall MDM to restore its files.
 - On Linux, with Firefox or Chromium installed as a Snap, see [Flatpak and Snap browsers](#linux-sandbox).
 - Uninstalled MDM on Linux? The .deb and .rpm take their browser files with them; the AppImage's and the tar.gz's stay in your home folder: [remove them](getting-started.md#uninstall-linux), and the extension too.

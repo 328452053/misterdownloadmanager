@@ -2184,6 +2184,22 @@
 #. a country's name (where a download's server is)
 #, machine
 	Christmas Island	Weihnachtsinsel
+#. text in extension.rs
+#. a check of Test browser integration (Windows): Chrome and Edge can start MDM's small helper program (misterdownloadmanager-nmhost)
+#, machine
+	Chrome and Edge can start the helper program	Chrome und Edge können das Hilfsprogramm starten
+#. text in extension.rs
+#. a check of Test browser integration (Windows): Chrome and Edge can't start MDM's small helper program (misterdownloadmanager-nmhost); what happened shows on the line under it
+#, machine
+	Chrome and Edge can't start the helper program	Chrome und Edge können das Hilfsprogramm nicht starten
+#. text in extension.rs
+#. under "Chrome and Edge can't start the helper program" (Test browser integration, Windows): the environment variable ComSpec names another program than Windows' Command Prompt; {path} is what it should be. Command Prompt is Windows' own program: use Windows' name for it in this language
+#, machine
+	Chrome and Edge start it through Windows' Command Prompt, which the environment variable ComSpec names. Set ComSpec to {path}, then sign out of Windows and in again.	Chrome und Edge starten es über die Eingabeaufforderung von Windows, die die Umgebungsvariable ComSpec nennt. Setzen Sie ComSpec auf {path}, melden Sie sich dann von Windows ab und wieder an.
+#. text in extension.rs
+#. under "Chrome and Edge can't start the helper program" (Test browser integration, Windows). Command Prompt is Windows' own program: use Windows' name for it in this language
+#, machine
+	Chrome and Edge start it through Windows' Command Prompt; Firefox doesn't need it. Security software or a policy can stop that: allow misterdownloadmanager-nmhost.exe there, then restart the browser.	Chrome und Edge starten es über die Eingabeaufforderung von Windows; Firefox braucht sie nicht. Sicherheitssoftware oder eine Richtlinie kann das verhindern: Lassen Sie misterdownloadmanager-nmhost.exe dort zu und starten Sie den Browser neu.
 #. button in the download list; button in the Options window; text in phonekit.rs
 #. verb: clears this filter
 #, machine

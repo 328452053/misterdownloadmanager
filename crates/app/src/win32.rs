@@ -11596,6 +11596,191 @@ pub fn repair_browsers() {
     }
 }
 
+/// The helper program Chrome (or, without an entry of its own, another Chromium browser) starts:
+/// what its registry entry's manifest names, when it is there.
+pub fn chromium_host() -> Option<std::path::PathBuf> {
+    use mdm_ipc::browsers::{Family, Holder, WINDOWS_HOST_KEYS};
+    host_holders()
+        .into_iter()
+        .zip(WINDOWS_HOST_KEYS)
+        .filter(|(_, (_, family))| *family == Family::Chromium)
+        .find_map(|((_, entries), _)| match entries.read() {
+            Some(Holder::Alive(program)) => Some(program.clone()),
+            _ => None,
+        })
+}
+
+/// Windows' own Command Prompt, as the ComSpec variable names it on a computer nobody changed.
+pub fn command_prompt() -> std::path::PathBuf {
+    let windows = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
+    std::path::PathBuf::from(windows)
+        .join("System32")
+        .join("cmd.exe")
+}
+
+/// The native host `program` started the way Chrome and Edge start it (#3620), asked one question
+/// and heard: Ok once it answered, else what went wrong, in a line for the log and Test browser
+/// integration.
+///
+/// Chromium doesn't start it directly, as Firefox does: it runs `comspec` (the ComSpec variable's
+/// program) with `/d /s /c "<the helper> <the extension's origin> --parent-window=0" < <pipe> >
+/// <pipe>`, in the helper's folder and with no window (`launch_context_win.cc`). A ComSpec that
+/// isn't Command Prompt, a policy or security software that stops it then keeps Chrome and Edge
+/// out while Firefox connects. The question is [`mdm_ipc::extension::HOST_CHECK`]: nothing is
+/// noted or started for it.
+#[allow(unsafe_code)]
+pub fn try_host_as_chromium(
+    comspec: Option<&std::ffi::OsStr>,
+    program: &std::path::Path,
+    origin: &str,
+    limit: std::time::Duration,
+) -> Result<(), String> {
+    use std::io::{ErrorKind, Read, Write};
+    use std::os::windows::io::{AsRawHandle, FromRawHandle};
+    use std::os::windows::process::CommandExt;
+    use std::process::{Command, Stdio};
+    use std::sync::atomic::{AtomicU32, Ordering};
+    use windows_sys::Win32::Foundation::{
+        ERROR_NO_DATA, ERROR_PIPE_CONNECTED, ERROR_PIPE_LISTENING, INVALID_HANDLE_VALUE,
+    };
+    use windows_sys::Win32::Storage::FileSystem::{
+        FILE_FLAG_FIRST_PIPE_INSTANCE, PIPE_ACCESS_INBOUND, PIPE_ACCESS_OUTBOUND,
+    };
+    use windows_sys::Win32::System::Pipes::{
+        ConnectNamedPipe, CreateNamedPipeW, PIPE_NOWAIT, PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE,
+    };
+
+    static TRIES: AtomicU32 = AtomicU32::new(0);
+    let id = format!(
+        "{}.{}",
+        std::process::id(),
+        TRIES.fetch_add(1, Ordering::Relaxed)
+    );
+    // A pipe of this try's own, which never makes its reader or writer wait.
+    let pipe = |name: &str, access: u32| -> Result<std::fs::File, String> {
+        let wide: Vec<u16> = name.encode_utf16().chain(Some(0)).collect();
+        // SAFETY: `wide` is null-terminated and outlives the call; default security (this user's).
+        let handle = unsafe {
+            CreateNamedPipeW(
+                wide.as_ptr(),
+                access | FILE_FLAG_FIRST_PIPE_INSTANCE,
+                PIPE_TYPE_BYTE | PIPE_NOWAIT | PIPE_REJECT_REMOTE_CLIENTS,
+                1,
+                4096,
+                4096,
+                0,
+                std::ptr::null(),
+            )
+        };
+        if handle == INVALID_HANDLE_VALUE {
+            return Err(format!("{name}: {}", std::io::Error::last_os_error()));
+        }
+        // SAFETY: a handle just opened, owned by nothing else: the File closes it.
+        Ok(unsafe { std::fs::File::from_raw_handle(handle as _) })
+    };
+    // Whether the other end was opened (it may have been closed again since).
+    let opened = |pipe: &std::fs::File| -> bool {
+        // SAFETY: the handle of an open pipe; without waiting (PIPE_NOWAIT), no OVERLAPPED.
+        if unsafe { ConnectNamedPipe(pipe.as_raw_handle() as _, std::ptr::null_mut()) } != 0 {
+            return false;
+        }
+        match std::io::Error::last_os_error().raw_os_error() {
+            Some(e) if e == ERROR_PIPE_LISTENING as i32 => false,
+            Some(e) => e == ERROR_PIPE_CONNECTED as i32 || e == ERROR_NO_DATA as i32,
+            None => false,
+        }
+    };
+
+    let comspec = comspec
+        .filter(|c| !c.is_empty())
+        .ok_or("ComSpec is not set")?;
+    let answers_at = format!(r"\\.\pipe\mdm.hosttry.out.{id}");
+    let questions_at = format!(r"\\.\pipe\mdm.hosttry.in.{id}");
+    let mut answers = pipe(&answers_at, PIPE_ACCESS_INBOUND)?;
+    let mut questions = pipe(&questions_at, PIPE_ACCESS_OUTBOUND)?;
+    let mut cmd = Command::new(comspec);
+    cmd.raw_arg(format!(
+        r#"/d /s /c ""{}" {origin} --parent-window=0" < {questions_at} > {answers_at}"#,
+        program.display()
+    ))
+    .stdin(Stdio::null())
+    .stdout(Stdio::null())
+    .stderr(Stdio::null());
+    if let Some(folder) = program.parent() {
+        cmd.current_dir(folder);
+    }
+    no_console(&mut cmd);
+    let mut child = cmd
+        .spawn()
+        .map_err(|e| format!("{}: {e}", comspec.to_string_lossy()))?;
+
+    let until = std::time::Instant::now() + limit;
+    let question = mdm_ipc::extension::HOST_CHECK.as_bytes();
+    let mut to_send = Some([&(question.len() as u32).to_le_bytes()[..], question].concat());
+    let (mut listening, mut talking) = (false, false);
+    let mut heard: Vec<u8> = Vec::new();
+    let result = loop {
+        // Whether it has ended is read first: what it said before that is still in the pipe.
+        let ended = child.try_wait().ok().flatten();
+        listening = listening || opened(&questions);
+        talking = talking || opened(&answers);
+        if listening && let Some(q) = to_send.take() {
+            // Its reader may be gone already: the answer's pipe says so below.
+            let _ = questions.write_all(&q);
+        }
+        let mut closed = false;
+        if talking {
+            let mut some = [0u8; 4096];
+            match answers.read(&mut some) {
+                Ok(0) => closed = true,
+                Ok(n) => {
+                    heard.extend_from_slice(&some[..n]);
+                    if let Some(answered) = host_answer(&heard) {
+                        break answered;
+                    }
+                    continue;
+                }
+                Err(e) if e.raw_os_error() == Some(ERROR_NO_DATA as i32) => {}
+                Err(e) if e.kind() == ErrorKind::BrokenPipe => closed = true,
+                Err(e) => break Err(e.to_string()),
+            }
+        }
+        if let Some(status) = ended
+            && (closed || !talking)
+        {
+            break Err(format!("the helper ended without an answer ({status})"));
+        }
+        if std::time::Instant::now() >= until {
+            break Err(format!("no answer in {} s", limit.as_secs()));
+        }
+        // sleep-ok: the pause between two looks at the pipes and the helper, until `until`.
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    };
+    // Its input closed, the helper ends; a program that doesn't is stopped.
+    drop(questions);
+    drop(answers);
+    if crate::launch::wait_within(&mut child, std::time::Duration::from_secs(2)).is_none() {
+        let _ = child.kill();
+        let _ = child.wait();
+    }
+    result
+}
+
+/// What `heard`, the native host's output so far, amounts to: None while its first message isn't
+/// whole, Ok for one, an error for anything else (words another program printed first, which
+/// Chromium takes for a message's length and gives up).
+fn host_answer(heard: &[u8]) -> Option<Result<(), String>> {
+    // Chromium's limit for a message from a host.
+    const LARGEST: usize = 1024 * 1024;
+    let (len, message) = heard.split_first_chunk::<4>()?;
+    let len = u32::from_le_bytes(*len) as usize;
+    if len > LARGEST {
+        let words = String::from_utf8_lossy(&heard[..heard.len().min(80)]);
+        return Some(Err(format!("not an answer: {}", words.trim())));
+    }
+    (message.len() >= len).then_some(Ok(()))
+}
+
 /// `cmd` runs without a console window of its own (the native host is a console program).
 pub fn no_console(cmd: &mut std::process::Command) {
     use std::os::windows::process::CommandExt;

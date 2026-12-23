@@ -112,7 +112,7 @@ Unticked, the crash report window offers **Send automatically** beside **Send ma
 
 ## Check that the browser reaches MDM {#test-browser-integration}
 
-**Test browser integration...** checks, in order, what stands between a browser and MDM: that browser integration is on, that this is the installed copy, that the browsers can find MDM's helper program, and which browsers' extension has connected (with its version). A check that fails says why, and **How to fix it** opens its section in [The browser and MDM aren't connected](browser-help.md). When something is missing, **Set it up** puts it back.
+**Test browser integration...** checks, in order, what stands between a browser and MDM: that browser integration is on, that this is the installed copy, that the browsers can find MDM's helper program, on Windows that Chrome and Edge can start it (MDM starts it once the way they do), and which browsers' extension has connected (with its version). A check that fails says why, and **How to fix it** opens its section in [The browser and MDM aren't connected](browser-help.md). When something is missing, **Set it up** puts it back.
 
 Use it when a click on a download link in the browser doesn't reach MDM.
 

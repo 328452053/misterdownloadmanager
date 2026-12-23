@@ -5317,6 +5317,52 @@ function videoButton({ stored = {}, location, iframes, videos, audios = [], answ
   ok("nothing of IDM's in the extension");
 }
 
+// #3620: a connection the browser says failed keeps the browser's own words with the status, from
+// a message by itself and from the popup's list (its port), hands them to the popup, and drops
+// them once connected. The other reasons keep none: their text says it all.
+{
+  for (const words of ["Native host has exited.", "Failed to start native messaging host.", "Error when communicating with the native messaging host."]) {
+    const { api, listeners, store } = fakeApi({ firefox: false });
+    const works = api.runtime.sendNativeMessage;
+    let broken = words;
+    api.runtime.sendNativeMessage = async (...a) => {
+      if (broken) throw new Error(broken);
+      return works(...a);
+    };
+    api.runtime.connectNative = () => {
+      const ended = [];
+      return {
+        onMessage: { addListener() {} },
+        onDisconnect: { addListener: (f) => ended.push(f) },
+        postMessage: () =>
+          setTimeout(() => {
+            api.runtime.lastError = { message: broken };
+            for (const f of ended) f();
+            delete api.runtime.lastError;
+          }, 1),
+        disconnect() {},
+      };
+    };
+    const ctx = load(api, false);
+    await settle();
+    const state = () => new Promise((r) => listeners.message({ type: "state" }, { id: "ours", url: "chrome-extension://ours/popup.html" }, r));
+    let s = await state();
+    assert.deepEqual([s.connected, s.why, s.error], [false, "host-failed", words]);
+    assert.equal(store.status.error, words);
+    // Another failure, met by the popup's list on its port.
+    broken = `${words} (again)`;
+    assert.equal((await ctx.recentList({ limit: 5 })).why, "host-failed");
+    assert.equal(store.status.error, broken);
+    broken = "Specified native messaging host not found.";
+    s = await state();
+    assert.deepEqual([s.why, s.error], ["not-installed", ""]);
+    broken = "";
+    s = await state();
+    assert.deepEqual([s.connected, s.why, s.error], [true, null, ""]);
+  }
+  ok("a failed connection keeps the browser's own words");
+}
+
 // The right-click command in the browser's language. Every locale carries every English key;
 // untranslated catalog rows use the English message until a translation is available.
 {
