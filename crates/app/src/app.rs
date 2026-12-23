@@ -17489,6 +17489,8 @@ impl App {
                 self.main_hwnd = Some(h);
                 ui.ctx().request_repaint();
             }
+            // Its icon in the size its screen's scale asks for, again on another screen.
+            crate::win32::keep_window_icons(crate::MAIN_TITLE);
             if !want || self.drawn_frame != Some(true) {
                 return full;
             }
@@ -19004,8 +19006,7 @@ impl App {
         let dt = self
             .drop_target
             .get_or_insert_with(|| crate::droptarget::DropTarget::new(pos));
-        let icon = egui::include_image!("../assets/icons/app/mdm-48.png");
-        for ev in dt.show(ctx, &icon) {
+        for ev in dt.show(ctx) {
             use crate::droptarget::Event;
             match ev {
                 Event::Drop(s) => self.dropped(vec![s], ctx),

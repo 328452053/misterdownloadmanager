@@ -1184,6 +1184,89 @@ unsafe fn above_others(hwnd: HWND) {
     }
 }
 
+/// The app icon's sizes for a window at `dpi`: its title bar's (`SM_CXSMICON`) and the taskbar's
+/// and Alt+Tab's (`SM_CXICON`).
+fn window_icon_sizes(dpi: u32) -> [u32; 2] {
+    use windows_sys::Win32::UI::WindowsAndMessaging::SM_CXICON;
+    let small = small_icon_px_for_dpi(dpi).unwrap_or_else(|| (16 * dpi + 48) / 96);
+    let big = dpi_fns()
+        .get_system_metrics_for_dpi
+        // SAFETY: a plain query.
+        .and_then(|f| u32::try_from(unsafe { f(SM_CXICON, dpi) }).ok())
+        .filter(|&px| px > 0)
+        .unwrap_or((32 * dpi + 48) / 96);
+    [small, big]
+}
+
+/// The app icon at `px` px (crate::logo) as Windows takes it, made once a size and kept: windows
+/// hold it until they close.
+fn logo_icon(px: u32) -> Option<isize> {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{CreateIconFromResourceEx, LR_DEFAULTCOLOR};
+    static MADE: std::sync::Mutex<Vec<(u32, isize)>> = std::sync::Mutex::new(Vec::new());
+    let mut made = MADE.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((_, icon)) = made.iter().find(|m| m.0 == px) {
+        return Some(*icon);
+    }
+    let p = crate::logo::at(px).ok()?;
+    let mut png = std::io::Cursor::new(Vec::new());
+    image::write_buffer_with_format(
+        &mut png,
+        &p.rgba,
+        p.size,
+        p.size,
+        image::ExtendedColorType::Rgba8,
+        image::ImageFormat::Png,
+    )
+    .ok()?;
+    let png = png.into_inner();
+    let side = p.size as i32;
+    // SAFETY: the bytes are a whole PNG of the size said, only read during the call.
+    let icon = unsafe {
+        CreateIconFromResourceEx(
+            png.as_ptr(),
+            png.len() as u32,
+            1,
+            0x0003_0000,
+            side,
+            side,
+            LR_DEFAULTCOLOR,
+        )
+    } as isize;
+    if icon == 0 {
+        tracing::warn!("the app icon at {px} px wasn't made");
+        return None;
+    }
+    made.push((px, icon));
+    Some(icon)
+}
+
+/// Give `hwnd` the app icon in the sizes Windows draws at the window's own scale, from the
+/// hand-made pictures: given one 256 px picture, Windows shrank it to the title bar's 16 to 32 px
+/// blocky (#3294). Every frame function below calls it (a new scale frames the window again).
+fn give_icons(hwnd: HWND) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        ICON_BIG, ICON_SMALL, SendMessageW, WM_GETICON, WM_SETICON,
+    };
+    let [small, big] = window_icon_sizes(window_dpi(hwnd));
+    for (kind, px) in [(ICON_BIG, big), (ICON_SMALL, small)] {
+        let Some(icon) = logo_icon(px) else { continue };
+        // SAFETY: our own window, on its thread; the icon lives as long as the program.
+        unsafe {
+            if SendMessageW(hwnd, WM_GETICON, kind as usize, 0) != icon {
+                SendMessageW(hwnd, WM_SETICON, kind as usize, icon);
+            }
+        }
+    }
+}
+
+/// [`give_icons`] for our window titled `title`, which no frame function frames again at a new
+/// scale (the main window, the crash report's): called every frame, it only sets what changed.
+pub fn keep_window_icons(title: &str) {
+    if let Some(hwnd) = find_own_window(title) {
+        give_icons(hwnd);
+    }
+}
+
 /// Give our window titled `title` IDM's modal-dialog frame (WS_EX_DLGMODALFRAME, no sizing
 /// frame: 3 px borders, 26 px caption) and resize it so the client stays `client` points, at
 /// `scale` pixels per point (the display's scaling times any zoom), with the frame measured for
@@ -1203,6 +1286,7 @@ pub fn dialog_frame(
     let Some(hwnd) = find_own_window(title) else {
         return false;
     };
+    give_icons(hwnd);
     unsafe {
         // IDM's light dialogs keep a light caption even in dark mode.
         let dark: i32 = (!light).into();
@@ -1674,6 +1758,7 @@ pub fn thin_frame(
 /// again when the scale changes; not when the user resized it. Returns the window, once applied.
 pub fn sizable_thin_frame(title: &str, client: [f32; 2], scale: f32) -> Option<isize> {
     let hwnd = find_own_window(title)?;
+    give_icons(hwnd);
     // SAFETY: our own window, on its thread.
     unsafe {
         caption_less(hwnd, Drawn::Sizable);
@@ -1705,6 +1790,7 @@ pub fn thin_frame_on(
     {
         return None;
     }
+    give_icons(hwnd);
     // Windows 11 draws its 1 px border round a window without a caption style; Windows 10 draws
     // none, so there it has the system's own (WS_BORDER).
     let kind = if windows_11() {
@@ -4224,6 +4310,58 @@ mod find_own_window_tests {
         }
     }
 
+    /// #3294: a framed dialog has the app icon in the sizes its title bar and the taskbar draw,
+    /// not one big picture for Windows to shrink; each display scale has its own.
+    #[test]
+    fn a_framed_dialog_has_icons_of_the_sizes_drawn() {
+        use windows_sys::Win32::Graphics::Gdi::{BITMAP, DeleteObject, GetObjectW};
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            GetIconInfo, ICON_BIG, ICON_SMALL, ICONINFO, SendMessageW, WM_GETICON,
+        };
+        let title = format!("mdm icon sizes {}", std::process::id());
+        let window = test_window(&title);
+        assert!(dialog_frame(
+            &title,
+            [200.0, 100.0],
+            true,
+            1.0,
+            false,
+            false
+        ));
+        let dpi = window_dpi(window);
+        let wide = |kind: u32| {
+            // SAFETY: the test's own window and icon; the bitmaps GetIconInfo makes are freed.
+            unsafe {
+                let icon = SendMessageW(window, WM_GETICON, kind as usize, 0);
+                let mut info: ICONINFO = zeroed();
+                if icon == 0 || GetIconInfo(icon as _, &mut info) == 0 {
+                    return 0;
+                }
+                let mut b: BITMAP = zeroed();
+                GetObjectW(
+                    info.hbmColor as _,
+                    size_of::<BITMAP>() as i32,
+                    (&raw mut b).cast(),
+                );
+                DeleteObject(info.hbmColor as _);
+                DeleteObject(info.hbmMask as _);
+                b.bmWidth as u32
+            }
+        };
+        let got = [wide(ICON_SMALL), wide(ICON_BIG)];
+        // SAFETY: the test's own window, made on this thread.
+        unsafe { DestroyWindow(window) };
+        assert_eq!(got, window_icon_sizes(dpi), "at {dpi} DPI");
+        for (dpi, sizes) in [
+            (96, [16, 32]),
+            (120, [20, 40]),
+            (144, [24, 48]),
+            (192, [32, 64]),
+        ] {
+            assert_eq!(window_icon_sizes(dpi), sizes, "{dpi} DPI");
+        }
+    }
+
     /// #583: looking for our window doesn't wait for another thread of this process whose window
     /// isn't answering (busy, on a stalled disk): the titles are read without a message.
     #[test]
@@ -4731,6 +4869,17 @@ fn system_dpi_with(f: Option<unsafe extern "system" fn() -> u32>) -> u32 {
     }
 }
 
+/// The DPI `hwnd` is drawn at, the system's where Windows doesn't say (before Windows 10 1607).
+fn window_dpi(hwnd: HWND) -> u32 {
+    let fns = dpi_fns();
+    fns.get_dpi_for_window
+        // SAFETY: a plain query taking any handle; 0 on failure.
+        .map(|f| unsafe { f(hwnd) })
+        .filter(|&dpi| dpi > 0)
+        .unwrap_or_else(|| system_dpi_with(fns.get_dpi_for_system))
+        .max(96)
+}
+
 /// Adjusts `rect` for `hwnd`'s window styles using `AdjustWindowRectExForDpi` when present,
 /// falling back to `AdjustWindowRectEx` on Windows releases prior to Windows 10 1607.
 ///
@@ -4738,13 +4887,7 @@ fn system_dpi_with(f: Option<unsafe extern "system" fn() -> u32>) -> u32 {
 /// `hwnd` is a valid window on this thread and `rect` is writable.
 unsafe fn adjust_window_rect_for_window(hwnd: HWND, rect: &mut RECT, style: u32, ex: u32) {
     let fns = dpi_fns();
-    // SAFETY: `hwnd` is valid per caller; `GetDpiForWindow` returns 0 on failure.
-    let window_dpi = fns
-        .get_dpi_for_window
-        .map(|f| unsafe { f(hwnd) })
-        .filter(|&dpi| dpi > 0)
-        .unwrap_or_else(|| system_dpi_with(fns.get_dpi_for_system))
-        .max(96);
+    let window_dpi = window_dpi(hwnd);
     // SAFETY: `rect` is a valid mutable local RECT.
     unsafe {
         adjust_window_rect_with(

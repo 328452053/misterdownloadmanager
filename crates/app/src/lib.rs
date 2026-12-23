@@ -56,6 +56,7 @@ mod linkparts;
 mod list;
 mod listbackup;
 mod listbench;
+mod logo;
 mod lookwatch;
 mod metered;
 mod model;
@@ -199,10 +200,11 @@ pub fn window_builder() -> egui::ViewportBuilder {
 pub const MAIN_TITLE: &str = concat!("Mister Download Manager ", env!("CARGO_PKG_VERSION"));
 
 /// The app icon (art/, made with ChatGPT; sizes by tools/icon/build_icon.py), for windows that
-/// show one as IDM's do: the 256 px size, which the system scales down for the title bar, the
-/// taskbar and Alt+Tab at any display scaling. On macOS none: the Dock keeps the app bundle's own
-/// icon (AppIcon.icns, every size, tools/installer/build-macos.sh), which an icon set at run
-/// time would replace.
+/// show one as IDM's do: the 256 px size, which Linux's window managers scale down. Windows shrank
+/// it badly (#3294): there each window gets the sizes it draws once it is framed
+/// (`win32::give_icons`), and this one only until then. On macOS none: the Dock keeps the app
+/// bundle's own icon (AppIcon.icns, every size, tools/installer/build-macos.sh), which an icon
+/// set at run time would replace.
 pub fn app_icon() -> std::sync::Arc<egui::IconData> {
     if cfg!(target_os = "macos") {
         // eframe takes an empty icon as "none" (AppTitleIconSetter).
@@ -210,19 +212,22 @@ pub fn app_icon() -> std::sync::Arc<egui::IconData> {
             std::sync::OnceLock::new();
         return NONE.get_or_init(Default::default).clone();
     }
-    app_picture()
-}
-
-/// The app icon's picture, the 256 px size, on every system: what MDM draws as a picture (the
-/// crash report window's heading). Not [`app_icon`], empty on macOS. The tray's icon takes the
-/// hand-made size it is drawn at instead (`tray::picture`, #1161).
-pub fn app_picture() -> std::sync::Arc<egui::IconData> {
     static ICON: std::sync::OnceLock<std::sync::Arc<egui::IconData>> = std::sync::OnceLock::new();
     ICON.get_or_init(|| {
-        let png = include_bytes!("../assets/icons/app/mdm-256.png");
-        std::sync::Arc::new(eframe::icon_data::from_png_bytes(png).unwrap_or_default())
+        std::sync::Arc::new(eframe::icon_data::from_png_bytes(logo::png(256)).unwrap_or_default())
     })
     .clone()
+}
+
+/// [`app_icon`] for a program's first window (the main one, the crash report's). None on Windows:
+/// eframe would shrink it itself and give it to whichever window is active once, over the sizes
+/// `win32::keep_window_icons` gives.
+pub fn main_icon() -> std::sync::Arc<egui::IconData> {
+    if cfg!(windows) {
+        std::sync::Arc::default()
+    } else {
+        app_icon()
+    }
 }
 
 /// Hands off the person's computer: nothing opens in their browser, file manager or programs
@@ -889,7 +894,7 @@ fn app() -> eframe::Result {
             .with_inner_size(size)
             .with_min_inner_size(min)
             .with_maximized(loaded.settings.window_maximized && !offscreen())
-            .with_icon(app_icon()),
+            .with_icon(main_icon()),
     );
     if let Some([x, y, ..]) = saved {
         viewport = viewport.with_position([x as f32, y as f32]);

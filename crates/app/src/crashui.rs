@@ -134,7 +134,7 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
             .with_inner_size([CLIENT[0] * zoom, CLIENT[1] * zoom])
             .with_resizable(false)
             .with_maximize_button(false)
-            .with_icon(crate::app_icon()),
+            .with_icon(crate::main_icon()),
     );
     let builder = if crate::offscreen() {
         // Where the main window goes too: on a runner's screen (MDM_OFFSCREEN_AT), whose software
@@ -269,7 +269,6 @@ struct ReportWindow {
     refused: bool,
     /// Something to tell under the report (copied, sent…).
     told: Option<String>,
-    icon: Option<egui::TextureHandle>,
     /// Windows' caption follows the window's theme (set once the window exists).
     caption_set: bool,
     /// DWM gave the caption its light or dark (once: asked every second, it caught the window's
@@ -296,7 +295,6 @@ impl ReportWindow {
             what: String::new(),
             attach: false,
             told: None,
-            icon: None,
             caption_set: false,
             #[cfg(windows)]
             caption_dwm: false,
@@ -582,6 +580,8 @@ impl eframe::App for ReportWindow {
                 crate::theme::dark_surface(),
             );
         }
+        #[cfg(windows)]
+        crate::win32::keep_window_icons(crate::i18n::t("Mister Download Manager crash report"));
         while let Ok(e) = self.events.try_recv() {
             if matches!(e, Event::Recovered) {
                 self.recovered = true;
@@ -684,17 +684,7 @@ impl ReportWindow {
         }
 
         // The app's icon and the heading.
-        let icon = self.icon.get_or_insert_with(|| {
-            let i = crate::app_picture();
-            let img = egui::ColorImage::from_rgba_unmultiplied(
-                [i.width as usize, i.height as usize],
-                &i.rgba,
-            );
-            ui.ctx()
-                .load_texture("crash-icon", img, egui::TextureOptions::LINEAR)
-        });
-        egui::Image::new((icon.id(), egui::vec2(32.0, 32.0)))
-            .paint_at(ui, r(o, 16.0, 16.0, 32.0, 32.0));
+        crate::logo::paint(ui, r(o, 16.0, 16.0, 32.0, 32.0));
         winui::text_font(
             &p,
             winui::tahoma_bold(),

@@ -258,8 +258,7 @@ pub fn banner(
     // `r` gives the rect where it is on screen (mirrored in RTL): the logo at the start side.
     p.rect_filled(r(o, 0.0, 0.0, w, h), 0.0, FIELD());
     fill_l(p, o.x, o.y + h, o.x + w - 1.0, o.y + h, FIELD_EDGE());
-    egui::Image::new(egui::include_image!("../assets/icons/app/mdm-48.png"))
-        .paint_at(ui, r(o, 18.0, 18.0, 48.0, 48.0));
+    crate::logo::paint(ui, r(o, 18.0, 18.0, 48.0, 48.0));
     // The headline on one line: cut with "..." at the far edge (a long translation), whole on
     // hover.
     let bold = tahoma_title();
@@ -10161,19 +10160,20 @@ pub mod caption {
         // Without an icon, the title keeps a little room from the bar's start.
         let icon_w = if st.icon { CAPTION_ICON_W } else { 12.0 };
         if st.icon {
-            let src = egui::include_image!("../assets/icons/app/mdm-32.png");
             match canvas.as_mut() {
-                // As egui's Image::paint_at would draw it: the picture in the icon's box on
-                // whole pixels, resampled here rather than by each renderer's filter.
+                // The picture made for the pixels the icon's box covers (#3294, #3521), put in
+                // pixel for pixel.
                 Some(cv) => {
                     use egui::emath::GuiRounding;
-                    let at = cv.to_px(icon_rect(rect, rtl).round_to_pixels(ppp));
-                    let px = [at.width().max(0) as u32, at.height().max(0) as u32];
-                    if let Some(img) = crate::pixels::load(ui.ctx(), &src, px, false) {
+                    let mut at = cv.to_px(icon_rect(rect, rtl).round_to_pixels(ppp));
+                    // A square, its size the same wherever the box falls on the pixels.
+                    let side = (16.0 * ppp).round().max(1.0) as i32;
+                    (at.x1, at.y1) = (at.x0 + side, at.y0 + side);
+                    if let Some(img) = crate::logo::pixels(ui.ctx(), side as u32) {
                         cv.picture(at, &img, Color32::WHITE);
                     }
                 }
-                None => egui::Image::new(src).paint_at(ui, icon_rect(rect, rtl)),
+                None => crate::logo::paint(ui, icon_rect(rect, rtl)),
             }
         }
         let font = if st.era == Some(Shine::Luna) {
@@ -10408,6 +10408,55 @@ pub mod caption {
     #[cfg(test)]
     mod tests {
         use super::*;
+
+        /// #3294, #3521: a drawn title bar's logo is the picture made for the pixels it covers at
+        /// each display scale, pixel for pixel: never a larger one shrunk where a hand-made one
+        /// exists, nor a smaller one enlarged.
+        #[test]
+        fn the_logo_is_the_picture_made_for_its_scale() {
+            for (scale, want) in [
+                (1.0f32, crate::logo::png(16)),
+                (1.25, crate::logo::png(20)),
+                (1.5, crate::logo::png(24)),
+                (2.0, crate::logo::png(32)),
+                (3.0, crate::logo::png(48)),
+            ] {
+                let ctx = egui::Context::default();
+                egui_extras::install_image_loaders(&ctx);
+                let mut defs = egui::FontDefinitions::default();
+                crate::winui::install_fonts(&mut defs, None);
+                ctx.set_fonts(defs);
+                let bar = Rect::from_min_size(Pos2::ZERO, vec2(300.0, CAPTION_H));
+                let shapes = crate::pixels::shapes_at(&ctx, scale, |ui| {
+                    title_bar(ui, bar, "", &[(CaptionButton::Close, true)]);
+                });
+                let drawn = crate::pixels::drawn(&shapes, scale);
+                let want = image::load_from_memory(want).unwrap().into_rgba8();
+                let at = icon_rect(bar, false);
+                let (x0, y0) = (
+                    (at.left() * scale).round() as i32,
+                    (at.top() * scale).round() as i32,
+                );
+                let mut off = 0;
+                for (x, y, p) in want.enumerate_pixels() {
+                    let (x, y) = (x0 + x as i32, y0 + y as i32);
+                    // The bar's own colour on this row, clear of the logo.
+                    let under = drawn[&(x0 - 1, y)];
+                    let [r, g, b, a] = p.0;
+                    let over = under.blend(Color32::from_rgba_unmultiplied(r, g, b, a));
+                    let got = drawn[&(x, y)];
+                    let far = (0..3).any(|i| got[i].abs_diff(over[i]) > 2);
+                    off += usize::from(far);
+                }
+                assert_eq!(
+                    off,
+                    0,
+                    "{scale}: pixels of {} that differ from the {} px picture",
+                    want.width() * want.height(),
+                    want.width()
+                );
+            }
+        }
 
         /// #2555: every drawn title bar's buttons start at the bar's top edge and are as tall as
         /// it (the bar the window's top: win32::sizable_client); Windows 7's tiles hang from that

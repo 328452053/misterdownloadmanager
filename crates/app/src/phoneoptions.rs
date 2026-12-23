@@ -1673,11 +1673,7 @@ impl App {
             48.0,
             48.0,
         );
-        egui::Image::from_bytes(
-            "bytes://mdm-48.png",
-            include_bytes!("../assets/icons/app/mdm-48.png"),
-        )
-        .paint_at(ui, icon);
+        crate::logo::paint(ui, icon);
         let tx = kit::start_x(head, kit::dp::MARGIN + 64.0);
         let ty = head.center().y - (name.size().y + ver.size().y) / 2.0;
         let nh = name.size().y;

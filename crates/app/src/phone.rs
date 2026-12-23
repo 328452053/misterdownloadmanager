@@ -2557,29 +2557,10 @@ fn bar_title(ui: &Ui, top: egui::Rect, x: f32, title: &str, width: f32) {
     crate::phonekit::draw_from_start(ui, g, start, top.center().y - gh / 2.0);
 }
 
-/// MDM's icon at English `at` (mirrored in a right-to-left interface).
+/// MDM's icon at English `at` (mirrored in a right-to-left interface), from the picture made for
+/// the pixels it covers: 72 dp is 189 pixels at 420 dpi (#2481).
 pub(crate) fn logo(ui: &Ui, at: egui::Rect) {
-    let screen = winui::rect(at);
-    // The picture at least as large as the screen's pixels it covers: 72 dp is 189 pixels at
-    // 420 dpi, which the 48-pixel one blurred (#2481).
-    let px = screen.width().max(screen.height()) * ui.ctx().pixels_per_point();
-    let (uri, bytes): (&str, &'static [u8]) = if px > 128.0 {
-        (
-            "bytes://mdm-256.png",
-            include_bytes!("../assets/icons/app/mdm-256.png"),
-        )
-    } else if px > 64.0 {
-        (
-            "bytes://mdm-128.png",
-            include_bytes!("../assets/icons/app/mdm-128.png"),
-        )
-    } else {
-        (
-            "bytes://mdm-64.png",
-            include_bytes!("../assets/icons/app/mdm-64.png"),
-        )
-    };
-    egui::Image::from_bytes(uri, bytes).paint_at(ui, screen);
+    crate::logo::paint(ui, winui::rect(at));
 }
 
 /// A button's look ([`phone_button`]).

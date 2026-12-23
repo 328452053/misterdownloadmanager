@@ -806,7 +806,7 @@ impl WindowsShell {
                     self.fit.drawn(now);
                     tracing::info!(
                         "tray icon: drawn at {px} px (from the {} px picture)",
-                        picture::source(px)
+                        crate::logo::source(px)
                     );
                 }
             }
