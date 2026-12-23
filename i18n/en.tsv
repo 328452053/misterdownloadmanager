@@ -9640,6 +9640,9 @@ column	File Name	File Name
 #. column title in the download list in the download list
 column	Last Try Date	Last Try Date
 #. column title in the download list in the download list
+#. column title: the short form of the word Number (never the negative No): it counts the rows shown, 1, 2, 3...; use your language's usual short form (German: Nr., Russian: №)
+column	No.	No.
+#. column title in the download list in the download list
 #. column title: how many peers a torrent is connected to now (seeders and leechers)
 column	Peers	Peers
 #. column title in the download list in the download list

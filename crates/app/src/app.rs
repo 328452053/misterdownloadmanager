@@ -34092,6 +34092,51 @@ mod list_rows_tests {
         assert_eq!(app.shown_ids().len(), 40);
     }
 
+    /// The No. column counts the rows shown, top to bottom, whatever they are: sorted, in one
+    /// category, filtered, and after downloads are deleted.
+    #[test]
+    fn no_follows_the_sort_the_category_the_filter_and_deletes() {
+        let mut app = crate::app::start_disk_tests::app_with(items());
+        let screen = list::test_draw::Screen::new();
+        let check = |app: &mut App, what: &str| -> Vec<String> {
+            let mut st = list::ListState::default();
+            let mut on = [false; list::COLS];
+            on[list::NUMBER] = true;
+            st.set_columns(st.order.clone(), on);
+            let order = app.list_order();
+            let rows = ListRows {
+                app,
+                order: &order,
+                queued: app.queued_ids(),
+                running: 0,
+            };
+            let (_, drawn) = screen.list_frame(&mut st, &rows, vec![]);
+            assert!(drawn.len() > 2, "{what}: {drawn:?}");
+            for (i, (number, name)) in drawn.iter().enumerate() {
+                assert_eq!(number, &(i + 1).to_string(), "{what}");
+                assert_eq!(name, &app.items[order[i]].file_name, "{what}");
+            }
+            drawn.into_iter().map(|d| d.1).collect()
+        };
+        let plain = check(&mut app, "as added");
+        app.list.sort = Some((0, false));
+        let sorted = check(&mut app, "sorted");
+        assert_ne!(plain, sorted);
+        app.list.filters[0] = Some(list::Filter::Text("report".into()));
+        let filtered = check(&mut app, "filtered");
+        assert_ne!(sorted, filtered);
+        app.list.filters[0] = None;
+        for it in app.items.iter_mut().filter(|i| i.id % 2 == 0) {
+            it.category = Category::Music;
+        }
+        app.view = View::Cat(Category::Music);
+        let category = check(&mut app, "one category");
+        assert_ne!(sorted, category);
+        let first = app.list_order()[0];
+        app.items.remove(first);
+        assert_eq!(check(&mut app, "after a delete")[..2], category[1..3]);
+    }
+
     #[test]
     fn the_rows_made_for_the_list_are_their_downloads() {
         let app = crate::app::start_disk_tests::app_with(items());

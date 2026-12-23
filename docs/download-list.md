@@ -19,6 +19,7 @@ branches and the category or queue you were looking at.
 
 | Column | What it shows |
 |---|---|
+| **No.** | The row's place in the list as it is shown now: 1, 2, 3 from the top. The numbers follow the sorting, the category and the filters, so they always count what you see. It can't be sorted or filtered by. Hidden by default; enable it from the column header menu or **Columns...**. |
 | **Source** | **Web** (a web server) or **Torrent**. |
 | **File Name** | The file's name, after its type's icon: your system's own (Windows Explorer's, macOS Finder's, your Linux desktop's icon theme), or MDM's where the system has none. |
 | **Q** | The icon of the queue the download is in, the same as under **Queues** in the Categories pane: yellow sheets with an arrow for the **Main download queue**, green ones with two arrows for the **Synchronization queue**, and a shape and colour of its own for each queue you make. Point at it for the queue's name; sort by it to see the list queue by queue. |
@@ -36,7 +37,7 @@ branches and the category or queue you were looking at.
 | **Description** | Your note from **Download File Info** or **Properties**. |
 | **Save To** | The folder the download is saved in (a torrent's or a gallery's own folder is in it). |
 
-- **Sort:** click a column title. Click again to reverse the order, and a third time to go back to the order of addition. **View → Arrange files** does the same from the menu (**By Save Path** sorts by the **Save To** column's folder).
+- **Sort:** click a column title (any but **No.**). Click again to reverse the order, and a third time to go back to the order of addition. **View → Arrange files** does the same from the menu (**By Save Path** sorts by the **Save To** column's folder).
 - **Move a column:** drag its title sideways.
 - **Resize a column:** drag the line between two titles; double-click it to fit the column to
   its contents. Every other list with columns in MDM (the Scheduler's files, Options' lists, the
@@ -51,12 +52,12 @@ branches and the category or queue you were looking at.
   **Alt+Up** and **Alt+Down** move it, **Enter** is **OK**. **File Name** always shows.
 
 MDM remembers the columns, their widths and the sort order. A list from an earlier version gets
-**Save To** at its end (shown), and **Download duration** after **Time left** and **Average speed** after it (both hidden by default);
+**Save To** at its end (shown), and **Download duration** after **Time left** and **Average speed** after it (both hidden by default), and **No.** first (hidden too);
 right-click any column title or open **Columns...** to show or hide them.
 
 ## Filters
 
-Each column title has a faint funnel. Click it to filter the list by that column:
+Each column title but **No.** has a faint funnel. Click it to filter the list by that column:
 
 - **Source**, **Q** and **Status** offer a few values to tick, such as only **Error** under **Status**, or only **Not in a queue** under **Q**.
 - The other columns take text: type a word, and only rows whose cell contains it stay.
