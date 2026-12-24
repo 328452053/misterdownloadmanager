@@ -21,7 +21,6 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
-import androidx.core.content.ContextCompat
 import org.json.JSONObject
 
 /**
@@ -81,7 +80,7 @@ object Transfers {
         waits = false
         wanted = true
         try {
-            if (TransferService.foreground) {
+            if (TransferService.keeps()) {
                 // The service the Scheduler's alarm started keeps them (#2515): Android lets no
                 // transfer job start from the background, and two notifications would say one
                 // thing. Its notification now says what runs, no longer what it waited for.
@@ -91,7 +90,7 @@ object Transfers {
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 schedule(context)
             } else {
-                ContextCompat.startForegroundService(context, Intent(context, TransferService::class.java))
+                TransferService.begin(context, null)
             }
         } catch (e: Exception) {
             // Asked while Android doesn't allow it (the app not in front): the downloads go on
@@ -110,7 +109,7 @@ object Transfers {
             context.getSystemService(JobScheduler::class.java)?.cancel(JOB_ID)
         }
         // Android 13 and older's service, or the one the Scheduler's alarm started (any version).
-        context.stopService(Intent(context, TransferService::class.java))
+        TransferService.end(context)
     }
 
     /** The Scheduler's alarm's service, before the queue starts: what it waits for. */
@@ -214,13 +213,19 @@ class TransferService : Service() {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0,
             )
             foreground = true
+            starts.arrived()
         } catch (e: Exception) {
+            starts.arrived()
             Log.w("mdm", "foreground refused", e)
             if (alarm) Alarms.dueNotice(this)
             stopSelf()
             return START_NOT_STICKY
         }
-        if (alarm) Alarms.inService(this)
+        if (alarm) {
+            Alarms.inService(this)
+        } else {
+            endIfOver(this, startId)
+        }
         return START_NOT_STICKY
     }
 
@@ -238,10 +243,74 @@ class TransferService : Service() {
     }
 
     companion object {
-        /** In the foreground now: the downloads are kept by it ([Transfers.start]). */
+        /** In the foreground now ([keeps]). */
         @Volatile
-        var foreground = false
-            private set
+        private var foreground = false
+
+        private val starts = ServiceStarts()
+
+        /** Ask Android to start it ([action]: the Scheduler's alarm's, or none); throws when refused. */
+        @Synchronized
+        fun begin(context: Context, action: String?) {
+            starts.asked()
+            try {
+                // None: Android dropped it without a word (battery use set to Restricted).
+                context.startForegroundService(
+                    Intent(context, TransferService::class.java).setAction(action),
+                ) ?: throw IllegalStateException("Android dropped the service's start")
+            } catch (e: Exception) {
+                starts.refused()
+                throw e
+            }
+        }
+
+        /**
+         * End it. Never while a start is on its way: Android closes the whole app when a service
+         * asked for in the foreground is stopped before it got there (a download over in a moment).
+         * That start then ends by itself, once it has come ([onStartCommand]).
+         */
+        @Synchronized
+        fun end(context: Context) {
+            if (starts.onTheWay) return
+            foreground = false
+            context.stopService(Intent(context, TransferService::class.java))
+        }
+
+        /** In the foreground now, and staying: the downloads are kept by it ([Transfers.start]). */
+        @Synchronized
+        fun keeps() = foreground
+
+        /**
+         * The downloads were over before Android started it ([end] left it to this). In one step
+         * with [keeps]: a download starting now either keeps it or asks for its own.
+         */
+        @Synchronized
+        private fun endIfOver(service: TransferService, startId: Int) {
+            if (!Transfers.wanted && service.stopSelfResult(startId)) foreground = false
+        }
+    }
+}
+
+/** The starts of [TransferService] asked of Android that haven't come to it yet. */
+class ServiceStarts {
+    private var asked = 0
+
+    /** A start is on its way: the service may not be stopped. */
+    val onTheWay: Boolean
+        @Synchronized get() = asked > 0
+
+    @Synchronized
+    fun asked() {
+        asked++
+    }
+
+    /** Android refused the last one asked: it won't come. */
+    fun refused() = arrived()
+
+    /** One came, and is in the foreground. Never below none: Android may start the service again by itself. */
+    @Synchronized
+    fun arrived() {
+        if (asked > 0) asked--
     }
 }
 

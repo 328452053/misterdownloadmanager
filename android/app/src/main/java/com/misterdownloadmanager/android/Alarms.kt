@@ -13,7 +13,6 @@ import android.os.Build
 import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat
 import org.json.JSONObject
 
 /**
@@ -166,9 +165,7 @@ object Alarms {
             return
         }
         try {
-            ContextCompat.startForegroundService(
-                context, Intent(context, TransferService::class.java).setAction(ACTION_ALARM),
-            )
+            TransferService.begin(context, ACTION_ALARM)
         } catch (e: Exception) {
             // ForegroundServiceStartNotAllowedException (Android 12 and later).
             Log.w("mdm", "Android doesn't let MDM start the queue in the background: a notice offers it", e)
@@ -233,7 +230,7 @@ object Alarms {
     /** The queue's start has passed and nothing runs: the service goes, unless downloads keep it. */
     fun dueEnd(context: Context) {
         letSleep()
-        if (!Transfers.wanted) context.stopService(Intent(context, TransferService::class.java))
+        if (!Transfers.wanted) TransferService.end(context)
     }
 
     /**
@@ -364,7 +361,7 @@ object Headless {
         if (!running) {
             Log.w("mdm", "the app didn't start for the queue: a notice offers it")
             if (start > 0) Alarms.dueNotice(context)
-            context.stopService(Intent(context, TransferService::class.java))
+            TransferService.end(context)
         }
     }
 
