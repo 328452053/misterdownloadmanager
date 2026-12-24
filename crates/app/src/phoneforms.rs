@@ -11,6 +11,21 @@ pub(crate) struct MoveSheet {
     name: Option<String>,
     dir: PathBuf,
     error: Option<String>,
+    /// Move was tapped: whether another file has the name there, looked at beside the window.
+    /// The sheet stays until it is known.
+    look: Option<(Places, Look)>,
+}
+
+/// Where the file is and where it goes.
+type Places = (PathBuf, PathBuf);
+type Look = crate::launch::Asked<Places, bool>;
+
+/// Whether another file is at the new place. The files being deleted there go first.
+fn name_taken((from, to): &Places) -> bool {
+    if let Some(dir) = to.parent() {
+        mdm_engine::naming::wait_cleared(dir);
+    }
+    crate::mover::would_replace(from, to)
 }
 
 impl MoveSheet {
@@ -20,6 +35,7 @@ impl MoveSheet {
             name,
             dir,
             error: None,
+            look: None,
         }
     }
 }
@@ -43,7 +59,8 @@ pub(crate) fn name_ok(name: &str) -> Result<String, String> {
 impl App {
     /// The phone's Move/Rename sheet while it is open: the name (one download) full width, the
     /// folder as a row that opens Android's folder picker, and Move at its bottom. Back, or a
-    /// tap above it, closes it.
+    /// tap above it, closes it. A name another file has there is said under the name: nothing
+    /// here asks about replacing a file, so none is ever replaced.
     pub(super) fn phone_move_sheet(&mut self, ctx: &egui::Context) {
         let Some(mut m) = self.phone_move.take() else {
             return;
@@ -51,6 +68,8 @@ impl App {
         crate::crash::window("phone-move");
         if let Some(dir) = winui::picked(ctx, "phone-move-folder") {
             m.dir = dir;
+            m.error = None;
+            m.look = None;
         }
         let id = egui::Id::unique("phone-move");
         let mut submitted = false;
@@ -75,6 +94,7 @@ impl App {
                     );
                     if out.changed {
                         m.error = None;
+                        m.look = None;
                     }
                     submitted = out.submitted;
                 }
@@ -124,11 +144,12 @@ impl App {
                 Some(name) => match name_ok(name) {
                     Ok(name) => {
                         kit::haptic();
-                        if let Some(&id) = m.ids.first() {
-                            self.start_move(id, m.dir.join(name));
-                            self.dirty = true;
-                        }
-                        return;
+                        let from = (m.ids.first())
+                            .and_then(|id| self.items.iter().find(|i| i.id == *id))
+                            .map(|i| i.dest.clone());
+                        // Gone from the list meanwhile: nothing to move.
+                        let Some(from) = from else { return };
+                        m.look = Some(((from, m.dir.join(name)), Look::default()));
                     }
                     Err(why) => m.error = Some(why),
                 },
@@ -137,6 +158,26 @@ impl App {
                     let ids = std::mem::take(&mut m.ids);
                     self.move_many_to(ids, m.dir.clone());
                     return;
+                }
+            }
+        }
+        if let Some((places, look)) = &m.look {
+            let never = std::time::Duration::MAX;
+            let at_once = std::time::Duration::ZERO;
+            match look.get(places, never, at_once, Some(ctx), name_taken) {
+                None => {}
+                Some(false) => {
+                    if let Some(&id) = m.ids.first() {
+                        self.start_move(id, places.1.clone());
+                        self.dirty = true;
+                    }
+                    return;
+                }
+                Some(true) => {
+                    m.look = None;
+                    let taken = crate::i18n::t("A file with this name is already in this folder.");
+                    m.error = Some(taken.to_owned());
+                    ctx.request_repaint();
                 }
             }
         }
@@ -157,5 +198,17 @@ mod tests {
         assert!(name_ok("a\\b.zip").is_err());
         assert!(name_ok("...").is_err());
         assert!(name_ok("a\u{7}b.zip").is_err());
+    }
+
+    /// What the sheet asks the disk before it moves anything: another file has the name.
+    #[test]
+    fn a_name_another_file_has_is_taken() {
+        let dir = tempfile::tempdir().unwrap();
+        let at = |name: &str| dir.path().join(name);
+        std::fs::write(at("a.bin"), b"a").unwrap();
+        std::fs::write(at("b.bin"), b"b").unwrap();
+        assert!(name_taken(&(at("a.bin"), at("b.bin"))));
+        assert!(!name_taken(&(at("a.bin"), at("c.bin"))));
+        assert!(!name_taken(&(at("a.bin"), at("a.bin"))));
     }
 }

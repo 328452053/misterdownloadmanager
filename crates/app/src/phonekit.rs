@@ -2184,6 +2184,9 @@ fn field_rows(
     // Supporting text: 16 dp in, as the field's text.
     if let Some(g) = eg {
         draw_from_start(ui, g, start_x(rect, dp::MARGIN + 16.0), fbox.max.y + 4.0);
+        // The text box, put in the field's middle, took the place of what comes next back to the
+        // box's own end: below this text too, or the next row is drawn over it.
+        ui.advance_cursor_after_rect(rect);
     }
     FieldOut {
         changed: response.changed(),
@@ -4259,6 +4262,43 @@ mod tests {
         assert_eq!(
             ctx.layer_id_at(bottom),
             Some(egui::LayerId::new(egui::Order::Foreground, sheet))
+        );
+    }
+
+    /// What follows a field with an error begins below the error's text, not on it (the phone's
+    /// Move/Rename: its Folder row was drawn over "A file with this name is already...").
+    #[test]
+    fn what_follows_a_field_leaves_room_for_its_error() {
+        let ctx = egui::Context::default();
+        let next = |error: Option<&str>, t: f64| {
+            let (mut start, mut after) = (0.0, 0.0);
+            frame(&ctx, t, |ctx| {
+                egui::Area::new(Id::unique("form")).show(ctx, |ui| {
+                    ui.set_width(360.0);
+                    ui.spacing_mut().item_spacing.y = 0.0;
+                    start = ui.cursor().min.y;
+                    let mut text = "a.bin".to_owned();
+                    let _ = field(
+                        ui,
+                        Id::unique("name"),
+                        "File name",
+                        &mut text,
+                        Keyboard::Text,
+                        false,
+                        "",
+                        error,
+                    );
+                    after = ui.cursor().min.y;
+                });
+            });
+            after - start
+        };
+        next(None, 0.0);
+        let plain = next(None, 0.1);
+        let with_error = next(Some("Taken."), 0.2);
+        assert!(
+            with_error >= plain + 4.0 + Type::BodySmall.line(),
+            "{plain} without an error, {with_error} with one"
         );
     }
 

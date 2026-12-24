@@ -497,7 +497,7 @@
 #. a torrent through a debrid service: one of its files has a name that would be written outside its folder; nothing was written. {name} the file's name as the service gave it
 #. {name} = a file name (keep the braces as they are)
 	A file of this torrent can't be saved safely: {name}	A file of this torrent can't be saved safely: {name}
-#. text in a dialog box
+#. text in a dialog box; text in phoneforms.rs
 #. the phone's "file already exists" sheet, under the file's path
 	A file with this name is already in this folder.	A file with this name is already in this folder.
 #. text in a dialog box
