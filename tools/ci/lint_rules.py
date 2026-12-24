@@ -32,6 +32,7 @@ import posixpath
 import re
 import subprocess
 import sys
+import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Iterable, Iterator
@@ -1089,6 +1090,125 @@ def check_test_app(tree: Tree) -> Iterator[Finding]:
                     yield Finding("test-app", path, n, what, lines[n - 1])
 
 
+# ---- a patched crate the build doesn't use ----------------------------------------------------
+
+# A dependency update can move a crate past the version its [patch] entry holds. Cargo then takes
+# the published crate, writes the patch under [[patch.unused]] and only warns: the fix the patch
+# is there for is gone, and every build and test still passes.
+
+
+def patch_source(entry: dict) -> str | None:
+    """How Cargo.lock names the source of a [patch] entry, up to its commit; None: a path's."""
+    if "git" not in entry:
+        return None
+    ref = next((f"?{k}={entry[k]}" for k in ("rev", "branch", "tag") if k in entry), "")
+    return f"git+{entry['git']}{ref}"
+
+
+def check_unused_patch(tree: Tree) -> Iterator[Finding]:
+    for lock_path in tree.paths():
+        if posixpath.basename(lock_path) != "Cargo.lock":
+            continue
+        path = posixpath.join(posixpath.dirname(lock_path), "Cargo.toml")
+        try:
+            manifest = tomllib.loads(tree.text(path) or "")
+            lock = tomllib.loads(tree.text(lock_path) or "")
+        except tomllib.TOMLDecodeError as e:
+            yield Finding("unused-patch", lock_path, 0, f"it or its Cargo.toml doesn't read: {e}")
+            continue
+        # Each patched crate: the keys that patch it, and the sources they give (a crate patched
+        # at two versions has two entries, the second renamed with `package`).
+        patched: dict[str, dict[str, str | None]] = {}
+        for entries in manifest.get("patch", {}).values():
+            for key, entry in entries.items():
+                if isinstance(entry, dict):
+                    name = entry.get("package", key)
+                    patched.setdefault(name, {})[key] = patch_source(entry)
+        lines = tree.lines(path)
+        for name, keys in patched.items():
+            used = [(p["version"], p.get("source")) for p in lock.get("package", [])
+                    if p["name"] == name]
+            sources = {s and s.split("#")[0] for _, s in used}
+            wrong = [f"{v} from {s.split('#')[0] if s else 'a folder'}" for v, s in used
+                     if (s and s.split("#")[0]) not in keys.values()]
+            for key, source in keys.items():
+                rx = re.compile(rf"""\s*["']?{re.escape(key)}["']?\s*=""")
+                # The last such line: a dependency of the same name comes before the patches.
+                n = max((i for i, line in enumerate(lines, 1) if rx.match(line)), default=0)
+                text = lines[n - 1] if n else key
+                if source not in sources:
+                    yield Finding("unused-patch", path, n,
+                                  f"`{key}` patches {name}, but {lock_path} uses "
+                                  f"{', '.join(wrong) or 'no such crate'}", text)
+                elif wrong:
+                    yield Finding("unused-patch", path, n,
+                                  f"beside the patched {name}, {lock_path} also uses "
+                                  f"{', '.join(wrong)}", text)
+
+
+# ---- a header's value made from text that isn't only ASCII --------------------------------------
+
+# reqwest and http make these from text, and refuse letters beyond ASCII from http 1.6.0 on. The
+# refusal is mostly swallowed (`if let Ok(v)`): the cookie or the header just isn't sent.
+# Not seen: text given straight to a request, `.header(name, text)`, whose type a script can't
+# tell. A reviewer looks there; four such places take text from outside: wetransfer_post in
+# crates/engine/src/download.rs, and in crates/tools/src the video's own requests (video.rs), the
+# streams' check (servers.rs) and the User-Agent list's (agents.rs).
+HEADER_TEXT = re.compile(
+    r"\bHeaderValue\s*::\s*(from_str|try_from)\b"
+    r"|\bparse\s*::\s*<\s*(?:\w+\s*::\s*)*(HeaderValue)\s*>"
+    r"|(\.\s*bearer_auth|(?<!\bself)\.\s*user_agent)\s*\(")
+ASCII_SAID = re.compile(r"""\s*\.\s*expect\s*\(\s*"ascii"\s*\)""")
+
+
+def after_call(code: str, i: int) -> int:
+    """From a call's name at i (comments and strings blanked), the index after its `)`."""
+    j = i
+    while j < len(code) and code[j].isspace():
+        j += 1
+    if j == len(code) or code[j] != "(":
+        return i  # the function itself, passed on: `.map(HeaderValue::from_str)`
+    depth = 0
+    for k in range(j, len(code)):
+        depth += {"(": 1, ")": -1}.get(code[k], 0)
+        if depth == 0:
+            return k + 1
+    return len(code)
+
+
+def check_header_text(tree: Tree) -> Iterator[Finding]:
+    files = [p for p in tree.paths() if CRATE_SRC.match(p) and not TEST_PATH.search(p)]
+    parsed, test_files = {}, set()
+    for path in files:
+        text = tree.text(path) or ""
+        lines, mods, whole = rust_test_lines(text)
+        test_files |= test_module_files(path, mods)
+        if not whole and HEADER_TEXT.search(text):
+            parsed[path] = (text, lines)
+    for path, (text, tests) in parsed.items():
+        if path in test_files:
+            continue
+        code, lines = rust_blank(text), text.splitlines()
+        for m in HEADER_TEXT.finditer(code):
+            n = code.count("\n", 0, m.start()) + 1
+            if n in tests:
+                continue
+            name = m.group(1) or m.group(2) or m.group(3).lstrip(". \n")
+            start = m.end() - 1 if m.group(3) else m.end()
+            end = after_call(code, start)
+            # What MDM writes itself says so: `.expect("ascii")`.
+            if ASCII_SAID.match(text, end):
+                continue
+            # A User-Agent given as its bytes, or written in the code.
+            given = text[start + 1:end - 1].strip()
+            if name == "user_agent" and re.search(
+                    r'^(?:concat!|b?")|\.(?:as|into)_bytes\(\)$', given):
+                continue
+            what = f"HeaderValue::{name}" if m.group(1) else f".{name}" if m.group(3) else "parse"
+            yield Finding("header-text", path, n, f"`{what}` makes a header's value from text",
+                          lines[n - 1])
+
+
 # ---- the rules --------------------------------------------------------------------------------
 
 
@@ -1231,6 +1351,20 @@ RULES = [
          "run on main only.",
          "make it with `TestApp` and `TestRuntime` (crates/app/src/testapp.rs), which end with "
          "the test and save nothing; a runtime that must outlive its test is marked."),
+    Rule("unused-patch", check_unused_patch,
+         "Cargo takes the published crate when an update moves it past the version a [patch] "
+         "entry holds, and only warns: the fix the patch is there for is lost, and every test "
+         "still passes.",
+         "keep the crate, and those that ask for its newer version, where main has them "
+         "(`cargo update -p <crate> --precise <version>`), or move the patch to the new version; "
+         "drop the entry only once the published crate has the fix."),
+    Rule("header-text", check_header_text,
+         "a header's value made from text is refused when it holds a letter beyond ASCII (http "
+         "1.6.0), and browsers, sites and people do use such letters: the cookie or header is "
+         "left out without a word, or every download fails.",
+         "make it with mdm_engine::header_value, which keeps the letters and refuses line "
+         "breaks (`.user_agent(text.as_bytes())` for a client); a value MDM writes itself, "
+         "always ASCII (a range, a date), ends in `.expect(\"ascii\")`."),
 ]
 BY_ID = {r.id: r for r in RULES}
 

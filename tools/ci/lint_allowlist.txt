@@ -32,6 +32,19 @@ debug-code | crates/app/src/secrets.rs | eprintln!("Error: {f}") | --forget-sign
 debug-code | crates/app/src/i18n.rs | eprintln!("translations: {p}") | a catalog problem found when the catalogs load, for whoever runs MDM from a terminal; the catalog tests keep one from shipping
 debug-code | crates/app/src/pacfetch.rs | eprintln!( | a proxy script that can't be fetched, said on the terminal MDM runs from (an English message for a person, not a debug print); a candidate for the log as well
 
+# header-text: values that are always ASCII, or whose refusal is meant.
+header-text | crates/app/src/app.rs | HeaderValue::from_str(&format!("Basic {token}")) | a sign-in in base64
+header-text | crates/aria2/src/http.rs | HeaderValue::from_str(o).ok() | an Origin given back to its page, read from its header as ASCII first
+header-text | crates/debrid/src/lib.rs | self.bearer_auth(key) | only a key with a line break gets here, to be refused by reqwest too, so that nothing is asked
+header-text | crates/engine/src/browserlike.rs | HeaderValue::from_str(&hints) | sec-ch-ua, written by MDM from a version number
+header-text | crates/engine/src/download.rs | HeaderValue::try_from(value) | takes a value of any type; its callers give a HeaderValue or a constant
+header-text | crates/remote/src/client.rs | .bearer_auth(&peer.token) | the token another MDM made for this one, ASCII
+header-text | crates/labserver/src/pages.rs | header::HeaderValue::from_str(p).ok() | the test server's Referrer-Policy, one of a few ASCII words
+header-text | crates/labserver/src/server.rs | HeaderValue::from_str(&format!("bytes */{size}")) | a size the test server writes
+header-text | crates/labserver/src/server.rs | HeaderValue::from_str(value) | the test server's Content-MD5, in base64
+header-text | crates/labserver/src/server.rs | HeaderValue::from_str(coding) | the test server's Content-Encoding, a coding's name
+header-text | crates/labserver/src/server.rs | HeaderValue::from_str(&text).ok() | the test server's Retry-After, a number or a date it writes
+
 # private-path
 private-path | CLAUDE.md | @notes/ | the agent guide's include of an optional, git-ignored notes file; it names no computer or person
 

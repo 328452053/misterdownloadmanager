@@ -1317,7 +1317,9 @@ async fn hop(RawQuery(q): RawQuery) -> Response {
         ))
         .into_response(),
     };
-    if let Some(cookie) = m.get("cookie").and_then(|c| c.parse().ok()) {
+    // Its bytes: a cookie can have letters beyond ASCII.
+    if let Some(cookie) = (m.get("cookie")).and_then(|c| HeaderValue::from_bytes(c.as_bytes()).ok())
+    {
         resp.headers_mut().insert(header::SET_COOKIE, cookie);
     }
     resp

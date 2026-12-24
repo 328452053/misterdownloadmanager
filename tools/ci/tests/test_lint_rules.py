@@ -646,6 +646,113 @@ class EnglishRow(unittest.TestCase):
         self.assertEqual(len(reviewed_guard.english_rows("fr.tsv", {}, new, [])), 1)
 
 
+class UnusedPatch(unittest.TestCase):
+    FORK = "https://example.test/fork.git"
+    REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
+
+    def lock(self, *packages, unused=()):
+        """A Cargo.lock's text: `packages` as (name, version, source or None: a folder's)."""
+        def entry(head, name, version, source):
+            line = f'source = "{source}"\n' if source else ""
+            return f'[[{head}]]\nname = "{name}"\nversion = "{version}"\n{line}\n'
+        return ("version = 4\n\n" + "".join(entry("package", *p) for p in packages)
+                + "".join(entry("patch.unused", *p) for p in unused))
+
+    def found(self, manifest, lock, folder=""):
+        tree = L.Tree(files={folder + "Cargo.toml": manifest, folder + "Cargo.lock": lock})
+        return [(f.path, f.line, f.what) for f in L.check_unused_patch(tree)]
+
+    def forked(self, rev):
+        return f"git+{self.FORK}?rev={rev}#{rev}"
+
+    def test_an_update_past_the_patch_fails(self):
+        manifest = ('[dependencies]\nviews = "0.35"\n\n[patch.crates-io]\n'
+                    f'views = {{ git = "{self.FORK}", rev = "abc" }}\n')
+        lock = self.lock(("views", "0.35.3", self.REGISTRY),
+                         unused=[("views", "0.35.2", self.forked("abc"))])
+        self.assertEqual(self.found(manifest, lock, "fuzz/"), [
+            ("fuzz/Cargo.toml", 5, "`views` patches views, but fuzz/Cargo.lock uses 0.35.3 from "
+             + self.REGISTRY)])
+        used = self.lock(("views", "0.35.2", self.forked("abc")))
+        self.assertEqual(self.found(manifest, used), [])
+
+    def test_a_published_copy_beside_the_patched_one_fails(self):
+        manifest = f'[patch.crates-io]\nviews = {{ git = "{self.FORK}", rev = "abc" }}\n'
+        lock = self.lock(("views", "0.35.2", self.forked("abc")),
+                         ("views", "0.36.0", self.REGISTRY))
+        self.assertEqual([w for *_, w in self.found(manifest, lock)], [
+            "beside the patched views, Cargo.lock also uses 0.36.0 from " + self.REGISTRY])
+
+    def test_another_commit_or_no_crate_at_all_fails(self):
+        manifest = f'[patch.crates-io]\nviews = {{ git = "{self.FORK}", rev = "abc" }}\n'
+        other = self.lock(("views", "0.35.2", self.forked("def")))
+        self.assertIn(f"uses 0.35.2 from git+{self.FORK}?rev=def",
+                      self.found(manifest, other)[0][2])
+        self.assertIn("uses no such crate", self.found(manifest, self.lock())[0][2])
+
+    def test_two_versions_a_folder_a_branch_and_no_patch_pass(self):
+        manifest = ("[patch.crates-io]\n"
+                    f'link = {{ git = "{self.FORK}", rev = "a1" }}\n'
+                    f'link-2 = {{ git = "{self.FORK}", rev = "b2", package = "link" }}\n'
+                    'dumper = { path = "third_party/dumper" }\n'
+                    f'winit = {{ git = "{self.FORK}", branch = "fix" }}\n')
+        lock = self.lock(("link", "0.2.1", self.forked("a1")), ("link", "0.101.0", self.forked("b2")),
+                         ("dumper", "0.11.0", None),
+                         ("winit", "0.30.13", f"git+{self.FORK}?branch=fix#c3"),
+                         ("serde", "1.0.0", self.REGISTRY))
+        self.assertEqual(self.found(manifest, lock), [])
+        self.assertEqual(self.found("[package]\n", lock), [])
+
+
+class HeaderText(unittest.TestCase):
+    def found(self, code, path="crates/engine/src/a.rs", **more):
+        tree = L.Tree(files={path: code, **{k.replace("__", "/") + ".rs": v
+                                            for k, v in more.items()}})
+        return [(f.line, f.what.split("`")[1]) for f in L.check_header_text(tree)]
+
+    def test_text_made_a_header_fails(self):
+        self.assertEqual(self.found(
+            "fn f() {\n"
+            "    let a = HeaderValue::from_str(cookie).ok();\n"
+            "    let b = header::HeaderValue::try_from(v.trim())?;\n"
+            "    let c = text.parse::<reqwest::header::HeaderValue>();\n"
+            "    let d = list.map(HeaderValue::from_str);\n"
+            "    client.get(url).bearer_auth(key);\n"
+            "    builder.user_agent(&opts.user_agent);\n"
+            "    let e = HeaderValue::from_str(\n        &format!(\"{a} (x\"),\n    ).unwrap();\n"
+            "}\n"), [
+                (2, "HeaderValue::from_str"), (3, "HeaderValue::try_from"), (4, "parse"),
+                (5, "HeaderValue::from_str"), (6, ".bearer_auth"), (7, ".user_agent"),
+                (8, "HeaderValue::from_str")])
+
+    def test_bytes_own_ascii_values_and_tests_pass(self):
+        self.assertEqual(self.found(
+            "/// `HeaderValue::from_str` refuses them.\n"
+            "fn f() {\n"
+            "    let a = HeaderValue::from_bytes(cookie.as_bytes());\n"
+            "    let b = header_value(cookie);\n"
+            "    let c = HeaderValue::from_str(&format!(\"bytes={from}-\")).expect(\"ascii\");\n"
+            "    let d = HeaderValue::from_str(\n        &range(1),\n    )\n    .expect(\"ascii\");\n"
+            "    builder.user_agent(opts.user_agent.as_bytes());\n"
+            "    builder.user_agent(concat!(\"MDM/\", env!(\"CARGO_PKG_VERSION\")));\n"
+            "    self.user_agent(ui, o);\n"
+            "}\n"
+            "#[cfg(test)]\nmod tests {\n    fn g() { HeaderValue::from_str(v).unwrap(); }\n}\n"),
+            [])
+        bad = "fn f() { HeaderValue::from_str(v).unwrap(); }\n"
+        self.assertEqual(self.found(bad, "crates/engine/tests/a.rs"), [])
+        self.assertEqual(self.found("#[cfg(test)]\nmod made;\n", "crates/engine/src/lib.rs",
+                                    crates__engine__src__made=bad), [])
+
+    def test_the_places_that_lost_letters_are_seen(self):
+        """As they stood before mdm_engine::header_value."""
+        for line in ("if let Some(v) = v.and_then(|v| HeaderValue::from_str(v).ok()) {}",
+                     "let Ok(if_range) = HeaderValue::from_str(validator) else { return Ok(None) };",
+                     "HeaderValue::from_str(&value),",
+                     "map.insert(REFERER, HeaderValue::try_from(r.trim())?);"):
+            self.assertEqual(len(self.found(f"fn f() {{\n{line}\n}}\n")), 1, line)
+
+
 class Repository(unittest.TestCase):
     def test_the_tree_passes_every_rule(self):
         allow = (ROOT / L.ALLOWLIST).read_text(encoding="utf-8")
