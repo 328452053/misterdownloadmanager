@@ -70,6 +70,23 @@ fn phone_height(ctx: &egui::Context) -> f32 {
     }
 }
 
+/// How much taller a torrent's window is on a desktop: its three buttons (Files..., Open, OK)
+/// have a row of their own under the last two lines (#3691: beside them, the lines had too
+/// little room in most languages).
+const TORRENT_ROW: f32 = 40.0;
+
+/// The window's client size for `item`.
+fn window_size(ctx: &egui::Context, item: &Item) -> [f32; 2] {
+    let more = if crate::app::phone::active(ctx) {
+        phone_height(ctx)
+    } else if item.torrent.is_some() {
+        TORRENT_ROW
+    } else {
+        0.0
+    };
+    [width(ctx), 420.0 + more]
+}
+
 impl Properties {
     pub fn new(item: &Item, route: crate::debrid::Route) -> Self {
         let (login, password) = item.login.clone().unwrap_or_default();
@@ -150,7 +167,7 @@ impl Properties {
             ctx,
             &format!("properties-{}", self.id),
             "File Properties",
-            [width(ctx), 420.0 + phone_height(ctx)],
+            window_size(ctx, item),
             false,
             LIGHT_BG(),
             |ui, o| self.body(ui, o, icons, item),
@@ -567,6 +584,10 @@ impl Properties {
         // What follows moves down past them on a phone.
         let o = o + vec2(0.0, PHONE_ROW * phone_rows);
         winui::etched_h(&p, o.x + 11.0, o.y + 378.0, w - 21.0);
+        // The last two lines end before Open, or at the window's edge where the buttons are
+        // under them (a phone, a torrent).
+        let torrent = item.torrent.is_some();
+        let x1 = o.x + if phone || torrent { w - 11.0 } else { 250.0 };
         if !complete {
             let last = item.last_try.clone().unwrap_or_default();
             let last_try = crate::i18n::fmt(
@@ -574,12 +595,20 @@ impl Properties {
                 crate::i18n::t("Last try  {last}"),
                 &[("last", &last)],
             );
-            fit(ui, 11.0, 396.0, &last_try);
+            winui::select_fit(
+                ui,
+                o.x + 11.0,
+                o.y + 396.0,
+                &last_try,
+                LIGHT_TEXT(),
+                x1,
+                false,
+                "props-last-try",
+            );
         }
         // A finished download: how long it took and how fast on average (#2433), in the Last try
         // and Result lines' places (it has none). Nothing for one from before the time was kept.
         if complete && let Some(time) = item.time_taken() {
-            let x1 = o.x + if phone { w - 11.0 } else { 250.0 };
             let lines = [
                 Some(crate::i18n::fmt(
                     // i18n: Properties of a finished download, a line in the place of "Last try": how long it took (only the time it was receiving data: pauses, queues and waits to retry don't count). {duration} like "6 min 12 sec"
@@ -618,13 +647,12 @@ impl Properties {
                 o.y + 415.0,
                 &e,
                 winui::ERROR(),
-                o.x + if phone { w - 11.0 } else { 250.0 },
+                x1,
                 false,
                 "props-error",
             );
         } else if !complete {
             let result = item.error.clone().unwrap_or_else(|| item.status_text());
-            let x1 = o.x + if phone { w - 11.0 } else { 250.0 };
             winui::select_fit(
                 ui,
                 o.x + 11.0,
@@ -640,26 +668,32 @@ impl Properties {
                 "props-result",
             );
         }
-        // As wide as its label in this language (#192), into the room before OK.
-        let (open_x, open_w) = winui::button_row_from_left(
-            &ui.painter().clone(),
-            &[("Open", 259.0, 73.0)],
-            8.0,
-            385.0,
-            120.0,
-        )[0];
-        // A phone: big buttons under the result line, OK first, then Open and Files...
-        let torrent = item.torrent.is_some();
+        // Each as wide as its label in this language (#192).
         let (ok_at, open_at, files_at) = if phone {
+            // Big buttons under the result line, OK first, then Open and Files...
             let (b, _) =
                 crate::app::phone::button_rects(o, 430.0, w, 2 + usize::from(torrent), true);
             (b[0], b[1], b.get(2).copied().unwrap_or(b[1]))
+        } else if torrent {
+            let row = winui::button_row(
+                &p,
+                &[
+                    ("Files...", 170.0, 78.0),
+                    ("Open", 259.0, 73.0),
+                    ("OK", w - 84.0, 73.0),
+                ],
+                8.0,
+                11.0,
+                200.0,
+            );
+            let at = |k: usize| r(o, row[k].0, 390.0 + TORRENT_ROW, row[k].1, 21.0);
+            (at(2), at(1), at(0))
         } else {
-            (
-                r(o, w - 84.0, 390.0, 73.0, 21.0),
-                r(o, open_x, 390.0, open_w, 21.0),
-                r(o, 170.0, 390.0, 78.0, 21.0),
-            )
+            // Open into the room before OK.
+            let (open_x, open_w) =
+                winui::button_row_from_left(&p, &[("Open", 259.0, 73.0)], 8.0, 385.0, 120.0)[0];
+            let open = r(o, open_x, 390.0, open_w, 21.0);
+            (r(o, w - 84.0, 390.0, 73.0, 21.0), open, open)
         };
         let open = winui::button_light(
             ui,
@@ -1457,12 +1491,8 @@ mod tests {
         item
     }
 
-    /// #904: a torrent's address is its magnet link (or .torrent), shown read only; OK closes
-    /// the window instead of asking for an http(s) or ftp(s) address it can't be given.
-    #[test]
-    fn a_torrents_properties_close_with_ok() {
-        let mut torrent = item("magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567");
-        torrent.torrent = Some(crate::torrents::TorrentSpec {
+    fn torrent_spec() -> crate::torrents::TorrentSpec {
+        crate::torrents::TorrentSpec {
             ownership: None,
             hash: "0123456789abcdef0123456789abcdef01234567".into(),
             files: None,
@@ -1480,7 +1510,15 @@ mod tests {
             idle_secs: 0,
             other_seeds: 0,
             priorities: Vec::new(),
-        });
+        }
+    }
+
+    /// #904: a torrent's address is its magnet link (or .torrent), shown read only; OK closes
+    /// the window instead of asking for an http(s) or ftp(s) address it can't be given.
+    #[test]
+    fn a_torrents_properties_close_with_ok() {
+        let mut torrent = item("magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567");
+        torrent.torrent = Some(torrent_spec());
         let props = Properties::new(&torrent, crate::debrid::Route::default());
         assert!(!props.address_editable(&torrent));
         assert!(props.address_ok(&torrent));
@@ -1503,5 +1541,247 @@ mod tests {
         let mut done = item("https://example.com/file.iso");
         done.status = Status::Complete;
         assert!(!props.address_editable(&done));
+    }
+
+    /// Set in the program [`no_button_covers_the_last_lines_in_any_language`] starts.
+    const CHILD: &str = "MDM_TEST_PROPERTIES_LANGUAGES";
+
+    /// #3691: the lines at the window's foot (Last try, Result, Time taken, Average speed) are
+    /// clear of Files..., Open and OK in every language, inside the window, and whole in a
+    /// torrent's; every button's label is whole. The window itself is drawn, in a program of its
+    /// own: the interface language is the whole program's, and other tests read English.
+    #[test]
+    fn no_button_covers_the_last_lines_in_any_language() {
+        if std::env::var_os(CHILD).is_some() {
+            return feet_in_every_language();
+        }
+        let data = tempfile::tempdir().unwrap();
+        let out = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "properties::tests::no_button_covers_the_last_lines_in_any_language",
+                "--exact",
+                "--nocapture",
+                "--test-threads=1",
+            ])
+            .env(CHILD, "1")
+            .env("MDM_DATA_DIR", data.path())
+            .output()
+            .unwrap();
+        let said = format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        println!("{said}");
+        assert!(out.status.success(), "{said}");
+        assert!(said.contains("1 passed"), "the child ran no test: {said}");
+    }
+
+    /// The window's foot as drawn: each button's label and rect, each text's string and the rect
+    /// it shows in, on screen.
+    struct Foot {
+        buttons: Vec<(String, egui::Rect)>,
+        texts: Vec<(String, egui::Rect)>,
+        window: egui::Rect,
+    }
+
+    fn foot(ctx: &egui::Context, item: &Item) -> Foot {
+        let size = window_size(ctx, item);
+        let window = egui::Rect::from_min_size(Pos2::ZERO, size.into());
+        let mut props = Properties::new(item, crate::debrid::Route::default());
+        let input = || egui::RawInput {
+            screen_rect: Some(window),
+            ..Default::default()
+        };
+        let mut draw = || {
+            let mut out = ctx.run_ui(input(), |ui| {
+                let _surface = winui::Surface::enter(0.0, size[0]);
+                let _ = props.body(ui, Pos2::ZERO, &mut ShellIcons, item);
+            });
+            out.textures_delta.clear();
+            out
+        };
+        draw();
+        let out = draw();
+        // Below the last etched line, where the login is over.
+        let below = 380.0;
+        let nodes = out.platform_output.accesskit_update.expect("on").nodes;
+        let buttons = nodes
+            .iter()
+            .filter(|(_, n)| n.role() == egui::accesskit::Role::Button)
+            .filter_map(|(_, n)| {
+                let b = n.bounds()?;
+                let rc = egui::Rect::from_min_max(
+                    egui::pos2(b.x0 as f32, b.y0 as f32),
+                    egui::pos2(b.x1 as f32, b.y1 as f32),
+                );
+                (rc.top() > below).then(|| (n.label().unwrap_or_default().to_owned(), rc))
+            })
+            .collect();
+        let texts = out
+            .shapes
+            .iter()
+            .filter_map(|c| match &c.shape {
+                // A line shown cut keeps its whole text under it, unseen.
+                egui::Shape::Text(t)
+                    if !t.galley.job.sections.is_empty()
+                        && t.galley
+                            .job
+                            .sections
+                            .iter()
+                            .all(|s| s.format.color == egui::Color32::TRANSPARENT) =>
+                {
+                    None
+                }
+                egui::Shape::Text(t) => {
+                    let rc = t.galley.rect.translate(t.pos.to_vec2());
+                    (rc.top() > below)
+                        .then(|| (t.galley.text().to_owned(), rc.intersect(c.clip_rect)))
+                }
+                _ => None,
+            })
+            .collect();
+        Foot {
+            buttons,
+            texts,
+            window,
+        }
+    }
+
+    fn feet_in_every_language() {
+        let plain = |s: &str| -> String {
+            s.chars()
+                .filter(|c| !matches!(c, '\u{200e}' | '\u{200f}' | '\u{2066}'..='\u{2069}'))
+                .collect()
+        };
+        let stopped = |torrent: bool| {
+            let mut i = item("https://example.com/file.iso");
+            i.torrent = torrent.then(torrent_spec);
+            i.last_try = Some("Dec 28 20:48:08 2026".into());
+            i.size = Some(4_713_264_967);
+            i.downloaded = 134_328_051;
+            i
+        };
+        let done = |torrent: bool| {
+            let mut i = stopped(torrent);
+            i.status = Status::Complete;
+            i.downloaded = 4_713_264_967;
+            // The longest a time gets: hours, minutes and seconds.
+            i.active_ms = Some(45_296_000);
+            i
+        };
+        let mut wrong = Vec::new();
+        println!("language\tkind\twidest line\tits end\tfirst button\tlines and buttons");
+        for (_, code, _) in crate::i18n::languages() {
+            crate::i18n::set_lang(Some(code));
+            let ctx = egui::Context::default();
+            ctx.set_fonts(crate::theme::font_definitions(code, false));
+            ctx.enable_accesskit();
+            for (kind, it) in [
+                ("torrent, stopped", stopped(true)),
+                ("torrent, finished", done(true)),
+                ("file, stopped", stopped(false)),
+                ("file, finished", done(false)),
+            ] {
+                let foot = foot(&ctx, &it);
+                let torrent = it.torrent.is_some();
+                // Checked whole in a torrent's; a file's window keeps its widths.
+                let labels: Vec<&str> = if torrent {
+                    vec!["Files...", "Open", "OK"]
+                } else {
+                    vec!["Open", "OK"]
+                };
+                assert_eq!(foot.buttons.len(), labels.len(), "{code} {kind}");
+                // A button's own label is inside its sides, and in the middle of its height (a
+                // script's line can be taller than the button).
+                let (on, lines): (Vec<_>, Vec<_>) = foot.texts.iter().partition(|(_, rc)| {
+                    foot.buttons.iter().any(|(_, b)| {
+                        b.contains(rc.center()) && b.left() <= rc.left() && rc.right() <= b.right()
+                    })
+                });
+                assert_eq!(lines.len(), 2, "{code} {kind}: {:?}", foot.texts);
+                for label in labels {
+                    let whole = crate::i18n::t(label).replace('&', "");
+                    if torrent && !on.iter().any(|(t, _)| *t == whole) {
+                        wrong.push(format!("{code} {kind}: {label} is cut: {on:?}"));
+                    }
+                }
+                for (text, rc) in &lines {
+                    for (b, at) in &foot.buttons {
+                        let over = rc.intersect(*at);
+                        if over.is_positive() {
+                            wrong.push(format!(
+                                "{code} {kind}: {b:?} covers {:.0} px of {text:?}",
+                                over.width()
+                            ));
+                        }
+                    }
+                    if !foot.window.contains_rect(*rc) {
+                        wrong.push(format!("{code} {kind}: {text:?} leaves the window: {rc:?}"));
+                    }
+                }
+                if torrent {
+                    let whole = if it.status == Status::Complete {
+                        [
+                            crate::i18n::fmt(
+                                crate::i18n::t("Time taken  {duration}"),
+                                &[("duration", &it.time_taken().unwrap())],
+                            ),
+                            crate::i18n::fmt(
+                                crate::i18n::t("Average speed  {rate}"),
+                                &[("rate", &crate::model::rate(it.average_rate().unwrap()))],
+                            ),
+                        ]
+                    } else {
+                        [
+                            crate::i18n::fmt(
+                                crate::i18n::t("Last try  {last}"),
+                                &[("last", it.last_try.as_deref().unwrap())],
+                            ),
+                            crate::i18n::fmt(
+                                crate::i18n::t("Result: {result}"),
+                                &[("result", &it.status_text())],
+                            ),
+                        ]
+                    };
+                    for w in whole {
+                        if !lines.iter().any(|(t, _)| plain(t) == plain(&w)) {
+                            wrong.push(format!("{code} {kind}: {w:?} is cut: {lines:?}"));
+                        }
+                    }
+                }
+                let widest = lines
+                    .iter()
+                    .max_by(|a, b| a.1.width().total_cmp(&b.1.width()))
+                    .unwrap();
+                let rtl = crate::i18n::rtl();
+                let w = foot.window.width();
+                let end = |rc: &egui::Rect| if rtl { w - rc.left() } else { rc.right() };
+                let start = |rc: &egui::Rect| if rtl { w - rc.right() } else { rc.left() };
+                let buttons: Vec<String> = foot
+                    .buttons
+                    .iter()
+                    .map(|(l, b)| format!("{l} {:.0}+{:.0}", start(b), b.width()))
+                    .collect();
+                let first = foot
+                    .buttons
+                    .iter()
+                    .map(|(_, b)| start(b))
+                    .fold(f32::INFINITY, f32::min);
+                println!(
+                    "{code}\t{kind}\t{:.0}\t{:.0}\t{first:.0}\t{} | {}",
+                    widest.1.width(),
+                    end(&widest.1),
+                    widest.0,
+                    buttons.join(", ")
+                );
+            }
+        }
+        assert!(
+            wrong.is_empty(),
+            "{} wrong:\n{}",
+            wrong.len(),
+            wrong.join("\n")
+        );
     }
 }

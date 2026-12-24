@@ -2539,7 +2539,7 @@ fn load_fonts(ctx: &egui::Context, all: bool) {
 /// Font's file, when one is chosen, leads every family in its place. Every family falls back to
 /// the system's font (Tahoma has no Armenian or Georgian), then to the script fonts for `code`
 /// (all with `all`).
-fn font_definitions(code: &str, all: bool) -> egui::FontDefinitions {
+pub(crate) fn font_definitions(code: &str, all: bool) -> egui::FontDefinitions {
     let mut defs = egui::FontDefinitions::default();
     // View → Font (#1489): the chosen file leads the regular families (a theme's own font,
     // Tahoma's, stays behind it); the computer's own font follows as a fallback, then the
