@@ -2069,6 +2069,9 @@ pub struct App {
     /// The preview pane has the keys (#1368), and its own state (where it is scrolled to).
     preview_keys: bool,
     preview: crate::preview::Pane,
+    /// macOS: the system's Quick Look panel (Space in the list).
+    #[cfg(any(test, target_os = "macos"))]
+    quick_look: crate::quicklook::QuickLook,
     /// The toolbar has the keys (Tab reaches it, #1190), at button `toolbar_at` (kept when Tab
     /// leaves it, as Windows' toolbars keep theirs).
     toolbar_keys: bool,
@@ -3557,6 +3560,12 @@ impl App {
             tree_keys: false,
             preview_keys: false,
             preview: Default::default(),
+            #[cfg(target_os = "macos")]
+            quick_look: crate::quicklook::QuickLook::new(Box::new(
+                crate::unix::quick_look::SystemPanel,
+            )),
+            #[cfg(all(test, not(target_os = "macos")))]
+            quick_look: crate::quicklook::tests::fake().0,
             toolbar_keys: false,
             bar_keys: false,
             menubar_at: 0,
@@ -17764,6 +17773,54 @@ impl App {
         left - 4.0 - o.x
     }
 
+    /// What Quick Look has to do with the selection (macOS).
+    #[cfg(any(test, target_os = "macos"))]
+    fn quick_look_picked(&self) -> crate::quicklook::Picked {
+        let selected: Vec<&Item> = self
+            .selection
+            .ids()
+            .iter()
+            .filter_map(|id| self.items.iter().find(|i| i.id == *id))
+            .collect();
+        crate::quicklook::Picked::of(&selected)
+    }
+
+    /// This frame's Space or Esc, and the selection before the list takes its keys (macOS).
+    /// `free`: no menu, no column's filter and no text box has the keys.
+    #[cfg(any(test, target_os = "macos"))]
+    fn quick_look_press(
+        &self,
+        ctx: &egui::Context,
+        free: bool,
+    ) -> Option<(crate::quicklook::Press, crate::quicklook::Picked)> {
+        let typing = self.list.typing(ctx.input(|i| i.time));
+        crate::quicklook::Press::read(ctx, self.list.has_keys(), !free, typing)
+            .map(|press| (press, self.quick_look_picked()))
+    }
+
+    /// Quick Look's part of a frame, once the list has taken its keys (macOS). A Space is for
+    /// the selection it found: the one before the list's own Space (which picks one of several
+    /// rows), or the one a key before it in the same frame moved to.
+    #[cfg(any(test, target_os = "macos"))]
+    fn quick_look_step(
+        &mut self,
+        ctx: &egui::Context,
+        press: Option<(crate::quicklook::Press, crate::quicklook::Picked)>,
+    ) {
+        use crate::quicklook::{Act, act};
+        let now = self.quick_look_picked();
+        let act = press.map_or(Act::Nothing, |(press, before)| {
+            let picked = if press.moved { &now } else { &before };
+            let act = act(press, picked, self.quick_look.is_open());
+            tracing::debug!(target: "mdm_app::quicklook", "Quick Look: {press:?} on {picked:?}: {act:?}");
+            act
+        });
+        if !ctx.input(|i| i.focused) {
+            self.quick_look.left();
+        }
+        self.quick_look.step(ctx, act, &now);
+    }
+
     fn give_keys(&mut self, pane: Pane) {
         self.toolbar_keys = pane == Pane::Toolbar;
         self.tree_keys = pane == Pane::Tree;
@@ -18508,6 +18565,9 @@ impl App {
                 .and_then(|k| self.items.get(*k))
                 .map_or(String::new(), |it| it.log_lines(12))
         };
+        // Read before the list takes its keys: a Space may be a letter of a name typed there.
+        #[cfg(any(test, target_os = "macos"))]
+        let quick_look = self.quick_look_press(&ctx, free && !self.list.filter_open());
         // The list's state and icons out of `self` while it draws: its rows read the rest.
         let mut list_state = std::mem::take(&mut self.list);
         let mut icons = std::mem::take(&mut self.icons);
@@ -18547,6 +18607,8 @@ impl App {
         if let Some(pick) = r.pick {
             self.selection.apply(pick, &ids);
         }
+        #[cfg(any(test, target_os = "macos"))]
+        self.quick_look_step(&ctx, quick_look);
         if let Some(i) = r.properties {
             self.properties(ids[i]);
         }
@@ -23412,6 +23474,13 @@ impl App {
         self.apply_gallery_waits();
         self.apply_gone_looks(ctx);
         self.track_window_focus(ctx);
+        // The Quick Look panel is over with the window it belongs to.
+        #[cfg(any(test, target_os = "macos"))]
+        if self.hidden {
+            self.quick_look.close();
+        } else {
+            self.quick_look.tend();
+        }
         self.poll_missing_scan();
         self.poll_move_look();
         self.poll(ctx);
@@ -28150,6 +28219,285 @@ mod pane_tests {
         assert_eq!(tab_to(Some(Preview), false, true, true), List);
         // Hidden with the keys: on to the toolbar, as the tree.
         assert_eq!(tab_to(Some(Preview), true, false, false), Toolbar);
+    }
+}
+
+/// Quick Look's keys in the main window itself, drawn whole, with a panel of the test's own
+/// (discussion #3563).
+#[cfg(test)]
+mod quick_look_tests {
+    use super::*;
+    use egui::{Event, Key, Modifiers};
+
+    struct Window {
+        app: TestApp,
+        ctx: egui::Context,
+        panel: std::rc::Rc<std::cell::RefCell<crate::quicklook::tests::Seen>>,
+        time: f64,
+        focused: bool,
+        dir: PathBuf,
+    }
+
+    impl Window {
+        /// Three downloads: two finished files, and one still to come.
+        fn new(name: &str) -> Self {
+            let dir = std::env::temp_dir().join(format!("mdm-ql-{name}-{}", std::process::id()));
+            std::fs::create_dir_all(&dir).unwrap();
+            let items = ["beta 1.txt", "alpha 2.txt", "to come.txt"]
+                .iter()
+                .enumerate()
+                .map(|(i, name)| {
+                    let url = url::Url::parse("http://127.0.0.1:9/f.txt").unwrap();
+                    let mut it = Item::new(i as u64 + 1, url, dir.join(name), Category::General);
+                    it.file_name = name.to_string();
+                    if i < 2 {
+                        std::fs::write(&it.dest, b"text").unwrap();
+                        it.status = Status::Complete;
+                    } else {
+                        it.status = Status::Stopped;
+                    }
+                    it
+                })
+                .collect();
+            let mut app = start_disk_tests::app_with(items);
+            let (quick_look, panel) = crate::quicklook::tests::fake();
+            app.quick_look = quick_look;
+            let ctx = egui::Context::default();
+            let mut fonts = egui::FontDefinitions::default();
+            winui::install_fonts(&mut fonts, None);
+            ctx.set_fonts(fonts);
+            let mut w = Window {
+                app,
+                ctx,
+                panel,
+                time: 0.0,
+                focused: true,
+                dir,
+            };
+            w.frame(Vec::new());
+            w
+        }
+
+        fn frame(&mut self, events: Vec<Event>) {
+            self.time += 0.1;
+            let input = egui::RawInput {
+                events,
+                time: Some(self.time),
+                focused: self.focused,
+                screen_rect: Some(egui::Rect::from_min_size(
+                    Pos2::ZERO,
+                    egui::vec2(1000.0, 600.0),
+                )),
+                ..Default::default()
+            };
+            let app = &mut self.app;
+            let mut out = self.ctx.run_ui(input, |ui| app.paint(ui));
+            out.textures_delta.clear();
+        }
+
+        /// `key` pressed and let go, with the text it types; then frames until the disk answered.
+        fn press(&mut self, key: Key, modifiers: Modifiers, text: &str) {
+            let event = |pressed| Event::Key {
+                key,
+                physical_key: None,
+                pressed,
+                repeat: false,
+                modifiers,
+            };
+            let mut down = vec![Event::ModifiersChanged(modifiers), event(true)];
+            if !text.is_empty() {
+                down.push(Event::Text(text.into()));
+            }
+            self.frame(down);
+            self.frame(vec![event(false), Event::ModifiersChanged(Modifiers::NONE)]);
+            self.settle();
+        }
+
+        /// Frames until the disk has answered.
+        fn settle(&mut self) {
+            let start = Instant::now();
+            while self.app.quick_look.waits() {
+                assert!(start.elapsed() < Duration::from_secs(10), "no answer");
+                std::thread::sleep(Duration::from_millis(2)); // sleep-ok: between two looks
+                self.frame(Vec::new());
+            }
+        }
+
+        fn space(&mut self) {
+            self.press(Key::Space, Modifiers::NONE, " ");
+        }
+
+        /// The name of the file the panel shows.
+        fn shown(&self) -> Option<String> {
+            let seen = self.panel.borrow();
+            let file = seen.now.as_ref()?.file_name()?;
+            Some(file.to_string_lossy().into_owned())
+        }
+    }
+
+    impl Drop for Window {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.dir);
+        }
+    }
+
+    #[test]
+    fn space_opens_the_selected_file_and_space_or_esc_closes_it() {
+        let mut w = Window::new("keys");
+        w.space();
+        assert_eq!(w.shown(), None, "nothing selected");
+        w.app.selection.set(1);
+        for close in [Key::Space, Key::Escape] {
+            w.space();
+            assert_eq!(w.shown().as_deref(), Some("beta 1.txt"));
+            w.press(close, Modifiers::NONE, "");
+            assert_eq!(w.shown(), None, "{close:?}");
+            assert_eq!(w.app.selection.ids(), [1], "the row stays selected");
+            assert!(w.app.list.has_keys(), "the list keeps the keys");
+        }
+        w.app.selection.set(3);
+        w.space();
+        assert_eq!(w.shown(), None, "a download still to come");
+        w.app.selection.set_many(&[1, 2]);
+        w.space();
+        assert_eq!(w.shown(), None, "several");
+    }
+
+    /// A slow Mac draws once for several keys: each is judged by what those before it did.
+    #[test]
+    fn keys_drawn_in_one_frame_count_in_their_order() {
+        // Keys pressed and let go, each with the text it types.
+        let taps = |keys: &[(Key, &str)]| {
+            let mut events = Vec::new();
+            for (key, text) in keys {
+                let event = |pressed| Event::Key {
+                    key: *key,
+                    physical_key: None,
+                    pressed,
+                    repeat: false,
+                    modifiers: Modifiers::NONE,
+                };
+                events.push(event(true));
+                if !text.is_empty() {
+                    events.push(Event::Text((*text).into()));
+                }
+                events.push(event(false));
+            }
+            events
+        };
+        let mut w = Window::new("one-frame");
+        let rows = w.app.shown_ids();
+        // Home (End, where the download still to come is first), then Space, nothing selected.
+        let (to, id) = match rows[0] {
+            3 => (Key::End, rows[2]),
+            first => (Key::Home, first),
+        };
+        let name = ["beta 1.txt", "alpha 2.txt"][id as usize - 1];
+        assert!(w.app.selection.ids().is_empty());
+        w.frame(taps(&[(to, ""), (Key::Space, " ")]));
+        w.settle();
+        assert_eq!(w.app.selection.ids(), [id]);
+        assert_eq!(w.shown().as_deref(), Some(name), "the row {to:?} went to");
+        w.space();
+        assert_eq!(w.shown(), None);
+        // Several rows: the list's own Space picks one of them, and opens nothing.
+        w.app.selection.set_many(&[1, 2]);
+        w.space();
+        assert_eq!((w.app.selection.ids().len(), w.shown()), (1, None));
+        // A name begun in the same frame: its Space is a letter.
+        w.app.selection.set(1);
+        w.time += 1.5;
+        w.frame(taps(&[(Key::A, "a"), (Key::Space, " ")]));
+        w.settle();
+        assert_eq!(w.shown(), None, "a letter of the name");
+    }
+
+    /// A column's check-box filter has the keys while it is open, as a menu has.
+    #[test]
+    fn space_with_a_columns_filter_open_opens_nothing() {
+        let mut w = Window::new("filter");
+        w.app.selection.set(1);
+        w.app.list.open_filter(3);
+        w.space();
+        assert!(w.app.list.filter_open());
+        assert_eq!(w.shown(), None);
+        w.press(Key::Escape, Modifiers::NONE, "");
+        assert!(!w.app.list.filter_open());
+        w.space();
+        assert_eq!(w.shown().as_deref(), Some("beta 1.txt"));
+    }
+
+    /// Space, a drive that takes its time, and another window opened meanwhile.
+    #[test]
+    fn a_panel_still_to_come_is_off_when_the_window_loses_the_keys() {
+        let mut w = Window::new("left");
+        crate::quicklook::tests::unanswered(&mut w.app.quick_look);
+        w.app.selection.set(1);
+        let space = Event::Key {
+            key: Key::Space,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: Modifiers::NONE,
+        };
+        w.frame(vec![space]);
+        w.frame(Vec::new());
+        assert!(w.app.quick_look.waits());
+        w.focused = false;
+        w.frame(Vec::new());
+        assert!(!w.app.quick_look.waits());
+        assert_eq!(w.shown(), None);
+    }
+
+    #[test]
+    fn the_arrows_take_an_open_panel_along() {
+        let mut w = Window::new("arrows");
+        let rows = w.app.shown_ids();
+        let at = rows.iter().position(|id| *id == 1).unwrap();
+        // The other finished file's row is beside it.
+        let to = if rows.get(at + 1) == Some(&2) {
+            Key::ArrowDown
+        } else {
+            Key::ArrowUp
+        };
+        w.app.selection.set(1);
+        w.space();
+        w.press(to, Modifiers::NONE, "");
+        assert_eq!(w.app.selection.ids(), [2]);
+        assert_eq!(w.shown().as_deref(), Some("alpha 2.txt"));
+        w.app.selection.set(3);
+        w.frame(Vec::new());
+        assert_eq!(w.shown(), None);
+    }
+
+    #[test]
+    fn space_stays_the_lists_the_toolbars_and_the_text_boxs() {
+        let mut w = Window::new("others");
+        w.app.selection.set(1);
+        w.press(Key::Space, Modifiers::COMMAND, "");
+        w.app.selection.set(1);
+        w.press(Key::Space, Modifiers::SHIFT, " ");
+        w.app.selection.set(1);
+        // A name typed: its Space is a letter.
+        w.press(Key::A, Modifiers::NONE, "a");
+        w.space();
+        assert_eq!(w.app.selection.ids(), [2]);
+        assert_eq!(w.shown(), None);
+        // A second later it is a key again.
+        w.time += 1.5;
+        w.space();
+        assert_eq!(w.shown().as_deref(), Some("alpha 2.txt"));
+        w.space();
+        w.app.give_keys(Pane::Preview);
+        w.space();
+        w.app.give_keys(Pane::Tree);
+        w.space();
+        assert_eq!(w.shown(), None);
+        w.app.give_keys(Pane::List);
+        let id = egui::Id::unique("a text box");
+        w.ctx.memory_mut(|m| m.request_focus(id));
+        w.space();
+        assert_eq!(w.shown(), None, "a text box's");
     }
 }
 

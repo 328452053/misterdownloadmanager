@@ -148,9 +148,26 @@ pub fn presence(ctx: &egui::Context, path: &Path) -> (Presence, Option<SystemTim
     s.map_or((Presence::Looking, None), |s| (s.presence, s.modified))
 }
 
-/// The disk thread's job: whether `path` is there, its size and date.
-fn look((path, ctx): (PathBuf, egui::Context)) {
-    let (presence, modified) = match std::fs::metadata(&path) {
+/// What the disk says of `path` at this moment, answered on a thread of its own: a drive that
+/// doesn't answer holds back nothing but this answer. For Quick Look (quicklook.rs), which must
+/// not open a file by an answer some seconds old.
+#[cfg(any(test, target_os = "macos"))]
+pub fn look_now(ctx: &egui::Context, path: &Path) -> std::sync::mpsc::Receiver<Presence> {
+    let (tx, rx) = channel();
+    let (ctx, path) = (ctx.clone(), path.to_owned());
+    // A thread that can't start drops `tx`: the receiver sees that no answer comes.
+    let _ = std::thread::Builder::new()
+        .name("quick look: the disk".into())
+        .spawn(move || {
+            let _ = tx.send(on_disk(&path).0);
+            ctx.request_repaint();
+        });
+    rx
+}
+
+/// Whether `path` is there, its size and date. Waits for the disk: never on the window's thread.
+pub(crate) fn on_disk(path: &Path) -> (Presence, Option<SystemTime>) {
+    match std::fs::metadata(path) {
         Ok(m) => (
             Presence::Found {
                 len: m.len(),
@@ -160,7 +177,12 @@ fn look((path, ctx): (PathBuf, egui::Context)) {
         ),
         Err(_) if path.parent().is_some_and(Path::is_dir) => (Presence::Gone, None),
         Err(_) => (Presence::Unreachable, None),
-    };
+    }
+}
+
+/// The disk thread's job: whether `path` is there, its size and date.
+fn look((path, ctx): (PathBuf, egui::Context)) {
+    let (presence, modified) = on_disk(&path);
     let mut d = disk();
     let changed = d
         .seen

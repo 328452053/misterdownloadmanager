@@ -77,6 +77,8 @@ mod preview;
 mod progress;
 mod properties;
 mod queue;
+#[cfg(any(test, target_os = "macos"))]
+mod quicklook;
 mod quota;
 mod recent;
 mod refreshdlg;

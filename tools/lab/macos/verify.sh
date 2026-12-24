@@ -7,6 +7,8 @@
 # the progress window, MDM's log, and MDM quit with /exit, timed: once with only the main window,
 # once with a dialog open and the main window minimized (#1651).
 #
+# Then Quick Look (quicklook.sh): Space on a finished download opens the system's panel.
+#
 #   verify.sh <Mister Download Manager.app> <labserver program> <out folder>
 #
 # <out>/verify.txt is the summary, one PASS or FAIL line a check; the exit code is 1 when any
@@ -123,6 +125,9 @@ elif [ -n "$see_through" ]; then
 else
   check PASS "every window with macOS's title bar is opaque ($(echo "$titled" | wc -l | tr -d ' ') windows: $(echo "$titled" | cut -d: -f1 | tr '\n' ' '))"
 fi
+
+# ---- Quick Look, in a copy of MDM with a list of its own.
+. "$(dirname "$0")/quicklook.sh"
 
 lab_stop
 cp -R "$DATA/logs" "$OUT/logs" 2>/dev/null

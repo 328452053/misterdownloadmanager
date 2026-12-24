@@ -114,6 +114,22 @@ Drag the pane's edge to make it wider or narrower; its **x**, the button or Alt+
 MDM remembers it shown or hidden, and its width. In a language whose menu bar has P for a
 menu's letter (Polish, Croatian...), Alt+P opens that menu instead, as Windows' menus do.
 
+## Quick Look
+
+On a Mac, select a finished download and press **Space** to see what is in it, as in Finder: the
+system's own Quick Look panel opens with the picture, PDF, text, video or anything else macOS has a
+preview for. Nothing is opened in another program or changed. **Space** again or **Esc** closes the
+panel, and you are back on the same row of the list.
+
+While the panel is open, **Up** and **Down** go on to the next download and the panel shows its
+file. It closes when you reach something it can't show: a download still under way, a folder, or a
+file that was moved or deleted. Space does nothing on those, or with several downloads selected.
+While you type a name to jump to it, Space is part of the name.
+
+Files of a kind macOS has no preview for show their icon and details, as they do in Finder.
+Windows and Linux have no such panel of their own; the [preview pane](#the-preview-pane) is on
+every system.
+
 ## Progress on the taskbar and the dock
 
 While downloads run, MDM's button on the Windows taskbar fills with their progress, all of them

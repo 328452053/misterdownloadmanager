@@ -43,3 +43,5 @@ MDM goes on downloading the whole time.
 
 Looking for a finished file's picture and details instead? The
 [preview pane](/help/download-list.html#the-preview-pane) (**Alt+P**) shows them beside the list.
+On a Mac, **Space** opens the selected finished file in the system's
+[Quick Look](/help/download-list.html#quick-look) panel, as in Finder.

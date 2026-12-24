@@ -682,7 +682,7 @@ mod key_label_tests {
                     "Ctrl+Space" => format!("⌘{}", word(0)),
                     "Enter / Space" => format!("↩ / {}", word(1)),
                     "Shift+F10 / Menu" => format!("⇧F10 / {}", word(1)),
-                    "Drag on blank space" | "Type a name" => shown.to_owned(),
+                    "Drag on blank space" | "Type a name" | "Space" => shown.to_owned(),
                     other => panic!("{other}: write its signs here"),
                 };
                 if label != want {
