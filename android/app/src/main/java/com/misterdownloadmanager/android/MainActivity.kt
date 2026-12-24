@@ -421,6 +421,11 @@ class MainActivity : GameActivity() {
                     startActivity(Intent(this, BrowserActivity::class.java).putExtra(Browser.EXTRA_SHOW, it.removePrefix("show:browser-")))
                     return
                 }
+                // A phone that leaves pages black, acted (DrawFault, a debug build's only).
+                if (it.startsWith("show:browser-fault-")) {
+                    DrawFault.set(it.removePrefix("show:browser-fault-"))
+                    return
+                }
                 nativeTestDownload(it)
                 return
             }

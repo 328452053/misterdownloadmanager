@@ -2940,6 +2940,10 @@
 #. a download's note: its file was dragged out of the download list and moved to that folder
 #, machine
 	Dragged out of the list and moved to {folder}	أخرج بالسحب من القائمة ونقل إلى {folder}
+#. text in phonebrowser.rs
+#. the phone's browser's settings: a switch; the graphics chip = the phone's GPU
+#, machine
+	Draw pages without the graphics chip	رسم الصفحات دون شريحة الرسومات
 #. message or event log entry in the main window
 #. in Import, where the addresses came from: dragged onto the window
 	Dropped links	روابط مفلتة
@@ -4868,6 +4872,10 @@
 #. remote control page (on a phone): no pairing code is shown in MDM; "Pair a device" is MDM's button
 #, machine
 	MDM shows no code now. Click Pair a device there first.	لا يعرض MDM أي رمز الآن. انقر فوق إقران جهاز هناك أولا.
+#. text in phonebrowser.rs
+#. the phone's browser's settings: under "Draw pages without the graphics chip", once MDM turned it on by itself
+#, machine
+	MDM turned this on because pages weren't drawn on this phone. Pages are slower, and videos inside a page show only in full screen.	شغّل MDM هذا الخيار لأن الصفحات لم تُرسم على هذا الهاتف. تصبح الصفحات أبطأ، ولا تظهر مقاطع الفيديو داخل الصفحة إلا في وضع ملء الشاشة.
 #. text in videophone.rs
 #. the phone's Download video page: "Signed in, try again" found no sign-in for the site in MDM's browser; {site} the site
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
@@ -6310,6 +6318,10 @@
 #. the phone's Link grabber: the box for a page's address (its links are taken) or links
 #, machine
 	Page or link address	عنوان الصفحة أو الرابط
+#. text in phonebrowser.rs
+#. the phone's browser: a snackbar: MDM turned "Draw pages without the graphics chip" on by itself
+#, machine
+	Pages stayed black on this phone, so MDM now draws them without the graphics chip.	بقيت الصفحات سوداء على هذا الهاتف، لذا يرسمها MDM الآن دون شريحة الرسومات.
 #. button in the Options window; text in remote.rs
 #. button: pair with the device whose address and code are typed
 #. remote control page (on a phone): button: pair this phone with MDM
@@ -9841,6 +9853,10 @@
 #. the network notice's steps (#2545) when the proxy may break MDM's secure connections
 #, machine
 	Turn the proxy off once and try again, or ask whoever runs it to let MDM through.	أوقف الوكيل مرة واحدة وحاول مجددا، أو اطلب ممن يديره السماح بمرور MDM.
+#. text in phonebrowser.rs
+#. the phone's browser's settings: under "Draw pages without the graphics chip"
+#, machine
+	Turn this on if pages stay black. Pages are slower, and videos inside a page show only in full screen.	شغّل هذا الخيار إذا بقيت الصفحات سوداء. تصبح الصفحات أبطأ، ولا تظهر مقاطع الفيديو داخل الصفحة إلا في وضع ملء الشاشة.
 #. text in the Add torrent window
 #. Torrent settings, under the public tracker list's address: turning the switch off doesn't take away the trackers it added to torrents
 #, machine

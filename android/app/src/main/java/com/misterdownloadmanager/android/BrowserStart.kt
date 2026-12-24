@@ -85,6 +85,7 @@ object BrowserStart {
         if (uiTasks) {
             background.execute {
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DEFAULT)
+                Browser.learnDrawingVersion()
                 WebViewFiles.read(app)
             }
         }

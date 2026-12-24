@@ -2486,6 +2486,9 @@
 #. message or event log entry in the main window
 #. a download's note: its file was dragged out of the download list and moved to that folder
 	Dragged out of the list and moved to {folder}	Dragged out of the list and moved to {folder}
+#. text in phonebrowser.rs
+#. the phone's browser's settings: a switch; the graphics chip = the phone's GPU
+	Draw pages without the graphics chip	Draw pages without the graphics chip
 #. message or event log entry in the main window
 #. in Import, where the addresses came from: dragged onto the window
 	Dropped links	Dropped links
@@ -4143,6 +4146,9 @@
 #. text in remote.rs
 #. remote control page (on a phone): no pairing code is shown in MDM; "Pair a device" is MDM's button
 	MDM shows no code now. Click Pair a device there first.	MDM shows no code now. Click Pair a device there first.
+#. text in phonebrowser.rs
+#. the phone's browser's settings: under "Draw pages without the graphics chip", once MDM turned it on by itself
+	MDM turned this on because pages weren't drawn on this phone. Pages are slower, and videos inside a page show only in full screen.	MDM turned this on because pages weren't drawn on this phone. Pages are slower, and videos inside a page show only in full screen.
 #. text in the main window's messages (deleting downloads' files)
 #. after "{file} could not be deleted from the disk: ": MDM was closed while it was still deleting, and at its next start can't be sure it is still the same file
 	MDM was closed first, and the file may have changed since, so it was kept	MDM was closed first, and the file may have changed since, so it was kept
@@ -5358,6 +5364,9 @@
 #. text in grabberphone.rs
 #. the phone's Link grabber: the box for a page's address (its links are taken) or links
 	Page or link address	Page or link address
+#. text in phonebrowser.rs
+#. the phone's browser: a snackbar: MDM turned "Draw pages without the graphics chip" on by itself
+	Pages stayed black on this phone, so MDM now draws them without the graphics chip.	Pages stayed black on this phone, so MDM now draws them without the graphics chip.
 #. button in the Options window; text in remote.rs
 #. button: pair with the device whose address and code are typed
 #. remote control page (on a phone): button: pair this phone with MDM
@@ -8310,6 +8319,9 @@
 #. text in netcheck.rs
 #. the network notice's steps (#2545) when the proxy may break MDM's secure connections
 	Turn the proxy off once and try again, or ask whoever runs it to let MDM through.	Turn the proxy off once and try again, or ask whoever runs it to let MDM through.
+#. text in phonebrowser.rs
+#. the phone's browser's settings: under "Draw pages without the graphics chip"
+	Turn this on if pages stay black. Pages are slower, and videos inside a page show only in full screen.	Turn this on if pages stay black. Pages are slower, and videos inside a page show only in full screen.
 #. text in the Add torrent window
 #. Torrent settings, under the public tracker list's address: turning the switch off doesn't take away the trackers it added to torrents
 	Turned off, the trackers already added stay.	Turned off, the trackers already added stay.

@@ -339,6 +339,27 @@ its type, or with a file name, still goes to Add link). What it does for a user:
   cost: `mdm-browser`: `webview start (whole): started in X ms, main thread Y ms`.
   The spinner stays until the tab's first page comes: WebView itself draws the area plain black
   on a dark phone until then.
+- **A page the phone leaves black** (`BlackPage.kt`, `PageLooks.kt`, #2736): on some phones WebView
+  loads a page and its area stays pure black. No machine here shows it, so its cause is a guess
+  (WebView's drawing with that graphics chip) and the browser tests the guess on the phone. 1.5 s
+  after a page says it is visible, a 32 by 64 point copy of its area (`PixelCopy`) is looked at; a
+  page that is drawn is looked at once. Pure black (or pure black over one plain strip), three
+  looks in a row, with the page naming points where it has a plain lighter background
+  (`LitPoints`): the WebView goes to `LAYER_TYPE_SOFTWARE`. If the page stays black, the chip is back. If
+  it shows, the chip gets it back once (a slow phone's first frame may only have been late), and
+  drawing without it is kept only if the page turns black again: at most once a page, about 9 s
+  after the page came. A page that never answers is tried too, for that page alone.
+  Nothing waits for Android's drawing thread or the main thread: both can hang on such a phone. No
+  answer from the drawing thread in 5 s writes the choice down at once, so the next start has it
+  (9 s after the hang in the emulator: the first look comes 3 s after the page's start); a late
+  answer takes it back. A process whose drawing thread hangs for good can't be saved from
+  within: Android's "isn't responding" still comes. The choice holds for one version of WebView
+  and Android (`DrawChoice`). A No saved from Settings before WebView's version is known is
+  completed once it is. `BlackPageAskTest` asks small pages the question in a real Chrome
+  (`CHROME_BIN`; skipped without one, never in CI). Pictures are only ever in memory. The log says each look's result
+  and time (`mdm-browser`: `page look: …`). A debug build acts as such a phone:
+  `--es com.misterdownloadmanager.android.TEST_DOWNLOAD show:browser-fault-black` (the others in
+  `src/debug`'s `DrawFault.kt`; a release build has an empty one).
 - **Memory:** four tabs at most keep their page loaded; the others keep their history and place
   and load again when chosen. A page whose process ended loads again instead of taking the app
   with it.

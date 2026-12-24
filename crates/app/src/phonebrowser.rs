@@ -886,6 +886,14 @@ pub fn texts_json() -> String {
         "Updating…",
         // i18n: the phone's browser's settings: the lists couldn't be downloaded
         "The block lists couldn't be downloaded. They are tried again later.",
+        // i18n: the phone's browser's settings: a switch; the graphics chip = the phone's GPU
+        "Draw pages without the graphics chip",
+        // i18n: the phone's browser's settings: under "Draw pages without the graphics chip"
+        "Turn this on if pages stay black. Pages are slower, and videos inside a page show only in full screen.",
+        // i18n: the phone's browser's settings: under "Draw pages without the graphics chip", once MDM turned it on by itself
+        "MDM turned this on because pages weren't drawn on this phone. Pages are slower, and videos inside a page show only in full screen.",
+        // i18n: the phone's browser: a snackbar: MDM turned "Draw pages without the graphics chip" on by itself
+        "Pages stayed black on this phone, so MDM now draws them without the graphics chip.",
         // i18n: the phone's browser's settings: the search engine
         "Search engine",
         // i18n: the phone's browser's settings: the page new tabs open

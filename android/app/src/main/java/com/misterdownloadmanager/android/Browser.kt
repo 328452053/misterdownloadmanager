@@ -11,6 +11,7 @@ import android.webkit.CookieManager
 import android.webkit.WebStorage
 import android.webkit.WebView
 import androidx.webkit.ProfileStore
+import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONArray
 import org.json.JSONObject
@@ -98,6 +99,67 @@ object Browser {
     var tabLayoutGrid: Boolean
         get() = prefs.getBoolean("tabsGrid", true)
         set(v) = prefs.edit().putBoolean("tabsGrid", v).apply()
+
+    // ---- how pages are drawn (#2736, DrawChoice) ----
+
+    /** The phone's WebView and Android, by version; null until [learnDrawingVersion] ran. */
+    @Volatile
+    private var drawingVersion: String? = null
+
+    /**
+     * Asked of Android in the background: before the first page is made (BrowserStart), or when a
+     * choice is saved before that. A choice that had to be saved without it gets it now.
+     */
+    fun learnDrawingVersion() {
+        val webView = try {
+            WebViewCompat.getCurrentWebViewPackage(app)?.versionName
+        } catch (e: Throwable) {
+            Log.w(TAG, "WebView's version", e)
+            null
+        }
+        val version = "$webView ${android.os.Build.FINGERPRINT}"
+        synchronized(drawingLock) {
+            drawingVersion = version
+            DrawChoice.completed(drawing, version)?.let { prefs.edit().putString("drawing", it).apply() }
+        }
+    }
+
+    /** Held while the choice is read and written: the person and [learnDrawingVersion] may both be at it. */
+    private val drawingLock = Any()
+
+    private val drawing: String? get() = prefs.getString("drawing", null)
+
+    /** Pages are drawn without the phone's graphics chip. */
+    val softwareDrawing: Boolean get() = DrawChoice.software(drawing, drawingVersion)
+
+    /** MDM turned that on by itself. */
+    val softwareFound: Boolean get() = DrawChoice.isFound(drawing, drawingVersion)
+
+    val looksAtPages: Boolean get() = DrawChoice.looks(drawing, drawingVersion)
+
+    /** The person's choice (the browser's settings), for the open pages too. */
+    fun setSoftwareDrawing(on: Boolean) {
+        synchronized(drawingLock) {
+            prefs.edit().putString("drawing", DrawChoice.byHand(on, drawingVersion)).apply()
+        }
+        if (drawingVersion == null) kotlin.concurrent.thread(name = "mdm-webview-version") { learnDrawingVersion() }
+        BrowserTabs.drawAll(on)
+        changed()
+    }
+
+    /**
+     * MDM found that this phone leaves pages black (`on`), or that it was wrong. Written before it
+     * returns, never on the main thread: the app may hang and be closed the next moment (#3694).
+     */
+    fun foundDrawing(on: Boolean) {
+        synchronized(drawingLock) {
+            // Taking it back takes back MDM's own choice, never one the person made meanwhile.
+            if (!on && !softwareFound) return
+            val e = prefs.edit()
+            if (on) e.putString("drawing", DrawChoice.found(drawingVersion)) else e.remove("drawing")
+            e.commit()
+        }
+    }
 
     fun get(key: String): String? = when (key) {
         "adblock" -> if (adBlock) "1" else "0"

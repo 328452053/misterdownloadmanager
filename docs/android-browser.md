@@ -96,11 +96,32 @@ MDM blocks with the EasyList and EasyPrivacy lists (easylist.to), downloaded the
 browser opens and brought up to date every four days; **Update block lists** in Settings does it
 now. The blocker is Brave's adblock-rust. It also hides the empty boxes ads leave in a page.
 
+## If pages stay black
+
+On some phones a page loads and its place on the screen stays black. MDM looks for that by itself:
+when a page stays black for about five seconds although it says it isn't a black page, MDM draws
+it without the phone's graphics chip. If the page then shows, the chip gets it back once, in case the
+page was only late: on a phone with the fault it turns black again for about three seconds. Then MDM
+keeps drawing pages without the chip on your phone and tells you. After an update of Android or Android System WebView it tries the
+graphics chip again.
+
+You can also choose it yourself: the browser's **Settings**, **Draw pages without the graphics
+chip**. Pages are slower that way, and a video inside a page shows only in full screen. If you turn
+off what MDM turned on, it stays off until the next update of Android or WebView.
+
+If MDM itself stopped responding on such a page, wait about ten seconds, then close it and open it
+again: where the phone's drawing was what hung, MDM has noted that by then and draws the next page
+without the chip.
+
+This was built from people's reports, not tried on one of the phones that have it. It comes in the version after 0.6.1. If your pages still stay black with the switch on,
+[say so here](https://github.com/anefzaoui/misterdownloadmanager/issues/2736).
+
 ## Settings
 
 Open them from the browser's menu, or from MDM's **Settings → Browser**:
 
 - **Block ads and trackers**, and **Update block lists**;
+- **Draw pages without the graphics chip**, for [pages that stay black](#if-pages-stay-black);
 - **Search engine**: Google, DuckDuckGo, Startpage, Brave Search, Mojeek, Qwant, Ecosia or Bing;
 - **Home page**: the search engine's page, or an address of your own;
 - **Clear history**, and **Clear cookies and site data** (signs you out of sites).
