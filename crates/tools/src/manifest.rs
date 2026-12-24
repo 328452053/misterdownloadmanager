@@ -840,14 +840,14 @@ impl Hops<'_> {
                 // The Cookie header the browser sent for this address: never a cookie jar
                 // (a whole site's cookies) made into one.
                 if let Some(c) = given(&self.from.cookies) {
-                    req = req.header(COOKIE, c);
+                    req = req.header(COOKIE, mdm_engine::header_value(&c).ok()?);
                 }
                 if let Some(r) = given(&self.from.referer) {
-                    req = req.header(REFERER, r);
+                    req = req.header(REFERER, mdm_engine::header_value(&r).ok()?);
                 }
                 // The page's Origin, as its player sent it (#900).
                 if let Some(o) = given(&self.from.origin) {
-                    req = req.header(ORIGIN, o);
+                    req = req.header(ORIGIN, mdm_engine::header_value(&o).ok()?);
                 }
             }
             let mut resp = req.send().await.ok()?;
@@ -1511,6 +1511,30 @@ mod tests {
         let rt = tokio::runtime::Runtime::new().unwrap();
         let opts = crate::net(mdm_engine::Proxy::None);
         rt.block_on(fetch_within(url, &browser(), &opts, budget))
+    }
+
+    /// The same with letters beyond ASCII, which browsers send as they are.
+    #[test]
+    fn a_browsers_headers_keep_their_letters() {
+        let s = Server::start(Arc::new(|_: &str| ok(MEDIA)));
+        let from = FromBrowser {
+            referer: Some("https://videos.test/caf\u{e9}".into()),
+            origin: Some("https://vid\u{e9}os.test".into()),
+            user_agent: Some("UA/1 (Z\u{fc}rich)".into()),
+            cookies: Some("name=Jos\u{e9}".into()),
+            ..browser()
+        };
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let opts = crate::net(mdm_engine::Proxy::None);
+        rt.block_on(fetch_within(&s.url("/v/v720.m3u8"), &from, &opts, BUDGET));
+        let seen = s.seen();
+        assert!(!seen.is_empty(), "the stream was asked for");
+        for r in seen {
+            assert_eq!(r.header("cookie"), Some("name=Jos\u{e9}"));
+            assert_eq!(r.header("referer"), Some("https://videos.test/caf\u{e9}"));
+            assert_eq!(r.header("origin"), Some("https://vid\u{e9}os.test"));
+            assert_eq!(r.header("user-agent"), Some("UA/1 (Z\u{fc}rich)"));
+        }
     }
 
     /// The stream as the browser asked for it: its cookie header (never the jar), its page as

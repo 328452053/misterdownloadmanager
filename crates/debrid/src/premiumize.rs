@@ -13,7 +13,7 @@ use std::collections::HashMap;
 use serde::Deserialize;
 use url::Url;
 
-use crate::{Fault, Http, ServiceKind};
+use crate::{Fault, Http, Keyed, ServiceKind};
 
 /// Where Premiumize answers (tests: the lab server's `/pm/api/`).
 pub const BASE: &str = "https://www.premiumize.me/api/";
@@ -88,7 +88,7 @@ pub(crate) struct Account {
 
 pub(crate) async fn account(http: &Http, key: &str) -> Result<Account, Fault> {
     let url = http.services.pm.join("account/info").expect("relative");
-    call(http, http.get(&url).bearer_auth(key)).await
+    call(http, http.get(&url).bearer(key)).await
 }
 
 #[derive(Debug, Deserialize)]
@@ -103,7 +103,7 @@ struct Services {
 /// aliases, and its own name when that is a domain).
 pub(crate) async fn domains(http: &Http, key: &str) -> Result<Vec<String>, Fault> {
     let url = http.services.pm.join("services/list").expect("relative");
-    let s: Services = call(http, http.get(&url).bearer_auth(key)).await?;
+    let s: Services = call(http, http.get(&url).bearer(key)).await?;
     Ok(domains_of(s))
 }
 
@@ -143,8 +143,7 @@ pub(crate) async fn direct(http: &Http, key: &str, link: &Url) -> Result<DirectD
         .expect("relative");
     call(
         http,
-        http.post_form(&url, &[("src", link.as_str())])
-            .bearer_auth(key),
+        http.post_form(&url, &[("src", link.as_str())]).bearer(key),
     )
     .await
 }
@@ -156,11 +155,7 @@ pub(crate) async fn create(http: &Http, key: &str, magnet: &str) -> Result<Strin
         id: serde_json::Value,
     }
     let url = http.services.pm.join("transfer/create").expect("relative");
-    let c: Created = call(
-        http,
-        http.post_form(&url, &[("src", magnet)]).bearer_auth(key),
-    )
-    .await?;
+    let c: Created = call(http, http.post_form(&url, &[("src", magnet)]).bearer(key)).await?;
     match c.id {
         serde_json::Value::String(s) => Ok(s),
         serde_json::Value::Number(n) => Ok(n.to_string()),
@@ -186,7 +181,7 @@ pub(crate) async fn transfer_status(
         transfers: Vec<PmTransfer>,
     }
     let url = http.services.pm.join("transfer/list").expect("relative");
-    let l: List = call(http, http.get(&url).bearer_auth(key)).await?;
+    let l: List = call(http, http.get(&url).bearer(key)).await?;
     let Some(t) = l.transfers.into_iter().find(|t| t.id == id) else {
         return Ok(Status::Failed(mdm_engine::ServiceFault::FileUnavailable));
     };
@@ -214,7 +209,7 @@ pub(crate) async fn transfer_status(
         let mut url = http.services.pm.join("item/details").expect("relative");
         url.query_pairs_mut()
             .append_pair("id", crate::plain_id(file)?);
-        let i: Item = call(http, http.get(&url).bearer_auth(key)).await?;
+        let i: Item = call(http, http.get(&url).bearer(key)).await?;
         files.push(RemoteFile {
             path: i.name,
             size: i.size,
@@ -238,7 +233,7 @@ pub(crate) async fn transfer_status(
             let mut url = http.services.pm.join("folder/list").expect("relative");
             url.query_pairs_mut()
                 .append_pair("id", crate::plain_id(&fid)?);
-            let f: Folder = call(http, http.get(&url).bearer_auth(key)).await?;
+            let f: Folder = call(http, http.get(&url).bearer(key)).await?;
             for i in f.content {
                 let path = if prefix.is_empty() {
                     i.name.clone()
@@ -273,7 +268,7 @@ pub(crate) async fn transfer_delete(http: &Http, key: &str, id: &str) -> Result<
     call::<serde_json::Value>(
         http,
         http.post_form(&url, &[("id", crate::plain_id(id)?)])
-            .bearer_auth(key),
+            .bearer(key),
     )
     .await
     .map(|_| ())

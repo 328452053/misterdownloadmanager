@@ -3157,7 +3157,7 @@ pub fn auth_headers(login: Option<&(String, String)>) -> HeaderMap {
 pub fn token_headers(login: Option<&(String, String)>) -> HeaderMap {
     let mut h = HeaderMap::new();
     if let Some((_, token)) = login.filter(|(_, t)| !t.trim().is_empty())
-        && let Ok(mut v) = HeaderValue::from_str(&format!("Bearer {}", token.trim()))
+        && let Ok(mut v) = mdm_engine::header_value(&format!("Bearer {}", token.trim()))
     {
         v.set_sensitive(true);
         h.insert(AUTHORIZATION, v);
@@ -7089,7 +7089,7 @@ impl App {
             (reqwest::header::COOKIE, &context.cookies),
             (reqwest::header::CONTENT_TYPE, &post_type.cloned()),
         ] {
-            if let Some(v) = v.as_deref().and_then(|v| HeaderValue::from_str(v).ok()) {
+            if let Some(v) = v.as_deref().and_then(|v| mdm_engine::header_value(v).ok()) {
                 headers.insert(name, v);
             }
         }
@@ -26701,6 +26701,36 @@ mod mark_hook_tests {
             queues: Vec::new(),
         };
         TestApp::new(TestRuntime::idle(), loaded, crate::Start::Shown)
+    }
+
+    /// What the browser gave (its Referer, Origin and cookies) and an access token keep their
+    /// letters beyond ASCII; one with a line break isn't sent.
+    #[test]
+    fn a_browsers_headers_keep_their_letters() {
+        let app = app();
+        let url: url::Url = "https://files.test/setup.exe".parse().unwrap();
+        let given = |value: &str| ipc::Command {
+            referer: Some(format!("https://files.test/{value}")),
+            origin: Some(format!("https://{value}.test")),
+            cookies: Some(format!("name={value}")),
+            ..Default::default()
+        };
+        let sent = |value: &str| app.request_parts(&url, None, &given(value), true).headers;
+        let headers = sent("Jos\u{e9}");
+        for (name, want) in [
+            ("origin", "https://Jos\u{e9}.test"),
+            ("cookie", "name=Jos\u{e9}"),
+        ] {
+            let got = headers.get(name).map(|v| v.as_bytes());
+            assert_eq!(got, Some(want.as_bytes()), "{name}");
+        }
+        assert!(headers.contains_key("referer"));
+        assert_eq!(sent("a\r\nX-Other: 1").get("cookie"), None);
+        let login = (String::new(), "cl\u{e9}".to_owned());
+        assert_eq!(
+            token_headers(Some(&login))[AUTHORIZATION].as_bytes(),
+            "Bearer cl\u{e9}".as_bytes()
+        );
     }
 
     /// The engine's files are marked through the options every download's requests go with

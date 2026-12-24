@@ -18,7 +18,7 @@ use serde_json::Value;
 use url::Url;
 
 use crate::torrents::{RemoteFile, Status};
-use crate::{Fault, Http, ServiceKind};
+use crate::{Fault, Http, Keyed, ServiceKind};
 
 /// Where TorBox answers (tests: the lab server's `/tb/v1/api/`).
 pub const BASE: &str = "https://api.torbox.app/v1/api/";
@@ -147,7 +147,7 @@ pub(crate) struct User {
 }
 
 pub(crate) async fn user(http: &Http, key: &str) -> Result<User, Fault> {
-    data(call(http, http.get(&url(http, "user/me")).bearer_auth(key)).await?)
+    data(call(http, http.get(&url(http, "user/me")).bearer(key)).await?)
 }
 
 /// `GET user/auth/device/start?app=` (no sign-in): the code to show and where.
@@ -229,7 +229,7 @@ pub(crate) async fn create(
     let d = call(
         http,
         http.post_form(&url(http, kind.create()), &[(field, value)])
-            .bearer_auth(key),
+            .bearer(key),
     )
     .await?;
     d.get(kind.created_id())
@@ -280,7 +280,7 @@ pub(crate) async fn item(http: &Http, key: &str, kind: Kind, id: u64) -> Result<
     u.query_pairs_mut()
         .append_pair("id", &id.to_string())
         .append_pair("bypass_cache", "true");
-    let d = call(http, http.get(&u).bearer_auth(key)).await?;
+    let d = call(http, http.get(&u).bearer(key)).await?;
     // One item for an id; a list of one when TorBox answers with its list form.
     match d {
         Value::Array(mut a) if !a.is_empty() => data(a.swap_remove(0)),
@@ -297,7 +297,7 @@ pub(crate) async fn release(http: &Http, key: &str, link: &Url) -> Result<(), Fa
     // accounts hold more.
     let mut u = url(http, "webdl/mylist");
     u.query_pairs_mut().append_pair("bypass_cache", "true");
-    let list: Vec<Item> = match call(http, http.get(&u).bearer_auth(key)).await {
+    let list: Vec<Item> = match call(http, http.get(&u).bearer(key)).await {
         Ok(d) => data(d)?,
         // An empty list: nothing to remove.
         Err(Fault::Service(mdm_engine::ServiceFault::FileUnavailable)) => return Ok(()),
@@ -387,7 +387,7 @@ pub(crate) async fn delete(http: &Http, key: &str, kind: Kind, id: u64) -> Resul
             &url(http, path),
             &serde_json::json!({ name: id, "operation": "delete" }),
         )
-        .bearer_auth(key),
+        .bearer(key),
     )
     .await
     .map(|_| ())

@@ -4108,7 +4108,7 @@ fn direct_size(
     page: &str,
     browser: &mdm_tools::proc::FromBrowser,
 ) -> Option<u64> {
-    use reqwest::header::{COOKIE, HeaderMap, HeaderValue, ORIGIN, REFERER};
+    use reqwest::header::{COOKIE, HeaderMap, ORIGIN, REFERER};
     let url = url::Url::parse(page).ok()?;
     let mut headers = HeaderMap::new();
     for (name, value) in [
@@ -4116,7 +4116,10 @@ fn direct_size(
         (ORIGIN, &browser.origin),
         (COOKIE, &browser.cookies),
     ] {
-        if let Some(v) = value.as_deref().and_then(|v| HeaderValue::from_str(v).ok()) {
+        if let Some(v) = value
+            .as_deref()
+            .and_then(|v| mdm_engine::header_value(v).ok())
+        {
             headers.insert(name, v);
         }
     }
@@ -4139,7 +4142,7 @@ const SIZES_MAX: usize = 16;
 /// the qualities then show their size instead of "size unknown". One that doesn't answer in
 /// time, or doesn't say, stays without.
 fn server_sizes(rt: &tokio::runtime::Handle, v: &mut mdm_tools::resolve::Video) {
-    use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
+    use reqwest::header::{HeaderMap, HeaderName};
     let asks = v.sizes_to_ask();
     if asks.is_empty() {
         return;
@@ -4158,7 +4161,7 @@ fn server_sizes(rt: &tokio::runtime::Handle, v: &mut mdm_tools::resolve::Video) 
                     opts.speak_as(value);
                 } else if let (Ok(n), Ok(v)) = (
                     HeaderName::from_bytes(name.as_bytes()),
-                    HeaderValue::from_str(&value),
+                    mdm_engine::header_value(&value),
                 ) {
                     headers.insert(n, v);
                 }

@@ -12,7 +12,7 @@
 use serde::Deserialize;
 use url::Url;
 
-use crate::{Fault, Http, ServiceKind};
+use crate::{Fault, Http, Keyed, ServiceKind};
 
 /// Where AllDebrid answers: `https://api.alldebrid.com/` (tests: the lab server's `/ad/`).
 pub const BASE: &str = "https://api.alldebrid.com/";
@@ -113,7 +113,7 @@ pub(crate) struct User {
 /// `GET v4/user`.
 pub(crate) async fn user(http: &Http, key: &str) -> Result<User, Fault> {
     let url = http.services.ad.join("v4/user").expect("relative");
-    call::<UserData>(http, http.get(&url).bearer_auth(key))
+    call::<UserData>(http, http.get(&url).bearer(key))
         .await
         .map(|d| d.user)
 }
@@ -146,8 +146,7 @@ pub(crate) async fn unlock(http: &Http, key: &str, link: &Url) -> Result<Unlock,
     let url = http.services.ad.join("v4/link/unlock").expect("relative");
     call(
         http,
-        http.post_form(&url, &[("link", link.as_str())])
-            .bearer_auth(key),
+        http.post_form(&url, &[("link", link.as_str())]).bearer(key),
     )
     .await
 }
@@ -166,8 +165,7 @@ pub(crate) async fn delayed(http: &Http, key: &str, id: i64) -> Result<Delayed, 
     let id = id.to_string();
     call(
         http,
-        http.post_form(&url, &[("id", id.as_str())])
-            .bearer_auth(key),
+        http.post_form(&url, &[("id", id.as_str())]).bearer(key),
     )
     .await
 }
@@ -216,8 +214,7 @@ pub(crate) async fn add_magnet(http: &Http, key: &str, magnet: &str) -> Result<S
     let url = http.services.ad.join("v4/magnet/upload").expect("relative");
     let u: Uploaded = call(
         http,
-        http.post_form(&url, &[("magnets[]", magnet)])
-            .bearer_auth(key),
+        http.post_form(&url, &[("magnets[]", magnet)]).bearer(key),
     )
     .await?;
     match u.magnets.into_iter().next() {
@@ -250,7 +247,7 @@ pub(crate) async fn magnet_status(
         .ad
         .join("v4.1/magnet/status")
         .expect("relative");
-    let m: Magnets = call(http, http.post_form(&url, &[("id", id)]).bearer_auth(key)).await?;
+    let m: Magnets = call(http, http.post_form(&url, &[("id", id)]).bearer(key)).await?;
     let m = match m.magnets {
         OneOrMany::One(m) => m,
         OneOrMany::Many(v) => v
@@ -273,7 +270,7 @@ pub(crate) async fn magnet_status(
         error: Option<ErrorBody>,
     }
     let url = http.services.ad.join("v4/magnet/files").expect("relative");
-    let f: Files = call(http, http.post_form(&url, &[("id[]", id)]).bearer_auth(key)).await?;
+    let f: Files = call(http, http.post_form(&url, &[("id[]", id)]).bearer(key)).await?;
     let Some(of) = f.magnets.into_iter().next() else {
         return Err(Fault::Service(mdm_engine::ServiceFault::FileUnavailable));
     };
@@ -293,7 +290,7 @@ pub(crate) async fn magnet_status(
 pub(crate) async fn magnet_delete(http: &Http, key: &str, id: &str) -> Result<(), Fault> {
     let id = crate::plain_id(id)?;
     let url = http.services.ad.join("v4/magnet/delete").expect("relative");
-    call::<serde_json::Value>(http, http.post_form(&url, &[("id", id)]).bearer_auth(key))
+    call::<serde_json::Value>(http, http.post_form(&url, &[("id", id)]).bearer(key))
         .await
         .map(|_| ())
 }

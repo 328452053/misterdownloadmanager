@@ -129,7 +129,7 @@ fn header_map(headers: &[(String, String)]) -> HeaderMap {
     for (k, v) in headers {
         if let (Ok(k), Ok(v)) = (
             HeaderName::from_bytes(k.as_bytes()),
-            HeaderValue::from_str(v),
+            mdm_engine::header_value(v),
         ) {
             map.insert(k, v);
         }
@@ -930,6 +930,18 @@ fn with_uri(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_formats_headers_keep_their_letters() {
+        let list = [
+            ("Cookie".to_owned(), "name=Jos\u{e9}".to_owned()),
+            ("X-Broken".to_owned(), "a\r\nX-Other: 1".to_owned()),
+        ];
+        let map = header_map(&list);
+        let sent = map.get("cookie").map(|v| v.as_bytes());
+        assert_eq!(sent, Some("name=Jos\u{e9}".as_bytes()));
+        assert_eq!(map.get("x-broken"), None, "a line break is refused");
+    }
 
     #[test]
     fn ffmpegs_requests_are_read() {

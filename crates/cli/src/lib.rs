@@ -12,7 +12,7 @@ use anyhow::Context;
 use clap::{Parser, Subcommand};
 use mdm_engine::download::{ConnStatus, MAX_CONNECTIONS_UNLOCKED, State};
 use mdm_engine::{Destination, Download, Options, Proxy, Request};
-use reqwest::header::{COOKIE, HeaderMap, HeaderName, HeaderValue, REFERER, USER_AGENT};
+use reqwest::header::{COOKIE, HeaderMap, HeaderName, REFERER, USER_AGENT};
 use serde_json::json;
 
 #[derive(Parser)]
@@ -2601,7 +2601,7 @@ fn parse_headers(raw: &[String]) -> anyhow::Result<HeaderMap> {
             .with_context(|| format!("header `{h}` needs `Name: value`"))?;
         headers.insert(
             HeaderName::try_from(k.trim())?,
-            HeaderValue::try_from(v.trim())?,
+            mdm_engine::header_value(v.trim())?,
         );
     }
     Ok(headers)
@@ -2625,13 +2625,13 @@ fn build_headers_with(
 ) -> anyhow::Result<HeaderMap> {
     let mut map = parse_headers(headers)?;
     if let Some(r) = referer.filter(|s| !s.trim().is_empty()) {
-        map.insert(REFERER, HeaderValue::try_from(r.trim())?);
+        map.insert(REFERER, mdm_engine::header_value(r.trim())?);
     }
     if let Some(ua) = user_agent.filter(|s| !s.trim().is_empty()) {
-        map.insert(USER_AGENT, HeaderValue::try_from(ua.trim())?);
+        map.insert(USER_AGENT, mdm_engine::header_value(ua.trim())?);
     }
     if let Some(c) = read_cookie(cookie, stdin)? {
-        map.insert(COOKIE, HeaderValue::try_from(c.trim())?);
+        map.insert(COOKIE, mdm_engine::header_value(c.trim())?);
     }
     Ok(map)
 }
@@ -4131,6 +4131,29 @@ mod tests {
         )
         .unwrap();
         assert_eq!(empty_stdin_headers.get(COOKIE), None);
+    }
+
+    #[test]
+    fn headers_with_letters_beyond_ascii_are_sent_as_typed() {
+        let build = |value: &str| {
+            build_headers_with(
+                &[format!("X-Custom: {value}")],
+                Some(format!("https://example.test/{value}")),
+                Some(format!("Agent/1 {value}")),
+                Some(format!("name={value}")),
+                std::io::empty(),
+            )
+        };
+        let headers = build("Jos\u{e9} \u{645}").expect("taken");
+        for (name, want) in [
+            ("x-custom", "Jos\u{e9} \u{645}"),
+            ("referer", "https://example.test/Jos\u{e9} \u{645}"),
+            ("user-agent", "Agent/1 Jos\u{e9} \u{645}"),
+            ("cookie", "name=Jos\u{e9} \u{645}"),
+        ] {
+            assert_eq!(headers[name].as_bytes(), want.as_bytes(), "{name}");
+        }
+        assert!(build("a\r\nX-Other: 1").is_err(), "a line break");
     }
 
     #[test]

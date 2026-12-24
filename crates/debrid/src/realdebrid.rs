@@ -13,7 +13,7 @@ use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 use url::Url;
 
-use crate::{Fault, Http, ServiceKind};
+use crate::{Fault, Http, Keyed, ServiceKind};
 
 /// The client id Real-Debrid gives open-source programs for the device flow ("Opensource Apps").
 pub const OPEN_SOURCE_CLIENT_ID: &str = "X245A4XAIBGVM";
@@ -167,7 +167,7 @@ pub(crate) fn fault(status: u16, body: &[u8], retry_after: Option<u64>) -> Fault
 /// The account: name, premium or not.
 pub(crate) async fn user(http: &Http, token: &str) -> Result<User, Fault> {
     let url = http.services.rd.rest.join("user").expect("relative");
-    http.json(http.get(&url).bearer_auth(token), fault).await
+    http.json(http.get(&url).bearer(token), fault).await
 }
 
 /// The domains Real-Debrid supports (no sign-in needed).
@@ -199,7 +199,7 @@ pub(crate) async fn unrestrict(
     let form = [("link", link.as_str()), ("remote", "0")];
     let first = Instant::now();
     loop {
-        let req = http.post_form(&url, &form).bearer_auth(token);
+        let req = http.post_form(&url, &form).bearer(token);
         let answer = http.send(ServiceKind::RealDebrid, req).await?;
         if !bare_503(answer.0, &answer.1) {
             return http.read_json(answer, fault);
@@ -297,8 +297,7 @@ pub(crate) async fn add_magnet(http: &Http, token: &str, magnet: &str) -> Result
         .expect("relative");
     let a: Added = http
         .json(
-            http.post_form(&url, &[("magnet", magnet)])
-                .bearer_auth(token),
+            http.post_form(&url, &[("magnet", magnet)]).bearer(token),
             fault,
         )
         .await?;
@@ -317,7 +316,7 @@ pub(crate) async fn torrent_status(
     let id = crate::plain_id(id)?;
     let rest = &http.services.rd.rest;
     let url = rest.join(&format!("torrents/info/{id}")).expect("relative");
-    let info: crate::torrents::RdInfo = http.json(http.get(&url).bearer_auth(token), fault).await?;
+    let info: crate::torrents::RdInfo = http.json(http.get(&url).bearer(token), fault).await?;
     if info.status == "waiting_files_selection" {
         let files = crate::torrents::rd_selection(&info, chosen)
             .map_err(|p| Fault::Service(mdm_engine::ServiceFault::ChosenFileMissing(p)))?;
@@ -326,7 +325,7 @@ pub(crate) async fn torrent_status(
             .expect("relative");
         http.empty(
             http.post_form(&url, &[("files", files.as_str())])
-                .bearer_auth(token),
+                .bearer(token),
             fault,
         )
         .await?;
@@ -347,8 +346,7 @@ pub(crate) async fn torrent_delete(http: &Http, token: &str, id: &str) -> Result
         .rest
         .join(&format!("torrents/delete/{id}"))
         .expect("relative");
-    http.empty(http.delete(&url).bearer_auth(token), fault)
-        .await
+    http.empty(http.delete(&url).bearer(token), fault).await
 }
 
 #[cfg(test)]

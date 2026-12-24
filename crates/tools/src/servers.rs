@@ -104,7 +104,10 @@ impl Prober {
         let sep = if link.contains('?') { '&' } else { '?' };
         let mut req = client.get(format!("{link}{sep}range=0-1023"));
         for (k, v) in headers {
-            req = req.header(k.as_str(), v.as_str());
+            let Ok(v) = mdm_engine::header_value(v) else {
+                return false;
+            };
+            req = req.header(k.as_str(), v);
         }
         self.rt
             .block_on(async { req.send().await.is_ok_and(|r| r.status().is_success()) })

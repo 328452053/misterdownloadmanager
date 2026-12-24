@@ -312,6 +312,7 @@ fn fetch(url: &str, etag: Option<&str>, net: &mdm_engine::Options) -> Result<Fet
         let client = mdm_engine::hop_client(net, &url).map_err(|e| e.to_string())?;
         let mut request = client.get(url).timeout(FETCH_TIMEOUT);
         if let Some(etag) = etag {
+            let etag = mdm_engine::header_value(etag).map_err(|e| e.to_string())?;
             request = request.header(reqwest::header::IF_NONE_MATCH, etag);
         }
         let mut answer = request.send().await.map_err(|e| e.to_string())?;

@@ -629,7 +629,7 @@ async fn fetch_external_sub_bytes(
                 .filter(|s| !s.is_empty())
         })
     {
-        req = req.header(REFERER, r);
+        req = req.header(REFERER, mdm_engine::header_value(r).ok()?);
     }
     if let Some(or) = sub
         .origin
@@ -644,10 +644,10 @@ async fn fetch_external_sub_bytes(
                 .filter(|s| !s.is_empty())
         })
     {
-        req = req.header(ORIGIN, or);
+        req = req.header(ORIGIN, mdm_engine::header_value(or).ok()?);
     }
     if let Some(c) = sub_cookie_header(&url, browser) {
-        req = req.header(COOKIE, c);
+        req = req.header(COOKIE, mdm_engine::header_value(&c).ok()?);
     }
     let mut resp = tokio::time::timeout(Duration::from_secs(15), req.send())
         .await

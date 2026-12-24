@@ -165,9 +165,9 @@ impl Browser {
         let agent = headers
             .get(reqwest::header::USER_AGENT)
             .cloned()
-            .or_else(|| HeaderValue::from_str(&opts.user_agent).ok())
+            .or_else(|| crate::headertext::header_value(&opts.user_agent).ok())
             .filter(|a| !a.is_empty())
-            .or_else(|| HeaderValue::from_str(&crate::agent::automatic()).ok())
+            .or_else(|| crate::headertext::header_value(&crate::agent::automatic()).ok())
             .unwrap_or_else(|| HeaderValue::from_static(crate::agent::IE11_USER_AGENT));
         #[cfg(feature = "browser-connection")]
         {

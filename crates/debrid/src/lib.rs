@@ -216,6 +216,26 @@ impl Fault {
     }
 }
 
+/// A request signed in with an account's key.
+pub(crate) trait Keyed {
+    /// `Authorization: Bearer` with `key` as it was typed: reqwest's `bearer_auth` refuses one
+    /// with letters beyond ASCII (http 1.6.0), and the service couldn't say it is wrong.
+    fn bearer(self, key: &str) -> Self;
+}
+
+impl Keyed for reqwest::RequestBuilder {
+    fn bearer(self, key: &str) -> Self {
+        match mdm_engine::header_value(&format!("Bearer {key}")) {
+            Ok(mut value) => {
+                value.set_sensitive(true);
+                self.header(reqwest::header::AUTHORIZATION, value)
+            }
+            // A line break in it: refused there too, so nothing is asked.
+            Err(_) => self.bearer_auth(key),
+        }
+    }
+}
+
 /// Requests to the services: through the user's proxy, DNS and network adapter (`net`, the
 /// engine's own client), each service at most its `per_minute` budget, and none for a while
 /// after it said "too many requests" (refused requests count, and abuse gets a block).
@@ -1215,6 +1235,18 @@ mod tests {
         ] {
             assert!(!host_matches(no, &d), "{no}");
         }
+    }
+
+    /// A key pasted with a letter beyond ASCII reaches the service, which says it is wrong.
+    #[test]
+    fn a_key_with_letters_beyond_ascii_is_sent() {
+        let base = Url::parse("http://127.0.0.1/").unwrap();
+        let http = Http::new(&mdm_engine::Options::default(), Services::at(&base)).unwrap();
+        let asked = |key: &str| http.get(&base).bearer(key).build();
+        let request = asked("cl\u{e9}").expect("built");
+        let sent = &request.headers()[reqwest::header::AUTHORIZATION];
+        assert_eq!(sent.as_bytes(), "Bearer cl\u{e9}".as_bytes());
+        assert!(asked("a\r\nX-Other: 1").is_err(), "a line break");
     }
 
     #[test]

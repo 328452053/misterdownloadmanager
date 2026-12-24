@@ -191,7 +191,7 @@ impl CookieJar {
         if pairs.is_empty() {
             return None;
         }
-        HeaderValue::from_str(&pairs.join("; ")).ok()
+        crate::headertext::header_value(&pairs.join("; ")).ok()
     }
 
     /// An answer from `url` arrived: the cookies its `Set-Cookie` headers set (or remove) are

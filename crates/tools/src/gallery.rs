@@ -436,7 +436,7 @@ impl ByEngine<'_> {
             (reqwest::header::USER_AGENT, self.agent.as_str()),
             (reqwest::header::REFERER, self.url),
         ] {
-            if let Ok(v) = reqwest::header::HeaderValue::from_str(v) {
+            if let Ok(v) = mdm_engine::header_value(v) {
                 headers.insert(k, v);
             }
         }

@@ -28,7 +28,7 @@ use futures::future::BoxFuture;
 use mdm_engine::browserlike::{self, Connection};
 use mdm_engine::download::{ConnView, SegmentView, State as DlState};
 use mdm_engine::{Destination, Download, Request, ServiceFault, Unlocked, Unlocker};
-use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
+use reqwest::header::{HeaderMap, HeaderName};
 use serde_json::Value;
 use tokio_util::sync::CancellationToken;
 use url::Url;
@@ -446,7 +446,7 @@ fn header_map(headers: &[(String, String)]) -> HeaderMap {
     for (k, v) in headers {
         if let (Ok(k), Ok(v)) = (
             HeaderName::from_bytes(k.as_bytes()),
-            HeaderValue::from_str(v),
+            mdm_engine::header_value(v),
         ) {
             map.insert(k, v);
         }
@@ -1175,6 +1175,18 @@ fn follow(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_formats_headers_keep_their_letters() {
+        let list = [
+            ("Cookie".to_owned(), "name=Jos\u{e9}".to_owned()),
+            ("X-Broken".to_owned(), "a\r\nX-Other: 1".to_owned()),
+        ];
+        let map = header_map(&list);
+        let sent = map.get("cookie").map(|v| v.as_bytes());
+        assert_eq!(sent, Some("name=Jos\u{e9}".as_bytes()));
+        assert_eq!(map.get("x-broken"), None, "a line break is refused");
+    }
     use serde_json::json;
 
     #[test]
