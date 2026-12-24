@@ -32825,7 +32825,7 @@ mod torrent_save_file_tests {
     /// Options shows it, and starts at once when it doesn't.
     #[test]
     fn a_direct_video_from_the_button_follows_show_start_dialog() {
-        let rt = runtime();
+        let rt = &runtime();
         let ctx = egui::Context::default();
         for (show, dialogs, rows) in [(true, 1, 0), (false, 0, 1)] {
             let dir = tempfile::tempdir().unwrap();
