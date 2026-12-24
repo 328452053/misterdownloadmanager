@@ -691,7 +691,7 @@ mod event_target_tests {
         // The only event loop of this test program (winit makes one per process).
         let mut builder = EventLoop::<eframe::UserEvent>::with_user_event();
         event_loop_hook()(&mut builder);
-        let event_loop = builder.with_any_thread(true).build().unwrap();
+        let mut event_loop = builder.with_any_thread(true).build().unwrap();
         assert!(
             CBT_HOOK.with(|h| h.get()).is_null(),
             "the hook goes once winit's window is made"
@@ -733,14 +733,15 @@ mod event_target_tests {
                 "still painted where it is"
             );
         }
-        the_wheel_reaches_a_popup_through_winit(event_loop);
+        the_wheel_reaches_a_popup_through_winit(&mut event_loop);
+        a_pointer_back_where_it_left_is_told(&mut event_loop);
     }
 
     /// [`event_loop_hook`] in winit's own loop (here, as a test program has only one): the wheel
     /// queued for a dialog while a popup is under the pointer is the popup's, once, and one
     /// queued for the popup itself too.
     fn the_wheel_reaches_a_popup_through_winit(
-        mut event_loop: egui_winit::winit::event_loop::EventLoop<eframe::UserEvent>,
+        event_loop: &mut egui_winit::winit::event_loop::EventLoop<eframe::UserEvent>,
     ) {
         use super::wheel_to_popup_tests::{Off, at, got};
         use egui_winit::winit::platform::pump_events::EventLoopExtPumpEvents;
@@ -757,6 +758,70 @@ mod event_target_tests {
         event_loop.pump_events(Some(std::time::Duration::ZERO), |_, _| {});
         let once = (popup.0 as isize, WM_MOUSEWHEEL, turn, over);
         assert_eq!(got(), [once, once]);
+    }
+
+    /// The pointer leaves a window and comes back to the very point it left from (a remote
+    /// desktop's jumps, #2728): winit says where it is again. It took that move for one of
+    /// Windows' spurious ones, and egui, which forgets the place as the pointer leaves, dropped
+    /// the next click: an open drop-down list stayed open.
+    fn a_pointer_back_where_it_left_is_told(
+        event_loop: &mut egui_winit::winit::event_loop::EventLoop<eframe::UserEvent>,
+    ) {
+        use super::wheel_to_popup_tests::at;
+        use egui_winit::winit::dpi::{PhysicalPosition, PhysicalSize};
+        use egui_winit::winit::event::{Event, WindowEvent};
+        use egui_winit::winit::platform::pump_events::EventLoopExtPumpEvents;
+        use egui_winit::winit::window::Window;
+        use windows_sys::Win32::UI::Controls::WM_MOUSELEAVE;
+        use windows_sys::Win32::UI::WindowsAndMessaging::{PostMessageW, WM_MOUSEMOVE};
+        let title = format!("mdm pointer test {}", std::process::id());
+        let mut window: Option<Window> = None;
+        #[allow(deprecated)] // the closure form, as above
+        event_loop.pump_events(Some(std::time::Duration::ZERO), |_, target| {
+            window.get_or_insert_with(|| {
+                target
+                    .create_window(
+                        Window::default_attributes()
+                            .with_title(title.as_str())
+                            .with_visible(false)
+                            .with_position(PhysicalPosition::new(-24000, -24000))
+                            .with_inner_size(PhysicalSize::new(300, 200)),
+                    )
+                    .unwrap()
+            });
+        });
+        let window = window.expect("made in the loop's first event");
+        let hwnd = find_own_window(&title).expect("found by its title");
+        for (msg, place) in [
+            (WM_MOUSEMOVE, at(20, 10)),
+            (WM_MOUSELEAVE, 0),
+            (WM_MOUSEMOVE, at(20, 10)),
+        ] {
+            // SAFETY: a message posted to a window of this thread.
+            assert_ne!(unsafe { PostMessageW(hwnd, msg, 0, place) }, 0);
+        }
+        // Where the pointer is after each event; none: gone. (Windows may add a leave of its own:
+        // the real pointer isn't there.)
+        let mut told = Vec::new();
+        #[allow(deprecated)]
+        event_loop.pump_events(Some(std::time::Duration::ZERO), |event, _| {
+            let Event::WindowEvent { window_id, event } = event else {
+                return;
+            };
+            if window_id != window.id() {
+                return;
+            }
+            match event {
+                WindowEvent::CursorMoved { position, .. } => {
+                    told.push(Some((position.x as i32, position.y as i32)));
+                }
+                WindowEvent::CursorLeft { .. } => told.push(None),
+                _ => {}
+            }
+        });
+        told.dedup();
+        let here = Some((20, 10));
+        assert!(told.starts_with(&[here, None, here]), "told: {told:?}");
     }
 }
 
@@ -8539,6 +8604,205 @@ mod taskbar_tests {
                 assert!(super::write_taskbar_progress(h as isize, Some(250)));
             }
         }
+    }
+
+    /// What the stand-in taskbar of [`windows_beside_a_silent_taskbar`] was told of windows'
+    /// buttons: the shell hook's code (1 a window came, 2 it went) and the window.
+    static TOLD: std::sync::Mutex<Vec<(usize, isize)>> = std::sync::Mutex::new(Vec::new());
+
+    unsafe extern "system" fn taskbar_proc(
+        hwnd: super::HWND,
+        msg: u32,
+        wparam: super::WPARAM,
+        lparam: super::LPARAM,
+    ) -> super::LRESULT {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{DefWindowProcW, RegisterWindowMessageW};
+        let hook: Vec<u16> = "SHELLHOOK\0".encode_utf16().collect();
+        // SAFETY: a NUL-ended name; then the message passed on as it came.
+        unsafe {
+            if msg == RegisterWindowMessageW(hook.as_ptr()) {
+                TOLD.lock().unwrap().push((wparam, lparam));
+            }
+            DefWindowProcW(hwnd, msg, wparam, lparam)
+        }
+    }
+
+    /// #2728: a new window tells Explorer's taskbar about its button, which waits for as long as
+    /// Explorer doesn't answer. On a desktop of its own, whose only taskbar is a stand-in that
+    /// takes no message for 5 s, winit makes a window with a button and one without. The one
+    /// without is told to the taskbar once it answers again.
+    #[test]
+    #[ignore = "child process for a_new_window_does_not_wait_for_explorer"]
+    fn windows_beside_a_silent_taskbar() {
+        use egui_winit::winit::event_loop::EventLoop;
+        use egui_winit::winit::platform::windows::{
+            EventLoopBuilderExtWindows, WindowAttributesExtWindows,
+        };
+        use egui_winit::winit::window::Window;
+        use std::sync::mpsc::channel;
+        use std::time::{Duration, Instant};
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            CreateWindowExW, DispatchMessageW, FindWindowW, GetMessageW, RegisterClassW, SetPropW,
+            WNDCLASSW, WS_POPUP,
+        };
+        let class: Vec<u16> = "Shell_TrayWnd\0".encode_utf16().collect();
+        // SAFETY: a NUL-ended name. The user's own taskbar must not be here to be told anything.
+        let real = unsafe { FindWindowW(class.as_ptr(), std::ptr::null()) };
+        assert!(real.is_null(), "on a desktop with a taskbar already");
+        let (up, is_up) = channel();
+        let (answer, answers) = channel::<()>();
+        std::thread::spawn(move || {
+            let band: Vec<u16> = "TaskbandHWND\0".encode_utf16().collect();
+            // SAFETY: a class and a hidden window of this thread; the names outlive the calls; the
+            // message is a local.
+            unsafe {
+                let mut made: WNDCLASSW = std::mem::zeroed();
+                made.lpfnWndProc = Some(taskbar_proc);
+                made.lpszClassName = class.as_ptr();
+                assert_ne!(RegisterClassW(&made), 0);
+                let taskbar = CreateWindowExW(
+                    0,
+                    class.as_ptr(),
+                    std::ptr::null(),
+                    WS_POPUP,
+                    0,
+                    0,
+                    10,
+                    10,
+                    std::ptr::null_mut(),
+                    std::ptr::null_mut(),
+                    std::ptr::null_mut(),
+                    std::ptr::null(),
+                );
+                assert!(!taskbar.is_null());
+                // How the shell's ITaskbarList finds the part of the taskbar with the buttons.
+                assert_ne!(SetPropW(taskbar, band.as_ptr(), taskbar), 0);
+                up.send(()).unwrap();
+                let _ = answers.recv_timeout(Duration::from_secs(5));
+                let mut msg = std::mem::zeroed();
+                while GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) > 0 {
+                    DispatchMessageW(&msg);
+                }
+            }
+        });
+        is_up.recv().unwrap();
+        let event_loop = EventLoop::builder().with_any_thread(true).build().unwrap();
+        let mut windows = Vec::new();
+        let mut took = Vec::new();
+        for skip in [false, true] {
+            let attributes = Window::default_attributes()
+                .with_visible(false)
+                .with_skip_taskbar(skip);
+            let start = Instant::now();
+            #[allow(deprecated)] // Without running the loop: only the making is timed.
+            windows.push(event_loop.create_window(attributes).unwrap());
+            took.push(start.elapsed().as_millis());
+        }
+        assert!(
+            took.iter().all(|ms| *ms < 2000),
+            "ms to make a window with a taskbar button, and one without: {took:?}"
+        );
+        assert!(TOLD.lock().unwrap().is_empty(), "it took no message yet");
+        answer.send(()).unwrap();
+        let without = u64::from(windows[1].id()) as isize;
+        let until = Instant::now() + Duration::from_secs(20);
+        while !TOLD.lock().unwrap().contains(&(2, without)) {
+            assert!(
+                Instant::now() < until,
+                "window {without} has no button, the taskbar was told: {:?}",
+                TOLD.lock().unwrap()
+            );
+            std::thread::sleep(Duration::from_millis(20)); // sleep-ok: a poll interval
+        }
+    }
+
+    #[test]
+    fn a_new_window_does_not_wait_for_explorer() {
+        use std::ffi::c_void;
+        use std::os::windows::io::AsRawHandle;
+        use windows_sys::Win32::Foundation::{
+            CloseHandle, HANDLE_FLAG_INHERIT, SetHandleInformation,
+        };
+        use windows_sys::Win32::System::Threading::{
+            CREATE_NO_WINDOW, CreateProcessW, GetExitCodeProcess, PROCESS_INFORMATION,
+            STARTF_USESTDHANDLES, STARTUPINFOW, TerminateProcess, WaitForSingleObject,
+        };
+        #[link(name = "user32")]
+        unsafe extern "system" {
+            fn CreateDesktopW(
+                name: *const u16,
+                device: *const u16,
+                mode: *const c_void,
+                flags: u32,
+                access: u32,
+                security: *const c_void,
+            ) -> *mut c_void;
+            fn CloseDesktop(desktop: *mut c_void) -> i32;
+        }
+        const GENERIC_ALL: u32 = 0x1000_0000;
+        let wide = |s: String| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
+        let mut desktop = wide(format!("mdm-taskbar-test-{}", std::process::id()));
+        let mut line = wide(format!(
+            "\"{}\" --exact win32::taskbar_tests::windows_beside_a_silent_taskbar --ignored \
+             --nocapture",
+            std::env::current_exe().unwrap().display()
+        ));
+        let dir = tempfile::tempdir().unwrap();
+        let said = dir.path().join("said.txt");
+        let out = std::fs::File::create(&said).unwrap();
+        // SAFETY: NUL-ended texts and filled structures that outlive the calls; the desktop is
+        // never shown; every handle made here is closed here.
+        let code = unsafe {
+            let made = CreateDesktopW(
+                desktop.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null(),
+                0,
+                GENERIC_ALL,
+                std::ptr::null(),
+            );
+            assert!(!made.is_null(), "{}", std::io::Error::last_os_error());
+            SetHandleInformation(
+                out.as_raw_handle(),
+                HANDLE_FLAG_INHERIT,
+                HANDLE_FLAG_INHERIT,
+            );
+            let mut start: STARTUPINFOW = std::mem::zeroed();
+            start.cb = size_of::<STARTUPINFOW>() as u32;
+            start.lpDesktop = desktop.as_mut_ptr();
+            start.dwFlags = STARTF_USESTDHANDLES;
+            start.hStdOutput = out.as_raw_handle();
+            start.hStdError = out.as_raw_handle();
+            let mut child: PROCESS_INFORMATION = std::mem::zeroed();
+            let started = CreateProcessW(
+                std::ptr::null(),
+                line.as_mut_ptr(),
+                std::ptr::null(),
+                std::ptr::null(),
+                1,
+                CREATE_NO_WINDOW,
+                std::ptr::null(),
+                std::ptr::null(),
+                &start,
+                &mut child,
+            );
+            assert_ne!(started, 0, "{}", std::io::Error::last_os_error());
+            if WaitForSingleObject(child.hProcess, 60_000) != 0 {
+                TerminateProcess(child.hProcess, 99);
+                WaitForSingleObject(child.hProcess, 10_000);
+            }
+            let mut code = 0;
+            GetExitCodeProcess(child.hProcess, &mut code);
+            CloseHandle(child.hThread);
+            CloseHandle(child.hProcess);
+            CloseDesktop(made);
+            code
+        };
+        let said = std::fs::read_to_string(&said).unwrap();
+        assert!(
+            code == 0 && said.contains("1 passed"),
+            "exit {code}:\n{said}"
+        );
     }
 
     #[test]
