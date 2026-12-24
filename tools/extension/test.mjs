@@ -741,6 +741,71 @@ const ok = (what) => {
   ok("Options changes reach the extension on returning to the browser, with a minute's fallback");
 }
 
+// A question still running when the settings change (the browser's start on a slow computer) says
+// what they were: the popup, a site just excluded and a return to the browser ask anew, and the
+// older answer, coming last, changes nothing.
+{
+  const start = async () => {
+    const rules = { types: "ZIP", bypassKey: "Alt" };
+    const made = fakeApi({ firefox: true, rules });
+    const answer = made.api.runtime.sendNativeMessage;
+    const held = [];
+    let hold = true;
+    // Each question reads the settings as it is asked; held ones answer when let go.
+    made.api.runtime.sendNativeMessage = async (...a) => {
+      const reply = await answer(...a);
+      if (a[1].rules && hold) await new Promise((go) => held.push(go));
+      return reply;
+    };
+    const ctx = load(made.api, false);
+    await settle();
+    assert.equal(held.length, 1, "asked at startup, not answered yet");
+    hold = false;
+    rules.bypassKey = "Delete";
+    const asked = () => made.calls.filter((c) => c[0] === "rules").length;
+    const key = () => ctx.__mdmDebugState().rules.bypassKey;
+    const popup = (m) => new Promise((r) => made.listeners.message(m, { id: "ours", url: "moz-extension://ours/popup.html" }, r));
+    const letGo = async () => {
+      held.forEach((go) => go());
+      await settle();
+    };
+    return { ...made, asked, key, popup, letGo };
+  };
+  {
+    const { popup, key, letGo, store } = await start();
+    assert.equal((await popup({ type: "state" })).bypassKey, "Delete", "the popup says the key MDM has now");
+    await letGo();
+    assert.equal(key(), "Delete", "the older answer doesn't put the old key back");
+    assert.equal(store.rules.bypassKey, "Delete");
+  }
+  {
+    const { popup, key } = await start();
+    await popup({ type: "exclude-site", host: "x.test" });
+    assert.equal(key(), "Delete", "a site just excluded: the rules asked after it");
+  }
+  {
+    const { listeners, asked, key, letGo, store } = await start();
+    listeners.focusChanged(-1);
+    await settle();
+    for (const id of [40, 41, 42]) listeners.created({ id, url: `https://x/${id}.zip`, filename: `C:\\dl\\${id}.zip` });
+    listeners.focusChanged(1);
+    await settle();
+    assert.equal(key(), "Delete", "back in the browser: the settings as they are now");
+    assert.equal(asked(), 2, "one question for them all");
+    await letGo();
+    assert.equal(key(), "Delete");
+    assert.equal(store.rulesMayHaveChanged, false);
+  }
+  {
+    // Left while the question ran: its answer doesn't say the settings are fresh.
+    const { listeners, letGo, store } = await start();
+    listeners.focusChanged(-1);
+    await letGo();
+    assert.equal(store.rulesMayHaveChanged, true, "still to be asked on returning");
+  }
+  ok("a setting changed while the rules were being asked for reaches the popup and the next click");
+}
+
 // Mister Download Manager not installed (no host): everything stays with the browser, and the
 // toolbar button says something is wrong.
 {
@@ -6517,6 +6582,27 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
   assert.deepEqual(JSON.parse(JSON.stringify(await held(ff.listeners, answer("https://other.test/h.zip", { "Content-Type": "application/zip" }, { requestId: "r2" })))), { cancel: true });
   ok("#2741 Pause on this site: its downloads stay the browser's at once, II on its tabs, for the session only, undone by another click");
 }
+// A page that hasn't learned the key yet says which were held (`held`): the browser keeps the
+// download when the chosen one is among them, and only then.
+for (const [bypassKey, held, browsers] of [
+  ["Ctrl", ["Ctrl"], true],
+  ["Ctrl", ["Ctrl", "Shift"], true],
+  ["Delete", ["Delete"], true],
+  ["Ctrl", ["Alt"], false],
+  ["Alt", ["Delete"], false],
+  ["Alt", ["Alt"], true],
+]) {
+  const { api, calls, listeners } = fakeApi({ firefox: false, rules: { types: "ZIP", capture: true, bypassKey } });
+  load(api, false);
+  await settle();
+  const page = { id: "ours", url: "https://site.test/files", frameId: 0, tab: { id: 3, url: "https://site.test/files" } };
+  await new Promise((r) => listeners.message({ type: "bypass", url: "https://site.test/a.zip", press: true, held }, page, r));
+  listeners.determining({ id: 60, url: "https://site.test/a.zip", finalUrl: "https://site.test/a.zip", referrer: "https://site.test/files", filename: "a.zip" }, () => {});
+  await settle();
+  assert.equal(natives(calls).length, browsers ? 0 : 1, `${bypassKey} chosen, ${held.join("+")} held`);
+}
+ok("keys held before the page knew the chosen one: only the chosen one leaves the download to the browser");
+
 // #332: Alt (Option on a Mac) held on a link, in the order each browser's events come. page.js
 // says it as the button goes down (pointerdown) and again at the click; the download may come
 // before the click's word, under the link's address, its redirect's end, or another address a
@@ -7655,7 +7741,7 @@ for (const here of [true, false]) {
 // and (when it isn't taken) clicks again; Alt and other types are never held.
 {
   const pageCode = readText("../../extension/page.js");
-  const run = async ({ safari, firefox, taken, types = "ZIP ISO R0*", capture = true, torrents = true, rules: customRules, mdmDebug = false, Date: FakeDate } = {}) => {
+  const run = async ({ safari, firefox, taken, types = "ZIP ISO R0*", capture = true, torrents = true, rules: customRules, mdmDebug = false, Date: FakeDate, slowStore = false } = {}) => {
     const sent = [];
     const logs = [];
     const handlers = {};
@@ -7687,6 +7773,7 @@ for (const here of [true, false]) {
         Object.assign(this, { type }, init);
       }
     }
+    let answerStore = null;
     const stored = { rules: customRules === undefined ? { types, capture, torrents } : customRules, mdmDebug };
     const focusState = { focused: true };
     const document = { visibilityState: "visible", hasFocus: () => focusState.focused };
@@ -7700,7 +7787,7 @@ for (const here of [true, false]) {
           (sent.push(JSON.parse(JSON.stringify(m))),
           m.type === "link" || m.type === "magnet" ? { taken } : m.type === "rules" ? { ok: true, rules: stored.rules } : { ok: true }),
       },
-      storage: { local: { get: async () => stored }, onChanged: { addListener: (f) => (onStorage = f), removeListener() {} } },
+      storage: { local: { get: slowStore ? () => new Promise((go) => (answerStore = () => go(stored))) : async () => stored }, onChanged: { addListener: (f) => (onStorage = f), removeListener() {} } },
     };
     vm.runInNewContext(pageCode, {
       browser: api,
@@ -7761,8 +7848,35 @@ for (const here of [true, false]) {
       if (pollFocus) pollFocus();
     };
     const polling = () => pollFocus !== null;
-    return { blur, changeRules, click, focus, keyDown, keyUp, logs, pointerDown, polling, poll, sent, setFocus, setRules, settle, visibility };
+    return { answerStore: () => answerStore(), blur, changeRules, click, focus, keyDown, keyUp, logs, pointerDown, polling, poll, sent, setFocus, setRules, settle, visibility };
   };
+  // A link clicked before the page has the rules (a page just opened, on a busy computer): it says
+  // which keys were held, and the background, which has the chosen one, decides.
+  for (const [name, extra, held] of [
+    ["Ctrl", { ctrlKey: true }, ["Ctrl"]],
+    ["Shift", { shiftKey: true }, ["Shift"]],
+    ["Delete", { deleteKey: true }, ["Delete"]],
+    ["Ctrl and Shift", { ctrlKey: true, shiftKey: true }, ["Ctrl", "Shift"]],
+  ]) {
+    const early = await run({ firefox: true, slowStore: true, rules: { bypassKey: "Ctrl" } });
+    const said = { type: "bypass", url: "https://x.test/a.zip", held };
+    const { e } = early.click("https://x.test/a.zip", extra);
+    assert.deepEqual(early.sent, [{ ...said, press: true }, said], `${name}, before the rules`);
+    assert.ok(!e.defaultPrevented, `${name}: the browser's own click`);
+    // Once it has them, only the chosen key counts, as ever.
+    early.answerStore();
+    await early.settle();
+    early.sent.length = 0;
+    early.click("https://x.test/b.zip", extra);
+    const now = { type: "bypass", url: "https://x.test/b.zip" };
+    assert.deepEqual(early.sent.filter((m) => m.type === "bypass"), held.includes("Ctrl") ? [{ ...now, press: true }, now] : [], `${name}, with the rules`);
+  }
+  {
+    const early = await run({ firefox: true, slowStore: true });
+    early.click("https://x.test/a.zip");
+    assert.deepEqual(early.sent, [{ type: "plain-click", url: "https://x.test/a.zip" }], "a plain click before the rules");
+    ok("the bypass key held before a new page has learned which one it is: the keys are said, the background decides");
+  }
   let t = await run({ safari: true, taken: true });
   let { a, e } = t.click("https://x.test/f/a.zip");
   await t.settle();

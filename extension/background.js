@@ -335,7 +335,7 @@ async function remotePair(address, code) {
     const item = { url: base, token: r.body.token };
     updated.push(item);
     await ext.storage.local.set({ remotes: updated, remote: item });
-    await refreshRules();
+    await refreshRules(true);
     await showStatus();
     return { ok: true };
   }
@@ -354,7 +354,7 @@ async function remoteSelect(url) {
       await ext.storage.local.set({ status });
     }
     await ext.storage.local.set({ remote: target });
-    await refreshRules();
+    await refreshRules(true);
     await showStatus();
     return { ok: true };
   }
@@ -370,7 +370,7 @@ async function remoteForget(url) {
   const { remote } = await ext.storage.local.get({ remote: null });
   const nextRemote = remote && remote.url === url ? null : remote;
   await ext.storage.local.set({ remotes: updated, remote: nextRemote });
-  await refreshRules();
+  await refreshRules(true);
   await showStatus();
   return { ok: true };
 }
@@ -383,7 +383,7 @@ async function remoteOff() {
     await ext.storage.local.set({ status });
   }
   await ext.storage.local.set({ remote: null });
-  await refreshRules();
+  await refreshRules(true);
   await showStatus();
   return { ok: true };
 }
@@ -1000,13 +1000,25 @@ async function storedRules() {
   return rules;
 }
 
-// One question at a time: callers meanwhile get its answer.
+// One question at a time: callers meanwhile get its answer, which may be of a moment before they
+// called. It is asked anew beside a running one when the settings may have changed since: `now`
+// (they just did, or the popup opens), or the browser was left meanwhile. Callers after that share
+// the newer one.
 let asking = null;
+let askedAfter = 0;
+let rulesQuestion = 0;
+let rulesAnswered = 0;
 // When the rules were last asked for (the popup, a focus change, a page's key press): at most
 // once a second.
 let rulesAskedAt = 0;
-function refreshRules() {
-  asking = asking || askRules().finally(() => (asking = null));
+function refreshRules(now = false) {
+  if (now || !asking || askedAfter !== timesAway) {
+    askedAfter = timesAway;
+    const question = askRules().finally(() => {
+      if (asking === question) asking = null;
+    });
+    asking = question;
+  }
   return asking;
 }
 
@@ -1022,6 +1034,9 @@ const RULES_FRESH_MS = 1500;
 const RULES_AWAY_MS = 10000;
 const RULES_MAX_AGE_MS = 60000;
 let rulesMayHaveChanged = false;
+// How often the browser was left: an answer asked for before the last time says nothing of what
+// changed since.
+let timesAway = 0;
 // Kept in storage too: the worker may sleep while the browser is away.
 async function rulesAway() {
   if (!rulesMayHaveChanged) {
@@ -1050,7 +1065,12 @@ async function refreshRulesSoon(maxAgeMs = RULES_MAX_AGE_MS, force = false) {
 }
 
 async function askRules() {
+  const n = ++rulesQuestion;
+  const leftBefore = timesAway;
   const reply = await native({ rules: true });
+  // A later question was answered first: its answer stands.
+  if (n < rulesAnswered) return rules;
+  rulesAnswered = n;
   if (reply.ok && typeof reply.types === "string") {
     rules = {
       types: reply.types,
@@ -1068,7 +1088,7 @@ async function askRules() {
       at: Date.now(),
     };
     await ext.storage.local.set({ rules });
-    rulesFreshNow();
+    if (leftBefore === timesAway) rulesFreshNow();
     dbg("host-rules", { ok: reply.ok, bypassKey: reply.bypassKey, storedKey: rules.bypassKey, capture: rules.capture, opened: rules.opened, minKb: rules.minKb, magnets: rules.magnets, at: rules.at });
     await syncOpenedRule();
     return rules;
@@ -1080,7 +1100,7 @@ async function askRules() {
     rules = { types: DEFAULT_TYPES, capture: true, excludedSites: "", excludedAddresses: [], opened: false, minKb: 0, torrents: true, magnets: true, guessed: true, bypassKey: "Alt", at: Date.now() };
     // Kept as the app's are: Safari's page.js holds links by the stored copy.
     await ext.storage.local.set({ rules });
-    rulesFreshNow();
+    if (leftBefore === timesAway) rulesFreshNow();
     dbg("host-rules-fallback", { why: "no-host", bypassKey: rules.bypassKey, at: rules.at });
     return rules;
   }
@@ -1113,6 +1133,7 @@ if (ext.windows?.onFocusChanged?.addListener) {
     dbg("focus-change", { id, none });
     if (none) {
       rulesMayHaveChanged = true;
+      timesAway += 1;
       ext.storage.local.set({ rulesMayHaveChanged: true }).catch(() => {});
     } else {
       // Gaining focus implies the window lost it before: if that loss event was missed (a
@@ -5171,6 +5192,11 @@ async function pageMessage(m, sender) {
   }
   // The bypass key held on a link: as the button went down, and at the click (page.js).
   if (m.type === "bypass" && typeof m.url === "string") {
+    // `held`: the page didn't know the chosen key yet, and says which were down.
+    if (Array.isArray(m.held)) {
+      const r = await storedRules();
+      if (!m.held.includes((r && r.bypassKey) || "Alt")) return { ok: true };
+    }
     // The same press says itself twice (`press` as the button goes down, then the click, whose
     // download may have come between them); another press on the same link, a double-click's
     // second too, is a new one, and lets its own download through.
@@ -5258,7 +5284,9 @@ async function pageMessage(m, sender) {
 
 async function popupMessage(m) {
   if (m.type === "state") {
-    const r = await refreshRules();
+    // Asked as the popup opens: right after the browser's start, the start's own question may be
+    // older than a setting just changed in MDM.
+    const r = await refreshRules(true);
     const { paused } = await ext.storage.local.get({ paused: false });
     const s = await readStatus();
     const { declined } = await ext.storage.local.get({ declined: null });
@@ -5289,13 +5317,13 @@ async function popupMessage(m) {
   }
   if (m.type === "exclude-site" && typeof m.host === "string" && m.host) {
     const reply = await native({ excludeSite: m.host });
-    await refreshRules();
+    await refreshRules(true);
     return { ok: Boolean(reply.ok) };
   }
   // The popup's Undo (#404): the site taken off the excluded sites again, as it was added.
   if (m.type === "include-site" && typeof m.host === "string" && m.host) {
     const reply = await native({ includeSite: m.host });
-    await refreshRules();
+    await refreshRules(true);
     return { ok: Boolean(reply.ok) };
   }
   // Are this site's downloads left to the browser by Options' excluded sites (#404), and is it

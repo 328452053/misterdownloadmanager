@@ -795,16 +795,16 @@ async function chromium(bin, profile, dl, page, ready, name = "Chromium") {
     // `act`: "move" (the default), "click", or "down" / "up" for a drag. `alt`, `ctrl`, `shift`:
     // held as mouse modifiers; `del`: Delete pressed around the pointer's actions (#2741).
     let held = false;
-    const mouse = async (x, y, act = "move", { alt = false, ctrl = false, shift = false, del = false } = {}) => {
+    const mouse = async (x, y, act = "move", { alt = false, ctrl = false, shift = false, del = false, middle = false } = {}) => {
       const modifiers = (alt ? 1 : 0) | (ctrl ? 2 : 0) | (shift ? 8 : 0);
-      const at = { x, y, button: "left", buttons: held ? 1 : 0, modifiers };
+      const at = { x, y, button: middle ? "middle" : "left", buttons: held ? (middle ? 4 : 1) : 0, modifiers };
       const DEL = { key: "Delete", code: "Delete", windowsVirtualKeyCode: 46 };
       if (del) await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...DEL }, sessionId);
       try {
         await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at }, sessionId);
         if (act === "click" || act === "down") {
           held = true;
-          await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", ...at, buttons: 1, clickCount: 1 }, sessionId);
+          await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", ...at, buttons: middle ? 4 : 1, clickCount: 1 }, sessionId);
         }
         if (act === "click" || act === "up") {
           held = false;
@@ -1115,10 +1115,10 @@ async function firefox(bin, profile, dl, page, ready, name = "Firefox") {
     await navigate(page);
     // Keys held around the pointer's actions, tick for tick: Alt (Option), Ctrl, Shift, or
     // Delete (#2741).
-    const mouse = async (x, y, act = "move", { alt = false, ctrl = false, shift = false, del = false } = {}) => {
+    const mouse = async (x, y, act = "move", { alt = false, ctrl = false, shift = false, del = false, middle = false } = {}) => {
       const actions = [{ type: "pointerMove", x: Math.round(x), y: Math.round(y) }];
-      if (act === "click" || act === "down") actions.push({ type: "pointerDown", button: 0 });
-      if (act === "click" || act === "up") actions.push({ type: "pointerUp", button: 0 });
+      if (act === "click" || act === "down") actions.push({ type: "pointerDown", button: middle ? 1 : 0 });
+      if (act === "click" || act === "up") actions.push({ type: "pointerUp", button: middle ? 1 : 0 });
       const sources = [{ type: "pointer", id: "mouse", actions }];
       const held = [alt && "\uE00A", ctrl && "\uE009", shift && "\uE008", del && "\uE017"].filter(Boolean);
       if (held.length) {
@@ -4661,8 +4661,25 @@ const CASES = {
       await fileToBrowser("Ctrl+click", cp, cfile);
       const extra = (await tabs()).filter((x) => !beforeFile.some((y) => y.id === x.id)).map((x) => x.id);
       await closeTabs(extra);
+
+      // The same key over the other ways a link opens: a middle click, and a link that opens in a
+      // tab of its own (target=_blank).
+      for (const [label, slug, blank, how] of [
+        ["Ctrl+middle click", "middle", false, { ctrl: true, middle: true }],
+        ["Ctrl+click on a target=_blank link", "blank", true, { ctrl: true }],
+      ]) {
+        const wfile = `e2e-bypasskey-${slug}-${t.name}.zip`;
+        const wp = `/gen/1M/${wfile}`;
+        await t.session.navigate(`${LAB}/page?link=${encodeURIComponent(wp)}`);
+        if (blank) await t.session.evaluate("(document.getElementById('link').target = '_blank', 1)");
+        const beforeWay = await tabs();
+        const w = await rect(t.session, "#link");
+        await t.session.mouse((w.l + w.r) / 2, (w.t + w.b) / 2, "click", how);
+        await fileToBrowser(label, wp, wfile);
+        await closeTabs((await tabs()).filter((x) => !beforeWay.some((y) => y.id === x.id)).map((x) => x.id));
+      }
       await keptNothing(t.dl);
-      return "Delete+click leaves the file to the browser and a plain click after it is MDM's; Ctrl+click opens an ordinary link in a new tab (the old tab stays) and leaves a file link's download to the browser";
+      return "Delete+click leaves the file to the browser and a plain click after it is MDM's; Ctrl+click opens an ordinary link in a new tab (the old tab stays) and leaves a file link's download to the browser, as do Ctrl+middle click and a target=_blank link";
     } finally {
       await panelSettings({ capture_bypass_key: was });
       await learn(was).catch(() => {});
