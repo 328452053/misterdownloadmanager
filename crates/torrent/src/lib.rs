@@ -6946,6 +6946,10 @@ mod tests {
             .unwrap();
         until("blocks counted, with their speed", 30, || {
             let s = leecher.stats(&hash).unwrap();
+            // Until the first look at the disk is over, `done` is how much of it was looked at.
+            if s.phase == Phase::Checking {
+                return false;
+            }
             assert_eq!(s.done, 0, "the piece was done first: {s:?}");
             s.fetched >= 1 << 20 && s.down_speed > 0.0
         })
