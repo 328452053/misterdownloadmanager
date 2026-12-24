@@ -3966,11 +3966,8 @@ mod tests {
         })
         .await
         .unwrap();
-        assert!(
-            crate::dialogs::told()
-                .iter()
-                .any(|(title, text)| *title == "Delete" && text.contains(&name))
-        );
+        let ours = crate::dialogs::told_with(&name);
+        assert!(ours.iter().any(|(title, _)| *title == "Delete"));
         assert_eq!(std::fs::read(file).unwrap(), b"keep metadata");
     }
 
@@ -4389,12 +4386,7 @@ mod tests {
         assert!(over.await.unwrap());
         assert_eq!(t.left(), ["a.bin", "b.bin", "sub/c.bin"]);
         assert!(!host.recording_deletes() && !host.unwritten_deletes());
-        // Other tests' messages may be there too: they are put back.
-        let (ours, others): (Vec<_>, Vec<_>) = (crate::dialogs::told().into_iter())
-            .partition(|(_, text)| text.contains("The one that broke"));
-        others
-            .into_iter()
-            .for_each(|(t, text)| crate::dialogs::tell(t, text));
+        let ours = crate::dialogs::told_with("The one that broke");
         assert_eq!(ours.len(), 1);
     }
 

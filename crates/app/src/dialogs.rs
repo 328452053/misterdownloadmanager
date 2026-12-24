@@ -8009,6 +8009,15 @@ pub fn told() -> Vec<(&'static str, String)> {
     std::mem::take(&mut *TOLD.lock().unwrap())
 }
 
+/// What [`tell`] was given that has `part` in its text, taken out in one step. The tests of one
+/// program share the list: each takes only its own messages, and the others' stay.
+#[cfg(test)]
+pub fn told_with(part: &str) -> Vec<(&'static str, String)> {
+    let mut told = TOLD.lock().unwrap();
+    told.extract_if(.., |(_, text)| text.contains(part))
+        .collect()
+}
+
 /// Open a downloaded file with its program, or say why not (moved or deleted since, no
 /// program for it): on a thread of its own, as the file may be on a drive slow to answer
 /// (#743). Returns at once.
