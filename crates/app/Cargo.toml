@@ -24,7 +24,7 @@ browser-connection = ["mdm-engine/browser-connection"]
 # close the window meanwhile). tools/lab/update runs them.
 test-update = ["mdm-tools/test-update"]
 # The Android platform calls (src/android.rs) on this system too, for their tests:
-# `cargo test -p mdm-app --features android-core --lib android`.
+# `cargo test -p mdm-app --features android-core --lib -- android:: edition:: phonebrowser::`.
 android-core = []
 # The Android app's Google Play edition (edition.rs): no YouTube, no yt-dlp, no self-updating.
 # Its Gradle build turns it on for the `play` flavor; every other build is the full edition.

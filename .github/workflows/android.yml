@@ -166,7 +166,8 @@ jobs:
           if-no-files-found: warn
 
   # The Android side's own tests, on this system (the `android-core` feature): the notifications'
-  # thread with no frames drawn, the links shared to the app, the Play edition's refusals. And the
+  # thread with no frames drawn, the links shared to the app, the Play edition's refusals, the
+  # browser's side of the app (a module only this feature builds has to be named here). And the
   # lab server the emulators download from, built here once for the emulator jobs below.
   host:
     name: Android core tests and lab server
@@ -213,7 +214,7 @@ jobs:
           prefix: android-host/
 
       - name: Android core tests
-        run: "cargo test -p mdm-app --features android-core --lib -- android:: edition::"
+        run: "cargo test -p mdm-app --features android-core --lib -- android:: edition:: phonebrowser::"
 
       - name: Lab server
         run: cargo build -p mdm-labserver
