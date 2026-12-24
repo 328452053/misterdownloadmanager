@@ -1,9 +1,11 @@
-//! The end-to-end test's program (tests/e2e.rs): `crashy <freeze|panic|crash|thread-crash> <data
+//! The end-to-end test's program (tests/e2e.rs): `crashy <freeze|freeze-crash|panic|crash|thread-crash> <data
 //! dir>` starts its monitor (itself with `--crash-monitor`), attaches the crash handler as MDM
 //! does, and then freezes its main thread, panics, or crashes (on a thread of its own with
 //! `thread-crash`). The monitor writes the dump and the report
 //! (`<data>/crashes/*.txt`) and exits when this process is gone. With `CRASHY_MONITOR_LATE_MS` set,
-//! the monitor listens that much later.
+//! the monitor listens that much later. The monitor has this process's standard output, so whoever
+//! reads it to its end has waited for both to end; a monitor that stayed is ended after
+//! `CRASHY_LEFT_AFTER_MS` and says so there first ([`LEFT_BEHIND`]).
 //!
 //! Test code: it may use `unsafe` (the crash handler, a null write, the thread id), MDM's own code
 //! keeps that in win32.rs / unix.rs.
@@ -107,6 +109,36 @@ fn main() {
             rx.recv().unwrap();
             crashy_frozen_here(&lock);
         }
+        "freeze-crash" => {
+            // A freeze the app lives through, then a crash (#3407): the window answers again,
+            // and what comes after is still reported.
+            let lock = Arc::new(Mutex::new(()));
+            let ui = os_thread_id();
+            let (l, h, rep) = (lock.clone(), handler.clone(), reporter.clone());
+            let (tx, rx) = std::sync::mpsc::channel();
+            std::thread::Builder::new()
+                .name("watchdog".into())
+                .spawn(move || {
+                    let held = l.lock().unwrap();
+                    tx.send(()).unwrap();
+                    std::thread::sleep(Duration::from_millis(500));
+                    rep.freeze(&Freeze {
+                        ui_thread: ui,
+                        main: true,
+                        seconds: 1,
+                        busy: None,
+                        step: String::new(),
+                    });
+                    simulate(&h);
+                    // The window answers again.
+                    drop(held);
+                })
+                .unwrap();
+            rx.recv().unwrap();
+            crashy_frozen_a_while(&lock);
+            reporter.recovered();
+            crashy_crashes_here();
+        }
         "panic" => {
             let (h, rep) = (handler.clone(), reporter.clone());
             std::panic::set_hook(Box::new(move |info| {
@@ -136,6 +168,11 @@ fn main() {
 fn crashy_frozen_here(lock: &Mutex<()>) {
     let _never = lock.lock();
     unreachable!();
+}
+
+#[inline(never)]
+fn crashy_frozen_a_while(lock: &Mutex<()>) {
+    drop(lock.lock());
 }
 
 #[inline(never)]
@@ -175,6 +212,46 @@ fn os_thread_id() -> u32 {
 /// does (a cold disk, a virus scan of a new program, a busy CI runner).
 const MONITOR_LATE: &str = "CRASHY_MONITOR_LATE_MS";
 
+/// `CRASHY_MONITOR_STAYS=1`: the monitor doesn't end with crashy, for the test that such a one is
+/// found.
+const MONITOR_STAYS: &str = "CRASHY_MONITOR_STAYS";
+
+/// `CRASHY_LEFT_AFTER_MS`: how long after crashy's end a monitor still there counts as left
+/// behind. By default long enough for a debug build to read a dump on a busy computer.
+const LEFT_AFTER: &str = "CRASHY_LEFT_AFTER_MS";
+const LEFT_AFTER_MS: u64 = 120_000;
+
+/// What a monitor left behind prints (tests/e2e.rs looks for it).
+const LEFT_BEHIND: &str = "the monitor was left behind";
+
+/// Returns once crashy, which started this monitor, is gone.
+#[cfg(windows)]
+fn wait_for_crashy(pid: u32) {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{
+        INFINITE, OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject,
+    };
+    // SAFETY: a wait on a process handle opened here and closed once; none: it is gone already.
+    unsafe {
+        let crashy = OpenProcess(PROCESS_SYNCHRONIZE, 0, pid);
+        if !crashy.is_null() {
+            WaitForSingleObject(crashy, INFINITE);
+            CloseHandle(crashy);
+        }
+    }
+}
+
+/// Returns once crashy, which started this monitor, is gone: the monitor has another parent then,
+/// even while nobody has asked how crashy ended.
+#[cfg(unix)]
+fn wait_for_crashy(pid: u32) {
+    // SAFETY: a plain query without arguments.
+    while unsafe { libc::getppid() } as u32 == pid {
+        // sleep-ok: the pause between two looks at the parent
+        std::thread::sleep(Duration::from_millis(500));
+    }
+}
+
 fn run_monitor(m: mdm_crash::MonitorArgs) {
     if let Some(ms) = std::env::var(MONITOR_LATE)
         .ok()
@@ -184,31 +261,25 @@ fn run_monitor(m: mdm_crash::MonitorArgs) {
     }
     let (tx, rx) = std::sync::mpsc::channel();
     let (socket, data, parent) = (m.socket.clone(), m.data.clone(), m.parent);
-    let (failed, gone) = (tx.clone(), tx.clone());
+    let failed = tx.clone();
     std::thread::spawn(move || {
         if let Err(e) = monitor::serve(&socket, &data, parent, tx) {
             let _ = failed.send(Event::ServeFailed(e));
         }
     });
-    // Leave once crashy is gone, as MDM's monitor does: on macOS the connection a dump was
-    // written for isn't seen to close (minidumper drops it without a word), and crashy's
-    // monitors stayed behind the tests.
-    #[cfg(unix)]
-    {
-        let parent = m.parent as libc::pid_t;
-        std::thread::spawn(move || {
-            // SAFETY: kill with signal 0 only asks whether the process is there.
-            while unsafe { libc::kill(parent, 0) } == 0 {
-                std::thread::sleep(Duration::from_millis(500));
-            }
-            let _ = gone.send(Event::Gone {
-                clean: true,
-                notes: Default::default(),
-            });
-        });
-    }
-    #[cfg(not(unix))]
-    drop(gone);
+    // The monitor ends by itself once crashy is gone (its connection's end says so). One that
+    // doesn't says it was left behind, and no monitor stays behind the tests.
+    let left_after = std::env::var(LEFT_AFTER)
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(LEFT_AFTER_MS);
+    std::thread::spawn(move || {
+        wait_for_crashy(parent);
+        // sleep-ok: the time after which a monitor that is still there has failed
+        std::thread::sleep(Duration::from_millis(left_after));
+        println!("{LEFT_BEHIND}");
+        std::process::exit(1);
+    });
     while let Ok(e) = rx.recv() {
         match e {
             Event::Dump { path, kind, notes } => {
@@ -221,6 +292,9 @@ fn run_monitor(m: mdm_crash::MonitorArgs) {
                 eprintln!("monitor: {e}");
                 break;
             }
+            Event::Gone { .. } if std::env::var_os(MONITOR_STAYS).is_some() => loop {
+                std::thread::park();
+            },
             Event::Gone { .. } => break,
         }
     }

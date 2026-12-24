@@ -1001,6 +1001,89 @@ mod session_end_tests {
     }
 }
 
+/// Wait for `later` (the crash monitor's thread that hears MDM) once the report window is closed,
+/// serving this thread's windows meanwhile. eframe keeps winit's event loop for the thread's life,
+/// and with it winit's own top-level window: unserved, it would hold up every program that sends
+/// a message to all windows and waits for the answers. Sleeps until a message or the thread's end.
+#[allow(unsafe_code)]
+pub fn wait_without_window(later: std::thread::JoinHandle<()>) -> std::thread::Result<()> {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Foundation::{HANDLE, WAIT_OBJECT_0};
+    use windows_sys::Win32::System::Threading::INFINITE;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        DispatchMessageW, MSG, MsgWaitForMultipleObjects, PM_REMOVE, PeekMessageW, QS_ALLINPUT,
+    };
+    let thread = later.as_raw_handle() as HANDLE;
+    loop {
+        // SAFETY: this thread's own message loop, and a wait on the handle `later` keeps open.
+        let woke = unsafe {
+            let mut msg: MSG = zeroed();
+            while PeekMessageW(&mut msg, std::ptr::null_mut(), 0, 0, PM_REMOVE) != 0 {
+                DispatchMessageW(&msg);
+            }
+            MsgWaitForMultipleObjects(1, &thread, 0, INFINITE, QS_ALLINPUT)
+        };
+        // One past the handles: a message. Else the thread ended (or the wait failed: joined).
+        if woke != WAIT_OBJECT_0 + 1 {
+            return later.join();
+        }
+    }
+}
+
+#[cfg(test)]
+mod wait_without_window_tests {
+    use super::*;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        CreateWindowExW, SMTO_NORMAL, SendMessageTimeoutW, WM_NULL, WS_POPUP,
+    };
+
+    /// #3407: the crash monitor's thread, its report window closed, still answers for the
+    /// top-level window that stays on it, and goes on when the thread it waits for ends.
+    #[test]
+    fn a_window_left_behind_is_answered_for_until_the_wait_ends() {
+        let (window, its) = std::sync::mpsc::channel();
+        let (end, ended) = std::sync::mpsc::channel::<()>();
+        let monitor = std::thread::spawn(move || {
+            let class: Vec<u16> = "STATIC\0".encode_utf16().collect();
+            // SAFETY: a hidden window of the system's own class, on this thread, off the
+            // screens; it goes with the thread.
+            let hwnd = unsafe {
+                CreateWindowExW(
+                    0,
+                    class.as_ptr(),
+                    std::ptr::null(),
+                    WS_POPUP,
+                    -20000,
+                    -20000,
+                    10,
+                    10,
+                    std::ptr::null_mut(),
+                    std::ptr::null_mut(),
+                    std::ptr::null_mut(),
+                    std::ptr::null(),
+                )
+            };
+            window.send(hwnd as usize).unwrap();
+            wait_without_window(std::thread::spawn(move || {
+                let _ = ended.recv();
+            }))
+        });
+        let hwnd = its.recv().unwrap() as HWND;
+        assert!(!hwnd.is_null());
+        for n in 0..3 {
+            let mut result = 0;
+            // SAFETY: a message without content to the window above; `result` outlives the call,
+            // which fails after 10 s without an answer.
+            let answered = unsafe {
+                SendMessageTimeoutW(hwnd, WM_NULL, 0, 0, SMTO_NORMAL, 10_000, &mut result)
+            };
+            assert_ne!(answered, 0, "message {n} wasn't answered in 10 s");
+        }
+        drop(end);
+        assert!(monitor.join().unwrap().is_ok());
+    }
+}
+
 /// The system's double-click time (Control Panel → Mouse): a tray icon's double click is two
 /// clicks within it (#1365).
 pub fn double_click_time() -> std::time::Duration {

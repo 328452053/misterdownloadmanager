@@ -1,0 +1,3 @@
+### Fixed
+
+- **Crash reports after a freeze MDM lived through** ([#3407](https://github.com/anefzaoui/misterdownloadmanager/issues/3407)): a crash, a panic or another freeze later in the same session is reported again, and the report window hears when MDM answers again. The crash monitor took the freeze's dump for MDM leaving and stopped listening, so nothing after it was reported until MDM was started again. A later report is written to the crashes folder without a second window; so is one when MDM ends without closing normally after a freeze it lived through. At most five later freezes a session are kept.

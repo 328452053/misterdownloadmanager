@@ -6224,6 +6224,220 @@ pub fn process_alive(pid: u32) -> bool {
     unsafe { libc::kill(pid as libc::pid_t, 0) == 0 }
 }
 
+/// The socket of the X11 connection winit opened ([`remember_x11_connection`]), for
+/// [`wait_without_window`].
+#[cfg(target_os = "linux")]
+static X11_CONNECTION: std::sync::OnceLock<libc::c_int> = std::sync::OnceLock::new();
+
+/// Linux, X11 (XWayland too): the crash monitor's report window is open on `display` (eframe's
+/// creation context); its connection is closed once the window is ([`wait_without_window`]).
+#[cfg(target_os = "linux")]
+#[allow(unsafe_code)]
+pub fn remember_x11_connection(display: &impl raw_window_handle::HasDisplayHandle) {
+    let Ok(raw_window_handle::RawDisplayHandle::Xlib(h)) =
+        display.display_handle().map(|h| h.as_raw())
+    else {
+        return;
+    };
+    let Some(dpy) = h.display else { return };
+    // SAFETY: NUL-terminated names; RTLD_NOLOAD only finds the library winit already loaded.
+    let number = unsafe {
+        let lib = libc::dlopen(
+            c"libX11.so.6".as_ptr(),
+            libc::RTLD_LAZY | libc::RTLD_LOCAL | libc::RTLD_NOLOAD,
+        );
+        if lib.is_null() {
+            return;
+        }
+        libc::dlsym(lib, c"XConnectionNumber".as_ptr())
+    };
+    if number.is_null() {
+        return;
+    }
+    type ConnectionNumber = unsafe extern "C" fn(*mut std::ffi::c_void) -> libc::c_int;
+    // SAFETY: the symbol is Xlib's XConnectionNumber, of this signature (Xlib.h).
+    let number = unsafe { std::mem::transmute::<*mut std::ffi::c_void, ConnectionNumber>(number) };
+    // SAFETY: winit's display, open for the program's life.
+    let _ = X11_CONNECTION.set(unsafe { number(dpy.as_ptr()) });
+}
+
+/// Wait for `later` (the crash monitor's thread that hears MDM) once the report window is closed.
+/// eframe keeps winit's event loop, and its connection to the X server, for the thread's life.
+/// winit asked there for every movement of the mouse; nothing reads them now, and the X server
+/// would keep them all. So the connection ends here. (Wayland sends nothing to a program without
+/// a window that would pile up.)
+#[cfg(all(unix, not(target_os = "macos")))]
+#[cfg_attr(target_os = "linux", allow(unsafe_code))]
+pub fn wait_without_window(later: std::thread::JoinHandle<()>) -> std::thread::Result<()> {
+    #[cfg(target_os = "linux")]
+    if let Some(socket) = X11_CONNECTION.get() {
+        // SAFETY: a socket's number; it stays open (Xlib's), only its connection ends. Nothing
+        // calls Xlib any more: the windows are gone, and the process ends by `exit_now`.
+        unsafe { libc::shutdown(*socket, libc::SHUT_RDWR) };
+    }
+    later.join()
+}
+
+/// The program in front before the crash monitor's report window ([`macos_remember_front`]), by its
+/// process; 0: none known.
+#[cfg(target_os = "macos")]
+static FRONT_BEFORE: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+/// Remember the program in front, called before the crash monitor's report window takes its place;
+/// `parent` (MDM) when macOS names none, or the monitor itself.
+#[cfg(target_os = "macos")]
+#[allow(unsafe_code)]
+pub fn macos_remember_front(parent: u32) {
+    use objc2::msg_send;
+    use objc2::rc::autoreleasepool;
+    use objc2::runtime::AnyObject;
+    use objc2_app_kit::NSWorkspace;
+
+    let front: i32 = autoreleasepool(|_| {
+        let workspace = NSWorkspace::sharedWorkspace();
+        // SAFETY: `frontmostApplication` is an NSRunningApplication or nil, alive in this pool.
+        unsafe {
+            let app: *mut AnyObject = msg_send![&*workspace, frontmostApplication];
+            if app.is_null() {
+                0
+            } else {
+                msg_send![app, processIdentifier]
+            }
+        }
+    });
+    let own = std::process::id().cast_signed();
+    let front = if front > 0 && front != own {
+        front
+    } else {
+        parent.cast_signed()
+    };
+    FRONT_BEFORE.store(front, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Ask macOS to bring the program of [`macos_remember_front`] to the front; whether it still runs.
+#[cfg(target_os = "macos")]
+#[allow(unsafe_code)]
+fn macos_front_back() -> bool {
+    use objc2::msg_send;
+    use objc2::rc::autoreleasepool;
+    use objc2::runtime::{AnyClass, AnyObject, Bool};
+
+    let pid = FRONT_BEFORE.load(std::sync::atomic::Ordering::Relaxed);
+    let Some(class) = AnyClass::get(c"NSRunningApplication").filter(|_| pid > 0) else {
+        return false;
+    };
+    autoreleasepool(|_| {
+        // SAFETY: on the main thread; the answer is an NSRunningApplication or nil, alive in this
+        // pool, and no option is set.
+        unsafe {
+            let app: *mut AnyObject =
+                msg_send![class, runningApplicationWithProcessIdentifier: pid];
+            if app.is_null() {
+                return false;
+            }
+            let _: Bool = msg_send![app, activateWithOptions: 0usize];
+        }
+        true
+    })
+}
+
+/// Wait for `later` (the crash monitor's thread that hears MDM) once the report window is closed:
+/// MDM's second icon leaves the Dock, the program used before comes to the front, and the system's
+/// events are still answered (else macOS calls the monitor "not responding", and it could hold up
+/// a logout). Keys aren't: Cmd+Q as the window closes would end the monitor, not MDM. Sleeps until
+/// an event or the thread's end.
+#[cfg(target_os = "macos")]
+pub fn wait_without_window(later: std::thread::JoinHandle<()>) -> std::thread::Result<()> {
+    use objc2::MainThreadMarker;
+    use objc2::rc::autoreleasepool;
+    use objc2_app_kit::{NSApplication, NSEventMask, NSEventType};
+    use objc2_foundation::{NSDate, NSString};
+
+    let Some(mtm) = MainThreadMarker::new() else {
+        return later.join();
+    };
+    let app = NSApplication::sharedApplication(mtm);
+    // NSDefaultRunLoopMode's own value.
+    let mode = NSString::from_str("kCFRunLoopDefaultMode");
+    // The next event until `until`, answered.
+    let serve = |until: &NSDate| {
+        autoreleasepool(|_| {
+            let next = app.nextEventMatchingMask_untilDate_inMode_dequeue(
+                NSEventMask::Any,
+                Some(until),
+                &mode,
+                true,
+            );
+            if let Some(event) = next
+                && !matches!(event.r#type(), NSEventType::KeyDown | NSEventType::KeyUp)
+            {
+                app.sendEvent(&event);
+            }
+        });
+    };
+    // The front goes back to the program that had it, by events, and only then does the monitor
+    // hide and leave the Dock. Hiding alone leaves the choice to macOS, which kept the monitor in
+    // front, without a window: MDM got no key.
+    if app.isActive() && !macos_front_back() {
+        tracing::warn!("crash monitor: the program used before it is gone");
+    }
+    let given_up = std::time::Instant::now() + std::time::Duration::from_secs(2);
+    while app.isActive() && std::time::Instant::now() < given_up {
+        serve(&NSDate::dateWithTimeIntervalSinceNow(0.05));
+    }
+    if app.isActive() {
+        tracing::warn!("crash monitor: macOS keeps it in front");
+    }
+    app.hide(None);
+    macos_show_in_dock(false);
+    let (tell, told) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = tell.send(later.join());
+        macos_wake_main_loop();
+    });
+    loop {
+        match told.try_recv() {
+            Ok(ended) => return ended,
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => return Ok(()),
+            Err(std::sync::mpsc::TryRecvError::Empty) => {}
+        }
+        serve(&NSDate::distantFuture());
+    }
+}
+
+/// An empty event for the main thread, from any thread: it wakes [`wait_without_window`], and is
+/// kept for it when it isn't waiting yet.
+#[cfg(target_os = "macos")]
+#[allow(unsafe_code)]
+fn macos_wake_main_loop() {
+    use objc2::rc::autoreleasepool;
+    use objc2::runtime::AnyObject;
+    use objc2::{class, msg_send};
+    use objc2_app_kit::{NSEvent, NSEventModifierFlags, NSEventType};
+    use objc2_foundation::NSPoint;
+
+    autoreleasepool(|_| {
+        let event = NSEvent::otherEventWithType_location_modifierFlags_timestamp_windowNumber_context_subtype_data1_data2(
+            NSEventType::ApplicationDefined,
+            NSPoint::new(0.0, 0.0),
+            NSEventModifierFlags::empty(),
+            0.0,
+            0,
+            None,
+            0,
+            0,
+            0,
+        );
+        let Some(event) = event else { return };
+        // SAFETY: the shared application exists (its loop has run); AppKit allows
+        // postEvent:atStart: from any thread, with an event it keeps.
+        unsafe {
+            let app: *mut AnyObject = msg_send![class!(NSApplication), sharedApplication];
+            let _: () = msg_send![app, postEvent: &*event, atStart: false];
+        }
+    });
+}
+
 /// The OpenGL driver in its own words, for the log and the crash reports (#280): its renderer
 /// (the graphics card) and version (Mesa's carries its own: "4.6 (Core Profile) Mesa 24.0.5").
 /// Windows: win32.rs.

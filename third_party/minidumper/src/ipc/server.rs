@@ -329,7 +329,11 @@ impl Server {
 
                                     None
                                 } else {
-                                    let cc = polling.clients.swap_remove(pos);
+                                    // MDM: the client stays connected after its dump (upstream let
+                                    // it go): one that lives on, a freeze it recovers from, still
+                                    // reports what comes next (#3407). A crashed one's connection
+                                    // ends with its process, which is seen as any client's end is.
+                                    let cc = &polling.clients[pos];
 
                                     cfg_if::cfg_if! {
                                         if #[cfg(any(target_os = "linux", target_os = "android"))] {
@@ -396,7 +400,7 @@ impl Server {
                                         return Ok(());
                                     }
 
-                                    Some(cc.socket)
+                                    None
                                 }
                             }
                         }
@@ -460,7 +464,7 @@ impl Server {
             #[cfg(target_os = "macos")]
             if let Some(mach) = &self.mach {
                 while let Ok(received) = mach.received.try_recv() {
-                    if Self::mach_crash(received?, &polling.poll, &mut polling.clients, handler.as_ref())?
+                    if Self::mach_crash(received?, &polling.clients, handler.as_ref())?
                         == LoopAction::Exit
                     {
                         return Ok(());
@@ -583,21 +587,18 @@ impl Server {
     }
 
     /// A crash context the Mach port's thread received ([`MachThread`]): its dump written, its
-    /// client acknowledged and let go.
+    /// client acknowledged. The client stays connected, as on the other systems (#3407).
     #[cfg(target_os = "macos")]
     fn mach_crash(
         mut rcc: crash_context::ipc::ReceivedCrashContext,
-        poll: &Poller,
-        clients: &mut Vec<ClientConn>,
+        clients: &[ClientConn],
         handler: &dyn crate::ServerHandler,
     ) -> Result<LoopAction, Error> {
         {
-            // Try to find a client connection that matches the port sender
-            let pos = clients
-                .iter()
-                .position(|cc| cc.pid == Some(rcc.pid))
-                .ok_or(Error::UnknownClientPid)?;
-            let cc = clients.swap_remove(pos);
+            // A client connection must match the port sender
+            if !clients.iter().any(|cc| cc.pid == Some(rcc.pid)) {
+                return Err(Error::UnknownClientPid);
+            }
 
             let action = match Self::handle_crash_request(rcc.crash_context, handler) {
                 Err(err) => {
@@ -612,10 +613,6 @@ impl Server {
 
             if let Err(err) = rcc.acker.send_ack(1, Some(Duration::from_secs(2))) {
                 log::error!("failed to send ack: {err}");
-            }
-
-            if let Err(err) = poll.delete(&cc.socket) {
-                log::error!("failed to deregister socket: {err}");
             }
 
             Ok(action)

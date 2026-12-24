@@ -1,6 +1,7 @@
 # minidumper 0.11.0 as published (crates.io, MIT OR Apache-2.0, its LICENSE-* files here), with
-# one change by Mister Download Manager in src/ipc/server.rs (marked "MDM:"): the server waits for
-# its clients' messages instead of waking every 10 ms to look (#3542). MDM's Cargo.toml patches
+# two changes by Mister Download Manager in src/ipc/server.rs (marked "MDM:"): the server waits for
+# its clients' messages instead of waking every 10 ms to look (#3542), and a client stays connected
+# after its dump, so one that lives on still reports what comes next (#3407). MDM's Cargo.toml patches
 # crates.io's minidumper with this copy.
 [package]
 edition = "2024"
