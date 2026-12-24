@@ -7,8 +7,9 @@
 // app) asks for nothing Safari lacks.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const root = new URL("../../", import.meta.url);
@@ -63,6 +64,19 @@ for (const kind of ["chromium", "chrome-store", "firefox", "safari"]) {
       assert.ok(!(m.permissions || []).includes(p), `Safari: no ${p}`);
     }
     assert.ok(m.permissions.includes("nativeMessaging"), "Safari: the app extension is reached by native messaging");
+    // Safari may read a script in the Mac's own encoding (#3700): only what every encoding writes
+    // alike is in them, it still parses, and it says what the source says.
+    const plain = (s) => s.replace(/\\u([0-9a-f]{4})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+    const scripts = readdirSync(dir).filter((f) => f.endsWith(".js"));
+    assert.ok(scripts.includes("background.js"));
+    for (const f of scripts) {
+      const bytes = readFileSync(new URL(f, dir));
+      const odd = bytes.findIndex((b) => b > 0x7f);
+      assert.equal(odd, -1, `Safari: ${f} has a character of its encoding's own at byte ${odd}`);
+      const text = bytes.toString("latin1");
+      new vm.Script(text, { filename: f });
+      assert.equal(plain(text), plain(readFileSync(new URL(`extension/${f}`, root), "utf8")), `Safari: ${f} says what its source says`);
+    }
   }
 }
 for (const zip of ["mdm-chromium.zip", "mdm-firefox.xpi", "mdm-chrome-store.zip"]) {

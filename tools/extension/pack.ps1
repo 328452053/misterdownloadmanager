@@ -39,6 +39,17 @@ foreach ($kind in "chromium", "firefox", "safari") {
   foreach ($f in "background.js", "video.js", "page.js", "popup.html", "popup.css", "popup.js", "popup-ui.js", "popup-downloads.js") {
     Copy-Item (Join-Path $src $f) $dir
   }
+  # Safari reads background.js in the Mac's own encoding, not UTF-8: on a Chinese Mac a dash in a
+  # pattern took the bracket after it along, and the whole script was a syntax error (#3700). Its
+  # scripts go without a character that encodings write differently: each as \uXXXX, which means
+  # the same in a text, a pattern and a comment.
+  if ($kind -eq "safari") {
+    foreach ($f in Get-ChildItem -LiteralPath $dir -Filter "*.js" -File) {
+      $text = [IO.File]::ReadAllText($f.FullName, [Text.Encoding]::UTF8)
+      $text = [regex]::Replace($text, "[^\x00-\x7F]", { param($m) "\u{0:x4}" -f [int][char]$m.Value })
+      [IO.File]::WriteAllText($f.FullName, $text, [Text.Encoding]::ASCII)
+    }
+  }
   Copy-Item (Join-Path $src "icons") (Join-Path $dir "icons") -Recurse
   # Its texts in the browser's language (tools/extension/locales.py).
   Copy-Item (Join-Path $src "_locales") (Join-Path $dir "_locales") -Recurse
