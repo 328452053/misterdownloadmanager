@@ -13207,7 +13207,10 @@ pub fn text_rasterizer(
                 glyphs.lock().ok()?.glyph(req, rtl, smooth)
             },
         )
-        .with_priority(egui::epaint::text::FontPriority::Highest),
+        .with_priority(egui::epaint::text::FontPriority::Highest)
+        // The smooth look's widths have fractions: its letters go between two pixels too, or some
+        // of a word touch and others stand apart (#2729).
+        .with_subpixel_positioning(smooth),
     )
 }
 
@@ -14182,6 +14185,41 @@ mod classic_text_tests {
         let moved = g.glyph(&shifted, false, true).unwrap();
         assert_eq!(moved.advance_px, smooth.advance_px);
         assert_ne!(moved.bitmap.image.pixels, smooth.bitmap.image.pixels);
+    }
+
+    /// #2729: at 100 % a smooth word's letters are drawn where they are laid out: rounded to whole
+    /// pixels, "advanced" had a gap in one place and letters touching in another. The classic
+    /// look's widths are whole pixels, and so are its letters' places.
+    #[test]
+    fn smooth_letters_are_asked_for_between_two_pixels() {
+        let dir = std::env::var_os("WINDIR")
+            .map(|w| std::path::PathBuf::from(w).join("Fonts"))
+            .unwrap();
+        for smooth in [false, true] {
+            let r = super::text_rasterizer(dir.clone(), false, smooth).unwrap();
+            assert_eq!(r.subpixel_positioning, smooth);
+        }
+        // A whole pixel asked is the same picture one pixel further, and between the two the ink
+        // goes on to the right. How far isn't measured: the greys aren't linear.
+        let mut g = glyphs();
+        let f = FontFamily::Name("tahoma".into());
+        let mut drawn = |offset: f32| {
+            let mut asked = req("l", &f, 11.0);
+            asked.subpixel_offset_px = offset;
+            let b = g.glyph(&asked, false, true).unwrap().bitmap;
+            let (mut sum, mut at) = (0.0, 0.0);
+            for (i, p) in b.image.pixels.iter().enumerate() {
+                let ink = f32::from(p.a());
+                sum += ink;
+                at += ink * ((i % b.image.size[0]) as f32 + b.offset_px.x);
+            }
+            (b, at / sum)
+        };
+        let [(start, a), (_, b), (_, c), (_, d), (whole, e)] =
+            [0.0, 0.25, 0.5, 0.75, 1.0].map(&mut drawn);
+        assert!(a < b && b < c && c < d && d < e, "{:?}", [a, b, c, d, e]);
+        assert_eq!(whole.image.pixels, start.image.pixels);
+        assert_eq!(whole.offset_px.x, start.offset_px.x + 1.0);
     }
 
     #[test]

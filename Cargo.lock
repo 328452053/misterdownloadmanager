@@ -2178,7 +2178,7 @@ checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
 [[package]]
 name = "ecolor"
 version = "0.37.0"
-source = "git+https://github.com/anefzaoui/egui.git?rev=719d7c0cdcc5f48b8526aa2302d19bd5cb186f53#719d7c0cdcc5f48b8526aa2302d19bd5cb186f53"
+source = "git+https://github.com/anefzaoui/egui.git?rev=655ec1514968daea0c53d622d451889841952bd8#655ec1514968daea0c53d622d451889841952bd8"
 dependencies = [
  "bytemuck",
  "emath",
@@ -2187,7 +2187,7 @@ dependencies = [
 [[package]]
 name = "eframe"
 version = "0.37.0"
-source = "git+https://github.com/anefzaoui/egui.git?rev=719d7c0cdcc5f48b8526aa2302d19bd5cb186f53#719d7c0cdcc5f48b8526aa2302d19bd5cb186f53"
+source = "git+https://github.com/anefzaoui/egui.git?rev=655ec1514968daea0c53d622d451889841952bd8#655ec1514968daea0c53d622d451889841952bd8"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -2223,7 +2223,7 @@ dependencies = [
 [[package]]
 name = "egui"
 version = "0.37.0"
-source = "git+https://github.com/anefzaoui/egui.git?rev=719d7c0cdcc5f48b8526aa2302d19bd5cb186f53#719d7c0cdcc5f48b8526aa2302d19bd5cb186f53"
+source = "git+https://github.com/anefzaoui/egui.git?rev=655ec1514968daea0c53d622d451889841952bd8#655ec1514968daea0c53d622d451889841952bd8"
 dependencies = [
  "accesskit",
  "ahash",
@@ -2242,7 +2242,7 @@ dependencies = [
 [[package]]
 name = "egui-wgpu"
 version = "0.37.0"
-source = "git+https://github.com/anefzaoui/egui.git?rev=719d7c0cdcc5f48b8526aa2302d19bd5cb186f53#719d7c0cdcc5f48b8526aa2302d19bd5cb186f53"
+source = "git+https://github.com/anefzaoui/egui.git?rev=655ec1514968daea0c53d622d451889841952bd8#655ec1514968daea0c53d622d451889841952bd8"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -2261,7 +2261,7 @@ dependencies = [
 [[package]]
 name = "egui-winit"
 version = "0.37.0"
-source = "git+https://github.com/anefzaoui/egui.git?rev=719d7c0cdcc5f48b8526aa2302d19bd5cb186f53#719d7c0cdcc5f48b8526aa2302d19bd5cb186f53"
+source = "git+https://github.com/anefzaoui/egui.git?rev=655ec1514968daea0c53d622d451889841952bd8#655ec1514968daea0c53d622d451889841952bd8"
 dependencies = [
  "accesskit_winit",
  "arboard",
@@ -2286,7 +2286,7 @@ dependencies = [
 [[package]]
 name = "egui_extras"
 version = "0.37.0"
-source = "git+https://github.com/anefzaoui/egui.git?rev=719d7c0cdcc5f48b8526aa2302d19bd5cb186f53#719d7c0cdcc5f48b8526aa2302d19bd5cb186f53"
+source = "git+https://github.com/anefzaoui/egui.git?rev=655ec1514968daea0c53d622d451889841952bd8#655ec1514968daea0c53d622d451889841952bd8"
 dependencies = [
  "ahash",
  "egui",
@@ -2302,7 +2302,7 @@ dependencies = [
 [[package]]
 name = "egui_glow"
 version = "0.37.0"
-source = "git+https://github.com/anefzaoui/egui.git?rev=719d7c0cdcc5f48b8526aa2302d19bd5cb186f53#719d7c0cdcc5f48b8526aa2302d19bd5cb186f53"
+source = "git+https://github.com/anefzaoui/egui.git?rev=655ec1514968daea0c53d622d451889841952bd8#655ec1514968daea0c53d622d451889841952bd8"
 dependencies = [
  "bytemuck",
  "egui",
@@ -2315,7 +2315,7 @@ dependencies = [
 [[package]]
 name = "egui_system_font_provider"
 version = "0.37.0"
-source = "git+https://github.com/anefzaoui/egui.git?rev=719d7c0cdcc5f48b8526aa2302d19bd5cb186f53#719d7c0cdcc5f48b8526aa2302d19bd5cb186f53"
+source = "git+https://github.com/anefzaoui/egui.git?rev=655ec1514968daea0c53d622d451889841952bd8#655ec1514968daea0c53d622d451889841952bd8"
 dependencies = [
  "epaint",
  "fontique",
@@ -2344,7 +2344,7 @@ dependencies = [
 [[package]]
 name = "emath"
 version = "0.37.0"
-source = "git+https://github.com/anefzaoui/egui.git?rev=719d7c0cdcc5f48b8526aa2302d19bd5cb186f53#719d7c0cdcc5f48b8526aa2302d19bd5cb186f53"
+source = "git+https://github.com/anefzaoui/egui.git?rev=655ec1514968daea0c53d622d451889841952bd8#655ec1514968daea0c53d622d451889841952bd8"
 dependencies = [
  "bytemuck",
 ]
@@ -2423,7 +2423,7 @@ dependencies = [
 [[package]]
 name = "epaint"
 version = "0.37.0"
-source = "git+https://github.com/anefzaoui/egui.git?rev=719d7c0cdcc5f48b8526aa2302d19bd5cb186f53#719d7c0cdcc5f48b8526aa2302d19bd5cb186f53"
+source = "git+https://github.com/anefzaoui/egui.git?rev=655ec1514968daea0c53d622d451889841952bd8#655ec1514968daea0c53d622d451889841952bd8"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -2449,7 +2449,7 @@ dependencies = [
 [[package]]
 name = "epaint_default_fonts"
 version = "0.37.0"
-source = "git+https://github.com/anefzaoui/egui.git?rev=719d7c0cdcc5f48b8526aa2302d19bd5cb186f53#719d7c0cdcc5f48b8526aa2302d19bd5cb186f53"
+source = "git+https://github.com/anefzaoui/egui.git?rev=655ec1514968daea0c53d622d451889841952bd8#655ec1514968daea0c53d622d451889841952bd8"
 
 [[package]]
 name = "equivalent"

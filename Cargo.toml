@@ -50,7 +50,7 @@ skrifa = { version = "0.44.0", default-features = false, features = ["std"] }
 # A font from the system for a script MDM's own font lists don't name (theme.rs, #1125): the
 # system's own choice (DirectWrite, CoreText) through fontique, in the same egui fork; the font
 # files are mapped, not read into memory.
-egui_system_font_provider = { git = "https://github.com/anefzaoui/egui.git", rev = "719d7c0cdcc5f48b8526aa2302d19bd5cb186f53" }
+egui_system_font_provider = { git = "https://github.com/anefzaoui/egui.git", rev = "655ec1514968daea0c53d622d451889841952bd8" }
 image = { version = "0.25.10", default-features = false, features = ["png"] }
 dirs = "7.0.0"
 # Gzipped IP blocklists, read to convert them for librqbit (crates/torrent blocklist.rs).
@@ -317,7 +317,9 @@ overflow-checks = false
 # window is on another workspace; a requested UI pass is no longer dropped by the logic-only pass;
 # and (on top: branch mdm/parent-pass-and-atlas-2 holds both) the font atlas by reference from
 # `Context::fonts` (`FontsView::texture_atlas`), so a title bar's text composed on the processor
-# reads its few texels without copying the atlas (crate::pixels).
+# reads its few texels without copying the atlas (crate::pixels); and (branch mdm/raster-subpixel,
+# on top) a glyph rasterizer can draw glyphs between two pixels
+# (`GlyphRasterizer::with_subpixel_positioning`: Windows' smooth text, #2729).
 # craft-libs can take the same commits to share one egui again.
 [patch.crates-io]
 # minidumper 0.11.0 (the crash monitor's server) as published, with two changes (third_party/
@@ -384,16 +386,16 @@ librqbit-upnp = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c9
 # (ikatson/librqbit-utp#3, #4): on Windows, one packet sent to a closed port (or one oversized
 # datagram) no longer stops uTP for the whole session, and ringbuf 0.5.
 librqbit-utp = { git = "https://github.com/ikatson/librqbit-utp.git", rev = "06e1c53c8df6edb2830d6aab64a6d4bed8479908" }
-ecolor = { git = "https://github.com/anefzaoui/egui.git", rev = "719d7c0cdcc5f48b8526aa2302d19bd5cb186f53" }
-emath = { git = "https://github.com/anefzaoui/egui.git", rev = "719d7c0cdcc5f48b8526aa2302d19bd5cb186f53" }
-epaint = { git = "https://github.com/anefzaoui/egui.git", rev = "719d7c0cdcc5f48b8526aa2302d19bd5cb186f53" }
-epaint_default_fonts = { git = "https://github.com/anefzaoui/egui.git", rev = "719d7c0cdcc5f48b8526aa2302d19bd5cb186f53" }
-egui = { git = "https://github.com/anefzaoui/egui.git", rev = "719d7c0cdcc5f48b8526aa2302d19bd5cb186f53" }
-egui-winit = { git = "https://github.com/anefzaoui/egui.git", rev = "719d7c0cdcc5f48b8526aa2302d19bd5cb186f53" }
-egui_glow = { git = "https://github.com/anefzaoui/egui.git", rev = "719d7c0cdcc5f48b8526aa2302d19bd5cb186f53" }
-egui-wgpu = { git = "https://github.com/anefzaoui/egui.git", rev = "719d7c0cdcc5f48b8526aa2302d19bd5cb186f53" }
-egui_extras = { git = "https://github.com/anefzaoui/egui.git", rev = "719d7c0cdcc5f48b8526aa2302d19bd5cb186f53" }
-eframe = { git = "https://github.com/anefzaoui/egui.git", rev = "719d7c0cdcc5f48b8526aa2302d19bd5cb186f53" }
+ecolor = { git = "https://github.com/anefzaoui/egui.git", rev = "655ec1514968daea0c53d622d451889841952bd8" }
+emath = { git = "https://github.com/anefzaoui/egui.git", rev = "655ec1514968daea0c53d622d451889841952bd8" }
+epaint = { git = "https://github.com/anefzaoui/egui.git", rev = "655ec1514968daea0c53d622d451889841952bd8" }
+epaint_default_fonts = { git = "https://github.com/anefzaoui/egui.git", rev = "655ec1514968daea0c53d622d451889841952bd8" }
+egui = { git = "https://github.com/anefzaoui/egui.git", rev = "655ec1514968daea0c53d622d451889841952bd8" }
+egui-winit = { git = "https://github.com/anefzaoui/egui.git", rev = "655ec1514968daea0c53d622d451889841952bd8" }
+egui_glow = { git = "https://github.com/anefzaoui/egui.git", rev = "655ec1514968daea0c53d622d451889841952bd8" }
+egui-wgpu = { git = "https://github.com/anefzaoui/egui.git", rev = "655ec1514968daea0c53d622d451889841952bd8" }
+egui_extras = { git = "https://github.com/anefzaoui/egui.git", rev = "655ec1514968daea0c53d622d451889841952bd8" }
+eframe = { git = "https://github.com/anefzaoui/egui.git", rev = "655ec1514968daea0c53d622d451889841952bd8" }
 # AccessKit's Android adapter 0.9.1 (the accesskit_android-v0.9.1 release commit) with one change,
 # from the owner's fork (branch mdm-android8-classloader): the class it adds to the app's views
 # for screen readers is loaded with the system class loader as its parent instead of none, which
