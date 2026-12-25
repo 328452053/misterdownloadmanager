@@ -2504,6 +2504,9 @@
 #. text in the Options window; text in settingsnames.rs
 #. Options → Regional → Videos' sound: the first choice, each video's own sound (the language it was made in), the default
 	Each video's original	Each video's original
+#. text in the Download video window
+#. in the Subtitles list of Download video for a whole playlist: each video's subtitles in the language that video is spoken in
+	Each video's own language	Each video's own language
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Ecuador	Ecuador

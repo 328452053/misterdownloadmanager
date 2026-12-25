@@ -81,6 +81,9 @@ pub struct Track {
     pub code: String,
     /// The site's name for it, else the code.
     pub name: String,
+    /// A machine translation of another track (YouTube's, `tlang=` in its address), not what
+    /// was said: YouTube often refuses these ("too many requests") when it gives the others.
+    pub translated: bool,
 }
 
 /// The HTTP headers yt-dlp sends for a format (name, value).
@@ -199,10 +202,18 @@ impl RawVideo {
     }
 }
 
-/// One file of a subtitle language (its formats: srt, vtt, json3…); only the name is read.
+/// One file of a subtitle language (its formats: srt, vtt, json3…); only the name and whether
+/// it is a translation are read.
 #[derive(Deserialize)]
 struct RawSub {
     name: Option<String>,
+    #[serde(default)]
+    url: Option<String>,
+}
+
+/// Is the subtitle file at `address` YouTube's machine translation of another?
+pub(crate) fn is_translation(address: &str) -> bool {
+    address.contains("&tlang=") || address.contains("?tlang=")
 }
 
 /// Not subtitles, though yt-dlp lists them with them: a live stream's chat replay, comments
@@ -216,6 +227,9 @@ fn tracks(raw: Option<std::collections::BTreeMap<String, Vec<RawSub>>>) -> Vec<T
         .into_iter()
         .filter(|(code, files)| !files.is_empty() && !NOT_SUBTITLES.contains(&code.as_str()))
         .map(|(code, files)| Track {
+            translated: files
+                .iter()
+                .any(|f| f.url.as_deref().is_some_and(is_translation)),
             name: files
                 .iter()
                 .find_map(|f| f.name.clone())
@@ -235,7 +249,15 @@ pub(crate) fn unnamed_tracks(codes: impl IntoIterator<Item = String>) -> Vec<Tra
     tracks(Some(
         codes
             .into_iter()
-            .map(|code| (code, vec![RawSub { name: None }]))
+            .map(|code| {
+                (
+                    code,
+                    vec![RawSub {
+                        name: None,
+                        url: None,
+                    }],
+                )
+            })
             .collect(),
     ))
 }
@@ -628,6 +650,83 @@ pub fn subs_only_pick<'a>(
         .and_then(find)
         .or_else(|| spoken.filter(named).and_then(find))
         .or_else(|| subs.first())
+}
+
+/// The subtitles in the video's own language ([`crate::video::ORIGINAL`]): what a list of videos
+/// in several languages is asked for.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OwnSubs {
+    /// The uploader's in the language spoken, else the site's automatic ones in it.
+    Found(SubChoice),
+    /// The page doesn't say which language is spoken: what [`subs_only_pick`] takes instead.
+    Unsaid(SubChoice),
+    /// None in the language spoken (`Some`, yt-dlp's code), or none at all.
+    None(Option<String>),
+}
+
+/// `v`'s subtitles in its own language, never a dub's nor a translation. yt-dlp's `language`
+/// says which it is (the first, when the formats it chose have several): a video with dubbed
+/// voices has automatic subtitles for each voice, all marked `-orig`. `wanted`: the interface's
+/// language, for a page that doesn't say.
+pub fn own_subs(v: &Video, wanted: &str) -> OwnSubs {
+    let base = |c: &str| c.split(['-', '_']).next().unwrap_or(c).to_ascii_lowercase();
+    let spoken = v
+        .language
+        .as_deref()
+        .and_then(|l| l.split('+').next())
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.eq_ignore_ascii_case("und"));
+    // Where the site marks what it heard (`-orig`), anything else is its translation. Where it
+    // doesn't, a translation of the uploader's names theirs after it (`en-de`, from German).
+    // YouTube's says so in its address too.
+    let marks = v.automatic.iter().any(|t| t.code.ends_with("-orig"));
+    let heard = |t: &Track| {
+        let of_uploaders = |u: &Track| {
+            t.code.len() > u.code.len() + 1 && t.code.ends_with(&format!("-{}", u.code))
+        };
+        !t.translated
+            && if marks {
+                t.code.ends_with("-orig")
+            } else {
+                !v.subtitles.iter().any(of_uploaders)
+            }
+    };
+    let Some(spoken) = spoken else {
+        let real = Video {
+            automatic: v.automatic.iter().filter(|t| heard(t)).cloned().collect(),
+            ..v.clone()
+        };
+        let offered = sub_choices(&real, wanted);
+        return match subs_only_pick(&offered, wanted, None) {
+            Some(s) => OwnSubs::Unsaid(s.clone()),
+            None => OwnSubs::None(None),
+        };
+    };
+    let pick = |tracks: &[Track], good: &dyn Fn(&Track) -> bool| {
+        let same = |t: &&Track| base(&t.code) == base(spoken) && good(t);
+        tracks
+            .iter()
+            .filter(same)
+            .find(|t| t.code.eq_ignore_ascii_case(spoken))
+            .or_else(|| tracks.iter().filter(same).find(|t| !t.code.contains('-')))
+            .or_else(|| tracks.iter().find(same))
+            .cloned()
+    };
+    let found = |t: Track, automatic: bool| {
+        OwnSubs::Found(SubChoice {
+            code: t.code,
+            name: t.name,
+            automatic,
+        })
+    };
+    if let Some(t) = pick(&v.subtitles, &|_| true) {
+        found(t, false)
+    } else if let Some(t) = pick(&v.automatic, &heard) {
+        found(t, true)
+    } else {
+        let any = !v.subtitles.is_empty() || !v.automatic.is_empty();
+        OwnSubs::None(any.then(|| spoken.to_owned()))
+    }
 }
 
 /// A page that lists videos (#69): a playlist, a channel, an album; what one look-up says of
@@ -2976,6 +3075,87 @@ mod tests {
         // A page without any: nothing to offer.
         let none = parse(br#"{"title": "T", "formats": []}"#).unwrap();
         assert!(sub_choices(&none, "en").is_empty());
+    }
+
+    /// A list's "own language": the one yt-dlp says is spoken, the uploader's before the
+    /// automatic ones; never a dub's (`-orig` too), nor a translation.
+    #[test]
+    fn a_videos_own_language_is_never_a_dub_or_a_translation() {
+        let own = |language: &str, subs: &[&str], auto: &[&str]| {
+            let track = |codes: &[&str]| {
+                codes
+                    .iter()
+                    .map(|c| ((*c).to_owned(), serde_json::json!([{ "name": c }])))
+                    .collect::<serde_json::Map<_, _>>()
+            };
+            let page = serde_json::json!({
+                "title": "t",
+                "language": (!language.is_empty()).then_some(language),
+                "formats": [{ "format_id": "1", "ext": "mp4" }],
+                "subtitles": track(subs),
+                "automatic_captions": track(auto),
+            });
+            let v = parse(page.to_string().as_bytes()).unwrap();
+            match own_subs(&v, "fr") {
+                OwnSubs::Found(s) => format!("{} {}", s.code, s.automatic),
+                OwnSubs::Unsaid(s) => format!("unsaid {} {}", s.code, s.automatic),
+                OwnSubs::None(l) => format!("none {}", l.unwrap_or_default()),
+            }
+        };
+        let dubbed = ["ar-orig", "de-orig", "en-orig", "pt-orig", "en", "pt", "fr"];
+        assert_eq!(own("en", &[], &dubbed), "en-orig true");
+        assert_eq!(own("pt-BR", &[], &dubbed), "pt-orig true");
+        assert_eq!(own("pt+en", &[], &dubbed), "pt-orig true");
+        // The uploader's first, in the language spoken only.
+        assert_eq!(own("en", &["de", "en-GB"], &dubbed), "en-GB false");
+        assert_eq!(own("en", &["en-GB", "en"], &dubbed), "en false");
+        assert_eq!(own("en-GB", &["en", "en-GB"], &[]), "en-GB false");
+        assert_eq!(own("en", &["de"], &dubbed), "en-orig true");
+        // Only a translation in it, of what was heard or of the uploader's: none.
+        assert_eq!(own("it", &[], &["en-orig", "en", "it"]), "none it");
+        assert_eq!(own("en", &["de"], &["en-de", "fr-de"]), "none en");
+        assert_eq!(own("en", &["pt-BR"], &["en-pt-BR"]), "none en");
+        // A site that marks nothing.
+        assert_eq!(own("en", &[], &["en-US", "de"]), "en-US true");
+        assert_eq!(own("ja", &[], &["en-orig"]), "none ja");
+        assert_eq!(own("ja", &[], &[]), "none ", "none at all");
+        // Not said: as Subtitles only picks, and said so.
+        assert_eq!(
+            own("", &[], &["fr-orig", "en-orig", "fr", "en"]),
+            "unsaid fr-orig true"
+        );
+        assert!(
+            own("", &[], &dubbed).ends_with("-orig true"),
+            "no translation"
+        );
+        assert_eq!(own("und", &["de"], &[]), "unsaid de false");
+        assert_eq!(own("", &[], &[]), "none ");
+    }
+
+    /// A real page (its links cut short): spoken in Urdu, dubbed in Hindi and English, and its
+    /// only Urdu subtitles are YouTube's translation of the English ones, which it refuses.
+    #[test]
+    fn a_translation_is_not_the_videos_own_language() {
+        let page = include_bytes!("../tests/fixtures/youtube-subs-urdu.json");
+        let mut v = parse(page).unwrap();
+        assert_eq!(v.language.as_deref(), Some("ur"));
+        let real: Vec<_> = v.automatic.iter().filter(|t| !t.translated).collect();
+        let codes: Vec<_> = real.iter().map(|t| t.code.as_str()).collect();
+        assert_eq!(codes, ["en", "en-orig", "hi-orig"]);
+        assert!(v.automatic.iter().any(|t| t.code == "ur" && t.translated));
+        let none = OwnSubs::None(Some("ur".into()));
+        assert_eq!(own_subs(&v, "en"), none);
+        // The address alone tells, without the site's marks.
+        v.automatic.retain(|t| !t.code.ends_with("-orig"));
+        assert_eq!(own_subs(&v, "en"), none);
+        // Its language not said: something that was heard, whatever the interface's language.
+        v.language = None;
+        for wanted in ["ur", "fr"] {
+            match own_subs(&v, wanted) {
+                OwnSubs::Unsaid(s) => assert_eq!(s.code, "en"),
+                other => panic!("{other:?}"),
+            }
+        }
     }
 
     /// #2731: Subtitles only picks the interface's language when the video has it, the

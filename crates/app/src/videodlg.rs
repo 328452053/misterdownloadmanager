@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use egui::{Pos2, Ui, pos2};
 use mdm_tools::declared::Declared;
 use mdm_tools::resolve::{Choice, Looked, SoundLanguage, SubChoice, Video};
-use mdm_tools::video::{ALL_UPLOADERS, Container, InfoSlot, Preloaded, Subs};
+use mdm_tools::video::{ALL_UPLOADERS, Container, InfoSlot, ORIGINAL, Preloaded, Subs};
 
 use crate::dialogs::Outcome;
 use crate::model::Category;
@@ -771,7 +771,7 @@ impl VideoDialog {
             .is_empty()
             .then(|| crate::i18n::t("No video this can download on that page").into());
         self.subs = mdm_tools::resolve::sub_choices(&v, crate::i18n::code());
-        self.sub_pick = pick_for(&self.subs, &self.pref);
+        self.sub_pick = pick_for(&self.subs, &pref_for(&v, &self.pref));
         self.subs_only_was = false;
         self.subs_before_only = None;
         // Part's times (#1662): the whole video, From where the browser's player was when asked.
@@ -883,12 +883,14 @@ impl VideoDialog {
 
     /// Subtitles only is chosen (#2542): the subtitles saved as files, no video.
     fn subtitles_only(&self) -> bool {
-        self.list.is_none()
-            && self
+        match &self.list {
+            Some(list) => list.subtitles_only(),
+            None => self
                 .video
                 .as_ref()
                 .and_then(|(_, c)| c.get(self.chosen))
-                .is_some_and(|c| mdm_tools::resolve::subtitles_only(&c.selector))
+                .is_some_and(|c| mdm_tools::resolve::subtitles_only(&c.selector)),
+        }
     }
 
     /// Thumbnail only is chosen (#3524): the video's picture saved as a file, no video.
@@ -952,8 +954,17 @@ impl VideoDialog {
     /// A playlist was listed (#2670): its Subtitles list, the last video's choice picked.
     fn list_listed(&mut self) {
         self.subs = playlist_subs(&self.pref, crate::i18n::code());
+        self.subs.push(SubChoice {
+            code: ORIGINAL.to_owned(),
+            // i18n: in the Subtitles list of Download video for a whole playlist: each video's subtitles in the language that video is spoken in
+            name: crate::i18n::t("Each video's own language").to_owned(),
+            automatic: false,
+        });
         self.sub_pick = pick_in(&self.subs, &self.pref, true);
         self.embed = self.pref.embed;
+        self.subs_only_was = false;
+        self.subs_before_only = None;
+        self.follow_subtitles_only();
     }
 
     /// The Subtitles list's choice as yt-dlp is asked for it.
@@ -1262,6 +1273,9 @@ impl VideoDialog {
         };
         // A playlist's quality chosen, a list or a video looked up: Save to follows (#611).
         self.follow_sound();
+        if self.list.is_some() {
+            self.follow_subtitles_only();
+        }
         // Helpers... open: on Close, the helpers are read again (another program, or MDM's own).
         if let Some(h) = &mut self.helpers
             && !matches!(h.show(ctx, rt), Outcome::Open)
@@ -1299,7 +1313,7 @@ impl VideoDialog {
             let chosen = self.chosen_subs();
             if !list.sound_only() {
                 add.subs = Subs {
-                    embed: chosen.embed && merge,
+                    embed: chosen.embed && merge && !self.subtitles_only(),
                     ..chosen.clone()
                 };
             }
@@ -1509,7 +1523,8 @@ impl VideoDialog {
     /// after that: the Subtitles list back to what it was, unless the language MDM picked was
     /// changed by hand (that choice stays). Only on the change of choice, so
     /// None picked by hand while Subtitles only is chosen stays (Download Now then says why
-    /// it is greyed, as for a video that has none to pick).
+    /// it is greyed, as for a video that has none to pick). A playlist's: each video's own
+    /// language, since its videos may be in several.
     fn follow_subtitles_only(&mut self) {
         let alone = self.subtitles_only();
         if alone == self.subs_only_was {
@@ -1527,16 +1542,19 @@ impl VideoDialog {
         if self.sub_pick != 0 {
             return;
         }
-        let spoken = self.video.as_ref().and_then(|(v, _)| v.language.as_deref());
-        let Some(s) = mdm_tools::resolve::subs_only_pick(&self.subs, crate::i18n::code(), spoken)
-        else {
-            return;
+        let at = if self.list.is_some() {
+            self.subs.iter().position(|o| o.code == ORIGINAL)
+        } else {
+            let spoken = self.video.as_ref().and_then(|(v, _)| v.language.as_deref());
+            mdm_tools::resolve::subs_only_pick(&self.subs, crate::i18n::code(), spoken).and_then(
+                |s| {
+                    self.subs
+                        .iter()
+                        .position(|o| o.code == s.code && o.automatic == s.automatic)
+                },
+            )
         };
-        let Some(at) = self
-            .subs
-            .iter()
-            .position(|o| o.code == s.code && o.automatic == s.automatic)
-        else {
+        let Some(at) = at else {
             return;
         };
         let picked = at + 1 + usize::from(self.offers_all());
@@ -2120,8 +2138,11 @@ impl VideoDialog {
                 o.y + 349.0,
             );
             label(ui, 328.0, labels[2], winui::TEXT());
-            let (own, sound) = (list.sound_ext(), list.sound_only());
-            self.container_box(ui, type_rc, own, !sound, ffmpeg.is_some());
+            let (own, video) = (
+                list.sound_ext(),
+                !list.sound_only() && !list.subtitles_only(),
+            );
+            self.container_box(ui, type_rc, own, video, ffmpeg.is_some());
             // The same Subtitles row as a single video's (#2670), under the first file's name.
             let low = pos2(o.x, o.y + PREVIEW_ROW + SUBS_ROW);
             let shade = if self.subtitles_row(ui, low, bx, ffmpeg.is_some()) {
@@ -3573,7 +3594,7 @@ impl VideoDialog {
         let chosen = on && self.sub_pick > 0;
         // A playlist's videos are MP4s, or MKVs when that file type is chosen (#2667): both hold
         // them. An MKV holds them whatever the choice's own file is.
-        let holds = self.list.is_some()
+        let holds = (self.list.is_some() && !alone)
             || choice.as_ref().is_some_and(|c| {
                 mdm_tools::resolve::holds_subtitles(c) || self.container_of(c) == Container::Mkv
             });
@@ -3638,7 +3659,8 @@ fn playlist_subs(pref: &Subs, interface: &str) -> Vec<SubChoice> {
     let mut codes: Vec<&str> = Vec::new();
     let wanted = pref.langs.iter().map(String::as_str);
     for c in wanted.chain([interface, "en"]).map(str::trim) {
-        if !c.is_empty() && c != ALL_UPLOADERS && !codes.iter().any(|k| k.eq_ignore_ascii_case(c)) {
+        let language = !c.is_empty() && c != ALL_UPLOADERS && c != ORIGINAL;
+        if language && !codes.iter().any(|k| k.eq_ignore_ascii_case(c)) {
             codes.push(c);
         }
     }
@@ -3685,6 +3707,29 @@ fn sub_items(subs: &[SubChoice], looked_up: bool, all: bool) -> Vec<String> {
         });
     }
     out
+}
+
+/// `pref` (the last choice) for the video `v`: a playlist's "Each video's own language" is, for
+/// one looked up, that language's subtitles.
+fn pref_for(v: &Video, pref: &Subs) -> Subs {
+    use mdm_tools::resolve::OwnSubs;
+    if pref.langs.first().map(String::as_str) != Some(ORIGINAL) {
+        return pref.clone();
+    }
+    let langs = match mdm_tools::resolve::own_subs(v, crate::i18n::code()) {
+        OwnSubs::Found(s) | OwnSubs::Unsaid(s) => {
+            return Subs {
+                langs: vec![s.code],
+                automatic: s.automatic,
+                embed: pref.embed,
+            };
+        }
+        OwnSubs::None(_) => Vec::new(),
+    };
+    Subs {
+        langs,
+        ..pref.clone()
+    }
 }
 
 /// The entry of the Subtitles list that `pref` (the last video's choice) stands for in this
@@ -3762,6 +3807,7 @@ pub(crate) fn subs_for_choice(c: &Choice, chosen: &Subs) -> Subs {
 /// the last video's choice (`pref`, settings.video_subs) where this video has that language
 /// ([`pick_for`]), else none. The browser's quality menu adds its choice with these.
 pub(crate) fn default_subs(v: &Video, c: &Choice, pref: &Subs) -> Subs {
+    let pref = &pref_for(v, pref);
     let subs = mdm_tools::resolve::sub_choices(v, crate::i18n::code());
     let all = all_offered(&subs);
     subs_for_choice(
@@ -3776,6 +3822,7 @@ pub(crate) fn default_subs(v: &Video, c: &Choice, pref: &Subs) -> Subs {
 /// [`mdm_tools::resolve::subs_only_pick`]'s (the interface's, the video's own, the first); none
 /// when the video has none to offer.
 pub(crate) fn subs_only_default(v: &Video, pref: &Subs) -> Subs {
+    let pref = &pref_for(v, pref);
     let subs = mdm_tools::resolve::sub_choices(v, crate::i18n::code());
     let all = all_offered(&subs);
     let kept = subs_at(&subs, pick_in(&subs, pref, all), false, all);
@@ -6182,6 +6229,53 @@ mod tests {
         let add = added(&d);
         assert_eq!(add.subs, Subs::default());
         assert_eq!(add.remember, Some(want(&[ALL_UPLOADERS], false, true)));
+    }
+
+    /// A playlist's Subtitles only: each video's own language at once, saved as files; another
+    /// quality puts the Subtitles list back. That choice, remembered, is the language spoken for
+    /// a single video.
+    #[test]
+    fn a_playlists_subtitles_only_takes_each_videos_own_language() {
+        let mut d = looked_up(false).with_subs(Subs {
+            embed: true,
+            ..Default::default()
+        });
+        d.tools = Some((
+            None,
+            None,
+            Some(mdm_tools::Installed {
+                version: "test".into(),
+                exe: PathBuf::from("ffmpeg"),
+            }),
+            None,
+        ));
+        d.container = Container::Mkv;
+        d.show_sample_list("16");
+        assert!(d.subtitles_only(), "the last quality");
+        let own = |embed: bool| Subs {
+            langs: vec![ORIGINAL.into()],
+            automatic: false,
+            embed,
+        };
+        let added = |d: &VideoDialog| match d.added() {
+            Some(VideoOut::Many(add)) => add,
+            _ => panic!("a playlist is added"),
+        };
+        let add = added(&d);
+        assert_eq!(add.selector, mdm_tools::resolve::SUBS_ONLY);
+        assert_eq!(add.subs, own(false), "no video to put them in");
+        assert_eq!((add.ext, add.container), ("srt", Container::Mp4));
+        assert_eq!(add.remember, Some(own(true)));
+        // None picked by hand: Download Now waits for a choice.
+        d.sub_pick = 0;
+        d.follow_subtitles_only();
+        assert_eq!(d.subtitles_problem(), Some("Choose the subtitles to save"));
+
+        // Remembered: the sample video is in English, its German is the uploader's.
+        let mut one = looked_up(false).with_subs(own(false));
+        one.show_sample();
+        assert_eq!(one.chosen_subs().langs, ["en-orig"]);
+        assert!(one.chosen_subs().automatic);
     }
 
     /// #2542: Subtitles only is the last choice of a video with subtitles (none without); chosen,

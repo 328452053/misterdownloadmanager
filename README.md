@@ -363,7 +363,7 @@ right-to-left window.
 
 - **Downloads videos** from web pages: pick the quality, the sound language, the subtitles (or
   only the subtitles, or only the thumbnail, in one click, from the window or the browser's
-  button), a part of the video, MP4 or MKV; playlists named from a template (a video opened from a playlist asks: this
+  button), or the subtitles of a whole playlist at once (of a list of addresses too, on the command line); a part of the video, MP4 or MKV; playlists named from a template (a video opened from a playlist asks: this
   video or the whole playlist); a thumbnail as the cover
   ([how](docs/video.md)). Videos that need you signed in use your browser's cookies or a
   `cookies.txt`, which never leave your computer. **Image galleries** come with gallery-dl.

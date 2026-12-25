@@ -1,0 +1,103 @@
+{
+ "id": "xUBUHQPA5n4",
+ "title": "Talk",
+ "language": "ur",
+ "webpage_url": "https://www.youtube.com/watch?v=xUBUHQPA5n4",
+ "formats": [
+  {
+   "format_id": "18",
+   "ext": "mp4",
+   "height": 360,
+   "vcodec": "avc1",
+   "acodec": "mp4a",
+   "language": "ur"
+  }
+ ],
+ "subtitles": {},
+ "automatic_captions": {
+  "en-orig": [
+   {
+    "ext": "json3",
+    "name": "English (Original)",
+    "url": "https://www.youtube.com/api/timedtext?v=xUBUHQPA5n4&kind=asr&lang=en&fmt=json3"
+   },
+   {
+    "ext": "srv1",
+    "name": "English (Original)",
+    "url": "https://www.youtube.com/api/timedtext?v=xUBUHQPA5n4&kind=asr&lang=en&fmt=srv1"
+   }
+  ],
+  "hi-orig": [
+   {
+    "ext": "json3",
+    "name": "Hindi (Original)",
+    "url": "https://www.youtube.com/api/timedtext?v=xUBUHQPA5n4&kind=asr&lang=hi&fmt=json3"
+   },
+   {
+    "ext": "srv1",
+    "name": "Hindi (Original)",
+    "url": "https://www.youtube.com/api/timedtext?v=xUBUHQPA5n4&kind=asr&lang=hi&fmt=srv1"
+   }
+  ],
+  "en": [
+   {
+    "ext": "json3",
+    "name": "English",
+    "url": "https://www.youtube.com/api/timedtext?v=xUBUHQPA5n4&kind=asr&lang=en&fmt=json3"
+   },
+   {
+    "ext": "srv1",
+    "name": "English",
+    "url": "https://www.youtube.com/api/timedtext?v=xUBUHQPA5n4&kind=asr&lang=en&fmt=srv1"
+   }
+  ],
+  "ur": [
+   {
+    "ext": "json3",
+    "name": "Urdu",
+    "url": "https://www.youtube.com/api/timedtext?v=xUBUHQPA5n4&kind=asr&lang=en&tlang=ur&fmt=json3"
+   },
+   {
+    "ext": "srv1",
+    "name": "Urdu",
+    "url": "https://www.youtube.com/api/timedtext?v=xUBUHQPA5n4&kind=asr&lang=en&tlang=ur&fmt=srv1"
+   }
+  ],
+  "hi": [
+   {
+    "ext": "json3",
+    "name": "Hindi",
+    "url": "https://www.youtube.com/api/timedtext?v=xUBUHQPA5n4&kind=asr&lang=en&tlang=hi&fmt=json3"
+   },
+   {
+    "ext": "srv1",
+    "name": "Hindi",
+    "url": "https://www.youtube.com/api/timedtext?v=xUBUHQPA5n4&kind=asr&lang=en&tlang=hi&fmt=srv1"
+   }
+  ],
+  "fr": [
+   {
+    "ext": "json3",
+    "name": "French",
+    "url": "https://www.youtube.com/api/timedtext?v=xUBUHQPA5n4&kind=asr&lang=en&tlang=fr&fmt=json3"
+   },
+   {
+    "ext": "srv1",
+    "name": "French",
+    "url": "https://www.youtube.com/api/timedtext?v=xUBUHQPA5n4&kind=asr&lang=en&tlang=fr&fmt=srv1"
+   }
+  ],
+  "ar": [
+   {
+    "ext": "json3",
+    "name": "Arabic",
+    "url": "https://www.youtube.com/api/timedtext?v=xUBUHQPA5n4&kind=asr&lang=en&tlang=ar&fmt=json3"
+   },
+   {
+    "ext": "srv1",
+    "name": "Arabic",
+    "url": "https://www.youtube.com/api/timedtext?v=xUBUHQPA5n4&kind=asr&lang=en&tlang=ar&fmt=srv1"
+   }
+  ]
+ }
+}

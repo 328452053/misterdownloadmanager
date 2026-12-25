@@ -2107,6 +2107,7 @@ pub fn share_video_settings(s: &Settings) {
     mdm_tools::video::set_chapters(s.video_chapters);
     mdm_tools::video::set_split_chapters(s.video_split_chapters);
     mdm_tools::video::set_cover(s.video_cover);
+    mdm_tools::video::set_interface_language(crate::i18n::code());
     // Shared at every frame: written only when it changed.
     if *SOUND_LANGUAGE.read().unwrap_or_else(|e| e.into_inner()) != s.video_sound_language {
         *SOUND_LANGUAGE.write().unwrap_or_else(|e| e.into_inner()) = s.video_sound_language.clone();

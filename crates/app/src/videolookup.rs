@@ -761,8 +761,11 @@ pub(crate) fn merge_external_subs(v: &mut Video, subs: &[mdm_ipc::ExternalSub]) 
                 &[("n", &(i + 1).to_string()), ("ext", &ext)],
             ),
         };
-        v.subtitles
-            .push(mdm_tools::resolve::Track { code, name: label });
+        v.subtitles.push(mdm_tools::resolve::Track {
+            code,
+            name: label,
+            translated: false,
+        });
     }
 }
 

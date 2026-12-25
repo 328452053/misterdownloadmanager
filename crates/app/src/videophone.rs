@@ -965,6 +965,7 @@ impl VideoDialog {
                         if let Some(l) = &mut self.list {
                             l.phone_pick(i, merge);
                         }
+                        self.follow_subtitles_only();
                     }
                 }
                 if what == Pick::Subtitles || what == Pick::Sound {

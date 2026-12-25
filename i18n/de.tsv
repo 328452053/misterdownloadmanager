@@ -3292,6 +3292,10 @@
 #. Options → Regional → Videos' sound: the first choice, each video's own sound (the language it was made in), the default
 #, machine
 	Each video's original	Originalton
+#. text in the Download video window
+#. in the Subtitles list of Download video for a whole playlist: each video's subtitles in the language that video is spoken in
+#, machine
+	Each video's own language	Eigene Sprache jedes Videos
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine

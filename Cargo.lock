@@ -5353,6 +5353,7 @@ dependencies = [
  "flate2",
  "futures",
  "hex",
+ "httpdate",
  "image",
  "lzma-rs",
  "mdm-engine",

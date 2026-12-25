@@ -1801,6 +1801,8 @@ pub struct Spawned {
     /// Every `WARNING:` line (a few dozen at most): a subtitle yt-dlp couldn't get is said early,
     /// and the tail has moved past it by the end (#68).
     warnings: Arc<Mutex<Vec<String>>>,
+    /// The last `Retry-After` libcurl wrote on stderr, in a run asked for its traffic.
+    retry_after: Arc<Mutex<Option<Duration>>>,
     /// The stderr reader has read to the end (the helper and all it started closed it).
     stderr_done: Arc<std::sync::atomic::AtomicBool>,
     name: String,
@@ -1848,6 +1850,13 @@ impl Spawned {
     /// The tool's `WARNING:` lines so far, oldest first, without the word.
     pub fn warnings(&self) -> Vec<String> {
         self.warnings.lock().unwrap().clone()
+    }
+
+    /// Once it has ended: the `Retry-After` a site gave, when yt-dlp was asked for its traffic and
+    /// libcurl wrote it on stderr ([`crate::subs::retry_after`]).
+    pub fn retry_after(&self) -> Option<Duration> {
+        self.settle();
+        *self.retry_after.lock().unwrap()
     }
 
     /// Once it has ended: its last `WARNING:` line, without the word (its last lines waited for,
@@ -2105,6 +2114,9 @@ pub fn spawn(mut cmd: Command, name: &str) -> Result<Spawned, ProcError> {
         use std::os::unix::process::CommandExt;
         cmd.process_group(0);
     }
+    // libcurl then writes the requests on stderr, cookies included: only yt-dlp's own lines are
+    // kept.
+    let traffic = cmd.get_args().any(|a| a == crate::video::TRAFFIC);
     // The helpers it runs, held before it starts (#1544).
     let hold = crate::autoupdate::Hold::of_command(&cmd);
     // Under the lock: `end_all` either came first (nothing starts) or finds it to end.
@@ -2124,11 +2136,22 @@ pub fn spawn(mut cmd: Command, name: &str) -> Result<Spawned, ProcError> {
     });
     let tail = Arc::new(Mutex::new(VecDeque::new()));
     let warnings = Arc::new(Mutex::new(Vec::new()));
+    let retry_after = Arc::new(Mutex::new(None));
     let stderr_done = Arc::new(std::sync::atomic::AtomicBool::new(false));
     if let Some(err) = child.stderr.take() {
         let (tail, warnings, done) = (tail.clone(), warnings.clone(), stderr_done.clone());
+        let after = retry_after.clone();
         std::thread::spawn(move || {
-            for line in BufReader::new(err).lines().map_while(Result::ok) {
+            // Read as bytes: a header that isn't UTF-8 must not end the reading.
+            for line in BufReader::new(err).split(b'\n').map_while(Result::ok) {
+                let line = String::from_utf8_lossy(&line);
+                let line = line.strip_suffix('\r').unwrap_or(&line).to_owned();
+                if traffic && !crate::subs::said_by_ytdlp(&line) {
+                    if let Some(wait) = crate::subs::retry_after(&line) {
+                        *after.lock().unwrap() = Some(wait);
+                    }
+                    continue;
+                }
                 if let Some(w) = line.strip_prefix("WARNING:") {
                     let mut ws = warnings.lock().unwrap();
                     if ws.len() < WARNINGS_KEPT {
@@ -2153,6 +2176,7 @@ pub fn spawn(mut cmd: Command, name: &str) -> Result<Spawned, ProcError> {
         child,
         tail,
         warnings,
+        retry_after,
         stderr_done,
         name: name.to_owned(),
         #[cfg(windows)]

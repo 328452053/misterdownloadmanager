@@ -25,7 +25,7 @@ pub const PAGE: u64 = 50;
 /// One video of the list.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Entry {
-    /// Its place in the list, from 1.
+    /// Its place in the list, from 1 (0: a video on its own, which has no number).
     pub index: u64,
     /// The video's own page (what a download looks up).
     pub url: String,
@@ -173,6 +173,13 @@ fn parse_line(line: &[u8], fallback_index: u64) -> Option<(Entry, Option<u64>, O
     ))
 }
 
+/// One video's page as yt-dlp looks it up (`-J`), as the entry a name template is filled from
+/// ([`fill`]): its place 0 until it is given one.
+pub fn entry_of_page(json: &[u8]) -> Option<Entry> {
+    let (entry, ..) = parse_line(json, 0)?;
+    Some(Entry { index: 0, ..entry })
+}
+
 /// The file name template a playlist's videos are named with at first (#2653): the title alone,
 /// as before templates.
 pub const TEMPLATE: &str = "{title}";
@@ -213,7 +220,7 @@ pub fn fill(template: &str, entry: &Entry, width: usize) -> String {
         };
         let name = rest[open + 1..open + len].to_ascii_lowercase();
         let value = match name.as_str() {
-            "number" => Some(Some(format!("{:0width$}", entry.index))),
+            "number" => Some((entry.index > 0).then(|| format!("{:0width$}", entry.index))),
             "title" => Some(Some(entry.title.clone())),
             "channel" => Some(entry.channel.clone()),
             "date" => Some(entry.date.clone()),
