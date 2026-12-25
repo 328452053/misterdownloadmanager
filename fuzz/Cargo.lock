@@ -1803,7 +1803,7 @@ dependencies = [
 [[package]]
 name = "librqbit"
 version = "9.1.0"
-source = "git+https://github.com/anefzaoui/rqbit.git?rev=088b5c987a2ded11c0141cbe806e570d11e90c4f#088b5c987a2ded11c0141cbe806e570d11e90c4f"
+source = "git+https://github.com/anefzaoui/rqbit.git?rev=8b3065ba84a4b19f9e2d626a4e3f3795df5547a0#8b3065ba84a4b19f9e2d626a4e3f3795df5547a0"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -1866,7 +1866,7 @@ dependencies = [
 [[package]]
 name = "librqbit-bencode"
 version = "9.1.0"
-source = "git+https://github.com/anefzaoui/rqbit.git?rev=088b5c987a2ded11c0141cbe806e570d11e90c4f#088b5c987a2ded11c0141cbe806e570d11e90c4f"
+source = "git+https://github.com/anefzaoui/rqbit.git?rev=8b3065ba84a4b19f9e2d626a4e3f3795df5547a0#8b3065ba84a4b19f9e2d626a4e3f3795df5547a0"
 dependencies = [
  "anyhow",
  "arrayvec",
@@ -1882,7 +1882,7 @@ dependencies = [
 [[package]]
 name = "librqbit-buffers"
 version = "9.1.0"
-source = "git+https://github.com/anefzaoui/rqbit.git?rev=088b5c987a2ded11c0141cbe806e570d11e90c4f#088b5c987a2ded11c0141cbe806e570d11e90c4f"
+source = "git+https://github.com/anefzaoui/rqbit.git?rev=8b3065ba84a4b19f9e2d626a4e3f3795df5547a0#8b3065ba84a4b19f9e2d626a4e3f3795df5547a0"
 dependencies = [
  "bytes",
  "librqbit-clone-to-owned",
@@ -1893,7 +1893,7 @@ dependencies = [
 [[package]]
 name = "librqbit-clone-to-owned"
 version = "9.1.0"
-source = "git+https://github.com/anefzaoui/rqbit.git?rev=088b5c987a2ded11c0141cbe806e570d11e90c4f#088b5c987a2ded11c0141cbe806e570d11e90c4f"
+source = "git+https://github.com/anefzaoui/rqbit.git?rev=8b3065ba84a4b19f9e2d626a4e3f3795df5547a0#8b3065ba84a4b19f9e2d626a4e3f3795df5547a0"
 dependencies = [
  "bytes",
 ]
@@ -1901,7 +1901,7 @@ dependencies = [
 [[package]]
 name = "librqbit-core"
 version = "9.1.0"
-source = "git+https://github.com/anefzaoui/rqbit.git?rev=088b5c987a2ded11c0141cbe806e570d11e90c4f#088b5c987a2ded11c0141cbe806e570d11e90c4f"
+source = "git+https://github.com/anefzaoui/rqbit.git?rev=8b3065ba84a4b19f9e2d626a4e3f3795df5547a0#8b3065ba84a4b19f9e2d626a4e3f3795df5547a0"
 dependencies = [
  "anyhow",
  "bytes",
@@ -1929,7 +1929,7 @@ dependencies = [
 [[package]]
 name = "librqbit-dht"
 version = "9.1.0"
-source = "git+https://github.com/anefzaoui/rqbit.git?rev=088b5c987a2ded11c0141cbe806e570d11e90c4f#088b5c987a2ded11c0141cbe806e570d11e90c4f"
+source = "git+https://github.com/anefzaoui/rqbit.git?rev=8b3065ba84a4b19f9e2d626a4e3f3795df5547a0#8b3065ba84a4b19f9e2d626a4e3f3795df5547a0"
 dependencies = [
  "anyhow",
  "backon",
@@ -1976,7 +1976,7 @@ dependencies = [
 [[package]]
 name = "librqbit-lsd"
 version = "9.1.0"
-source = "git+https://github.com/anefzaoui/rqbit.git?rev=088b5c987a2ded11c0141cbe806e570d11e90c4f#088b5c987a2ded11c0141cbe806e570d11e90c4f"
+source = "git+https://github.com/anefzaoui/rqbit.git?rev=8b3065ba84a4b19f9e2d626a4e3f3795df5547a0#8b3065ba84a4b19f9e2d626a4e3f3795df5547a0"
 dependencies = [
  "anyhow",
  "atoi",
@@ -1995,7 +1995,7 @@ dependencies = [
 [[package]]
 name = "librqbit-peer-protocol"
 version = "9.1.0"
-source = "git+https://github.com/anefzaoui/rqbit.git?rev=088b5c987a2ded11c0141cbe806e570d11e90c4f#088b5c987a2ded11c0141cbe806e570d11e90c4f"
+source = "git+https://github.com/anefzaoui/rqbit.git?rev=8b3065ba84a4b19f9e2d626a4e3f3795df5547a0#8b3065ba84a4b19f9e2d626a4e3f3795df5547a0"
 dependencies = [
  "anyhow",
  "bitvec",
@@ -2015,7 +2015,7 @@ dependencies = [
 [[package]]
 name = "librqbit-sha1-wrapper"
 version = "9.1.0"
-source = "git+https://github.com/anefzaoui/rqbit.git?rev=088b5c987a2ded11c0141cbe806e570d11e90c4f#088b5c987a2ded11c0141cbe806e570d11e90c4f"
+source = "git+https://github.com/anefzaoui/rqbit.git?rev=8b3065ba84a4b19f9e2d626a4e3f3795df5547a0#8b3065ba84a4b19f9e2d626a4e3f3795df5547a0"
 dependencies = [
  "assert_cfg",
  "aws-lc-rs",
@@ -2024,7 +2024,7 @@ dependencies = [
 [[package]]
 name = "librqbit-tracker-comms"
 version = "9.1.0"
-source = "git+https://github.com/anefzaoui/rqbit.git?rev=088b5c987a2ded11c0141cbe806e570d11e90c4f#088b5c987a2ded11c0141cbe806e570d11e90c4f"
+source = "git+https://github.com/anefzaoui/rqbit.git?rev=8b3065ba84a4b19f9e2d626a4e3f3795df5547a0#8b3065ba84a4b19f9e2d626a4e3f3795df5547a0"
 dependencies = [
  "anyhow",
  "async-stream",
@@ -2052,7 +2052,7 @@ dependencies = [
 [[package]]
 name = "librqbit-upnp"
 version = "9.1.0"
-source = "git+https://github.com/anefzaoui/rqbit.git?rev=088b5c987a2ded11c0141cbe806e570d11e90c4f#088b5c987a2ded11c0141cbe806e570d11e90c4f"
+source = "git+https://github.com/anefzaoui/rqbit.git?rev=8b3065ba84a4b19f9e2d626a4e3f3795df5547a0#8b3065ba84a4b19f9e2d626a4e3f3795df5547a0"
 dependencies = [
  "anyhow",
  "bstr",

@@ -33,17 +33,17 @@ url = "2.5.8"
 # What the top workspace patches, for the crates used here (see its Cargo.toml): librqbit and its
 # uTP from MDM's commits.
 [patch.crates-io]
-librqbit = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
-librqbit-bencode = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
-librqbit-buffers = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
-librqbit-clone-to-owned = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
-librqbit-core = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
-librqbit-dht = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
-librqbit-lsd = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
-librqbit-peer-protocol = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
-librqbit-sha1-wrapper = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
-librqbit-tracker-comms = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
-librqbit-upnp = { git = "https://github.com/anefzaoui/rqbit.git", rev = "088b5c987a2ded11c0141cbe806e570d11e90c4f" }
+librqbit = { git = "https://github.com/anefzaoui/rqbit.git", rev = "8b3065ba84a4b19f9e2d626a4e3f3795df5547a0" }
+librqbit-bencode = { git = "https://github.com/anefzaoui/rqbit.git", rev = "8b3065ba84a4b19f9e2d626a4e3f3795df5547a0" }
+librqbit-buffers = { git = "https://github.com/anefzaoui/rqbit.git", rev = "8b3065ba84a4b19f9e2d626a4e3f3795df5547a0" }
+librqbit-clone-to-owned = { git = "https://github.com/anefzaoui/rqbit.git", rev = "8b3065ba84a4b19f9e2d626a4e3f3795df5547a0" }
+librqbit-core = { git = "https://github.com/anefzaoui/rqbit.git", rev = "8b3065ba84a4b19f9e2d626a4e3f3795df5547a0" }
+librqbit-dht = { git = "https://github.com/anefzaoui/rqbit.git", rev = "8b3065ba84a4b19f9e2d626a4e3f3795df5547a0" }
+librqbit-lsd = { git = "https://github.com/anefzaoui/rqbit.git", rev = "8b3065ba84a4b19f9e2d626a4e3f3795df5547a0" }
+librqbit-peer-protocol = { git = "https://github.com/anefzaoui/rqbit.git", rev = "8b3065ba84a4b19f9e2d626a4e3f3795df5547a0" }
+librqbit-sha1-wrapper = { git = "https://github.com/anefzaoui/rqbit.git", rev = "8b3065ba84a4b19f9e2d626a4e3f3795df5547a0" }
+librqbit-tracker-comms = { git = "https://github.com/anefzaoui/rqbit.git", rev = "8b3065ba84a4b19f9e2d626a4e3f3795df5547a0" }
+librqbit-upnp = { git = "https://github.com/anefzaoui/rqbit.git", rev = "8b3065ba84a4b19f9e2d626a4e3f3795df5547a0" }
 librqbit-utp = { git = "https://github.com/ikatson/librqbit-utp.git", rev = "06e1c53c8df6edb2830d6aab64a6d4bed8479908" }
 
 # Fuzzing builds keep the overflow and debug checks on, so an arithmetic overflow is a finding.

@@ -27,6 +27,7 @@ use librqbit::{
 
 pub mod authorized_storage;
 pub mod blocklist;
+mod lookup_log;
 mod names;
 pub mod public_trackers;
 pub mod rename_plugin;
@@ -846,12 +847,38 @@ pub struct LookupStatus {
     pub connected: usize,
     /// Peers given up on.
     pub failed: usize,
+    /// Trackers that answered at least once, and those that only failed so far: the others
+    /// haven't answered yet.
+    pub trackers_answered: usize,
+    pub trackers_failed: usize,
+    /// Peers whose turn to be asked came.
+    pub tried: usize,
+    /// Peers that failed, asked once more after the network changed.
+    pub asked_again: usize,
+    /// Peers tried and connected over each transport; through a proxy, only `proxy`.
+    pub tcp: Tries,
+    pub utp: Tries,
+    pub proxy: Tries,
+    /// `failed` by reason, as `librqbit::PeerFailure::ALL` lists them.
+    pub failures: [usize; librqbit::PeerFailure::ALL.len()],
+}
+
+/// Peers tried and connected over one transport ([`LookupStatus`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Tries {
+    pub tried: usize,
+    pub connected: usize,
 }
 
 impl Lookup {
     pub fn status(&self) -> LookupStatus {
         let e = &self.engine;
         let n = |c: &AtomicUsize| c.load(Ordering::Relaxed);
+        let over = |c: &librqbit::TransportCounts| Tries {
+            tried: n(&c.tried),
+            connected: n(&c.connected),
+        };
+        let (trackers_answered, trackers_failed) = e.trackers();
         LookupStatus {
             trackers: n(&self.trackers),
             dht: self.dht_on.load(Ordering::Relaxed),
@@ -865,6 +892,14 @@ impl Lookup {
             peers: n(&e.peers),
             connected: n(&e.connected),
             failed: n(&e.failed),
+            trackers_answered,
+            trackers_failed,
+            tried: n(&e.tried),
+            asked_again: n(&e.asked_again),
+            tcp: over(&e.tcp),
+            utp: over(&e.utp),
+            proxy: over(&e.proxy),
+            failures: librqbit::PeerFailure::ALL.map(|why| e.failed_for(why)),
         }
     }
 }
@@ -1510,13 +1545,16 @@ impl Torrents {
     }
 
     /// The file list, without downloading. A magnet asks the swarm, for at most `wait`; how
-    /// that goes counts in `lookup`, if given.
+    /// that goes counts in `lookup`, if given, and is written in the log (`lookup_log`).
     pub async fn metadata(
         &self,
         src: &Source,
         wait: Duration,
         lookup: Option<&Lookup>,
     ) -> Result<Meta, TorrentError> {
+        // Every magnet's lookup is counted, for the log, also when nobody shows the wait.
+        let uncounted = Lookup::default();
+        let lookup = lookup.or(matches!(src, Source::Magnet(_)).then_some(&uncounted));
         // The peers a magnet names (`x.pe`, #2738), held to the rule of the peers others name.
         let mut named: Vec<SocketAddr> = match src {
             Source::Magnet(m) => trackers::magnet_peers(m, |a| self.may_ask(a)),
@@ -1549,23 +1587,27 @@ impl Torrents {
                 let _ = l.dht.set(d.clone());
             }
         }
+        // After what may fail before anyone is asked: a lookup that starts has an end to tell.
+        let log = lookup
+            .filter(|_| matches!(src, Source::Magnet(_)))
+            .map(lookup_log::LookupLog::start);
         let opts = AddTorrentOptions {
             list_only: true,
             metadata_progress: lookup.map(|l| l.engine.clone()),
             initial_peers: (!named.is_empty()).then(|| named.clone()),
             ..Default::default()
         };
-        let res = tokio::time::timeout(wait, self.session.add_torrent(add, Some(opts)))
-            .await
-            .map_err(|_| TorrentError::MetadataTimeout)?
-            .map_err(|e| {
-                let text = format!("{e:#}");
-                if text.contains("decoding torrent") || text.contains("valid magnet") {
-                    TorrentError::NotATorrent
-                } else {
-                    engine(text)
-                }
-            })?;
+        let asked = self
+            .ask_swarm(add, opts, wait, log, lookup_log::EVERY)
+            .await;
+        let res = asked.ok_or(TorrentError::MetadataTimeout)?.map_err(|e| {
+            let text = format!("{e:#}");
+            if text.contains("decoding torrent") || text.contains("valid magnet") {
+                TorrentError::NotATorrent
+            } else {
+                engine(text)
+            }
+        })?;
         let AddTorrentResponse::ListOnly(r) = res else {
             return Err(engine("the torrent was started instead of listed"));
         };
@@ -1600,6 +1642,29 @@ impl Torrents {
             torrent: r.torrent_bytes.to_vec(),
             peers,
         })
+    }
+
+    /// librqbit's look at a torrent, for at most `wait` (None: it took longer); a magnet's
+    /// writes how it goes in `log`, a line `every` so often and one at its end.
+    async fn ask_swarm(
+        &self,
+        add: AddTorrent<'_>,
+        opts: AddTorrentOptions,
+        wait: Duration,
+        log: Option<lookup_log::LookupLog<'_>>,
+        every: Duration,
+    ) -> Option<anyhow::Result<AddTorrentResponse>> {
+        let asked = tokio::time::timeout(wait, self.session.add_torrent(add, Some(opts)));
+        let Some(log) = log else {
+            return asked.await.ok();
+        };
+        let asked = log.watch(asked, every).await.ok();
+        log.end(match &asked {
+            Some(Ok(_)) => lookup_log::End::Found,
+            Some(Err(_)) => lookup_log::End::Failed,
+            None => lookup_log::End::TimedOut,
+        });
+        asked
     }
 
     /// Start (or keep) a torrent: `files` are indexes into `Meta::files` (None: all), each saved

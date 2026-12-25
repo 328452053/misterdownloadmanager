@@ -232,6 +232,8 @@ To find peers without trackers, MDM joins the DHT through four public routers (`
 
 MDM's log (`logs\mdm.log` in [MDM's data folder](crash-reports.md#where-reports-are-kept)) says where it listens, for example `torrents: listening for peers on TCP and uTP (UDP) port 51413 (every address, IPv4 and IPv6: [::]:51413)`. That is one socket for IPv4 and IPv6 (and one UDP socket for uTP), so on Windows `netstat -ano -p tcp` (IPv4 only) doesn't list it; `netstat -ano` or `Get-NetTCPConnection -State Listen` does, under `[::]` or `::` (and `Get-NetUDPEndpoint` the uTP one).
 
+While a magnet link waits for the torrent's details, the log also says every 30 seconds, and once at the end, how the wait goes: how many DHT nodes, trackers and peers were found and answered, and why the other peers were given up on (`refused the connection`, `never answered`, ...). These lines hold numbers only, never the torrent's name or hash, an address or a tracker.
+
 On a Linux system without CA certificates (a minimal install without the `ca-certificates` package), torrents still work: peers, the DHT and `http://` trackers. An `https://` tracker can't be checked there, so MDM skips it; install that package to use those too.
 
 With a debrid account, torrents and magnet links can go to the service instead of to peers, and MDM downloads the files from it over HTTP: see [Torrents through the service](debrid.md#torrents-through-the-service).
