@@ -21321,8 +21321,10 @@ impl App {
             }
             let due = crate::setup::due(self.settings.language_asked, self.settings.helpers_asked);
             // Which helpers are there is looked for beside the window (helperstatus.rs): the
-            // setup waits for it, a moment at most, when it may offer them.
-            let helpers = if due && !self.settings.helpers_asked {
+            // setup waits for it, a moment at most, when it may offer them. The phone's Welcome
+            // offers none: it never waits for the app's own helpers to be unpacked (#2736).
+            let offers = due && !self.settings.helpers_asked && !phone::active(ctx);
+            let helpers = if offers {
                 match crate::helperstatus::latest() {
                     Some(status) => crate::helpers::worth_asking(&status),
                     None => {

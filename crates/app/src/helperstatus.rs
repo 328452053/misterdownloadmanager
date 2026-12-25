@@ -284,11 +284,13 @@ impl Shared {
 }
 
 /// What moves when the helpers may have changed: mdm_tools' generation (an install, an update, a
-/// removal, a program chosen), and on Android the helpers the app carries, once unpacked.
+/// removal, a program chosen), and on Android the helpers the app carries, once unpacked. Asked
+/// every frame ([`Shared::tick`]), so it only looks: it waited for the unpacking, and the app's
+/// first frame with it (#2736).
 fn generation() -> u64 {
     let moved = mdm_tools::autoupdate::generation() << 1;
     #[cfg(target_os = "android")]
-    return moved | u64::from(mdm_tools::android::helpers().is_some());
+    return moved | u64::from(mdm_tools::android::ready());
     #[cfg(not(target_os = "android"))]
     moved
 }

@@ -11,6 +11,8 @@ pub mod agents;
 /// The helpers on Android: bundled in the APK, run through its Python (android.rs).
 #[cfg(target_os = "android")]
 pub mod android;
+#[cfg(any(target_os = "android", test))]
+mod arriving;
 // Keeping MDM's own helpers up to date (#1544).
 pub mod autoupdate;
 pub mod bgutil;

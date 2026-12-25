@@ -1278,7 +1278,7 @@ fn warm_video_tool() {
             // After the first frames: the start's own reads go first.
             std::thread::sleep(std::time::Duration::from_secs(3));
             let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
-            while mdm_tools::android::helpers().is_none() {
+            while !mdm_tools::android::ready() {
                 if std::time::Instant::now() >= until {
                     return;
                 }

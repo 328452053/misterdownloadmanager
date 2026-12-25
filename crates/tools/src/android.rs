@@ -18,6 +18,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
 
+use crate::arriving::Arriving;
+
 /// Where the helpers are, once unpacked.
 #[derive(Debug)]
 pub struct Helpers {
@@ -31,7 +33,7 @@ pub struct Helpers {
     pub error: Option<String>,
 }
 
-static HELPERS: OnceLock<Helpers> = OnceLock::new();
+static HELPERS: Arriving<Helpers> = Arriving::new();
 
 impl Helpers {
     pub fn python(&self) -> PathBuf {
@@ -71,44 +73,51 @@ impl Helpers {
 /// [`helpers`] waits for it.
 pub fn start(lib: &Path, data: &Path, cache: &Path) {
     let (lib, root, cache) = (lib.to_owned(), data.join("helpers"), cache.to_owned());
-    let unpacking = {
+    // Known unusable when the unpacking stops or never starts, so [`helpers`] never waits for ever.
+    let failed = {
         let (lib, root, cache) = (lib.clone(), root.clone(), cache.clone());
-        std::thread::Builder::new()
-            .name("helpers-unpack".into())
-            .spawn(move || {
-                let error = unpack(&lib, &root).err();
-                if let Some(e) = &error {
-                    tracing::warn!("helpers: {e}");
-                } else {
-                    tracing::info!("helpers ready in {}", root.display());
-                }
-                let _ = HELPERS.set(Helpers {
-                    lib,
-                    root,
-                    cache,
-                    error,
-                });
-            })
+        move |why: String| {
+            tracing::warn!("helpers: {why}");
+            Helpers {
+                lib: lib.clone(),
+                root: root.clone(),
+                cache: cache.clone(),
+                error: Some(why),
+            }
+        }
     };
-    // No thread for it: the helpers are known unusable now, so [`helpers`] never waits.
-    if let Err(e) = unpacking {
-        let error = format!("no thread to unpack them: {e}");
-        tracing::warn!("helpers: {error}");
-        let _ = HELPERS.set(Helpers {
-            lib,
-            root,
-            cache,
-            error: Some(error),
-        });
-    }
+    HELPERS.start(
+        "helpers-unpack",
+        move || {
+            let error = unpack(&lib, &root).err();
+            if let Some(e) = &error {
+                tracing::warn!("helpers: {e}");
+            } else {
+                tracing::info!("helpers ready in {}", root.display());
+            }
+            Helpers {
+                lib,
+                root,
+                cache,
+                error,
+            }
+        },
+        failed,
+    );
 }
 
-/// The helpers, once unpacked (waits for [`start`]'s thread); None when never started.
+/// The helpers, once unpacked (waits for [`start`]'s thread: never on the window's, which asks
+/// [`ready`]); None when never started.
 pub fn helpers() -> Option<&'static Helpers> {
-    if STARTED.get().is_none() && HELPERS.get().is_none() {
+    if STARTED.get().is_none() && HELPERS.now().is_none() {
         return None;
     }
     Some(HELPERS.wait())
+}
+
+/// Whether the helpers' unpacking is over; never waits.
+pub fn ready() -> bool {
+    HELPERS.now().is_some()
 }
 
 /// The yt-dlp the APK carries (`libytdlp.zip.so`, the Google Play edition's: a Python zipapp
