@@ -111,6 +111,11 @@ pub fn extract(
                 }
             } else if err.contains("missing volume") || err.contains("unexpected end of archive") {
                 Error::MissingVolume(0)
+            } else if let Some(why) =
+                crate::check::refused(&out.errors).filter(|_| !crate::check::opens(&archive))
+            {
+                // The file couldn't be read (in use by another program): not damage (#3448).
+                Error::Io(std::io::Error::other(why.to_owned()))
             } else {
                 Error::Damaged(
                     err.lines()

@@ -415,6 +415,29 @@ fn sevenz_plain_encrypted_and_split_through_7zip() {
     no_staging(&dest);
 }
 
+/// #3448: an archive another program holds open for writing isn't called damaged: the system's
+/// reason is given. Windows only: elsewhere an open file can be read by anyone.
+#[cfg(windows)]
+#[test]
+fn a_7z_in_use_is_not_called_damaged() {
+    let Some(tool) = find_7zip() else {
+        return;
+    };
+    let t = tempfile::tempdir().unwrap();
+    let src = t.path().join("src");
+    std::fs::create_dir_all(&src).unwrap();
+    std::fs::write(src.join("a.txt"), b"alpha").unwrap();
+    let used = t.path().join("used.7z");
+    seven_of(&tool, &src, &used, &[]);
+    let held = std::fs::File::options().write(true).open(&used).unwrap();
+    let r = run(&used, &t.path().join("o1"), None, Subfolder::Smart).0;
+    assert!(matches!(r, Err(Error::Io(_))), "{r:?}");
+    drop(held);
+    run(&used, &t.path().join("o2"), None, Subfolder::Smart)
+        .0
+        .unwrap();
+}
+
 /// Like [`run`], with `limits`, `cancel` and 7-Zip's program as given, into `dest` (nothing
 /// placed is told).
 fn run_7z(

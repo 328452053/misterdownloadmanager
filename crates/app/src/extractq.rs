@@ -703,6 +703,9 @@ pub(crate) fn reason(name: &str, e: &Error) -> String {
         Error::Unsupported => crate::i18n::t("it is not an archive MDM extracts").to_owned(),
         // i18n: why an archive wasn't extracted (after "Couldn't extract {name}: ")
         Error::Cancelled => crate::i18n::t("it was stopped").to_owned(),
+        // 7-Zip couldn't open the archive, another program having it: the system's own words, no
+        // error of the disk (#3448).
+        Error::Io(e) if e.kind() == std::io::ErrorKind::Other => e.to_string(),
         Error::Io(e) => crate::errors::describe(&mdm_engine::Error::Io(Arc::new(
             std::io::Error::new(e.kind(), e.to_string()),
         ))),
