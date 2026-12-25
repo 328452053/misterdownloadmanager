@@ -14504,9 +14504,10 @@ impl App {
         #[cfg(windows)]
         if w.hang_up && !dialogs::power_held_for_test("hang up") {
             crate::launch::spawn("rasdial", move || {
-                let _ = std::process::Command::new("rasdial")
-                    .arg("/disconnect")
-                    .spawn();
+                let mut cmd = std::process::Command::new("rasdial");
+                if let Err(e) = crate::launch::start(cmd.arg("/disconnect")) {
+                    tracing::warn!("hang up: rasdial didn't start: {e}");
+                }
             });
         }
         if let Some(mode) = w.turn_off {

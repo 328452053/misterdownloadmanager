@@ -12293,8 +12293,49 @@ pub fn open_in(program: &std::path::Path, url: &str) {
     let program = program.to_owned();
     let url = url.to_owned();
     crate::launch::spawn("open browser", move || {
-        let _ = std::process::Command::new(program).arg(url).spawn();
+        let mut cmd = std::process::Command::new(&program);
+        if let Err(e) = crate::launch::start(cmd.arg(url)) {
+            tracing::warn!("{} didn't start: {e}", program.display());
+        }
     });
+}
+
+#[cfg(test)]
+mod stale_handle_tests {
+    use std::process::{Command, Stdio};
+
+    /// MDM given standard handles that aren't handles starts other programs, itself again among
+    /// them (#2733). In a process of its own: they are the whole process's.
+    #[test]
+    fn a_program_starts_with_stale_standard_handles() {
+        let out = Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "win32::stale_handle_tests::stale_handles_host",
+                "--ignored",
+            ])
+            .stdin(Stdio::null())
+            .output()
+            .unwrap();
+        let text = String::from_utf8_lossy(&out.stdout);
+        // It ran, and its start worked.
+        assert!(text.contains("1 passed"), "{}: {text}", out.status);
+    }
+
+    /// The process of the test above, never run by itself.
+    #[test]
+    #[ignore = "run by a_program_starts_with_stale_standard_handles, in a process of its own"]
+    fn stale_handles_host() {
+        use windows_sys::Win32::System::Console::{STD_INPUT_HANDLE, SetStdHandle};
+        // SAFETY: only this process's own record of the handle changes: a value no handle has.
+        // Nothing here reads from it.
+        assert!(unsafe { SetStdHandle(STD_INPUT_HANDLE, 0x7fff_fff0_usize as *mut _) } != 0);
+        let mut again = Command::new(std::env::current_exe().unwrap());
+        // It starts and ends at once: no test has that name.
+        again.args(["--exact", "none"]);
+        let mut child = crate::launch::start(&mut again).expect("started");
+        assert!(child.wait().unwrap().success());
+    }
 }
 
 /// Windows' Group Policy "Do not preserve zone information in file attachments" (#813), as
@@ -13024,10 +13065,11 @@ pub fn open_power_options() {
     }
     use std::os::windows::process::CommandExt;
     crate::launch::spawn("power options", move || {
-        let _ = std::process::Command::new("control.exe")
-            .arg("powercfg.cpl,,3")
-            .creation_flags(0x0800_0000)
-            .spawn();
+        let mut cmd = std::process::Command::new("control.exe");
+        cmd.arg("powercfg.cpl,,3").creation_flags(0x0800_0000);
+        if let Err(e) = crate::launch::start(&mut cmd) {
+            tracing::warn!("power options didn't open: {e}");
+        }
     });
 }
 
@@ -16218,15 +16260,12 @@ pub mod netcheck {
         let system = std::env::var_os("SystemRoot")
             .map(|r| Path::new(&r).join("System32").join("control.exe"))
             .unwrap_or_else(|| "control.exe".into());
-        if let Err(e) = std::process::Command::new(system)
-            .args([
-                "/name",
-                "Microsoft.WindowsFirewall",
-                "/page",
-                "pageConfigureApps",
-            ])
-            .spawn()
-        {
+        if let Err(e) = crate::launch::start(std::process::Command::new(system).args([
+            "/name",
+            "Microsoft.WindowsFirewall",
+            "/page",
+            "pageConfigureApps",
+        ])) {
             tracing::warn!("network check: Windows Firewall's allowed apps didn't open: {e}");
         }
     }

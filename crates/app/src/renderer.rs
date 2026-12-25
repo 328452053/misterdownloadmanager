@@ -2501,16 +2501,18 @@ pub fn start_again(why: &str) -> ! {
     let program = std::env::current_exe().ok();
     #[cfg(unix)]
     let program = crate::unix::program();
-    let started = program.and_then(|exe| {
-        std::process::Command::new(exe)
-            .args(again_args(WINDOW.load(Ordering::Relaxed)))
-            // An override would bring the same failure back.
-            .env_remove("MDM_RENDERER")
-            .spawn()
-            .ok()
-    });
-    if started.is_none() {
-        tracing::error!("MDM couldn't start again");
+    match program {
+        Some(exe) => {
+            let mut again = std::process::Command::new(&exe);
+            again
+                .args(again_args(WINDOW.load(Ordering::Relaxed)))
+                // An override would bring the same failure back.
+                .env_remove("MDM_RENDERER");
+            if let Err(e) = crate::launch::start(&mut again) {
+                tracing::error!("MDM couldn't start again: {}: {e}", exe.display());
+            }
+        }
+        None => tracing::error!("MDM couldn't start again: its own program wasn't found"),
     }
     crate::crash::clean_exit();
     // The window thread may be stuck in the driver: end at once, without unwinding.

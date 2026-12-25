@@ -208,7 +208,7 @@ fn apply(install: Install, file: &Path, cancelled: &AtomicBool) -> Result<Next, 
         }
         let mut cmd = Command::new(program);
         cmd.arg(UPDATED);
-        cmd.spawn().map_err(|e| e.to_string())?;
+        crate::launch::start(&mut cmd).map_err(|e| e.to_string())?;
         Ok(Next::Restart)
     };
     match install {
@@ -225,7 +225,7 @@ fn apply(install: Install, file: &Path, cancelled: &AtomicBool) -> Result<Next, 
                 "/NORESTART",
                 "/relaunch=1",
             ]);
-            cmd.spawn().map_err(|e| e.to_string())?;
+            crate::launch::start(&mut cmd).map_err(|e| e.to_string())?;
             Ok(Next::Restart)
         }
         Install::PortableZip | Install::PlainZip => {

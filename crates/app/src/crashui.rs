@@ -1222,7 +1222,9 @@ impl ReportWindow {
             if let Ok(exe) = std::env::current_exe() {
                 // An update may have replaced it meanwhile.
                 let exe = mdm_tools::update::program_place(exe);
-                let _ = std::process::Command::new(exe).spawn();
+                if let Err(e) = crate::launch::start(&mut std::process::Command::new(&exe)) {
+                    tracing::error!("MDM couldn't start again: {}: {e}", exe.display());
+                }
             }
             ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
         }

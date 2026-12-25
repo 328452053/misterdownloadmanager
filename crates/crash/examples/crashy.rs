@@ -3,9 +3,9 @@
 //! does, and then freezes its main thread, panics, or crashes (on a thread of its own with
 //! `thread-crash`). The monitor writes the dump and the report
 //! (`<data>/crashes/*.txt`) and exits when this process is gone. With `CRASHY_MONITOR_LATE_MS` set,
-//! the monitor listens that much later. The monitor has this process's standard output, so whoever
-//! reads it to its end has waited for both to end; a monitor that stayed is ended after
-//! `CRASHY_LEFT_AFTER_MS` and says so there first ([`LEFT_BEHIND`]).
+//! the monitor listens that much later. As the monitor ends it says how in `<data>/monitor-end.txt`
+//! ([`say_end`]; it has none of this process's standard output on Windows): by itself, or left
+//! behind and ended after `CRASHY_LEFT_AFTER_MS` ([`LEFT_BEHIND`]).
 //!
 //! Test code: it may use `unsafe` (the crash handler, a null write, the thread id), MDM's own code
 //! keeps that in win32.rs / unix.rs.
@@ -221,8 +221,16 @@ const MONITOR_STAYS: &str = "CRASHY_MONITOR_STAYS";
 const LEFT_AFTER: &str = "CRASHY_LEFT_AFTER_MS";
 const LEFT_AFTER_MS: u64 = 120_000;
 
-/// What a monitor left behind prints (tests/e2e.rs looks for it).
+/// What a monitor left behind says as it ends (tests/e2e.rs looks for it).
 const LEFT_BEHIND: &str = "the monitor was left behind";
+
+/// The last thing the monitor does: `how` it ends, in the file tests/e2e.rs waits for. Written
+/// beside and renamed, so it is there whole or not at all.
+fn say_end(data: &std::path::Path, how: &str) {
+    let part = data.join("monitor-end.part");
+    std::fs::write(&part, how).unwrap();
+    std::fs::rename(&part, data.join("monitor-end.txt")).unwrap();
+}
 
 /// Returns once crashy, which started this monitor, is gone.
 #[cfg(windows)]
@@ -273,11 +281,12 @@ fn run_monitor(m: mdm_crash::MonitorArgs) {
         .ok()
         .and_then(|v| v.parse().ok())
         .unwrap_or(LEFT_AFTER_MS);
+    let left = m.data.clone();
     std::thread::spawn(move || {
         wait_for_crashy(parent);
         // sleep-ok: the time after which a monitor that is still there has failed
         std::thread::sleep(Duration::from_millis(left_after));
-        println!("{LEFT_BEHIND}");
+        say_end(&left, LEFT_BEHIND);
         std::process::exit(1);
     });
     while let Ok(e) = rx.recv() {
@@ -298,6 +307,7 @@ fn run_monitor(m: mdm_crash::MonitorArgs) {
             Event::Gone { .. } => break,
         }
     }
+    say_end(&m.data, "the monitor ended by itself");
 }
 
 // MDM's handler in front of crash-handler's, as the app has it (crates/app/src/unix.rs), so the

@@ -2,9 +2,8 @@
 //! monitor writes the minidump, reads it with the example's own debug info, and the report names
 //! the function where it happened.
 
-use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
 use std::time::{Duration, Instant};
 
 /// crashy's program name.
@@ -111,34 +110,32 @@ impl Drop for Running {
     }
 }
 
-/// What crashy's monitor prints when it is still there long after crashy
+/// What crashy's monitor says as it ends when it was still there long after crashy
 /// (examples/crashy.rs `LEFT_BEHIND`).
 const LEFT_BEHIND: &str = "the monitor was left behind";
 
-/// Run crashy in `mode` until both it and its monitor have ended: what they printed, and the
-/// reports the monitor left, oldest first. Both hold crashy's standard output, which ends with
-/// the last of them; a monitor that stays says so there ([`LEFT_BEHIND`]) and is ended.
+/// Run crashy in `mode` until its monitor, which outlives it, has ended: how the monitor ended
+/// (the file examples/crashy.rs `say_end` writes last), and the reports it left, oldest first. A
+/// monitor that stays says so there ([`LEFT_BEHIND`]) and is ended.
 fn run_to_the_end(mode: &str, env: &[(&str, &str)]) -> (String, Vec<String>) {
     let data = tempfile::tempdir().unwrap();
     let mut cmd = Command::new(crashy());
-    cmd.arg(mode).arg(data.path()).stdout(Stdio::piped());
+    cmd.arg(mode).arg(data.path());
     cmd.envs(env.iter().copied());
-    let mut child = Running(
+    let _child = Running(
         cmd.spawn()
             .expect("examples/crashy is built with the tests"),
     );
-    let mut out = child.0.stdout.take().unwrap();
-    let (tell, told) = std::sync::mpsc::channel();
-    std::thread::spawn(move || {
-        let mut printed = String::new();
-        let read = out.read_to_string(&mut printed);
-        let _ = tell.send(read.map(|_| printed));
-    });
     // The limit is for a crashy that never ends; a monitor that doesn't is ended sooner.
-    let printed = told
-        .recv_timeout(Duration::from_secs(300))
-        .unwrap_or_else(|_| panic!("crashy {mode} never ended"))
-        .unwrap();
+    let deadline = Instant::now() + Duration::from_secs(300);
+    let end = loop {
+        if let Ok(end) = std::fs::read_to_string(data.path().join("monitor-end.txt")) {
+            break end;
+        }
+        assert!(Instant::now() < deadline, "crashy {mode} never ended");
+        // sleep-ok: the pause between two looks for the file
+        std::thread::sleep(Duration::from_millis(100));
+    };
     let mut txt: Vec<PathBuf> = std::fs::read_dir(data.path().join("crashes"))
         .map(|dir| dir.flatten().map(|e| e.path()).collect())
         .unwrap_or_default();
@@ -149,7 +146,7 @@ fn run_to_the_end(mode: &str, env: &[(&str, &str)]) -> (String, Vec<String>) {
         .iter()
         .map(|t| std::fs::read_to_string(t).unwrap())
         .collect();
-    (printed, reports)
+    (end, reports)
 }
 
 /// Run crashy in `mode` and wait (up to 90 s) for `count` reports, oldest first.
@@ -313,8 +310,8 @@ fn monitor_ends(env: &[(&str, &str)]) {
         ),
         ("freeze", &["Signature: freeze"][..]),
     ] {
-        let (printed, reports) = run_to_the_end(mode, env);
-        assert!(!printed.contains(LEFT_BEHIND), "{mode}: {printed}");
+        let (end, reports) = run_to_the_end(mode, env);
+        assert!(!end.contains(LEFT_BEHIND), "{mode}: {end}");
         assert_eq!(reports.len(), want.len(), "{mode}: {reports:#?}");
         for signature in want {
             assert!(
@@ -332,8 +329,8 @@ fn a_monitor_that_stays_is_found() {
         ("CRASHY_MONITOR_STAYS", "1"),
         ("CRASHY_LEFT_AFTER_MS", "1000"),
     ];
-    let (printed, _) = run_to_the_end("freeze", &env);
-    assert!(printed.contains(LEFT_BEHIND), "not found: {printed:?}");
+    let (end, _) = run_to_the_end("freeze", &env);
+    assert!(end.contains(LEFT_BEHIND), "not found: {end:?}");
 }
 
 /// Where Windows has no Unix domain sockets (Windows 7 and 8.x, Windows 10 before 1803: #2649)

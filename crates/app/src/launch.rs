@@ -214,10 +214,9 @@ pub mod folders {
             // understand: it opened its default folder for any path with a space (user report
             // 2026-10-29, a user folder with a space in its name). Windows paths can't contain a
             // quote.
-            let started = std::process::Command::new("explorer")
-                .raw_arg(format!("/select,\"{}\"", file.display()))
-                .spawn();
-            if let Err(e) = started {
+            let mut explorer = std::process::Command::new("explorer");
+            explorer.raw_arg(format!("/select,\"{}\"", file.display()));
+            if let Err(e) = super::start(&mut explorer) {
                 tracing::warn!("show in folder: Explorer didn't start: {e}");
             }
         }
@@ -526,6 +525,22 @@ where
             .filter(|(k, _, _)| k == key)
             .map(|(_, v, _)| v.clone())
     }
+}
+
+/// Start `cmd`, a program that goes on by itself (MDM started again, its setup, a system
+/// window), and hand its [`Child`] over at once.
+///
+/// On Windows it gets none of MDM's own standard handles. A windowed program has no use for
+/// them, but whatever started it can have left it values that are no open handles; Rust copies
+/// them for the program it starts, and that start then fails with "The handle is invalid" before
+/// Windows is even asked for it (#2733). Elsewhere what it writes still goes where MDM's own
+/// output goes.
+pub fn start(cmd: &mut Command) -> std::io::Result<Child> {
+    #[cfg(windows)]
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    cmd.spawn()
 }
 
 /// Run `cmd` quietly, waiting at most `limit` for it: true when it ran and succeeded. One that

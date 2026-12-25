@@ -91,6 +91,12 @@ impl Reporter {
             .arg(data)
             .arg("--parent")
             .arg(std::process::id().to_string());
+        // Windows: none of MDM's own standard handles, which can be values that are no handles
+        // (the app's `launch::start` says how); the monitor then didn't start.
+        #[cfg(windows)]
+        cmd.stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null());
         let child = match cmd.spawn() {
             Ok(c) => c,
             Err(e) => {
