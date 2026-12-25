@@ -61,6 +61,7 @@ pub mod video;
 pub mod win7;
 pub mod winupdate;
 pub mod workdir;
+mod working;
 pub mod youtube;
 
 use std::path::{Path, PathBuf};

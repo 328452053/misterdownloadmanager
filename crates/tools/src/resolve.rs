@@ -773,6 +773,15 @@ pub fn parse_looked(json: &[u8]) -> Option<Looked> {
 /// without the cookies, #352).
 pub const LOOK_UP_TIMEOUT: Duration = Duration::from_secs(90);
 
+/// How long one that still works may take (#2736): a slow phone runs YouTube's JavaScript, and
+/// reads its pages over a slow connection, for longer than [`LOOK_UP_TIMEOUT`]. The usual time
+/// where the system doesn't say whether it still works (`crate::working`).
+pub const LOOK_UP_MOST: Duration = if crate::working::KNOWN {
+    Duration::from_secs(240)
+} else {
+    LOOK_UP_TIMEOUT
+};
+
 /// Look `url` up with yt-dlp: one video (`--no-playlist`: a video in a playlist is that video),
 /// or, for a page that is a list, only what it is and its first entry, flat (#69: never every
 /// video of a 6,000-long playlist at once; `--flat-playlist -I 1:1` doesn't change a video's

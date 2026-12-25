@@ -1331,11 +1331,11 @@ fn side_files(video: &Path) -> Vec<PathBuf> {
 
 /// How long the browser's quality menu's look-up may take: a stream's playlists
 /// (`crate::manifest`, 5 s), yt-dlp's look-up and its second one without the cookies
-/// (`proc::look_up`, 90 s each), and a little more. The download chosen there waits for it that
-/// long at most, and a second click shares a look-up still running that long (the app's
-/// videolookup.rs).
+/// (`proc::look_up`, each as long as it may take), and a little more. The download chosen there
+/// waits for it that long at most, and a second click shares a look-up still running that long
+/// (the app's videolookup.rs).
 pub const LOOKUP_WAIT: Duration = Duration::from_secs(
-    crate::manifest::BUDGET.as_secs() + 2 * crate::resolve::LOOK_UP_TIMEOUT.as_secs() + 5,
+    crate::manifest::BUDGET.as_secs() + 2 * crate::resolve::LOOK_UP_MOST.as_secs() + 5,
 );
 
 /// The largest look-up kept for the download (a page's is a few hundred KB, YouTube's a few MB):

@@ -1137,7 +1137,7 @@ fn waited(wait: Box<dyn FnOnce() -> Result<Known, Missing> + Send>) -> Result<Kn
 /// Run `job` with `helpers` on a thread of its own, as the Download video window looks a
 /// video up (`rt`: a plain file's size from its server, and an HLS stream's playlists): its
 /// helpers waited for there when they aren't known yet ([`Helpers::Later`]), its state written
-/// when yt-dlp answers (within its 90 s, twice that without the cookies), or sooner when MDM
+/// when yt-dlp answers (within `mdm_tools::video::LOOKUP_WAIT`), or sooner when MDM
 /// reads the stream itself ([`settle`]), its place given back as the thread ends. A look-up
 /// forgotten meanwhile (10 minutes, or 20 newer ones) ends all the same, with nothing to read it.
 pub fn run(job: Job, helpers: Helpers, rt: tokio::runtime::Handle) -> std::io::Result<()> {
